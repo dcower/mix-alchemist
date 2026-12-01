@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.wav
+*.flac
+*.aif
+*.aiff
+*pneuma*
+*Pneuma*

@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mix &amp; Master Walkthrough</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <!--__STANDALONE_THEME__-->
+  <style>
+    .tab-btn[data-active="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .iter-pill[data-active="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .mode-btn[data-active="true"] {
+      background-color: var(--secondary);
+      color: var(--secondary-foreground);
+      border-color: var(--primary);
+    }
+    canvas { display: block; width: 100%; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="max-w-3xl">
+          <div id="hdr-kicker" class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]"></div>
+          <h1 id="hdr-headline" class="text-xl md:text-2xl font-bold mt-1"></h1>
+          <p id="hdr-subtitle" class="text-sm text-[var(--muted-foreground)] mt-1 leading-relaxed"></p>
+        </div>
+        <div id="hdr-badges" class="flex flex-wrap gap-2 text-xs font-mono"></div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex flex-wrap gap-2 pt-2 border-t border-[var(--border)]">
+        <button class="tab-btn px-3.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium transition cursor-pointer" data-tab="walkthrough" data-active="true">1. Iteration Walkthrough &amp; A/B</button>
+        <button class="tab-btn px-3.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium transition cursor-pointer" data-tab="spectrum" data-active="false">2. 32-Band Spectral &amp; Stereo Lab</button>
+        <button class="tab-btn px-3.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium transition cursor-pointer" data-tab="temporal" data-active="false">3. 8-Section Temporal Automation</button>
+        <button class="tab-btn px-3.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium transition cursor-pointer" data-tab="architecture" data-active="false">4. 3-Stem DSP Architecture</button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: ITERATION WALKTHROUGH & A/B PLAYER -->
+    <section id="tab-walkthrough" class="space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Select Mix Iteration</div>
+          <div id="iter-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div id="kpi-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5"></div>
+
+        <!-- Story & Listening Notes -->
+        <div class="grid md:grid-cols-2 gap-4 pt-2 border-t border-[var(--border)]">
+          <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="iter-title" class="text-sm font-semibold">What I Heard (Listening Critique)</h3>
+              <span id="iter-badge" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] shrink-0"></span>
+            </div>
+            <p id="iter-heard" class="text-sm leading-relaxed text-[var(--foreground)]"></p>
+            <div class="pt-2 border-t border-[var(--border)]">
+              <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-1">Key Issue Solved / Next Target</div>
+              <p id="iter-next" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+            </div>
+          </div>
+
+          <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-4 space-y-2">
+            <h3 class="text-sm font-semibold">DSP &amp; Mixing Moves Applied</h3>
+            <ul id="iter-moves" class="text-xs space-y-1.5 list-disc pl-4 text-[var(--foreground)]"></ul>
+            <div class="pt-2 border-t border-[var(--border)] text-xs font-mono text-[var(--muted-foreground)] break-all" id="iter-file"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Synchronized A/B Clip Player -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-semibold">Synchronized A/B Audio Switcher (Preserves Playback Time)</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Pick a section below, hit Play, then switch iterations above (or click quick A/B buttons) to hear the exact before/after jump in real time.</p>
+          </div>
+          <div id="section-clip-btns" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 bg-[var(--content)] border border-[var(--border)] rounded-lg p-3">
+          <audio id="ab-audio" controls class="flex-1 min-w-[260px] h-9"></audio>
+          <div id="quick-ab-btns" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div id="audio-status" class="text-xs font-mono text-[var(--muted-foreground)]"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 32-BAND SPECTRAL & STEREO LAB -->
+    <section id="tab-spectrum" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-1.5">
+            <button class="mode-btn px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium cursor-pointer" data-specmode="tonal" data-active="true">Tonal Balance (dB)</button>
+            <button id="btn-spec-delta" class="mode-btn px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium cursor-pointer" data-specmode="delta" data-active="false">Delta vs Ref (&Delta; dB)</button>
+            <button class="mode-btn px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium cursor-pointer" data-specmode="stereo" data-active="false">Stereo Width (Side &minus; Mid dB)</button>
+          </div>
+          <div id="curve-toggles" class="flex flex-wrap gap-2 text-xs"></div>
+        </div>
+
+        <div class="relative bg-[var(--content)] border border-[var(--border)] rounded-lg p-3">
+          <canvas id="spec-canvas" height="360"></canvas>
+          <div id="spec-readout" class="mt-2 pt-2 border-t border-[var(--border)] text-xs font-mono text-[var(--muted-foreground)] flex flex-wrap gap-x-4 gap-y-1">
+            Hover over the spectrum to inspect exact 1/3-octave band values across mixes.
+          </div>
+        </div>
+
+        <div id="spectral-notes-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 8-SECTION TEMPORAL AUTOMATION -->
+    <section id="tab-temporal" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="lufs-arc-title" class="text-sm font-semibold">Macro-Dynamic Loudness Arc</h2>
+            <p id="lufs-arc-sub" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+            <div id="lufs-compare-btns" class="flex flex-wrap gap-1"></div>
+            <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-sm" id="leg-orig"></span>Original</span>
+            <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-sm" id="leg-final"></span><span id="leg-final-label">Final</span></span>
+          </div>
+        </div>
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3">
+          <canvas id="lufs-arc-canvas" height="215"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="auto-title" class="text-sm font-semibold">Raised-Cosine Stem &amp; Master Automation Curves</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Click any section pill (or click directly on the timeline) to inspect raw stem imbalances and exact temporal automation moves.</p>
+          </div>
+        </div>
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3">
+          <canvas id="auto-canvas" height="240" class="cursor-pointer"></canvas>
+        </div>
+
+        <div id="sec-pills" class="flex flex-wrap gap-1.5"></div>
+        <div id="sec-detail" class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-4 grid md:grid-cols-3 gap-4 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 3-STEM DSP ARCHITECTURE -->
+    <section id="tab-architecture" class="hidden space-y-4">
+      <div id="arch-grid" class="grid md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </div>
+
+  <script>
+    window.WALKTHROUGH_DATA = /*__DATA__*/{};
+
+    (function () {
+      const DATA = window.WALKTHROUGH_DATA;
+      const META = DATA.meta || {};
+      const FREQS = DATA.freqs || [];
+      const SPECTRA = DATA.spectra || {};
+      const ITERATIONS = DATA.iterations || [];
+      const SECTIONS = DATA.sections || [];
+      const AUTO_LANES = DATA.auto_lanes || [];
+      const CLIPS = DATA.clips || [];
+      const SPECTRAL_NOTES = DATA.spectral_notes || [];
+      const ARCH_CARDS = DATA.architecture_cards || [];
+
+      const refId = META.reference_id || "reference";
+      const refShort = META.reference_short || "Reference";
+      const baselineIter = ITERATIONS[0] || {};
+      const defaultIterId = META.default_iteration || (ITERATIONS[ITERATIONS.length - 1] && ITERATIONS[ITERATIONS.length - 1].id) || "orig";
+      const finalIter = ITERATIONS.find(i => i.id === defaultIterId) || ITERATIONS[ITERATIONS.length - 1] || baselineIter;
+      const sectionCompareIters = ITERATIONS.filter(it => it.id !== baselineIter.id && it.section_lufs && Object.keys(it.section_lufs).length > 0);
+
+      // ---------- STATE ----------
+      let activeIter = finalIter.id;
+      let activeClip = META.default_clip || (CLIPS[0] && CLIPS[0].tag) || "0000";
+      let activeSpecMode = "tonal";
+      let activeCurves = new Set(
+        Object.entries(SPECTRA)
+          .filter(([, obj]) => obj.defaultVisible)
+          .map(([id]) => id)
+      );
+      let activeSectionIdx = Math.min(META.default_section_idx ?? 0, Math.max(0, SECTIONS.length - 1));
+      let activeArcIterId = (sectionCompareIters.find(it => it.id === finalIter.id) || sectionCompareIters[sectionCompareIters.length - 1] || finalIter).id;
+      let hoverFreqIdx = -1;
+
+      function cssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888888";
+      }
+
+      function escHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function fmtTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      }
+
+      // ---------- HEADER ----------
+      function renderHeader() {
+        document.title = META.page_title || "Mix & Master Walkthrough";
+        document.getElementById("hdr-kicker").textContent = META.kicker || "";
+        document.getElementById("hdr-headline").textContent = META.headline || "";
+        document.getElementById("hdr-subtitle").textContent = META.subtitle || "";
+        document.getElementById("btn-spec-delta").innerHTML = `Delta vs ${escHtml(refShort)} (&Delta; dB)`;
+
+        const bK = baselineIter.kpis || {};
+        const fK = finalIter.kpis || {};
+        const tRef = META.ref_targets || {};
+        const badges = [];
+
+        if (bK.specRmse != null && fK.specRmse != null) {
+          badges.push({ label: "SpecRMSE", value: `${bK.specRmse.toFixed(2)} &rarr; ${fK.specRmse.toFixed(2)} dB` });
+        }
+        if (fK.crest != null) {
+          const refNote = tRef.crest != null ? ` (Ref ${tRef.crest.toFixed(2)})` : "";
+          badges.push({ label: "1s Crest", value: `${fK.crest.toFixed(2)} dB${refNote}` });
+        }
+        if (fK.corr != null) {
+          const refNote = tRef.corr != null ? ` (Ref ${tRef.corr.toFixed(3)})` : "";
+          badges.push({ label: "Corr", value: `${fK.corr.toFixed(3)}${refNote}` });
+        }
+        if (bK.lra != null && fK.lra != null) {
+          badges.push({ label: "LRA", value: `${bK.lra.toFixed(2)} &rarr; ${fK.lra.toFixed(2)} LU` });
+        }
+        if (finalIter.translation_audit && finalIter.translation_audit.mono_sum_drop_db != null) {
+          badges.push({ label: "Mono Drop", value: `${finalIter.translation_audit.mono_sum_drop_db.toFixed(2)} dB` });
+        }
+
+        document.getElementById("hdr-badges").innerHTML = badges.map(b => `
+          <span class="px-2.5 py-1 rounded-md bg-[var(--content)] border border-[var(--border)]">
+            ${escHtml(b.label)}: <strong class="text-[var(--success)]">${b.value}</strong>
+          </span>
+        `).join("");
+      }
+
+      // ---------- TABS ----------
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const t = btn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach(b => b.dataset.active = String(b.dataset.tab === t));
+          ["walkthrough", "spectrum", "temporal", "architecture"].forEach(id => {
+            document.getElementById("tab-" + id).classList.toggle("hidden", id !== t);
+          });
+          if (t === "spectrum") drawSpectrum();
+          if (t === "temporal") { drawLufsArc(); drawAutoCanvas(); }
+        });
+      });
+
+      // ---------- TAB 1: ITERATIONS & A/B PLAYER ----------
+      function renderIterUI() {
+        const pills = document.getElementById("iter-pills");
+        pills.innerHTML = "";
+        ITERATIONS.forEach(it => {
+          const b = document.createElement("button");
+          b.className = "iter-pill px-3 py-1 rounded-md border border-[var(--border)] text-xs font-mono cursor-pointer transition";
+          b.textContent = it.short;
+          b.dataset.active = String(it.id === activeIter);
+          b.onclick = () => { activeIter = it.id; renderIterUI(); loadAudioClip(true); };
+          pills.appendChild(b);
+        });
+
+        const cur = ITERATIONS.find(i => i.id === activeIter) || finalIter;
+        document.getElementById("iter-title").textContent = `${cur.title} — Listening Critique`;
+        document.getElementById("iter-badge").textContent = cur.badge;
+        document.getElementById("iter-heard").textContent = cur.heard;
+        document.getElementById("iter-next").textContent = cur.next;
+        const root = META.workspace_root || "";
+        document.getElementById("iter-file").textContent = `Saved file: ${root ? root + "/" : ""}${cur.file}`;
+
+        const ul = document.getElementById("iter-moves");
+        ul.innerHTML = (cur.moves || []).map(m => `<li>${escHtml(m)}</li>`).join("");
+
+        const k = cur.kpis || {};
+        const tRef = META.ref_targets || {};
+        const cards = [
+          { label: "Int LUFS", val: k.lufs != null ? k.lufs.toFixed(2) : "—", ref: tRef.lufs != null ? `Target ${tRef.lufs}` : "Integrated" },
+          { label: "Max ST LUFS", val: k.maxSt != null ? k.maxSt.toFixed(2) : "—", ref: tRef.max_st != null ? `${refShort} ${tRef.max_st}` : "Short-Term" },
+          { label: "LRA (LU)", val: k.lra != null ? k.lra.toFixed(2) : "—", ref: "Higher = Open" },
+          { label: "True Peak", val: k.tp != null ? k.tp.toFixed(2) + " dB" : "—", ref: "Safe <= -1.0" },
+          { label: "1s Crest", val: k.crest != null ? k.crest.toFixed(2) + " dB" : "—", ref: tRef.crest != null ? `${refShort} ${tRef.crest.toFixed(2)}` : "Punch" },
+          { label: "Stereo Corr", val: k.corr != null ? k.corr.toFixed(3) : "—", ref: tRef.corr != null ? `${refShort} ${tRef.corr.toFixed(3)}` : "Phase" },
+          { label: "Spec RMSE", val: k.specRmse != null ? k.specRmse.toFixed(2) + " dB" : "—", ref: "Lower = Closer" },
+          { label: "Stereo RMSE", val: k.sterRmse != null ? k.sterRmse.toFixed(2) + " dB" : "—", ref: "400–6k M/S" }
+        ];
+
+        const audit = cur.translation_audit;
+        if (audit && audit.mono_sum_drop_db != null) {
+          cards.push({
+            label: "Mono Sum Drop",
+            val: `${audit.mono_sum_drop_db.toFixed(2)} dB`,
+            ref: "Safe > -1.5 dB",
+            accent: true
+          });
+        }
+        if (audit && audit.small_speaker_300_3k_mono_drop_db != null) {
+          cards.push({
+            label: "Small-Spkr 300–3k",
+            val: `${audit.small_speaker_300_3k_mono_drop_db.toFixed(2)} dB`,
+            ref: "Mono Clarity",
+            accent: true
+          });
+        }
+
+        const grid = document.getElementById("kpi-grid");
+        grid.className = cards.length > 8
+          ? "grid grid-cols-2 sm:grid-cols-5 gap-2.5"
+          : "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5";
+
+        grid.innerHTML = cards.map(c => `
+          <div class="bg-[var(--content)] border ${c.accent ? "border-[var(--primary)]" : "border-[var(--border)]"} rounded-lg p-2.5">
+            <div class="text-xs text-[var(--muted-foreground)]">${escHtml(c.label)}</div>
+            <div class="text-base font-mono font-bold mt-0.5 tabular-nums ${c.accent ? "text-[var(--success)]" : ""}">${escHtml(c.val)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] font-mono mt-0.5">${escHtml(c.ref)}</div>
+          </div>
+        `).join("");
+      }
+
+      function renderQuickAbButtons() {
+        const wrap = document.getElementById("quick-ab-btns");
+        wrap.innerHTML = "";
+
+        const finalIdx = ITERATIONS.findIndex(it => it.id === finalIter.id);
+        const prevIter = finalIdx > 1 ? ITERATIONS[finalIdx - 1] : null;
+        const buttons = [];
+
+        if (baselineIter.id) {
+          buttons.push({ label: `A: ${baselineIter.short}`, id: baselineIter.id, syncIter: true });
+        }
+        if (prevIter && prevIter.id !== baselineIter.id) {
+          buttons.push({ label: prevIter.short, id: prevIter.id, syncIter: true });
+        }
+        if (finalIter.id && finalIter.id !== baselineIter.id) {
+          buttons.push({ label: `B: ${finalIter.short}`, id: finalIter.id, syncIter: true });
+        }
+
+        buttons.forEach(cfg => {
+          const btn = document.createElement("button");
+          btn.className = "px-2.5 py-1.5 text-xs font-mono rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer transition";
+          btn.textContent = cfg.label;
+          btn.onclick = () => {
+            activeIter = cfg.id;
+            renderIterUI();
+            loadAudioClip(true, cfg.id);
+          };
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderClipBtns() {
+        const wrap = document.getElementById("section-clip-btns");
+        wrap.innerHTML = "";
+        CLIPS.forEach(c => {
+          const b = document.createElement("button");
+          b.className = "mode-btn px-2.5 py-1 rounded border border-[var(--border)] text-xs font-mono cursor-pointer";
+          b.textContent = c.label;
+          b.dataset.active = String(c.tag === activeClip);
+          b.onclick = () => { activeClip = c.tag; renderClipBtns(); loadAudioClip(false); };
+          wrap.appendChild(b);
+        });
+      }
+
+      function getClipUrl(ver, tag) {
+        const proto = window.location.protocol;
+        if (proto === "http:" || proto === "https:" || proto === "file:") {
+          return `./clips/${ver}_${tag}.mp3`;
+        }
+        const root = META.workspace_root || "";
+        return root ? `file://${root}/iterations/clips/${ver}_${tag}.mp3` : `./clips/${ver}_${tag}.mp3`;
+      }
+
+      function loadAudioClip(preserveTime, overrideVer = null) {
+        const audio = document.getElementById("ab-audio");
+        const st = document.getElementById("audio-status");
+        const ver = overrideVer || activeIter;
+        const iterObj = ITERATIONS.find(i => i.id === ver);
+
+        if (iterObj && Array.isArray(iterObj.available_clips) && iterObj.available_clips.length > 0 && !iterObj.available_clips.includes(activeClip)) {
+          const avail = ITERATIONS
+            .filter(it => Array.isArray(it.available_clips) && it.available_clips.includes(activeClip))
+            .map(it => it.short)
+            .join(", ");
+          audio.pause();
+          audio.removeAttribute("src");
+          audio.load();
+          st.textContent = `Clip ${activeClip.slice(0, 2)}:${activeClip.slice(2)} was not exported for ${iterObj.short}. Available on: ${avail || "later passes"}.`;
+          return;
+        }
+
+        const wasPlaying = !audio.paused && audio.currentTime > 0;
+        const prevTime = preserveTime ? audio.currentTime : 0;
+        const url = getClipUrl(ver, activeClip);
+        audio.src = url;
+        audio.load();
+        audio.onloadedmetadata = () => {
+          if (preserveTime && prevTime < audio.duration) audio.currentTime = prevTime;
+          if (wasPlaying) audio.play().catch(() => {});
+        };
+        st.textContent = `Loaded: ${ver.toUpperCase()} @ ${activeClip.slice(0, 2)}:${activeClip.slice(2)}  (${url})`;
+        audio.onerror = () => {
+          const proto = window.location.protocol;
+          if (proto === "http:" || proto === "https:") {
+            st.textContent = `Unable to load audio clip (${url}). Please try another section or reload.`;
+          } else {
+            const root = META.workspace_root || "";
+            const hint = root ? `${escHtml(root)}/iterations/walkthrough.html` : "index.html";
+            st.innerHTML = `Sandboxed preview may block local <span class="font-mono">file://</span> audio playback — open <span class="font-mono text-[var(--foreground)]">${hint}</span> directly in your browser for instant synced A/B playback!`;
+          }
+        };
+      }
+
+      // ---------- TAB 2: 32-BAND SPECTRUM & STEREO CANVAS ----------
+      function renderSpectralNotes() {
+        document.getElementById("spectral-notes-grid").innerHTML = SPECTRAL_NOTES.map(n => `
+          <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3">
+            <div class="font-semibold text-[var(--foreground)]">${escHtml(n.title)}</div>
+            <p class="text-[var(--muted-foreground)] mt-1 leading-relaxed">${n.body}</p>
+          </div>
+        `).join("");
+      }
+
+      function renderCurveToggles() {
+        const wrap = document.getElementById("curve-toggles");
+        wrap.innerHTML = "";
+        Object.entries(SPECTRA).forEach(([id, obj]) => {
+          const lbl = document.createElement("label");
+          lbl.className = "flex items-center gap-1.5 px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] cursor-pointer select-none";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = activeCurves.has(id);
+          cb.className = "accent-[var(--primary)]";
+          cb.onchange = () => {
+            if (cb.checked) activeCurves.add(id); else activeCurves.delete(id);
+            drawSpectrum();
+          };
+          const dot = document.createElement("span");
+          dot.className = "inline-block w-2.5 h-2.5 rounded-full";
+          dot.style.backgroundColor = cssVar(obj.colorVar);
+          const txt = document.createElement("span");
+          txt.textContent = obj.label;
+          lbl.append(cb, dot, txt);
+          wrap.appendChild(lbl);
+        });
+      }
+
+      document.querySelectorAll("[data-specmode]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeSpecMode = btn.dataset.specmode;
+          document.querySelectorAll("[data-specmode]").forEach(b => b.dataset.active = String(b.dataset.specmode === activeSpecMode));
+          drawSpectrum();
+        });
+      });
+
+      function drawSpectrum() {
+        const canvas = document.getElementById("spec-canvas");
+        if (!canvas || FREQS.length === 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0) return;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(360 * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        const W = rect.width, H = 360;
+        const pad = { l: 50, r: 20, t: 22, b: 36 };
+        const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+        ctx.clearRect(0, 0, W, H);
+        const fg = cssVar("--foreground");
+        const muted = cssVar("--muted-foreground");
+        const border = cssVar("--border");
+        const success = cssVar("--success");
+
+        const fMin = Math.log10(FREQS[0]);
+        const fMax = Math.log10(FREQS[FREQS.length - 1]);
+        const xOf = f => pad.l + ((Math.log10(f) - fMin) / (fMax - fMin)) * pw;
+
+        let yMin, yMax, yTicks;
+        if (activeSpecMode === "tonal") { yMin = -50; yMax = -4; yTicks = [-45, -35, -25, -15, -5]; }
+        else if (activeSpecMode === "delta") { yMin = -10; yMax = 12; yTicks = [-8, -4, 0, 4, 8, 12]; }
+        else { yMin = -34; yMax = 4; yTicks = [-30, -20, -10, -5, 0]; }
+        const yOf = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * ph;
+
+        // Shaded frequency zones (theme-aware using muted-foreground + alpha)
+        const zones = [
+          { f1: 35, f2: 115, name: "Sub/Bass" },
+          { f1: 135, f2: 480, name: "Mud Zone" },
+          { f1: 2000, f2: 5000, name: "Bite/Presence" },
+          { f1: 9500, f2: 18000, name: "Air/Fizz" }
+        ];
+        zones.forEach((z, idx) => {
+          ctx.save();
+          ctx.fillStyle = muted;
+          ctx.globalAlpha = idx % 2 === 0 ? 0.08 : 0.04;
+          ctx.fillRect(xOf(z.f1), pad.t, xOf(z.f2) - xOf(z.f1), ph);
+          ctx.restore();
+          ctx.fillStyle = muted;
+          ctx.font = "11px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(z.name, (xOf(z.f1) + xOf(z.f2)) / 2, pad.t + 13);
+        });
+
+        // Delta target tolerance band (+-1.5 dB)
+        if (activeSpecMode === "delta") {
+          ctx.save();
+          ctx.fillStyle = success;
+          ctx.globalAlpha = 0.14;
+          ctx.fillRect(pad.l, yOf(1.5), pw, yOf(-1.5) - yOf(1.5));
+          ctx.restore();
+        }
+
+        // Grid lines
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1;
+        yTicks.forEach(yv => {
+          const y = yOf(yv);
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+          ctx.fillStyle = muted;
+          ctx.font = "11px ui-monospace, monospace";
+          ctx.textAlign = "right";
+          ctx.fillText((yv > 0 && activeSpecMode === "delta" ? "+" : "") + yv + " dB", pad.l - 6, y + 4);
+        });
+
+        [30, 60, 100, 200, 500, 1000, 2000, 5000, 10000, 16000].forEach(fv => {
+          const x = xOf(fv);
+          ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+          ctx.fillStyle = muted;
+          ctx.textAlign = "center";
+          ctx.fillText(fv >= 1000 ? (fv / 1000) + "k" : fv + "", x, H - 12);
+        });
+
+        const refSpec = SPECTRA[refId];
+
+        // Plot curves
+        Object.entries(SPECTRA).forEach(([id, obj]) => {
+          if (!activeCurves.has(id)) return;
+          if (activeSpecMode === "delta" && id === refId) return;
+          const vals = FREQS.map((_, i) => {
+            if (activeSpecMode === "tonal") return obj.tot[i];
+            if (activeSpecMode === "delta") return obj.tot[i] - (refSpec ? refSpec.tot[i] : 0);
+            return obj.sm[i];
+          });
+          ctx.save();
+          ctx.strokeStyle = cssVar(obj.colorVar);
+          ctx.lineWidth = (id === finalIter.id || id === refId) ? 2.6 : 1.7;
+          if (obj.dashed) ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          vals.forEach((v, i) => {
+            const x = xOf(FREQS[i]);
+            const y = Math.max(pad.t, Math.min(pad.t + ph, yOf(v)));
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Hover crosshair
+        if (hoverFreqIdx >= 0 && hoverFreqIdx < FREQS.length) {
+          const x = xOf(FREQS[hoverFreqIdx]);
+          ctx.strokeStyle = fg;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+          ctx.setLineDash([]);
+
+          const f = FREQS[hoverFreqIdx];
+          const fStr = f >= 1000 ? (f / 1000).toFixed(2) + " kHz" : f.toFixed(0) + " Hz";
+          let html = `<strong class="text-[var(--foreground)]">${fStr}</strong>`;
+          Object.entries(SPECTRA).forEach(([id, obj]) => {
+            if (!activeCurves.has(id)) return;
+            if (activeSpecMode === "delta" && id === refId) return;
+            const v = activeSpecMode === "tonal" ? obj.tot[hoverFreqIdx]
+                    : activeSpecMode === "delta" ? (obj.tot[hoverFreqIdx] - (refSpec ? refSpec.tot[hoverFreqIdx] : 0))
+                    : obj.sm[hoverFreqIdx];
+            const s = (v >= 0 && activeSpecMode === "delta" ? "+" : "") + v.toFixed(2) + " dB";
+            html += `<span><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:${cssVar(obj.colorVar)}"></span>${escHtml(obj.shortLabel || obj.label.split(" ")[0])}: <strong class="text-[var(--foreground)]">${s}</strong></span>`;
+          });
+          document.getElementById("spec-readout").innerHTML = html;
+        }
+      }
+
+      document.getElementById("spec-canvas").addEventListener("mousemove", e => {
+        if (FREQS.length === 0) return;
+        const rect = e.target.getBoundingClientRect();
+        const padL = 50, padR = 20, pw = rect.width - padL - padR;
+        const rel = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / pw));
+        const fMin = Math.log10(FREQS[0]);
+        const fMax = Math.log10(FREQS[FREQS.length - 1]);
+        const fTarget = Math.pow(10, fMin + rel * (fMax - fMin));
+        let best = 0, bestD = 1e9;
+        FREQS.forEach((f, i) => {
+          const d = Math.abs(Math.log10(f) - Math.log10(fTarget));
+          if (d < bestD) { bestD = d; best = i; }
+        });
+        hoverFreqIdx = best;
+        drawSpectrum();
+      });
+
+      // ---------- TAB 3: TEMPORAL AUTOMATION & LUFS ARC ----------
+      function getSectionCompareLufs(sec) {
+        const cmpIter = ITERATIONS.find(it => it.id === activeArcIterId);
+        if (cmpIter && cmpIter.section_lufs && sec.metrics_key && cmpIter.section_lufs[sec.metrics_key] != null) {
+          return cmpIter.section_lufs[sec.metrics_key];
+        }
+        return sec.finalLufs;
+      }
+
+      function renderLufsCompareControls() {
+        const wrap = document.getElementById("lufs-compare-btns");
+        wrap.innerHTML = "";
+        if (sectionCompareIters.length > 1) {
+          sectionCompareIters.forEach(it => {
+            const b = document.createElement("button");
+            b.className = "mode-btn px-2 py-0.5 rounded border border-[var(--border)] text-xs font-mono cursor-pointer";
+            b.textContent = it.short;
+            b.dataset.active = String(it.id === activeArcIterId);
+            b.onclick = () => {
+              activeArcIterId = it.id;
+              renderLufsCompareControls();
+              drawLufsArc();
+              renderSectionControls();
+            };
+            wrap.appendChild(b);
+          });
+        }
+
+        const cmpIter = ITERATIONS.find(it => it.id === activeArcIterId) || finalIter;
+        document.getElementById("lufs-arc-title").textContent =
+          `Macro-Dynamic Loudness Arc: ${baselineIter.short || "Original"} vs ${cmpIter.short} (Per-Section LUFS)`;
+        document.getElementById("leg-final-label").textContent = cmpIter.short;
+
+        const vals = SECTIONS.map(s => getSectionCompareLufs(s)).filter(v => v != null);
+        if (vals.length >= 2) {
+          const introVal = vals[0];
+          const maxVal = Math.max(...vals);
+          const span = (maxVal - introVal).toFixed(2);
+          const chorusVal = SECTIONS[2] ? getSectionCompareLufs(SECTIONS[2]) : null;
+          const chorusStr = chorusVal != null ? ` → ${chorusVal.toFixed(2)} Chorus A` : "";
+          document.getElementById("lufs-arc-sub").textContent =
+            `Original was flat/backwards (Intro & Lead louder than Choruses & Breakdown). ${cmpIter.short} builds a +${span} dB Tool-style arc (${introVal.toFixed(2)} Intro${chorusStr} → ${maxVal.toFixed(2)} Peak Climax).`;
+        }
+
+        const durSec = META.track_duration_sec || 340;
+        document.getElementById("auto-title").textContent =
+          `${finalIter.short} Raised-Cosine Stem & Master Automation Curves (00:00 – ${fmtTime(durSec)})`;
+      }
+
+      function drawLufsArc() {
+        const canvas = document.getElementById("lufs-arc-canvas");
+        if (!canvas || SECTIONS.length === 0) return;
+        const cmpIter = ITERATIONS.find(it => it.id === activeArcIterId) || finalIter;
+        const cmpColor = cssVar(cmpIter.colorVar || "--chart-1");
+        document.getElementById("leg-orig").style.backgroundColor = cssVar(baselineIter.colorVar || "--error");
+        document.getElementById("leg-final").style.backgroundColor = cmpColor;
+
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0) return;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(215 * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        const W = rect.width, H = 215;
+        const pad = { l: 54, r: 18, t: 18, b: 42 };
+        const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+        const allVals = [];
+        SECTIONS.forEach(s => {
+          if (s.origLufs != null) allVals.push(s.origLufs);
+          const v = getSectionCompareLufs(s);
+          if (v != null) allVals.push(v);
+        });
+        const yMin = Math.min(-13.0, Math.floor(Math.min(...allVals) - 1));
+        const yMax = Math.max(-7.5, Math.ceil(Math.max(...allVals) + 0.5));
+        const yOf = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * ph;
+
+        const muted = cssVar("--muted-foreground");
+        const border = cssVar("--border");
+        const fg = cssVar("--foreground");
+
+        for (let yv = Math.ceil(yMin); yv <= Math.floor(yMax); yv += 1) {
+          const y = yOf(yv);
+          ctx.strokeStyle = border; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+          ctx.fillStyle = muted; ctx.font = "11px ui-monospace, monospace"; ctx.textAlign = "right";
+          ctx.fillText(yv + " LUFS", pad.l - 6, y + 4);
+        }
+
+        const slotW = pw / SECTIONS.length;
+        const barW = Math.min(28, slotW * 0.32);
+
+        SECTIONS.forEach((s, i) => {
+          const cx = pad.l + (i + 0.5) * slotW;
+          if (s.origLufs != null) {
+            const yO = yOf(s.origLufs);
+            ctx.fillStyle = cssVar(baselineIter.colorVar || "--error");
+            ctx.globalAlpha = 0.65;
+            ctx.fillRect(cx - barW - 2, yO, barW, pad.t + ph - yO);
+          }
+          const cVal = getSectionCompareLufs(s);
+          if (cVal != null) {
+            const yV = yOf(cVal);
+            ctx.fillStyle = cmpColor;
+            ctx.globalAlpha = 0.95;
+            ctx.fillRect(cx + 2, yV, barW, pad.t + ph - yV);
+            ctx.globalAlpha = 1.0;
+
+            ctx.fillStyle = fg; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "center";
+            ctx.fillText(cVal.toFixed(1), cx + 2 + barW / 2, yV - 4);
+          }
+          ctx.globalAlpha = 1.0;
+
+          ctx.fillStyle = muted; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(s.name, cx, H - 20);
+          ctx.font = "10px ui-monospace, monospace";
+          ctx.fillText(s.range.split(" ")[0], cx, H - 6);
+        });
+      }
+
+      function evalCosine(knots, t) {
+        if (!knots || knots.length === 0) return 0;
+        if (t <= knots[0][0]) return knots[0][1];
+        for (let i = 0; i < knots.length - 1; i++) {
+          const [t0, v0] = knots[i], [t1, v1] = knots[i + 1];
+          if (t >= t0 && t <= t1) {
+            if (t1 === t0 || v0 === v1) return v0;
+            const u = (t - t0) / (t1 - t0);
+            return v0 + (v1 - v0) * 0.5 * (1 - Math.cos(Math.PI * u));
+          }
+        }
+        return knots[knots.length - 1][1];
+      }
+
+      function drawAutoCanvas() {
+        const canvas = document.getElementById("auto-canvas");
+        if (!canvas || SECTIONS.length === 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0) return;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(240 * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        const W = rect.width, H = 240;
+        const pad = { l: 48, r: 18, t: 28, b: 30 };
+        const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+        const durSec = META.track_duration_sec || 340;
+        const xOf = t => pad.l + (t / durSec) * pw;
+
+        const allY = AUTO_LANES.flatMap(l => l.knots.map(k => k[1]));
+        const yMin = Math.min(-2.5, Math.floor(Math.min(...allY, -2) - 0.5));
+        const yMax = Math.max(2.8, Math.ceil(Math.max(...allY, 2) + 0.5));
+        const yOf = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * ph;
+
+        const border = cssVar("--border"), muted = cssVar("--muted-foreground"), fg = cssVar("--foreground");
+
+        // Highlight active section
+        const act = SECTIONS[activeSectionIdx];
+        if (act) {
+          ctx.save();
+          ctx.fillStyle = muted;
+          ctx.globalAlpha = 0.14;
+          ctx.fillRect(xOf(act.t0), pad.t, xOf(act.t1) - xOf(act.t0), ph);
+          ctx.restore();
+        }
+
+        // Section dividers
+        SECTIONS.forEach((s, i) => {
+          const x = xOf(s.t0);
+          ctx.strokeStyle = border; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+          ctx.fillStyle = i === activeSectionIdx ? fg : muted;
+          ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "center";
+          ctx.fillText(s.name, (xOf(s.t0) + xOf(s.t1)) / 2, H - 10);
+        });
+
+        // Y grid
+        for (let yv = Math.ceil(yMin); yv <= Math.floor(yMax); yv += 1) {
+          const y = yOf(yv);
+          ctx.strokeStyle = yv === 0 ? muted : border;
+          ctx.lineWidth = yv === 0 ? 1.2 : 1;
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+          ctx.fillStyle = muted; ctx.font = "11px ui-monospace, monospace"; ctx.textAlign = "right";
+          ctx.fillText((yv > 0 ? "+" : "") + yv + " dB", pad.l - 6, y + 4);
+        }
+
+        // Plot lanes (0.25s step so sharp transitions like pre-Chorus A & drum fill spotlight render crisply!)
+        let legX = pad.l;
+        AUTO_LANES.forEach(lane => {
+          const col = cssVar(lane.colorVar);
+          ctx.strokeStyle = col; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let t = 0; t <= durSec; t += 0.25) {
+            const x = xOf(t), y = yOf(evalCosine(lane.knots, t));
+            if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          ctx.fillStyle = col;
+          ctx.fillRect(legX, 8, 12, 3);
+          ctx.fillStyle = fg;
+          ctx.font = "11px ui-monospace, monospace"; ctx.textAlign = "left";
+          ctx.fillText(lane.label, legX + 16, 13);
+          legX += Math.max(130, lane.label.length * 7.5 + 26);
+        });
+      }
+
+      document.getElementById("auto-canvas").addEventListener("click", e => {
+        if (SECTIONS.length === 0) return;
+        const rect = e.target.getBoundingClientRect();
+        const padL = 48, padR = 18, pw = rect.width - padL - padR;
+        const durSec = META.track_duration_sec || 340;
+        const t = Math.max(0, Math.min(durSec, ((e.clientX - rect.left - padL) / pw) * durSec));
+        const idx = SECTIONS.findIndex(s => t >= s.t0 && t <= s.t1);
+        if (idx >= 0) {
+          activeSectionIdx = idx;
+          renderSectionControls();
+          drawAutoCanvas();
+        }
+      });
+
+      function renderSectionControls() {
+        const pills = document.getElementById("sec-pills");
+        pills.innerHTML = "";
+        SECTIONS.forEach((s, i) => {
+          const b = document.createElement("button");
+          b.className = "mode-btn px-2.5 py-1 rounded border border-[var(--border)] text-xs font-mono cursor-pointer";
+          b.textContent = `${s.name} (${s.range.split(" ")[0]})`;
+          b.dataset.active = String(i === activeSectionIdx);
+          b.onclick = () => { activeSectionIdx = i; renderSectionControls(); drawAutoCanvas(); };
+          pills.appendChild(b);
+        });
+
+        const s = SECTIONS[activeSectionIdx];
+        if (!s) return;
+        const cmpIter = ITERATIONS.find(it => it.id === activeArcIterId) || finalIter;
+        const cVal = getSectionCompareLufs(s);
+        const origStr = s.origLufs != null ? `${s.origLufs.toFixed(2)} LUFS` : "—";
+        const cmpStr = cVal != null ? `${cVal.toFixed(2)} LUFS` : "—";
+
+        document.getElementById("sec-detail").innerHTML = `
+          <div>
+            <div class="font-semibold text-[var(--foreground)] mb-1">Raw Stem Measurement (${escHtml(s.range)})</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">${escHtml(s.raw)}</p>
+            <div class="mt-2 font-mono">Orig: <strong>${origStr}</strong> &rarr; ${escHtml(cmpIter.short)}: <strong class="text-[var(--success)]">${cmpStr}</strong></div>
+          </div>
+          <div>
+            <div class="font-semibold text-[var(--foreground)] mb-1">What I Heard</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">${escHtml(s.heard)}</p>
+          </div>
+          <div>
+            <div class="font-semibold text-[var(--foreground)] mb-1">Exact ${escHtml(finalIter.short)} Automation Applied</div>
+            <p class="text-[var(--foreground)] leading-relaxed">${escHtml(s.auto)}</p>
+          </div>
+        `;
+      }
+
+      // ---------- TAB 4: ARCHITECTURE CARDS ----------
+      function renderArchitecture() {
+        document.getElementById("arch-grid").innerHTML = ARCH_CARDS.map(card => `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold">${escHtml(card.title)}</h3>
+              <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">${escHtml(card.badge)}</span>
+            </div>
+            <ul class="text-xs space-y-1.5 list-disc pl-4 text-[var(--muted-foreground)] leading-relaxed">
+              ${(card.bullets || []).map(b => `
+                <li><strong class="text-[var(--foreground)]">${escHtml(b.lead)}</strong> ${escHtml(b.text)}</li>
+              `).join("")}
+            </ul>
+          </div>
+        `).join("");
+      }
+
+      // ---------- INIT & LIVE THEME SYNC ----------
+      renderHeader();
+      renderIterUI();
+      renderQuickAbButtons();
+      renderClipBtns();
+      loadAudioClip(false);
+      renderCurveToggles();
+      renderSpectralNotes();
+      renderLufsCompareControls();
+      renderSectionControls();
+      renderArchitecture();
+
+      function redrawAll() {
+        renderCurveToggles();
+        drawSpectrum();
+        drawLufsArc();
+        drawAutoCanvas();
+      }
+      window.addEventListener("themechange", redrawAll);
+      window.addEventListener("resize", () => { drawSpectrum(); drawLufsArc(); drawAutoCanvas(); });
+    })();
+  </script>
+</body>
+</html>
