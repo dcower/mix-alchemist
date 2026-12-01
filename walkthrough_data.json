@@ -14,12 +14,12 @@
       "meta": {
         "kicker": "Iterative 3-Stem Remix & Mastering Report",
         "song_title": "RATAN — \"Permeate\"",
-        "reference_track": "Tool — \"Pneuma\" (metrics only)",
+        "reference_track": "Tool — \"Pneuma\" (2019, Fear Inoculum) (metrics only)",
         "reference_id": "ref_target",
-        "reference_short": "Ref Target",
-        "reference_label": "Reference Target (metrics only)",
-        "page_title": "Mix & Master Walkthrough — RATAN: Permeate",
-        "headline": "RATAN — “Permeate” — Interactive Mix & Master Walkthrough",
+        "reference_short": "Pneuma",
+        "reference_label": "Tool — Pneuma (Ref)",
+        "page_title": "Mix & Master Walkthrough — RATAN: Permeate vs Tool: Pneuma",
+        "headline": "RATAN — “Permeate” → Matched to Tool “Pneuma”",
         "subtitle": "16 iterative passes combining htdemucs_ft isolated drums + sample-aligned (+65 samp) clean no-drums bass & guitars, 8-section 120 BPM / 17/8 temporal automation, Phase-5 Pro Studio DSP (Shell-Only 3D Woody Drum Room, STFT Cymbal De-Swish, Twin-Amp Guitar Sat + Mid-Only Pocket Carve, Evolvable Wal Bass EQ), 13-seed BT_v5 (75.0% / 15-of-20 commercial Tool tracks), and EIGHT rounds of blind A/B testing culminating in Round-8 strict -10.000 LUFS zero-context dual critics crowning v16 #1 Overall (7.90 avg, 6-0 Skeptic sweep)!",
         "workspace_root": "",
         "default_iteration": "v16",
@@ -1292,20 +1292,20 @@
     {
       "id": "heartbeat",
       "label": "Heartbeat",
-      "subtitle_tag": "14:08 • orig–v5 (R3: v1 8.20)",
+      "subtitle_tag": "14:08 • orig–v6 (R3: v1 8.20)",
       "status": "ready",
       "metrics_subdir": "heartbeat",
       "clips_subdir": "heartbeat/clips",
       "meta": {
         "kicker": "Multi-Regime 3-Stem Remix & Mastering Report",
         "song_title": "RATAN — \"Heartbeat\"",
-        "reference_track": "Multi-Album Reference Target (metrics only)",
+        "reference_track": "Multi-Album Tool Reference Blueprint",
         "reference_id": "ref_target",
-        "reference_short": "Ref Target",
-        "reference_label": "Reference Target (metrics only)",
+        "reference_short": "Tool Ref",
+        "reference_label": "Multi-Album Tool Target",
         "page_title": "Mix & Master Walkthrough — RATAN: Heartbeat",
         "headline": "RATAN — “Heartbeat” (14:08) — Multi-Regime Neural Remix & Master",
-        "subtitle": "14:08 progressive epic (120 BPM, 100% instrumental) remixed via htdemucs_ft stems, 4-regime temporal automation, and deep creative CMA-ES hillclimbing (v4 Steven Wilson Temporal Cinema, v5 Joe Barresi De-Masking, v6–v10 underway!). Round-3 strict -10.000 LUFS Zero-Context Dual-Critic testing set an ALL-TIME Dual ZC record for hb_v1 (8.20/10, +3.75 over orig 4.45!) and caught a textbook over-optimization trap on v5 (forward 3–9 kHz & 10.59 dB crest -> 7.30), directly guiding hb_v6–v10!",
+        "subtitle": "14:08 progressive epic (120 BPM, 100% instrumental) remixed via htdemucs_ft stems, true 4-regime per-section genomes, and deep creative CMA-ES hillclimbing (v4 Steven Wilson Temporal Cinema, v5 Joe Barresi De-Masking, v6 4-Regime Per-Section Genomes — first master >0.800 Fx_Tool & 7.476 Audiobox PQ; v7–v10 underway on fatigue-proof BT_v6!). Round-3 strict -10.000 LUFS Zero-Context Dual-Critic testing set an ALL-TIME Dual ZC record for hb_v1 (8.20/10, +3.75 over orig 4.45!) and caught a verifier over-optimization trap on v5, leading directly to zero-shot fatigue-proof BT_v6 & Blind-Law-locked hb_v7–v10!",
         "pending_note": "Heartbeat is actively in Stage 1: decoding 24-bit WAV, 1-second temporal/dynamic regime mapping, htdemucs_ft stem separation, and baseline BT_v5 / AFx-Rep / Fx-Encoder++ X-ray. Check back shortly for interactive A/B clips, spectral curves, and evolved passes!",
         "workspace_root": "",
         "default_iteration": "v1",
@@ -1324,7 +1324,8 @@
           "v1",
           "v3",
           "v4",
-          "v5"
+          "v5",
+          "v6"
         ]
       },
       "iterations": [
@@ -1433,7 +1434,7 @@
           "file": "iterations/heartbeat/v5_barresi_demask_FINAL.wav",
           "metrics_file": "metrics_v5.json",
           "colorVar": "--chart-1",
-          "defaultVisible": true,
+          "defaultVisible": false,
           "neural_scores": {
             "textq_avg": 0.715
           },
@@ -1443,6 +1444,26 @@
             "Joe Barresi De-Masking Stack: 24-Band STFT Dynamic TrackSpacer (kick+snare+bass carving Mid-weighted guitars) + Pultec EQP-1A low-end trick + Andrew Scheps Rear Bus (bass+guitars parallel sustain) + Dual-Band Soothe2 + Shell-Only 3D Woody Room.",
             "Cured all v4 watch-items: Sizzle -13.63 -> -15.14 dB, 120–300 Hz chest -7.87 -> -7.00 dB (Tool -6.86), B-G -2.82 -> -0.78 dB (+2.04 dB!), D-G +2.88 -> +2.10 dB, smHi -7.28 dB, MonoDrop -0.56 dB (0 anti-phase secs).",
             "All-Time Records: BT_v5 -3.982 (Dynamic -5.822), BT_v4 -4.585, zero-shot BT_v3 -3.321, Fx_Tool 0.7999 (FI 0.834!), TextQ 0.75/0.72/0.68, AFx M/S 0.901/0.731, Audiobox PQ 7.451 (#1!), LRA 11.34 LU, TP -1.04 dBTP."
+          ]
+        },
+        {
+          "id": "v6",
+          "short": "v6 4-Regime",
+          "title": "v6 — True 4-Regime Independent Genomes + 120 BPM Cinema (BT v5: -3.87 / PQ: 7.476)",
+          "badge": "Obj #1 (BTv5 -3.87 / PQ 7.48)",
+          "file": "iterations/heartbeat/v6_four_regime_genomes_FINAL.wav",
+          "metrics_file": "metrics_v6.json",
+          "colorVar": "--chart-3",
+          "defaultVisible": true,
+          "neural_scores": {
+            "textq_avg": 0.735
+          },
+          "heard": "ALL-TIME HEARTBEAT OBJECTIVE SWEEP (warm-started pre-R3 unblinding via 6×10s 4-regime CMA-ES, 73 mixes): smashed BT_v5 Heavy to -3.873 (04:00 = -2.877, 08:30 = -3.191), BT_v5 Dyn to -5.902 (+0.628 over v4), zero-shot BT_v3 to -2.679, FIRST Heartbeat master past 0.800 Fx_Tool (0.8035; Fear Inoculum 0.8358!), NEW ALL-TIME Audiobox PQ 7.476 / CE 6.910, and NEW ALL-TIME TextQ avg 0.735 (D 0.761 / B 0.738 / G 0.707)! Cleaner top & wider macro-arc than v5 (lowest Rough 0.575, LRA 12.00 LU, Crest1s rebounded +0.47 dB to 11.06 dB, MonoDrop -0.64 dB with 0 anti-phase secs). Enters Round-4 Blind alongside Blind-Law-locked hb_v7 & hb_v8!",
+          "next": "Warm-started pre-R3 unblinding, so D-G (+1.68 dB), leaner bass (B-G -2.82 dB), Crest1s (11.06 dB), and Sizzle (-15.25 dB) leave clear headroom for BT_v6-guided hb_v7 (Bob Ludwig 15 ips Tape + Elastic 11.35–11.85 dB Crest) and hb_v8 (50/85 Hz Kick/Bass Crossover + Snare-Wire Air) to unify objective records with 8.3+ blind perfection!",
+          "moves": [
+            "True 4-Regime Independent Per-Section Genomes (Mid-Drive, Heavy, Climax, Breakdown deltas) + 120 BPM Steven Wilson Temporal Cinema (7 drops, ducked tape delay, ambient shimmer/BBD chorus) across all 12 canonical clips.",
+            "All-Time Objective Records: BT_v5 Heavy -3.873 / Dyn -5.902, BT_v4 -4.608, zero-shot BT_v3 -2.679, Fx_Tool 0.8035 (FI 0.8358, Pn 0.7463), AFx-Rep M/S 0.911/0.730, TextQ 0.761/0.738/0.707, Audiobox PQ 7.476 / CE 6.910!",
+            "Restored epic LRA 12.00 LU, reopened Heavy Crest1s +0.47 dB over v5 (10.59 -> 11.06 dB), cut hf_sustain_rough to all-time low 0.575, smHi -8.94 dB, MonoDrop -0.64 dB (MinAmbCorr +0.072, 0 anti-phase secs), TP -1.04 dBTP."
           ]
         }
       ],
@@ -1737,20 +1758,20 @@
           ]
         },
         {
-          "title": "4. Round-1–3 Strict -10.000 LUFS Blind Audits & Over-Opt Catch",
-          "badge": "R3 All-Time Record: 8.20",
+          "title": "4. Round-1–3 Blind Audits, Fatigue-Proof BT_v6 & Wave-2 Cascade",
+          "badge": "R3 Record 8.20 / BT_v6 82.6%",
           "bullets": [
             {
               "lead": "Round-3 Dual Zero-Context Showdown (100% 8/8 Order-Swapped Each):",
               "text": "hb_v1 set an ALL-TIME Dual ZC record at 8.20 (Skep 8.0 / Prod #1 8.4 4–0), ahead of hb_v3 7.95 (Skep #1 8.3 6–0), hb_v4 7.80 (Prod #2 8.1), hb_v5 7.30, and hidden anchor orig 4.45 (+3.75 pts below #1!)."
             },
             {
-              "lead": "Why Blind Auditing Beat Pure Metric Chasing:",
-              "text": "hb_v5 hit BT_v5 -3.982 & PQ 7.451 (both Drums & Guitars beating Tool mean!) but stacked four 3–9 kHz boosts & flattened Crest to 10.59 dB — immediately caught by the Skeptic (6.8), whereas v1/v3's 11.46–11.49 dB crest & silky top won 8.20/7.95!"
+              "lead": "Zero-Shot Fatigue-Proof Verifier BT_v6 (13-seed, 54-d, ZERO Blind Labels):",
+              "text": "R3 IG trace proved v5 farmed +1.23 pts on DSP_Dyn by flattening Crest to 10.59 dB & stacking 3–9 kHz boosts. Adding 3 synthetic Tool hard negatives (flat spiky crest, stacked 3–9k glare, drum-forward D-G>+3) hit 82.60% held-out LCB (90–100% on all 3 new fatigue negatives!), slashed v5's hack margin -52%, and gave 90.0% zero-shot fx_only concordance on HB R3!"
             },
             {
-              "lead": "Roadmap for hb_v6–v10 (Elastic Crest + Silky Top Locked):",
-              "text": "hb_v6 (4-Regime Per-Section Genomes) & hb_v7 (Bob Ludwig 15 ips Studer Tape + M/S Opto/VCA + Elastic 11.4–11.8 dB Crest) fuse v1/v3's blind-winning openness with v4/v5's cinema & de-masking!"
+              "lead": "Wave-2 & Wave-3 Cascade (hb_v6 -> hb_v10):",
+              "text": "hb_v6 (4-Regime Per-Section Genomes) just set new objective records (BT_v5 -3.873, Fx_Tool 0.8035, PQ 7.476, Rough 0.575). Next up on BT_v6 + 3 Blind Laws (Crest 11.35–11.85 dB, Sizzle -17.4 to -15.8 dB, D-G +0.2 to +1.5): hb_v7 (Bob Ludwig 15 ips Tape + Elastic Soft-Clipper) & hb_v8 (50/85 Hz Crossover + Snare-Wire Air) -> Round-4 Blind!"
             }
           ]
         }
