@@ -1292,7 +1292,7 @@
     {
       "id": "heartbeat",
       "label": "Heartbeat",
-      "subtitle_tag": "14:08 • v3 #1",
+      "subtitle_tag": "14:08 • orig–v4",
       "status": "ready",
       "metrics_subdir": "heartbeat",
       "clips_subdir": "heartbeat/clips",
@@ -1305,10 +1305,10 @@
         "reference_label": "Reference Target (metrics only)",
         "page_title": "Mix & Master Walkthrough — RATAN: Heartbeat",
         "headline": "RATAN — “Heartbeat” (14:08) — Multi-Regime Neural Remix & Master",
-        "subtitle": "14:08 progressive epic (120 BPM, 12.17 LU epic macro-dynamic range, 100% instrumental) remixed via htdemucs_ft stems, 4-regime temporal automation, and Phase-5 Pro Studio DSP CMA-ES on 13-seed BT_v5. In Round-2 strict -10.000 ± 0.008 LUFS Dual Zero-Context Blind testing (100% order-swapped consistency), ALL THREE mastered passes crushed orig (5.55) by +2.10 to +2.45 pts (hb_v1 8.00 R2 #1 / hb_v2 7.65 T-#2 / hb_v3 7.65 T-#2 & #1 All-Objective + Audiobox PQ 7.413 + Drums -0.0121 beating Tool; 4-critic Fx_Tool Spearman +1.000)!",
+        "subtitle": "14:08 progressive epic (120 BPM, 12.01 LU epic macro-dynamic range, 100% instrumental) remixed via htdemucs_ft stems, 4-regime temporal automation, and deep creative CMA-ES hillclimbing on 13-seed BT_v5. Heartbeat v4 ('Steven Wilson Temporal Cinema') leaped +1.15 BT_v5 to -4.68 (+3.67 over orig!), hitting ALL-TIME records across BOTH songs: Fx_Tool 0.783, AFx-Rep M/S 0.915/0.689, and Audiobox PQ 7.425 — with pre-drop tension/release, 120 BPM ducked ping-pong tape delay, and ambient shimmer/BBD chorus!",
         "pending_note": "Heartbeat is actively in Stage 1: decoding 24-bit WAV, 1-second temporal/dynamic regime mapping, htdemucs_ft stem separation, and baseline BT_v5 / AFx-Rep / Fx-Encoder++ X-ray. Check back shortly for interactive A/B clips, spectral curves, and evolved passes!",
         "workspace_root": "",
-        "default_iteration": "v3",
+        "default_iteration": "v4",
         "default_clip": "0400",
         "default_section_idx": 3,
         "track_duration_sec": 848,
@@ -1322,8 +1322,8 @@
         "quick_ab_ids": [
           "orig",
           "v1",
-          "v2",
-          "v3"
+          "v3",
+          "v4"
         ]
       },
       "iterations": [
@@ -1372,7 +1372,7 @@
           "file": "iterations/heartbeat/v2_btv5_refined_FINAL.wav",
           "metrics_file": "metrics_v2.json",
           "colorVar": "--chart-2",
-          "defaultVisible": true,
+          "defaultVisible": false,
           "neural_scores": {
             "textq_avg": 0.588
           },
@@ -1402,6 +1402,26 @@
             "Wide 3D Center-Anchored Crossover (81 CMA-ES mixes on Dual BT_v5 + BT_v4): relaxed guit_mid_side_scale & center_carve -> sm_ms_mid = -6.18 dB (0.02 dB from Tool -6.20 dB!), AFx-Rep M/S 0.880/0.631 (#1!), MonoDrop -0.70 dB (0 anti-phase secs).",
             "Ultra-Clean Bass Rescue (bass_growl_mix 0.004, zero bass LPF/shelf -> Bass AFx_Mid 0.823, B-G -2.20 dB, D-G +0.94 dB) + No-LPF analog high-shelves -> Sizzle -15.32 dB, Rough 0.687, Fx_Pneuma 0.655 (#1!), Fx_Tool 0.694.",
             "All-Time Heartbeat Sweep: BT_v5 -5.831 (#1; 08:30 Climax -3.777!), BT_v4 -6.098 (#1), zero-shot BT_v3 -5.039 (#1), Audiobox PQ 7.413 (#1 across BOTH songs!) / CE 6.981, epic LRA 12.17 LU, TP -1.04 dBTP."
+          ]
+        },
+        {
+          "id": "v4",
+          "short": "v4 SW Cinema",
+          "title": "v4 — Steven Wilson Temporal Cinema + 3 Root Cures (BT v5: -4.68 / AFx: 0.92/0.69 / PQ: 7.425)",
+          "badge": "BTv5 -4.68 / PQ 7.425",
+          "file": "iterations/heartbeat/v4_steven_wilson_cinema_FINAL.wav",
+          "metrics_file": "metrics_v4.json",
+          "colorVar": "--chart-5",
+          "defaultVisible": true,
+          "neural_scores": {
+            "textq_avg": 0.691
+          },
+          "heard": "MASSIVE +1.15 BT_v5 BREAKTHROUGH & ALL-TIME PROJECT RECORDS ACROSS BOTH SONGS! Cured all 3 Stage-0 IG drags simultaneously: restored 20 ms transient snap (+3.41 -> +5.04 dB), focused >5 kHz Side (-2.77 -> -7.35 dB, dead-on Tool -7.77!), slashed roughness 0.687 -> 0.580 (0.836 in orig!), and filled the 120–300 Hz chest cavity. Swept ALL-TIME highs across BOTH Permeate & Heartbeat: Fx_Tool 0.7832 (beating Permeate v16!), AFx-Rep M/S 0.915/0.689 (#1 all-time!), Audiobox PQ 7.425 (#1 all-time!), BT_v5 Heavy -4.684 (04:00 HeavyChorus -3.027 [+2.68!], 08:30 MidClimax -3.201, 01:10 -5.630 [+1.64!]), zero-shot BT_v3 -4.010, LRA 12.01 LU, MonoDrop -0.62 dB (0 anti-phase secs). Audition the 4 transition showcase clips (00:42, 07:32, 10:38, 12:32) to hear pre-drop tension/release, ducked tape delay, and ambient shimmer/chorus!",
+          "next": "Sizzle (-13.63 dB) & drum-forward tilt (D-G +2.88 dB) leave clear headroom for hb_v5 (Joe Barresi 24-Band STFT TrackSpacer + Pultec + Scheps Rear Bus + Soothe2) to push straight past -3.8!",
+          "moves": [
+            "Steven Wilson Temporal Cinema: pre_drop_tension_release on all 7 mapped drops (+5.7 dB drop impact!), ducked ping-pong tape delay blooming into leads/ambient, ambient_shimmer_micro_halo + BBD analog chorus gated strictly to Ambient interludes, + 17 drum fill spotlights.",
+            "Cured all 3 Stage-0 IG Drags: eased quadruple-stacked 145–300 Hz cuts ~50%, added 20 ms drum transient snap (Tr20 +3.41 -> +5.04 dB), and focused >4.8 kHz Side (smHi -2.77 -> -7.35 dB, Tool -7.77 dB).",
+            "All-Time Project Sweep: BT_v5 -4.684 (+1.15 vs v3 / +3.67 vs orig), BT_v4 -5.017, zero-shot BT_v3 -4.010, Fx_Tool 0.7832 (#1!), TextQ 0.72/0.70/0.65, AFx M/S 0.915/0.689 (#1!), Rough 0.580, Audiobox PQ 7.425 (#1!), LRA 12.01 LU, TP -1.04 dBTP."
           ]
         }
       ],
