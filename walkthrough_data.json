@@ -1337,7 +1337,7 @@
     {
       "id": "heartbeat",
       "label": "Heartbeat",
-      "subtitle_tag": "14:08 • orig–v10 (R5 Grand Finale Staged)",
+      "subtitle_tag": "14:08 • orig–v10 (Final Champion: v9 8.10)",
       "status": "ready",
       "metrics_subdir": "heartbeat",
       "clips_subdir": "heartbeat/clips",
@@ -1350,10 +1350,10 @@
         "reference_label": "Multi-Album Tool Target",
         "page_title": "Mix & Master Walkthrough — RATAN: Heartbeat",
         "headline": "RATAN — “Heartbeat” (14:08) — Multi-Regime Neural Remix & Master",
-        "subtitle": "14:08 progressive epic (120 BPM, 100% instrumental) evolved across 10 deep creative passes (`orig`–`v10`). Grand Finale 8-Window Widescreen Master hb_v10 (Audiobox PQ 7.507 / CE 7.023, cleanest TCH 3.36, elastic 11.46 dB crest, MonoDrop -0.53 dB) now faces Goldilocks Crossover hb_v9 (PQ 7.525, #1 fx_only -4.075), Widescreen hb_v8 (Skeptic #1 8.4), R4 Champion hb_v7 (8.20), and raw anchor orig in Round-5 Grand Finale Blind testing!",
+        "subtitle": "14:08 progressive epic (120 BPM, 100% instrumental) mastered across 10 deep creative passes (`orig`–`v10`) and 5 strict -10.000 LUFS Dual Zero-Context Blind Showdowns. Wave-3 achieved a perfect monotonic sweep: Goldilocks Widescreen hb_v9 won Grand Finale Champion (#1 8.10 Unanimous Top-2 + ALL-TIME #1 Audiobox PQ 7.525 / CE 7.073 & #1 BT_v6 fx_only -4.075), with 8-Window hb_v10 #2 (7.95, Producer #1 8.4 6-0!) ahead of R4 champ hb_v7 (7.75, Skeptic #1 8.4), hb_v8 (7.35), and orig (4.25)!",
         "pending_note": "Heartbeat is actively in Stage 1: decoding 24-bit WAV, 1-second temporal/dynamic regime mapping, htdemucs_ft stem separation, and baseline BT_v5 / AFx-Rep / Fx-Encoder++ X-ray. Check back shortly for interactive A/B clips, spectral curves, and evolved passes!",
         "workspace_root": "",
-        "default_iteration": "v7",
+        "default_iteration": "v9",
         "default_clip": "0400",
         "default_section_idx": 3,
         "track_duration_sec": 848,
@@ -1379,8 +1379,8 @@
         {
           "id": "orig",
           "short": "Original",
-          "title": "Original Mix (14:08 Baseline — R4 Dual ZC #5: 4.55 [Skep 4.6 / Prod 4.5])",
-          "badge": "R4 #5 (4.55 Anchor)",
+          "title": "Original Mix (14:08 Baseline — R5 Dual ZC #5: 4.25 [Skep 4.3 / Prod 4.2])",
+          "badge": "R5 #5 (4.25 Anchor)",
           "file": "2025-01-07-01_Heartbeat.mp3",
           "metrics_file": "metrics_orig.json",
           "colorVar": "--error",
@@ -1393,9 +1393,9 @@
             "Identified 4 Smoking Guns: (1) Over-wide hollow center (MonoDrop -2.03 dB, Corr +0.258), (2) Buried Bass (B-G = -8.05 dB), (3) 220–500 Hz guitar mud & +0.45 dBTP raw clipping, (4) 4-regime temporal dynamics requiring dedicated Ambient vs Heavy treatment."
           ],
           "blind": {
-            "score": 4.55,
-            "rank": "R4 #5",
-            "note": "Unanimous raw anchor (Skep 4.6 / Prod 4.5; -3.65 below v7)"
+            "score": 4.25,
+            "rank": "R5 #5",
+            "note": "Unanimous raw anchor (Skep 4.3 / Prod 4.2; -3.85 below v9)"
           },
           "one_liner": "14:08 epic with 11.45 LU natural range, but hollowed over-wide center (-2.03 dB mono drop) and buried bass (-8.05 dB).",
           "neural_scores": {
@@ -1462,7 +1462,7 @@
           "short": "v3",
           "title": "v3 — Wide 3D Crossover (R3 DUAL ZC #2: 7.95 [Skeptic #1: 8.3 6–0!])",
           "badge": "R3 #2 (7.95 / Skep #1)",
-          "file": "RATAN - Heartbeat - MASTERED (v3 FINAL CHAMPION).wav",
+          "file": "iterations/heartbeat/v3_btv5_wide3d_FINAL.wav",
           "metrics_file": "metrics_v3.json",
           "colorVar": "--chart-4",
           "defaultVisible": false,
@@ -1572,18 +1572,18 @@
         {
           "id": "v7",
           "short": "v7",
-          "title": "v7 — Bob Ludwig 15 ips Studer Tape + M/S Opto/VCA (R4 DUAL ZC #1: 8.20 UNANIMOUS TOP-2!)",
-          "badge": "R4 #1 (8.20 / PQ 7.497)",
+          "title": "v7 — Bob Ludwig 15 ips Studer Tape + M/S Opto/VCA (R4 #1: 8.20 / R5 #3: 7.75 [Skep #1: 8.4 4-0!])",
+          "badge": "R5 #3 (Skep #1 8.4!)",
           "file": "iterations/heartbeat/v7_ludwig_15ips_opto_vca_FINAL.wav",
           "metrics_file": "metrics_v7.json",
           "colorVar": "--chart-5",
           "defaultVisible": true,
           "blind": {
-            "score": 8.2,
-            "rank": "R4 #1",
-            "note": "Unanimous Top-2! Prod #1 8.3 (6-0!) / Skep #2 8.1 (2-0 vs v6); +0.70 over v1, +3.65 over orig"
+            "score": 7.75,
+            "rank": "R5 #3",
+            "note": "R5 Skeptic #1 (8.4, 4-0!) / Prod 7.1 (R4 #1 8.20); passed by Wave-3 widescreen v9 & v10"
           },
-          "one_liner": "Round-4 Blind Champion (8.20, Producer #1 8.3 [6-0] / Skeptic #2 8.1): all-time Audiobox PQ 7.497 / CE 7.031, silky -16.91 dB sizzle, zero crest-hacking (TCH 3.99).",
+          "one_liner": "Former R4 Champion (8.20) & R5 Mastering Skeptic #1 (8.4, 4-0; Dual #3 7.75): 15 ips Studer tape + Opto/VCA, Audiobox PQ 7.497 / CE 7.031.",
           "neural_scores": {
             "bt_v6_lcb": -5.122,
             "textq_avg": 0.684
@@ -1599,18 +1599,18 @@
         {
           "id": "v8",
           "short": "v8",
-          "title": "v8 — Widescreen Panoramic Modern Precision (R4 #3: 7.65 / ALL-TIME SKEPTIC #1: 8.4 [4-0!])",
-          "badge": "R4 #3 (Skep #1 8.4!)",
+          "title": "v8 — Widescreen Panoramic Modern Precision (R4 Skep #1: 8.4 / R5 #4: 7.35 [Skep 7.0 / Prod 7.7])",
+          "badge": "R5 #4 (7.35; R4 Skep #1)",
           "file": "iterations/heartbeat/v8_modern_precision_FINAL.wav",
           "metrics_file": "metrics_v8.json",
           "colorVar": "--chart-2",
           "defaultVisible": true,
           "blind": {
-            "score": 7.65,
-            "rank": "R4 #3",
-            "note": "ALL-TIME RECORD Skeptic #1 8.4 (4-0 sweep!) / Prod 6.9; +4.2 dB wider >5k, #1 fx_only -4.168, #1 Bass"
+            "score": 7.35,
+            "rank": "R5 #4",
+            "note": "Pioneered widescreen + 50/85 crossover (R4 Skeptic #1 8.4); R5 Skep 7.0 / Prod 7.7"
           },
-          "one_liner": "Set ALL-TIME Mastering Skeptic record (8.4/10, 4-0 sweep!; R4 Dual #3 at 7.65): artist-calibrated widescreen stereo (+4.2 dB wider >5k), #1 fx_only (-4.168), elastic 11.46 dB crest, and #1 Bass.",
+          "one_liner": "Pioneered artist-calibrated widescreen stereo & 50/85 Hz crossover (R4 Skeptic #1 8.4; R5 #4 7.35), proving the Goldilocks stereo boundary for v9/v10.",
           "neural_scores": {
             "bt_v6_lcb": -6.037,
             "bt_v6_fx_only": -4.168,
@@ -1627,25 +1627,25 @@
         {
           "id": "v9",
           "short": "v9",
-          "title": "v9 — Goldilocks Widescreen Crossover (ALL-TIME #1 Audiobox PQ: 7.525 / CE: 7.073!)",
-          "badge": "ALL-TIME PQ #1 (7.525)",
-          "file": "iterations/heartbeat/v9_genetic_island_crossover_FINAL.wav",
+          "title": "v9 — Goldilocks Widescreen Crossover (FINAL CHAMPION — R5 DUAL ZC #1: 8.10 UNANIMOUS TOP-2!)",
+          "badge": "FINAL CHAMPION (R5 #1 8.10)",
+          "file": "RATAN - Heartbeat - MASTERED (v9 FINAL CHAMPION).wav",
           "metrics_file": "metrics_v9.json",
           "colorVar": "--chart-4",
           "defaultVisible": true,
           "blind": {
-            "score": null,
-            "rank": "Pending R5",
-            "note": "FIRST mix ever > 7.50 Audiobox PQ (7.525 / CE 7.073); Goldilocks widescreen smHi -5.13 / smMid -6.20"
+            "score": 8.1,
+            "rank": "R5 #1",
+            "note": "GRAND FINALE CHAMPION! Unanimous Top-2 (Prod #2 8.2 / Skep #2 8.0, 0.2 spread, +3.85 vs orig)"
           },
-          "one_liner": "First mix ever > 7.50 Audiobox PQ (7.525 / CE 7.073), NEW #1 BT_v6 fx_only (-4.075) & #1 Bass (+0.1771): unites wide >5 kHz panorama (-5.13 dB) with exact Tool -6.20 dB mid focus.",
+          "one_liner": "HEARTBEAT FINAL CHAMPION (R5 #1 8.10 Unanimous Top-2, +3.85 vs orig): ALL-TIME #1 Audiobox PQ (7.525 / CE 7.073), #1 BT_v6 fx_only (-4.075), #1 Bass (+0.1771), and Goldilocks Widescreen smHi -5.13 / smMid -6.20!",
           "neural_scores": {
             "bt_v6_lcb": -5.474,
             "textq_avg": 0.643,
             "bt_v6_fx_only": -4.075
           },
-          "heard": "GOLDILOCKS WIDESCREEN PANORAMIC GENETIC CROSSOVER (0.40*v7 + 0.30*v8 + 0.20*v6 + 0.10*Goldilocks): became the FIRST MIX EVER TO BREAK 7.50 on independent Meta Audiobox PQ (7.525) and set an ALL-TIME CE record (7.073)! Nailed the exact widescreen-vs-cohesion sweet spot: >5 kHz S-M = -5.13 dB (+3.81 dB wider than v6 / +2.16 dB wider than v7!), 400–1k Hz S-M = -6.20 dB (exact 0.00 dB match to Tool), rebounding AFx-Rep Side by +0.153 over v8 (0.517 -> 0.670) and beating v8 across all 4 verifiers (BT_v6 -5.474, sd 0.558, TCH 3.74; BT_v5 -5.662; BT_v3 -5.169) with restored bass (B-G -1.58 dB), silky Sizzle (-16.74 dB), smoother roughness (0.685), and zero anti-phase seconds (MonoDrop -0.69 dB)!",
-          "next": "Enters Round-5 Grand Finale Blind alongside Grand Finale hb_v10 (lifting D-G gently from -0.30 -> +0.5..+1.0 dB, Heavy Crest1s from 11.00 -> 11.40 dB, and Rough <= 0.60 across all 8 windows)!",
+          "heard": "HEARTBEAT GRAND FINALE BLIND CHAMPION AT 8.10 / 10 (UNANIMOUS TOP-2 IN ROUND-5 STRICT -10.000 ± 0.0076 LUFS SHOWDOWN: Prog-Metal Producer #2 8.2 [2-0 vs v8] & Mastering Skeptic #2 8.0 [2-0 vs v10] — razor-tight 0.2 critic spread, +3.85 pts over hidden raw anchor orig 4.25!). Complete convergence of blind human ears & independent neural metrics: FIRST mix ever > 7.50 on Meta Audiobox PQ (7.525 / CE 7.073 ALL-TIME #1 across both songs!), ALL-TIME #1 BT_v6 fx_only (-4.075), #1 DSP_SubA (-0.057), ALL-TIME #1 Bass Per-Stem X-Ray (+0.1771, Fx++ 0.899, AFxS 0.574), Drums beating Tool intra-catalog mean (-0.0024), and Goldilocks Widescreen stereo (smHi -5.13 dB, +3.81 dB wider than v6; smMid -6.20 dB exact Tool match; MonoDrop -0.69 dB, 0 anti-phase secs)!",
+          "next": "Promoted to final release-ready 24-bit Heartbeat master at workspace root! Both Wave-3 Goldilocks Widescreen finalists (v9 Unanimous #1 8.10 & v10 Producer #1 8.4 6-0!) are ready for instant ReplayGain-matched A/B auditioning.",
           "moves": [
             "Round-4 Podium Genetic Crossover (v7 × v8 × v6): fused Ludwig 15 ips Studer Tape + M/S Opto/VCA glue + 50/85 Hz Kick/Bass Crossover + 120 BPM Steven Wilson Cinema.",
             "NEW ALL-TIME Independent Meta Audiobox Sweep across BOTH songs: PQ 7.525 (first mix ever > 7.50!) & CE 7.073; beat widescreen v8 on all 4 verifiers (BT_v6 -5.474, sd 0.558, TCH 3.74; BT_v5 -5.662; BT_v3 -5.169).",
@@ -1655,25 +1655,25 @@
         {
           "id": "v10",
           "short": "v10",
-          "title": "v10 — Grand Final 8-Window Widescreen Master (PQ: 7.507 / CE: 7.023 / Cleanest TCH: 3.36)",
-          "badge": "8-Win Finale (PQ 7.507)",
+          "title": "v10 — Grand Final 8-Window Widescreen Master (R5 DUAL ZC #2: 7.95 / PRODUCER #1: 8.4 [6-0!])",
+          "badge": "R5 #2 (Prod #1 8.4!)",
           "file": "iterations/heartbeat/v10_grand_final_8win_FINAL.wav",
           "metrics_file": "metrics_v10.json",
           "colorVar": "--chart-6",
           "defaultVisible": true,
           "blind": {
-            "score": null,
-            "rank": "Pending R5",
-            "note": "8-window panoramic finale: PQ 7.507 / CE 7.023, cleanest TCH 3.36, elastic 11.46 dB crest, MonoDrop -0.53 dB"
+            "score": 7.95,
+            "rank": "R5 #2",
+            "note": "PRODUCER #1 UNDEFEATED 8.4 (6-0 sweep!) / Skep 7.5 (+3.70 vs orig); #2 PQ 7.507, TCH 3.36"
           },
-          "one_liner": "Grand Final 8-window panoramic master (PQ 7.507 / CE 7.023 — 2nd mix ever >7.50) locking cleanest TCH (3.36), elastic 11.46 dB crest, silky -16.49 dB sizzle, balanced D-G (+0.45) / B-G (-1.45), and -0.53 dB mono drop.",
+          "one_liner": "Round-5 Blind #2 (7.95) & Prog-Metal Producer #1 UNDEFEATED (8.4, 6-0 sweep!): 8-window panoramic finale with #2 Audiobox PQ (7.507 / CE 7.023), cleanest TCH (3.36), elastic 11.46 dB crest, and -0.53 dB mono drop.",
           "neural_scores": {
             "bt_v6_lcb": -5.988,
             "bt_v6_fx_only": -4.323,
             "textq_avg": 0.629
           },
-          "heard": "GRAND FINAL 8-WINDOW WIDESCREEN PANORAMIC MASTER (all 8 active windows 0110, 0220, 0400, 0830, 0945, 1115, 1200, 1320 = 80s evolved simultaneously): became the 2nd mix ever to clear 7.50 on independent Meta Audiobox PQ (7.507 / CE 7.023, joining v9 7.525) with the cleanest zero-hack dynamics of the entire project (TCH 3.36!). Locked EVERY Round-3 Blind Law simultaneously: elastic Heavy Crest1s 11.46 dB (exact match to Skeptic-8.4 v8 & v1), epic LRA 11.88 LU, silky Sizzle -16.49 dB, smoother roughness 0.653 (beating v9/v8/v7), balanced wall D-G +0.45 dB & B-G -1.45 dB, Goldilocks Widescreen stage (smMid -5.92 dB, smHi -6.50 dB, CtrCv +1.79 dB), and rock-solid MonoDrop -0.53 dB (0 anti-phase secs)!",
-          "next": "Round-5 Grand Finale strict -10.000 ± 0.0076 LUFS Dual Zero-Context Blind Showdown (v10 vs v9 vs v8 vs v7 vs orig) is staged to crown the permanent Heartbeat Final Champion!",
+          "heard": "ROUND-5 STRICT -10.000 LUFS BLIND #2 AT 7.95 / 10 & PROG-METAL PRODUCER #1 UNDEFEATED AT 8.4 / 10 (6-0 SWEEP! +3.70 pts over orig 4.25!) — praised for deepest sub/chest weight, panoramic 3D wall, and elastic climax! Completing a perfect Wave-3 1-2 finish alongside v9, hb_v10 evolved all 8 active windows simultaneously to hit #2 all-time Audiobox PQ (7.507 / CE 7.023), cleanest TCH of the project (3.36), #1 ArcContrast (+23.0 dB), #1 BA120-300 (-6.41 dB), elastic Heavy Crest 11.46 dB, silky Sizzle (-16.49 dB), Goldilocks Widescreen (smMid -5.92 / smHi -6.50), and MonoDrop -0.53 dB!",
+          "next": "Finished #2 overall (7.95) and #1 for the Prog-Metal Producer (8.4 6-0) right behind Unanimous Champion v9 (8.10) — an ideal high-energy panoramic alternative master in the Quick A/B console!",
           "moves": [
             "All-8 Active Windows Evolved Simultaneously (80s composite across Heavy + Mid-Drive + PolyBuild + DenseBreak) fusing v9's Goldilocks Widescreen + v7's 15 ips Tape/Opto/VCA + v8's 50/85 Hz Crossover + v6's 4-Regime Cinema.",
             "2nd Mix Ever > 7.50 Independent Meta Audiobox PQ (7.507 / CE 7.023), cleanest zero-hack TCH of v1–v10 (3.36), BT_v6 fx_only -4.323 (beating v1 & v6), Fx_Tool 0.7272 (FI 0.7752).",
@@ -1972,20 +1972,20 @@
           ]
         },
         {
-          "title": "4. Round-4 Blind Breakthrough (All Wave-2 Beat v1!) & Wave-3 Blueprint",
-          "badge": "R4: v7 8.20 / v8 Skep 8.4",
+          "title": "4. Complete 3-Wave Monotonic Blind Campaign (R1–R5: orig -> v9 Champion)",
+          "badge": "FINAL: v9 8.10 / v10 Prod 8.4",
           "bullets": [
             {
-              "lead": "Round-4 Strict -10.000 ± 0.0078 LUFS Dual Zero-Context Showdown (100% Order-Swapped):",
-              "text": "ALL THREE Wave-2 passes beat former R3 champ v1 head-to-head! hb_v7 won #1 Overall at 8.20 (Unanimous Top-2: Producer #1 8.3 [6-0] / Skeptic #2 8.1), hb_v6 #2 (7.95, Prod #2 8.1), Widescreen hb_v8 #3 (7.65, ALL-TIME Skeptic #1 8.4 [4-0!]), hb_v1 #4 (7.50), >> orig #5 (4.55, -3.65 pts below #1!)."
+              "lead": "Round-5 Grand Finale Strict -10.000 ± 0.0076 LUFS Dual ZC Showdown (100% Order-Swapped):",
+              "text": "Perfect Wave-3 1-2 sweep! Goldilocks Widescreen hb_v9 won Grand Finale Champion at 8.10 (Unanimous Top-2: Prod 8.2 / Skep 8.0, 0.2 spread, +3.85 vs orig!), hb_v10 finished #2 at 7.95 (Producer #1 8.4 6-0!), ahead of R4 champ hb_v7 (7.75, Skeptic #1 8.4), hb_v8 (7.35), and hidden raw anchor orig (4.25)."
             },
             {
-              "lead": "Fatigue-Proof BT_v6 + Audiobox PQ + fx_only Validated Blindly:",
-              "text": "After R3 caught v5's 10.59 dB crest-flattening trap, training zero-shot BT_v6 (82.6% held-out LCB, 90-100% on fatigue hard negatives) + locking 3 Blind Laws directly produced v7 (#1 Dual 8.20, PQ 7.497/CE 7.031) & v8 (#1 Skeptic 8.4, #1 fx_only -4.168, TCH 3.57, #1 Bass 0.90/0.77)!"
+              "lead": "Monotonic Blind-Verified Progression Across All 3 Waves:",
+              "text": "Wave 1 (v1-v3) fixed the hollow over-wide center & buried bass (v1 beat orig 8.20 vs 4.45); Wave 2 (v4-v8) added Steven Wilson Cinema, fatigue-proof BT_v6, 15 ips tape & 50/85 Hz crossover (v7/v6/v8 all beat v1 in R4); Wave 3 (v9-v10) applied the artist's widescreen monitor feedback -> v9 & v10 beat v7 & v8 in R5!"
             },
             {
-              "lead": "Wave-3 Complete & Round-5 Grand Finale Blind Staged (hb_v7..hb_v10 vs orig):",
-              "text": "Goldilocks Crossover hb_v9 (ALL-TIME #1 Audiobox PQ 7.525 / CE 7.073, #1 fx_only -4.075, #1 Bass +0.1771) and 8-Window Grand Finale hb_v10 (PQ 7.507 / CE 7.023, cleanest TCH 3.36, Crest 11.46 dB, MonoDrop -0.53 dB) now face Widescreen hb_v8 (Skeptic #1 8.4), R4 Champ hb_v7 (8.20), and raw anchor orig in Round-5 strict -10.000 LUFS Blind!"
+              "lead": "Unanimous Human-Ear == Independent Neural Convergence:",
+              "text": "Final Champion hb_v9 also holds ALL-TIME #1 independent Meta Audiobox PQ (7.525 / CE 7.073 across both songs!), #1 BT_v6 fx_only (-4.075), #1 Bass Per-Stem X-Ray (+0.1771), Drums beating Tool mean (-0.0024), and Goldilocks Widescreen stereo (smHi -5.13 / smMid -6.20, MonoDrop -0.69 dB)!"
             }
           ]
         }
