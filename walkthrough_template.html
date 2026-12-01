@@ -342,10 +342,12 @@
           });
         }
         if (ns && ns.afx_tool_mid != null && ns.afx_tool_side != null) {
+          const btStr = ns.bt_v3_est10 != null ? `BTv3 ${ns.bt_v3_est10.toFixed(1)}/10` : "Tool 0.87 / 0.73";
+          const tqStr = ns.textq_avg != null ? ` | Tq ${ns.textq_avg.toFixed(2)}` : "";
           cards.push({
             label: "AFx-Rep M / S",
             val: `${ns.afx_tool_mid.toFixed(2)} / ${ns.afx_tool_side.toFixed(2)}`,
-            ref: "Tool 0.87 / 0.73",
+            ref: `${btStr}${tqStr}`,
             accent: true
           });
         }
