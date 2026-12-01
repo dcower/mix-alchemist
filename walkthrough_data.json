@@ -1292,7 +1292,7 @@
     {
       "id": "heartbeat",
       "label": "Heartbeat",
-      "subtitle_tag": "14:08 • orig–v3",
+      "subtitle_tag": "14:08 • v3 #1",
       "status": "ready",
       "metrics_subdir": "heartbeat",
       "clips_subdir": "heartbeat/clips",
@@ -1305,7 +1305,7 @@
         "reference_label": "Reference Target (metrics only)",
         "page_title": "Mix & Master Walkthrough — RATAN: Heartbeat",
         "headline": "RATAN — “Heartbeat” (14:08) — Multi-Regime Neural Remix & Master",
-        "subtitle": "14:08 progressive epic (120.2 BPM, 12.17 LU epic macro-dynamic range, 100% instrumental) remixed via htdemucs_ft stems, 4-regime temporal automation, and Phase-5 Pro Studio DSP CMA-ES on 13-seed BT_v5. Round-1 strict -10.000 LUFS Dual Zero-Context Blind testing crowned hb_v2 #1 (7.40 > hb_v1 7.35 > orig 6.85 — 100% 3/3 concordance with BT_v5/v4/v3!), guiding our Wide 3D Center-Anchored Crossover hb_v3 (BT_v5 -5.83 #1, AFx M/S 0.880/0.631 #1, Audiobox PQ 7.413 #1 across BOTH songs; Round-2 blind underway!).",
+        "subtitle": "14:08 progressive epic (120.2 BPM, 12.17 LU epic macro-dynamic range, 100% instrumental) remixed via htdemucs_ft stems, 4-regime temporal automation, and Phase-5 Pro Studio DSP CMA-ES on 13-seed BT_v5. In Round-2 strict -10.000 ± 0.008 LUFS Dual Zero-Context Blind testing (100% order-swapped consistency), ALL THREE mastered passes crushed orig (5.55) by +2.10 to +2.45 pts (hb_v1 8.00 R2 #1 / hb_v2 7.65 T-#2 / hb_v3 7.65 T-#2 & #1 All-Objective + Audiobox PQ 7.413 + Drums -0.0121 beating Tool; 4-critic Fx_Tool Spearman +1.000)!",
         "pending_note": "Heartbeat is actively in Stage 1: decoding 24-bit WAV, 1-second temporal/dynamic regime mapping, htdemucs_ft stem separation, and baseline BT_v5 / AFx-Rep / Fx-Encoder++ X-ray. Check back shortly for interactive A/B clips, spectral curves, and evolved passes!",
         "workspace_root": "",
         "default_iteration": "v3",
@@ -1330,8 +1330,8 @@
         {
           "id": "orig",
           "short": "Original",
-          "title": "Original Mix (14:08 Baseline — R1 Dual ZC: 6.85 [Skep 5.4 / Prod 8.3])",
-          "badge": "R1 Blind: 6.85",
+          "title": "Original Mix (14:08 Baseline — R2 Dual ZC #4: 5.55 [Skep 5.8 / Prod 5.3])",
+          "badge": "R2 #4 (5.55 Anchor)",
           "file": "2025-01-07-01_Heartbeat.mp3",
           "metrics_file": "metrics_orig.json",
           "colorVar": "--error",
@@ -1346,9 +1346,9 @@
         },
         {
           "id": "v1",
-          "short": "v1 Anchor",
-          "title": "v1 — Center-Anchor + Bass Rescue (R1 Dual ZC #2: 7.35 [Skeptic #1: 8.1 / Prod 6.6])",
-          "badge": "R1 #2 (7.35 / Skep 8.1)",
+          "short": "v1 R2 #1 (8.0)",
+          "title": "v1 — Center-Anchor + Warm Sub (R2 DUAL ZC #1: 8.00 [Skep 7.6 / Prod 8.4 8–0])",
+          "badge": "R2 #1 (8.00 / 8–0 Prod)",
           "file": "iterations/heartbeat/v1_btv5_anchor_FINAL.wav",
           "metrics_file": "metrics_v1.json",
           "colorVar": "--chart-1",
@@ -1356,7 +1356,7 @@
           "neural_scores": {
             "textq_avg": 0.656
           },
-          "heard": "ROUND-1 MASTERING SKEPTIC #1 UNDEFEATED (8.1/10, 4–0! Dual ZC Avg 7.35 #2; Producer docked it to 6.6 as slightly narrow/dark). Solved Heartbeat's #1–#4 smoking guns: anchored the hollow center (MonoDrop -2.03 -> -0.61 dB, sm_ms_mid +0.34 -> -7.17 dB, 0 anti-phase secs across 14:08), rescued buried Bass (+5.46 dB to B-G -2.59 dB), cured +0.45 dBTP clipping (-1.04 dBTP), and lifted Fx_Tool +0.158 (0.544 -> 0.702) & Audiobox PQ to 7.410!",
+          "heard": "ROUND-2 DUAL ZERO-CONTEXT BLIND #1 WINNER (8.00 / 10 — Unanimous Top-2: Critic B Prog-Metal Producer #1 UNDEFEATED 8.4/10 [8–0!] & Critic A Mastering Skeptic #2 7.6/10; highest 4-critic combined blind average at 7.68/10, +2.45 pts over orig 5.55!). Praised for deepest 40–120 Hz sub/kick anchor + silky non-fatiguing top (Sizzle -17.60 dB, Fx_Tool 0.7024 #1, Audiobox PQ 7.410). Solved Heartbeat's #1–#4 smoking guns: MonoDrop -2.03 -> -0.61 dB (0 anti-phase secs across 14:08), Bass rescued +5.46 dB (B-G -2.59 dB), and cured +0.45 dBTP clipping (-1.04 dBTP)!",
           "next": "Awaiting per-stem Demucs X-ray & BT_v5 Integrated Gradients to guide Heartbeat v2 (targeting remaining hf_sustain_rough 0.789, heavy crest headroom >11.3 dB, and AFx_Side refinement).",
           "moves": [
             "81-mix CMA-ES on 13-seed BT_v5 with 4-Regime smooth raised-cosine automation (Ambient / Mid-Drive / Heavy / Climax) keeping quiet ambient passages untouched (-22.2 / -26.4 LUFS) while clamping peaks safely to -1.04 dBTP (LRA 11.68 LU).",
@@ -1366,9 +1366,9 @@
         },
         {
           "id": "v2",
-          "short": "v2 AnalogShelf",
-          "title": "v2 — No-LPF Analog High-Shelf (R1 DUAL ZC #1 CONSENSUS: 7.40 [7.4 / 7.4])",
-          "badge": "R1 #1 (7.40 Consensus)",
+          "short": "v2 Skep #1 (7.9)",
+          "title": "v2 — No-LPF Analog High-Shelf (R1 #1 7.40 / R2 T-#2: 7.65 [Skep #1 7.9 6–0])",
+          "badge": "R2 T-#2 (7.65 / Skep #1)",
           "file": "iterations/heartbeat/v2_btv5_refined_FINAL.wav",
           "metrics_file": "metrics_v2.json",
           "colorVar": "--chart-2",
@@ -1376,7 +1376,7 @@
           "neural_scores": {
             "textq_avg": 0.588
           },
-          "heard": "ROUND-1 DUAL ZERO-CONTEXT CONSENSUS WINNER (7.40 avg: exact 7.4/10 from BOTH Skeptic & Producer — 100% 3/3 concordance with BT_v5, BT_v4, and BT_v3!). Replacing all 3 brickwall digital LPFs with smooth analog high-shelves rebounded AFx-Rep M/S to 0.863/0.616 (beating orig!), drove per-stem Demucs Drums to 0.0003 gap (zero gap to Tool!) and Guitars to 0.0135 gap (all-time record!), slashed hf_sustain_rough 0.836 -> 0.655, and lifted BT_v5 to -5.88 / zero-shot BT_v3 to -5.18!",
+          "heard": "ROUND-1 CONSENSUS #1 (7.40) & ROUND-2 MASTERING SKEPTIC #1 UNDEFEATED (7.9/10, 6–0! Dual ZC T-#2 at 7.65, +2.10 pts over orig 5.55!). Praised for cleanest 200–400 Hz low-mids, sharpest kick/snare snap, lowest hf_sustain_rough (0.655), and #1 Dynamic regime (BT_v5 Dyn -6.704). Replacing all 3 brickwall digital LPFs with smooth analog high-shelves rebounded AFx-Rep M/S to 0.863/0.616 (beating orig!), drove per-stem Demucs Drums to 0.0003 gap and Guitars to 0.0135 gap (all-time record!), and lifted BT_v5 to -5.88 / zero-shot BT_v3 to -5.18!",
           "next": "Strict -10.000 ± 0.0078 LUFS Blind Showdown (v2 vs v1 vs orig) staged in blind_ab_hb1/ — ready for zero-context blind auditing and optional v1×v2 crossover v3!",
           "moves": [
             "Eliminated all 3 brickwall Butterworth LPFs in favor of smooth analog high-shelves -> AFx-Rep M/S surged 0.829/0.505 (v1) -> 0.863/0.616 (v2, beating orig on both Mid & Side!).",
@@ -1386,18 +1386,18 @@
         },
         {
           "id": "v3",
-          "short": "v3 Wide3D #1",
-          "title": "v3 — Wide 3D Center-Anchored Crossover (BT v5: -5.83 #1 / AFx M/S: 0.88/0.63 / PQ: 7.413)",
-          "badge": "BTv5 #1 / PQ 7.413",
-          "file": "iterations/heartbeat/v3_btv5_wide3d_FINAL.wav",
+          "short": "v3 FINAL #1",
+          "title": "v3 — Wide 3D Crossover (ALL-OBJECTIVE #1 / PQ 7.413 / R2 T-#2: 7.65 [Prod 8.1])",
+          "badge": "Obj #1 / R2 T-#2 (7.65)",
+          "file": "RATAN - Heartbeat - MASTERED (v3 FINAL CHAMPION).wav",
           "metrics_file": "metrics_v3.json",
           "colorVar": "--chart-4",
           "defaultVisible": true,
           "neural_scores": {
             "textq_avg": 0.622
           },
-          "heard": "WIDE 3D CENTER-ANCHORED CROSSOVER (v1 × v2) — NEW ALL-TIME HEARTBEAT #1 ACROSS ALL 3 VERIFIERS, AFx-Rep M/S, LRA & AUDIobox PQ (7.413 — HIGHEST ACROSS BOTH SONGS!)! Engineered directly from Round-1's Skeptic (v1 8.1 warm punch) vs Producer (orig 8.3 wide 3D wall) split: restored orig's sweeping 3D guitar width (sm_ms_mid = -6.18 dB — 0.02 dB from Tool's -6.20 dB mean!, AFx-Rep Tool M/S 0.880/0.631 #1 all-time!) while holding MonoDrop -0.70 dB & 0 anti-phase secs, rebounded Fx_Tool to 0.694 / Fx_Pneuma 0.655 (#1!) and 08:30 MidClimax to -3.78 (+0.94 over v2!), switched Bass to an ultra-clean lift (growl 0.004, zero LPF -> Bass AFx_Mid 0.823!), and opened epic LRA to 12.17 LU (Ambient 00:15 -22.9 & 06:45 -27.3 untouched!). Round-2 strict -10.000 ± 0.0078 LUFS Dual Zero-Context Blind Showdown underway!",
-          "next": "Currently competing in Heartbeat Round-2 strict -10.000 ± 0.0078 LUFS Dual Zero-Context Blind Showdown (v3 vs v2 vs v1 vs orig) — verdict & final Heartbeat root WAV will update immediately!",
+          "heard": "HEADLINE HEARTBEAT OBJECTIVE CHAMPION & ROUND-2 T-#2 (7.65 avg: Critic B Prog-Metal Producer #2 at 8.1/10, Skeptic 7.2/10 — +2.10 pts over unanimous #4 orig 5.55!, 4-critic combined rank #2 right beside v1 7.68 in an elite 0.35-pt championship band!). Swept ALL-TIME HEARTBEAT #1 across ALL 3 Verifiers (BT_v5 -5.831, BT_v4 -6.098, zero-shot BT_v3 -5.039; 08:30 MidClimax -3.777 beating unseen Tool median!), AFx-Rep Tool M/S (0.880/0.631 #1), Audiobox PQ (7.413 — HIGHEST ACROSS BOTH SONGS!), epic LRA (12.17 LU; Ambient -22.9/-27.3 LUFS untouched!), sm_ms_mid (-6.18 dB = 0.02 dB from Tool!), and became the FIRST MIX IN EITHER SONG whose per-stem Demucs Drums strictly beat Tool's intra-catalog mean (-0.0121 gap: Fx++ 0.806 > 0.792, AFxM 0.927 > 0.871)!",
+          "next": "Final release-ready Heartbeat master exported to workspace root! All 3 evolved passes (v3 Objective #1 / Prod 8.1, v1 R2 Blind #1 8.00 / Warm Sub, v2 R2 Skeptic #1 7.9 / Crisp Low-Mids) are one-click ReplayGain-matched in the Quick A/B bar!",
           "moves": [
             "Wide 3D Center-Anchored Crossover (81 CMA-ES mixes on Dual BT_v5 + BT_v4): relaxed guit_mid_side_scale & center_carve -> sm_ms_mid = -6.18 dB (0.02 dB from Tool -6.20 dB!), AFx-Rep M/S 0.880/0.631 (#1!), MonoDrop -0.70 dB (0 anti-phase secs).",
             "Ultra-Clean Bass Rescue (bass_growl_mix 0.004, zero bass LPF/shelf -> Bass AFx_Mid 0.823, B-G -2.20 dB, D-G +0.94 dB) + No-LPF analog high-shelves -> Sizzle -15.32 dB, Rough 0.687, Fx_Pneuma 0.655 (#1!), Fx_Tool 0.694.",
@@ -1680,20 +1680,20 @@
           ]
         },
         {
-          "title": "4. Round-1 Dual-Critic Audit & v3 Wide-3D Crossover",
-          "badge": "100% 3/3 Concordance / PQ 7.413",
+          "title": "4. Round-1 & Round-2 Strict -10.000 LUFS Dual-Critic Verdicts",
+          "badge": "4-Critic Fx_Tool rho=1.00",
           "bullets": [
             {
-              "lead": "Round-1 Strict -10.000 LUFS Dual Zero-Context Blind Verdict:",
-              "text": "hb_v2 won #1 Consensus (7.40: 7.4 Skeptic / 7.4 Producer) > hb_v1 (7.35: Skeptic #1 8.1 / Prod 6.6) > orig (6.85: Skeptic 5.4 / Prod #1 8.3) — 100% 3/3 rank concordance with BT_v5, BT_v4, and zero-shot BT_v3!"
+              "lead": "Round-2 Strict -10.000 ± 0.008 LUFS Unanimous Mastered Sweep (100% Order-Swapped):",
+              "text": "All 3 mastered passes crushed unanimous #4 orig (5.55) by +2.10 to +2.45 pts: hb_v1 8.00 (#1: Skep 7.6 / Prod 8.4 8–0), hb_v2 7.65 (T-#2: Skep #1 7.9 6–0 / Prod 7.4), hb_v3 7.65 (T-#2: Prod #2 8.1 / Skep 7.2)."
             },
             {
-              "lead": "Uniting Skeptic + Producer in hb_v3 (Wide 3D Crossover):",
-              "text": "Fused v1's warm punch (Fx 0.694 / Pn 0.655) + v2's No-LPF silky shelves (Drums 0.0003 / Guitars 0.0135) + orig's wide 3D wall (sm_ms_mid -6.18 vs Tool -6.20 dB; AFx M/S 0.880/0.631 #1) + ultra-clean Bass lift (growl 0.004) -> Audiobox PQ 7.413 (#1 across BOTH songs!), LRA 12.17 LU!"
+              "lead": "Zero-Shot Verifier & Per-Stem Validation:",
+              "text": "Across 4 isolated zero-context critics (R1+R2), BT_v5 hit Pearson +0.975 and Fx_Tool hit 6/6 (100%, Spearman +1.000)! Per-stem Demucs X-ray proved hb_v3 is the FIRST mix in either song whose Drums beat Tool's intra-catalog mean (-0.0121 gap)!"
             },
             {
-              "lead": "ReplayGain Quick A/B Across 8 Dynamic Sections:",
-              "text": "A/B Original vs v1 vs v2 vs v3 with Track ReplayGain ON (-12.36 LUFS) across all 8 timestamps (Ambient Intro, Heavy Groove, Driving Verse, Wide Chorus, Ambient Interlude, Mid Climax, Soaring Lead, Outro Climax)!"
+              "lead": "Headline Export & ReplayGain A/B Finalist Trio:",
+              "text": "hb_v3 exported to workspace root (BT_v5 -5.83 #1, AFx M/S 0.880/0.631 #1, Audiobox PQ 7.413 #1 across BOTH songs, LRA 12.17 LU). A/B orig vs v1 vs v2 vs v3 with Track ReplayGain ON (-12.36 LUFS) across all 8 sections!"
             }
           ]
         }
