@@ -342,7 +342,9 @@
           });
         }
         if (ns && ns.afx_tool_mid != null && ns.afx_tool_side != null) {
-          const btStr = ns.bt_v3_est10 != null ? `BTv3 ${ns.bt_v3_est10.toFixed(1)}/10` : "Tool 0.87 / 0.73";
+          const btStr = ns.bt_v4_lcb != null
+            ? `BTv4 ${ns.bt_v4_lcb.toFixed(2)}`
+            : (ns.bt_v3_est10 != null ? `BTv3 ${ns.bt_v3_est10.toFixed(1)}/10` : "Tool 0.87 / 0.73");
           const tqStr = ns.textq_avg != null ? ` | Tq ${ns.textq_avg.toFixed(2)}` : "";
           cards.push({
             label: "AFx-Rep M / S",
@@ -372,18 +374,26 @@
         const wrap = document.getElementById("quick-ab-btns");
         wrap.innerHTML = "";
 
-        const finalIdx = ITERATIONS.findIndex(it => it.id === finalIter.id);
-        const prevIter = finalIdx > 1 ? ITERATIONS[finalIdx - 1] : null;
         const buttons = [];
-
-        if (baselineIter.id) {
-          buttons.push({ label: `A: ${baselineIter.short}`, id: baselineIter.id, syncIter: true });
-        }
-        if (prevIter && prevIter.id !== baselineIter.id) {
-          buttons.push({ label: prevIter.short, id: prevIter.id, syncIter: true });
-        }
-        if (finalIter.id && finalIter.id !== baselineIter.id) {
-          buttons.push({ label: `B: ${finalIter.short}`, id: finalIter.id, syncIter: true });
+        if (Array.isArray(META.quick_ab_ids) && META.quick_ab_ids.length > 0) {
+          META.quick_ab_ids.forEach((qid, idx) => {
+            const it = ITERATIONS.find(x => x.id === qid);
+            if (!it) return;
+            const prefix = idx === 0 ? "A: " : (it.id === finalIter.id ? "B: " : "");
+            buttons.push({ label: `${prefix}${it.short}`, id: it.id, syncIter: true });
+          });
+        } else {
+          const finalIdx = ITERATIONS.findIndex(it => it.id === finalIter.id);
+          const prevIter = finalIdx > 1 ? ITERATIONS[finalIdx - 1] : null;
+          if (baselineIter.id) {
+            buttons.push({ label: `A: ${baselineIter.short}`, id: baselineIter.id, syncIter: true });
+          }
+          if (prevIter && prevIter.id !== baselineIter.id) {
+            buttons.push({ label: prevIter.short, id: prevIter.id, syncIter: true });
+          }
+          if (finalIter.id && finalIter.id !== baselineIter.id) {
+            buttons.push({ label: `B: ${finalIter.short}`, id: finalIter.id, syncIter: true });
+          }
         }
 
         buttons.forEach(cfg => {
