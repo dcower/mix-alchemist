@@ -1337,7 +1337,7 @@
     {
       "id": "heartbeat",
       "label": "Heartbeat",
-      "subtitle_tag": "14:08 • orig–v8 (R4 Staged)",
+      "subtitle_tag": "14:08 • orig–v8 (R4 #1: v7 8.20)",
       "status": "ready",
       "metrics_subdir": "heartbeat",
       "clips_subdir": "heartbeat/clips",
@@ -1350,10 +1350,10 @@
         "reference_label": "Multi-Album Tool Target",
         "page_title": "Mix & Master Walkthrough — RATAN: Heartbeat",
         "headline": "RATAN — “Heartbeat” (14:08) — Multi-Regime Neural Remix & Master",
-        "subtitle": "14:08 progressive epic (120 BPM, 100% instrumental) remixed via htdemucs_ft stems, 4-regime temporal automation, and fatigue-proof BT_v6 CMA-ES hillclimbing. Widescreen hb_v8 opens the stereo field +4.2 dB wider than v6 while locking elastic 11.46 dB crest, new #1 BT_v6 fx_only (-4.168), cleanest TCH (3.57), and Audiobox PQ 7.495 / CE 7.022 — entering Round-4 Blind vs v7, v6, v1, orig!",
+        "subtitle": "14:08 progressive epic (120 BPM, 100% instrumental) remixed via htdemucs_ft stems, 4-regime temporal automation, and fatigue-proof BT_v6 CMA-ES hillclimbing. Round-4 strict -10.000 LUFS Dual Zero-Context Blind Showdown saw ALL THREE Wave-2 passes beat former champ v1: hb_v7 #1 (8.20, Unanimous Top-2, PQ 7.497 / CE 7.031) > hb_v6 #2 (7.95) > Widescreen hb_v8 #3 (7.65, ALL-TIME Skeptic #1 8.4 [4-0!]) > hb_v1 (7.50) >> orig (4.55)!",
         "pending_note": "Heartbeat is actively in Stage 1: decoding 24-bit WAV, 1-second temporal/dynamic regime mapping, htdemucs_ft stem separation, and baseline BT_v5 / AFx-Rep / Fx-Encoder++ X-ray. Check back shortly for interactive A/B clips, spectral curves, and evolved passes!",
         "workspace_root": "",
-        "default_iteration": "v1",
+        "default_iteration": "v7",
         "default_clip": "0400",
         "default_section_idx": 3,
         "track_duration_sec": 848,
@@ -1379,8 +1379,8 @@
         {
           "id": "orig",
           "short": "Original",
-          "title": "Original Mix (14:08 Baseline — R3 Dual ZC #5: 4.45 [Skep 4.6 / Prod 4.3])",
-          "badge": "R3 #5 (4.45 Anchor)",
+          "title": "Original Mix (14:08 Baseline — R4 Dual ZC #5: 4.55 [Skep 4.6 / Prod 4.5])",
+          "badge": "R4 #5 (4.55 Anchor)",
           "file": "2025-01-07-01_Heartbeat.mp3",
           "metrics_file": "metrics_orig.json",
           "colorVar": "--error",
@@ -1393,9 +1393,9 @@
             "Identified 4 Smoking Guns: (1) Over-wide hollow center (MonoDrop -2.03 dB, Corr +0.258), (2) Buried Bass (B-G = -8.05 dB), (3) 220–500 Hz guitar mud & +0.45 dBTP raw clipping, (4) 4-regime temporal dynamics requiring dedicated Ambient vs Heavy treatment."
           ],
           "blind": {
-            "score": 4.45,
-            "rank": "R3 #5",
-            "note": "Raw baseline anchor (Skep 4.6 / Prod 4.3)"
+            "score": 4.55,
+            "rank": "R4 #5",
+            "note": "Unanimous raw anchor (Skep 4.6 / Prod 4.5; -3.65 below v7)"
           },
           "one_liner": "14:08 epic with 11.45 LU natural range, but hollowed over-wide center (-2.03 dB mono drop) and buried bass (-8.05 dB).",
           "neural_scores": {
@@ -1406,8 +1406,8 @@
         {
           "id": "v1",
           "short": "v1",
-          "title": "v1 — Center-Anchor + Warm Sub (R2 & R3 DUAL ZC #1: 8.20 ALL-TIME RECORD!)",
-          "badge": "R3 #1 (8.20 ALL-TIME!)",
+          "title": "v1 — Center-Anchor + Warm Sub (R3 #1: 8.20 / R4 #4: 7.50 [Skep 7.4 / Prod 7.6])",
+          "badge": "R4 #4 (7.50; R3 #1)",
           "file": "iterations/heartbeat/v1_btv5_anchor_FINAL.wav",
           "metrics_file": "metrics_v1.json",
           "colorVar": "--chart-1",
@@ -1425,11 +1425,11 @@
             "Bass Rescue (+5.77 dB gain, +1.65 dB @ 90 Hz, +1.46 dB @ 140 Hz, -1.88 dB kick SC -> B-G -8.05 -> -2.59 dB) + STFT Cymbal De-Swish (0.84 strength -> Sizzle -17.60 dB) + subtle Shell-Only 3D room (4.1%) -> SpecRMSE 1.71 dB, Fx_Tool 0.702, Audiobox PQ 7.410!"
           ],
           "blind": {
-            "score": 8.2,
-            "rank": "R3 #1",
-            "note": "All-time Dual ZC record: Prod #1 (8.4, 4-0) / Skep 8.0 (+3.75 vs orig)"
+            "score": 7.5,
+            "rank": "R4 #4",
+            "note": "Former R3 #1 (8.20); cleanly dethroned in R4 head-to-head by v7, v6, and v8 (Skep 7.4 / Prod 7.6)"
           },
-          "one_liner": "Back-to-back blind champion (8.20 / 10): anchored phantom center, rescued sub-bass, and preserved open 11.49 dB elastic crest."
+          "one_liner": "Former R2/R3 blind champion (anchored center, rescued bass, 11.49 dB crest); cleanly dethroned in R4 (7.50) by all three Wave-2 passes (v7, v6, v8)."
         },
         {
           "id": "v2",
@@ -1544,8 +1544,8 @@
         {
           "id": "v6",
           "short": "v6",
-          "title": "v6 — True 4-Regime Independent Genomes + 120 BPM Cinema (BT v5: -3.87 / PQ: 7.476)",
-          "badge": "Obj #1 (BTv5 -3.87 / PQ 7.48)",
+          "title": "v6 — True 4-Regime Genomes + 120 BPM Cinema (R4 DUAL ZC #2: 7.95 [Prod #2: 8.1])",
+          "badge": "R4 #2 (7.95 / BTv6 -4.67)",
           "file": "iterations/heartbeat/v6_four_regime_genomes_FINAL.wav",
           "metrics_file": "metrics_v6.json",
           "colorVar": "--chart-3",
@@ -1555,7 +1555,7 @@
             "bt_v6_lcb": -4.665,
             "tool_pct": "75% Unseen / 35% All-20"
           },
-          "heard": "ALL-TIME HEARTBEAT OBJECTIVE SWEEP (warm-started pre-R3 unblinding via 6×10s 4-regime CMA-ES, 73 mixes): smashed BT_v5 Heavy to -3.873 (04:00 = -2.877, 08:30 = -3.191), BT_v5 Dyn to -5.902 (+0.628 over v4), zero-shot BT_v3 to -2.679, FIRST Heartbeat master past 0.800 Fx_Tool (0.8035; Fear Inoculum 0.8358!), NEW ALL-TIME Audiobox PQ 7.476 / CE 6.910, and NEW ALL-TIME TextQ avg 0.735 (D 0.761 / B 0.738 / G 0.707)! Cleaner top & wider macro-arc than v5 (lowest Rough 0.575, LRA 12.00 LU, Crest1s rebounded +0.47 dB to 11.06 dB, MonoDrop -0.64 dB with 0 anti-phase secs). Enters Round-4 Blind alongside Blind-Law-locked hb_v7 & hb_v8!",
+          "heard": "ROUND-4 STRICT -10.000 LUFS BLIND #2 AT 7.95 / 10 (Producer #2 at 8.1 [2-0 vs v1] / Skeptic 7.8 — beating former R3 champ v1 by +0.45 and orig 4.55 by +3.40!) and #1 on BT_v6 (-4.665, 75% Unseen / 35% All-20 Tool), BT_v5 (-3.873), zero-shot BT_v3 (-2.679), Fx_Tool (0.8035), TextQ (0.735), and lowest roughness (0.575)! Artist noted its stereo field felt slightly narrow (smHi -8.94 dB), directly inspiring widescreen hb_v8 & Wave-3 v9/v10.",
           "next": "Warm-started pre-R3 unblinding, so D-G (+1.68 dB), leaner bass (B-G -2.82 dB), Crest1s (11.06 dB), and Sizzle (-15.25 dB) leave clear headroom for BT_v6-guided hb_v7 (Bob Ludwig 15 ips Tape + Elastic 11.35–11.85 dB Crest) and hb_v8 (50/85 Hz Kick/Bass Crossover + Snare-Wire Air) to unify objective records with 8.3+ blind perfection!",
           "moves": [
             "True 4-Regime Independent Per-Section Genomes (Mid-Drive, Heavy, Climax, Breakdown deltas) + 120 BPM Steven Wilson Temporal Cinema (7 drops, ducked tape delay, ambient shimmer/BBD chorus) across all 12 canonical clips.",
@@ -1563,32 +1563,32 @@
             "Restored epic LRA 12.00 LU, reopened Heavy Crest1s +0.47 dB over v5 (10.59 -> 11.06 dB), cut hf_sustain_rough to all-time low 0.575, smHi -8.94 dB, MonoDrop -0.64 dB (MinAmbCorr +0.072, 0 anti-phase secs), TP -1.04 dBTP."
           ],
           "blind": {
-            "score": null,
-            "rank": "Pending R4",
-            "note": "Objective #1 (BT_v6 -4.67, BT_v5 -3.87, PQ 7.476); enters Round-4 Blind"
+            "score": 7.95,
+            "rank": "R4 #2",
+            "note": "Beats v1 by +0.45 in R4 (Prod #2 8.1 [2-0 vs v1] / Skep 7.8); 75% Unseen Tool, Rough 0.575"
           },
-          "one_liner": "True 4-Regime per-section genomes hit all-time objective records (BT_v6 -4.67, Fx_Tool 0.804, PQ 7.476, Rough 0.575); slightly narrow stereo field guiding widescreen v8."
+          "one_liner": "Round-4 Blind #2 (7.95, Producer #2 at 8.1): true 4-regime genomes hit BT_v6 -4.67, Fx_Tool 0.804, 75% Unseen Tool, and silkiest roughness (0.575)."
         },
         {
           "id": "v7",
           "short": "v7",
-          "title": "v7 — Bob Ludwig 15 ips Studer Tape + M/S Opto/VCA + Wal Stereo Bass (PQ: 7.497 / CE: 7.031)",
-          "badge": "PQ #1 (7.497 / CE 7.031)",
+          "title": "v7 — Bob Ludwig 15 ips Studer Tape + M/S Opto/VCA (R4 DUAL ZC #1: 8.20 UNANIMOUS TOP-2!)",
+          "badge": "R4 #1 (8.20 / PQ 7.497)",
           "file": "iterations/heartbeat/v7_ludwig_15ips_opto_vca_FINAL.wav",
           "metrics_file": "metrics_v7.json",
           "colorVar": "--chart-5",
           "defaultVisible": true,
           "blind": {
-            "score": null,
-            "rank": "Pending R4",
-            "note": "All-time Audiobox PQ 7.497 / CE 7.031 & cleanest TCH 3.99; enters Round-4 Blind vs widescreen v8"
+            "score": 8.2,
+            "rank": "R4 #1",
+            "note": "Unanimous Top-2! Prod #1 8.3 (6-0!) / Skep #2 8.1 (2-0 vs v6); +0.70 over v1, +3.65 over orig"
           },
-          "one_liner": "First full BT_v6 + Round-3 Blind-Law pass: sets all-time Audiobox PQ (7.497) & CE (7.031) records with silky -16.91 dB sizzle, zero crest-hacking (TCH 3.99), and balanced D-G (+0.25) / B-G (-1.51).",
+          "one_liner": "Round-4 Blind Champion (8.20, Producer #1 8.3 [6-0] / Skeptic #2 8.1): all-time Audiobox PQ 7.497 / CE 7.031, silky -16.91 dB sizzle, zero crest-hacking (TCH 3.99).",
           "neural_scores": {
             "bt_v6_lcb": -5.122,
             "textq_avg": 0.684
           },
-          "heard": "First full Fatigue-Proof BT_v6 + Round-3 Blind-Law pass (launched before the artist's widescreen stereo note): set NEW ALL-TIME independent Meta Audiobox records across both songs at PQ 7.497 and CE 7.031 (first mix ever > 7.00 CE!). Achieved tightest verifier confidence of v3–v7 (BT_v6 -5.122, sd 0.608, beating v4/v3/v1) with zero spiky-crest hacking (TCH 3.99 — cleanest evolved pass), silky dark-bronze top (Sizzle -16.91 dB), dead-on Tool 120–300 Hz chest (-7.08 dB), and balanced stem wall (D-G +0.25 dB, B-G -1.51 dB, MonoDrop -0.60 dB, 0 anti-phase secs).",
+          "heard": "ROUND-4 STRICT -10.000 LUFS DUAL ZERO-CONTEXT BLIND CHAMPION AT 8.20 / 10 (UNANIMOUS TOP-2: Prog-Metal Producer #1 UNDEFEATED 8.3 [6-0!] & Mastering Skeptic #2 8.1 [2-0 vs v6] — beating former R3 champ v1 by +0.70 and raw anchor orig 4.55 by +3.65!) First full Fatigue-Proof BT_v6 + Round-3 Blind-Law pass: also set ALL-TIME independent Meta Audiobox records across both songs (PQ 7.497 / CE 7.031, first mix ever >7.00 CE!), cleanest Bass/Guitar/Drum balance (both Drums -0.0007 & Guitars -0.0010 beat Tool intra-catalog mean!), silky Sizzle -16.91 dB, zero crest-hacking (TCH 3.99), and #2 BT_v6 fx_only (-4.209).",
           "next": "Pre-widescreen calibration (smMid -8.07 dB, smHi -7.29 dB) makes v7 the ideal focused analog contrast against Widescreen Panoramic hb_v8 (50/85 Hz Crossover + Snare-Wire Air + wide >250 Hz stage) in Round-4 Blind!",
           "moves": [
             "Bob Ludwig 15 ips Studer Tape + M/S Opto/VCA + 4x Soft-Clipper Elastic Mastering (avg limiter GR only -0.18 dB, max -1.40 dB, TP -1.04 dBTP) + >480 Hz Wal Stereo Bass Clank + 120 BPM Steven Wilson Cinema.",
@@ -1599,24 +1599,24 @@
         {
           "id": "v8",
           "short": "v8",
-          "title": "v8 — Widescreen Panoramic Modern Precision (fx_only #1: -4.168 / PQ: 7.495 / Crest: 11.46 dB)",
-          "badge": "Widescreen #1 fx_only (-4.17)",
+          "title": "v8 — Widescreen Panoramic Modern Precision (R4 #3: 7.65 / ALL-TIME SKEPTIC #1: 8.4 [4-0!])",
+          "badge": "R4 #3 (Skep #1 8.4!)",
           "file": "iterations/heartbeat/v8_modern_precision_FINAL.wav",
           "metrics_file": "metrics_v8.json",
           "colorVar": "--chart-2",
           "defaultVisible": true,
           "blind": {
-            "score": null,
-            "rank": "Pending R4",
-            "note": "First widescreen panoramic pass (+4.2 dB wider >5 kHz vs v6), #1 fx_only (-4.168), PQ 7.495 / CE 7.022"
+            "score": 7.65,
+            "rank": "R4 #3",
+            "note": "ALL-TIME RECORD Skeptic #1 8.4 (4-0 sweep!) / Prod 6.9; +4.2 dB wider >5k, #1 fx_only -4.168, #1 Bass"
           },
-          "one_liner": "First artist-calibrated widescreen panoramic pass (+4.23 dB wider >5 kHz than v6) with elastic 11.46 dB crest, new #1 BT_v6 fx_only (-4.168), cleanest TCH (3.57), and Audiobox PQ 7.495 / CE 7.022.",
+          "one_liner": "Set ALL-TIME Mastering Skeptic record (8.4/10, 4-0 sweep!; R4 Dual #3 at 7.65): artist-calibrated widescreen stereo (+4.2 dB wider >5k), #1 fx_only (-4.168), elastic 11.46 dB crest, and #1 Bass.",
           "neural_scores": {
             "bt_v6_lcb": -6.037,
             "bt_v6_fx_only": -4.168,
             "textq_avg": 0.627
           },
-          "heard": "First Widescreen Panoramic Heartbeat pass directly answering the artist's monitor feedback ('v6 felt narrow'): opened 400–1k Hz S-M to -4.73 dB (+2.90 dB wider than v6) and >5 kHz S-M to -4.71 dB (+4.23 dB wider than v6!) while keeping <102 Hz solid mono (MonoDrop -0.66 dB, 0 anti-phase secs). Hit NEW ALL-TIME #1 BT_v6 fx_only (-4.168, beating v7 -4.209 & R3 #1 v1 -4.356), cleanest ever TCH (3.57), independent Meta Audiobox PQ 7.495 / CE 7.022 (second mix ever > 7.00 CE!), and locked all 3 Round-3 Blind Laws (elastic Crest1s 11.46 dB, LRA 12.05 LU, silky Sizzle -16.20 dB, balanced D-G +0.60 dB).",
+          "heard": "ALL-TIME RECORD MASTERING SKEPTIC SCORE OF 8.4 / 10 (4-0 UNDEFEATED SWEEP! Round-4 Dual ZC #3 at 7.65, beating former R3 champ v1 by +0.15 and orig by +3.10!). First artist-calibrated Widescreen Panoramic pass opened 400–1k S-M to -4.73 dB and >5k S-M to -4.71 dB (+4.23 dB wider than v6!) with <102 Hz solid mono (MonoDrop -0.66 dB), setting ALL-TIME records on BT_v6 fx_only (-4.168), cleanest TCH (3.57), Bass stem (Fx++ 0.896 / AFxM 0.769, gap +0.1937), Drum Crest (13.78 dB), elastic 11.46 dB Heavy Crest, and Audiobox PQ 7.495 / CE 7.022! Producer (6.9) docked only its leaner bass level (B-G -2.32) & looser -11.51 LUFS glue — giving Wave-3 v9/v10 the exact 8.5+ fusion blueprint!",
           "next": "Round-4 strict -10.000 ± 0.0078 LUFS Blind Showdown (v8 vs v7 vs v6 vs v1 vs orig) is staged! Widescreen hb_v9 will blend v8's panoramic stereo width & 11.46 dB elasticity with v7's Bass (-1.36 dB) and v6's silky roughness (0.575).",
           "moves": [
             "Artist Widescreen Stereo Calibration: smMid -4.73 dB (+2.90 dB wider than v6), smHi -4.71 dB (+4.23 dB wider than v6), gentle center_carve (+1.29 dB), solid mono <102 Hz -> MonoDrop -0.66 dB (0 anti-phase secs, MinAmbCorr +0.055).",
@@ -1916,20 +1916,20 @@
           ]
         },
         {
-          "title": "4. Round-1–3 Blind Audits, Fatigue-Proof BT_v6 & Wave-2 Cascade",
-          "badge": "R3 Record 8.20 / BT_v6 82.6%",
+          "title": "4. Round-4 Blind Breakthrough (All Wave-2 Beat v1!) & Wave-3 Blueprint",
+          "badge": "R4: v7 8.20 / v8 Skep 8.4",
           "bullets": [
             {
-              "lead": "Round-3 Dual Zero-Context Showdown (100% 8/8 Order-Swapped Each):",
-              "text": "hb_v1 set an ALL-TIME Dual ZC record at 8.20 (Skep 8.0 / Prod #1 8.4 4–0), ahead of hb_v3 7.95 (Skep #1 8.3 6–0), hb_v4 7.80 (Prod #2 8.1), hb_v5 7.30, and hidden anchor orig 4.45 (+3.75 pts below #1!)."
+              "lead": "Round-4 Strict -10.000 ± 0.0078 LUFS Dual Zero-Context Showdown (100% Order-Swapped):",
+              "text": "ALL THREE Wave-2 passes beat former R3 champ v1 head-to-head! hb_v7 won #1 Overall at 8.20 (Unanimous Top-2: Producer #1 8.3 [6-0] / Skeptic #2 8.1), hb_v6 #2 (7.95, Prod #2 8.1), Widescreen hb_v8 #3 (7.65, ALL-TIME Skeptic #1 8.4 [4-0!]), hb_v1 #4 (7.50), >> orig #5 (4.55, -3.65 pts below #1!)."
             },
             {
-              "lead": "Zero-Shot Fatigue-Proof Verifier BT_v6 (13-seed, 54-d, ZERO Blind Labels):",
-              "text": "R3 IG trace proved v5 farmed +1.23 pts on DSP_Dyn by flattening Crest to 10.59 dB & stacking 3–9 kHz boosts. Adding 3 synthetic Tool hard negatives (flat spiky crest, stacked 3–9k glare, drum-forward D-G>+3) hit 82.60% held-out LCB (90–100% on all 3 new fatigue negatives!), slashed v5's hack margin -52%, and gave 90.0% zero-shot fx_only concordance on HB R3!"
+              "lead": "Fatigue-Proof BT_v6 + Audiobox PQ + fx_only Validated Blindly:",
+              "text": "After R3 caught v5's 10.59 dB crest-flattening trap, training zero-shot BT_v6 (82.6% held-out LCB, 90-100% on fatigue hard negatives) + locking 3 Blind Laws directly produced v7 (#1 Dual 8.20, PQ 7.497/CE 7.031) & v8 (#1 Skeptic 8.4, #1 fx_only -4.168, TCH 3.57, #1 Bass 0.90/0.77)!"
             },
             {
-              "lead": "Wave-2 Complete & Round-4 Blind Staged (hb_v6 -> hb_v8):",
-              "text": "hb_v6 (4-Regime Genomes: BT_v6 -4.67, Fx_Tool 0.804), hb_v7 (Ludwig 15 ips Tape + M/S Opto/VCA: PQ 7.497 / CE 7.031, Bass +0.2036 gap), and Widescreen hb_v8 (smMid -4.73 / smHi -4.71, #1 fx_only -4.168, TCH 3.57, Crest 11.46 dB, PQ 7.495) now face R3 champ hb_v1 (8.20) & raw anchor orig in Round-4 strict -10.000 LUFS Dual Zero-Context Blind testing!"
+              "lead": "Wave-3 8.5+ Grand Finale Blueprint (hb_v9 -> hb_v10 -> Round-5 Blind):",
+              "text": "Fuse v7's Bob Ludwig 15 ips Tape + M/S Opto/VCA glue (-10.65 LUFS, B-G -1.3..-0.7) + v8's 50/85 Hz Crossover + elastic 11.45 dB crest + Goldilocks Widescreen (smMid -5.0..-5.7, smHi -5.2..-6.2) + v6's 4-regime cinema & Rough <= 0.60 silk!"
             }
           ]
         }
