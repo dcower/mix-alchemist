@@ -182,7 +182,7 @@ def extract_kpis(m: dict[str, Any]) -> dict[str, Any]:
         "sterRmse": m.get("stereo_rmse_400_6k_db"),
         "monoDrop": mono,
         "smMid": m.get("sm_ms_mid_400_1k_db"),
-        "smHi": m.get("sm_ms_high_5k_12k_db"),
+        "smHi": m.get("sm_ms_high_5k_12k_db") if m.get("sm_ms_high_5k_12k_db") is not None else m.get("sm_ms_high_5k_14k_db"),
         "sizzle": n.get("cymbal_sizzle_db"),
         "rough": n.get("hf_sustain_rough"),
         "dg": sb.get("drums_minus_guitars") if isinstance(sb, dict) else None,
