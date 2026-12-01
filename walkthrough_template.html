@@ -7,6 +7,11 @@
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <!--__STANDALONE_THEME__-->
   <style>
+    .track-pill[data-active="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
     .tab-btn[data-active="true"] {
       background-color: var(--primary);
       color: var(--primary-foreground);
@@ -30,6 +35,15 @@
 
     <!-- Header -->
     <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+      <!-- Multi-Track Switcher -->
+      <div id="track-switcher" class="hidden flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">RATAN Track</span>
+          <div id="track-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <span id="track-status-hint" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+      </div>
+
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div class="max-w-3xl">
           <div id="hdr-kicker" class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]"></div>
@@ -40,13 +54,22 @@
       </div>
 
       <!-- Navigation Tabs -->
-      <nav class="flex flex-wrap gap-2 pt-2 border-t border-[var(--border)]">
+      <nav id="main-tabs" class="flex flex-wrap gap-2 pt-2 border-t border-[var(--border)]">
         <button class="tab-btn px-3.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium transition cursor-pointer" data-tab="walkthrough" data-active="true">1. Iteration Walkthrough &amp; A/B</button>
         <button class="tab-btn px-3.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium transition cursor-pointer" data-tab="spectrum" data-active="false">2. 32-Band Spectral &amp; Stereo Lab</button>
-        <button class="tab-btn px-3.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium transition cursor-pointer" data-tab="temporal" data-active="false">3. 8-Section Temporal Automation</button>
-        <button class="tab-btn px-3.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium transition cursor-pointer" data-tab="architecture" data-active="false">4. 3-Stem DSP Architecture</button>
+        <button class="tab-btn px-3.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium transition cursor-pointer" data-tab="temporal" data-active="false">3. Temporal Section Automation</button>
+        <button class="tab-btn px-3.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium transition cursor-pointer" data-tab="architecture" data-active="false">4. 3-Stem DSP &amp; Neural Architecture</button>
       </nav>
     </header>
+
+    <!-- PENDING TRACK BANNER -->
+    <section id="pending-panel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="pending-title" class="text-base font-semibold">Track Analysis In Progress</h2>
+        <span id="pending-badge" class="text-xs font-mono px-2.5 py-1 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--warning)]">In Progress</span>
+      </div>
+      <p id="pending-body" class="text-sm text-[var(--muted-foreground)] leading-relaxed"></p>
+    </section>
 
     <!-- TAB 1: ITERATION WALKTHROUGH & A/B PLAYER -->
     <section id="tab-walkthrough" class="space-y-4">
@@ -127,7 +150,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: 8-SECTION TEMPORAL AUTOMATION -->
+    <!-- TAB 3: TEMPORAL AUTOMATION -->
     <section id="tab-temporal" class="hidden space-y-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -162,7 +185,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: 3-STEM DSP ARCHITECTURE -->
+    <!-- TAB 4: ARCHITECTURE CARDS -->
     <section id="tab-architecture" class="hidden space-y-4">
       <div id="arch-grid" class="grid md:grid-cols-2 gap-4"></div>
     </section>
@@ -173,38 +196,71 @@
     window.WALKTHROUGH_DATA = /*__DATA__*/{};
 
     (function () {
-      const DATA = window.WALKTHROUGH_DATA;
-      const META = DATA.meta || {};
-      const FREQS = DATA.freqs || [];
-      const SPECTRA = DATA.spectra || {};
-      const ITERATIONS = DATA.iterations || [];
-      const SECTIONS = DATA.sections || [];
-      const AUTO_LANES = DATA.auto_lanes || [];
-      const CLIPS = DATA.clips || [];
-      const SPECTRAL_NOTES = DATA.spectral_notes || [];
-      const ARCH_CARDS = DATA.architecture_cards || [];
+      const RAW = window.WALKTHROUGH_DATA || {};
+      const SITE = RAW.site || {};
+      const TRACKS = Array.isArray(RAW.tracks) && RAW.tracks.length > 0
+        ? RAW.tracks
+        : [{
+            id: "default",
+            label: (RAW.meta && RAW.meta.song_title) || "Track",
+            subtitle_tag: "",
+            status: (RAW.iterations && RAW.iterations.length > 0) ? "ready" : "pending",
+            clips_subdir: "clips",
+            meta: RAW.meta || {},
+            freqs: RAW.freqs || [],
+            spectra: RAW.spectra || {},
+            iterations: RAW.iterations || [],
+            spectral_notes: RAW.spectral_notes || [],
+            sections: RAW.sections || [],
+            auto_lanes: RAW.auto_lanes || [],
+            clips: RAW.clips || [],
+            architecture_cards: RAW.architecture_cards || []
+          }];
 
-      const refId = META.reference_id || "reference";
-      const refShort = META.reference_short || "Reference";
-      const baselineIter = ITERATIONS[0] || {};
-      const defaultIterId = META.default_iteration || (ITERATIONS[ITERATIONS.length - 1] && ITERATIONS[ITERATIONS.length - 1].id) || "orig";
-      const finalIter = ITERATIONS.find(i => i.id === defaultIterId) || ITERATIONS[ITERATIONS.length - 1] || baselineIter;
-      const sectionCompareIters = ITERATIONS.filter(it => it.id !== baselineIter.id && it.section_lufs && Object.keys(it.section_lufs).length > 0);
+      // Resolve initial track from URL (?track= or #hash) or site default
+      function getInitialTrackId() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const q = params.get("track");
+          if (q && TRACKS.some(t => t.id === q)) return q;
+          const h = (window.location.hash || "").replace(/^#/, "");
+          if (h && TRACKS.some(t => t.id === h)) return h;
+        } catch (_) {}
+        return (SITE.default_track && TRACKS.some(t => t.id === SITE.default_track))
+          ? SITE.default_track
+          : TRACKS[0].id;
+      }
 
-      // ---------- STATE ----------
-      let activeIter = finalIter.id;
-      let activeClip = META.default_clip || (CLIPS[0] && CLIPS[0].tag) || "0000";
-      let replayGainEnabled = (META.replaygain && META.replaygain.enabled_default !== undefined)
-        ? Boolean(META.replaygain.enabled_default)
-        : true;
+      // Per-track saved state so switching songs remembers each song's position
+      const trackState = {};
+      let activeTrackId = getInitialTrackId();
+      let activeTab = "walkthrough";
       let activeSpecMode = "tonal";
-      let activeCurves = new Set(
-        Object.entries(SPECTRA)
-          .filter(([, obj]) => obj.defaultVisible)
-          .map(([id]) => id)
-      );
-      let activeSectionIdx = Math.min(META.default_section_idx ?? 0, Math.max(0, SECTIONS.length - 1));
-      let activeArcIterId = (sectionCompareIters.find(it => it.id === finalIter.id) || sectionCompareIters[sectionCompareIters.length - 1] || finalIter).id;
+
+      // Active track derived bindings
+      let TRACK = TRACKS[0];
+      let META = {};
+      let FREQS = [];
+      let SPECTRA = {};
+      let ITERATIONS = [];
+      let SECTIONS = [];
+      let AUTO_LANES = [];
+      let CLIPS = [];
+      let SPECTRAL_NOTES = [];
+      let ARCH_CARDS = [];
+      let refId = "reference";
+      let refShort = "Reference";
+      let baselineIter = {};
+      let finalIter = {};
+      let sectionCompareIters = [];
+
+      // Active track mutable state
+      let activeIter = "orig";
+      let activeClip = "0000";
+      let replayGainEnabled = true;
+      let activeCurves = new Set();
+      let activeSectionIdx = 0;
+      let activeArcIterId = "orig";
       let hoverFreqIdx = -1;
 
       function cssVar(name) {
@@ -225,13 +281,134 @@
         return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
       }
 
+      function initTrackState(tr) {
+        if (trackState[tr.id]) return trackState[tr.id];
+        const m = tr.meta || {};
+        const iters = tr.iterations || [];
+        const defId = m.default_iteration || (iters[iters.length - 1] && iters[iters.length - 1].id) || "orig";
+        const fIt = iters.find(i => i.id === defId) || iters[iters.length - 1] || {};
+        const bIt = iters[0] || {};
+        const secCmp = iters.filter(it => it.id !== bIt.id && it.section_lufs && Object.keys(it.section_lufs).length > 0);
+        const arcId = (secCmp.find(it => it.id === fIt.id) || secCmp[secCmp.length - 1] || fIt).id || "orig";
+        const st = {
+          activeIter: fIt.id || "orig",
+          activeClip: m.default_clip || (tr.clips && tr.clips[0] && tr.clips[0].tag) || "0000",
+          replayGainEnabled: (m.replaygain && m.replaygain.enabled_default !== undefined)
+            ? Boolean(m.replaygain.enabled_default)
+            : true,
+          activeCurves: new Set(
+            Object.entries(tr.spectra || {})
+              .filter(([, obj]) => obj.defaultVisible)
+              .map(([id]) => id)
+          ),
+          activeSectionIdx: Math.min(m.default_section_idx ?? 0, Math.max(0, (tr.sections || []).length - 1)),
+          activeArcIterId: arcId
+        };
+        trackState[tr.id] = st;
+        return st;
+      }
+
+      function saveCurrentTrackState() {
+        if (!TRACK || !TRACK.id) return;
+        trackState[TRACK.id] = {
+          activeIter,
+          activeClip,
+          replayGainEnabled,
+          activeCurves: new Set(activeCurves),
+          activeSectionIdx,
+          activeArcIterId
+        };
+      }
+
+      function bindTrack(tr) {
+        TRACK = tr;
+        META = tr.meta || {};
+        FREQS = tr.freqs || [];
+        SPECTRA = tr.spectra || {};
+        ITERATIONS = tr.iterations || [];
+        SECTIONS = tr.sections || [];
+        AUTO_LANES = tr.auto_lanes || [];
+        CLIPS = tr.clips || [];
+        SPECTRAL_NOTES = tr.spectral_notes || [];
+        ARCH_CARDS = tr.architecture_cards || [];
+
+        refId = META.reference_id || "reference";
+        refShort = META.reference_short || "Reference";
+        baselineIter = ITERATIONS[0] || {};
+        const defaultIterId = META.default_iteration || (ITERATIONS[ITERATIONS.length - 1] && ITERATIONS[ITERATIONS.length - 1].id) || "orig";
+        finalIter = ITERATIONS.find(i => i.id === defaultIterId) || ITERATIONS[ITERATIONS.length - 1] || baselineIter;
+        sectionCompareIters = ITERATIONS.filter(it => it.id !== baselineIter.id && it.section_lufs && Object.keys(it.section_lufs).length > 0);
+
+        const st = initTrackState(tr);
+        activeIter = st.activeIter;
+        activeClip = st.activeClip;
+        replayGainEnabled = st.replayGainEnabled;
+        activeCurves = new Set(st.activeCurves);
+        activeSectionIdx = st.activeSectionIdx;
+        activeArcIterId = st.activeArcIterId;
+        hoverFreqIdx = -1;
+      }
+
+      // ---------- TRACK SWITCHER ----------
+      function renderTrackSwitcher() {
+        const wrap = document.getElementById("track-switcher");
+        const pills = document.getElementById("track-pills");
+        const hint = document.getElementById("track-status-hint");
+        if (TRACKS.length <= 1) {
+          wrap.classList.add("hidden");
+          wrap.classList.remove("flex");
+          return;
+        }
+        wrap.classList.remove("hidden");
+        wrap.classList.add("flex");
+        pills.innerHTML = "";
+        TRACKS.forEach(tr => {
+          const btn = document.createElement("button");
+          btn.className = "track-pill px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-semibold cursor-pointer transition inline-flex items-center gap-2";
+          btn.dataset.active = String(tr.id === activeTrackId);
+          const tagTxt = tr.subtitle_tag ? `<span class="font-mono text-[10px] opacity-80">${escHtml(tr.subtitle_tag)}</span>` : "";
+          btn.innerHTML = `<span>${escHtml(tr.label)}</span>${tagTxt}`;
+          btn.onclick = () => selectTrack(tr.id);
+          pills.appendChild(btn);
+        });
+        const readyCount = TRACKS.filter(t => t.status === "ready").length;
+        hint.textContent = `${readyCount} / ${TRACKS.length} tracks ready • ReplayGain matched per track`;
+      }
+
+      function selectTrack(trackId) {
+        const next = TRACKS.find(t => t.id === trackId);
+        if (!next) return;
+        const audio = document.getElementById("ab-audio");
+        if (audio) {
+          audio.pause();
+        }
+        saveCurrentTrackState();
+        activeTrackId = next.id;
+        bindTrack(next);
+        try {
+          if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+            window.history.replaceState(null, "", `#${next.id}`);
+          }
+        } catch (_) {}
+        renderAllForTrack();
+      }
+
       // ---------- HEADER ----------
       function renderHeader() {
-        document.title = META.page_title || "Mix & Master Walkthrough";
+        document.title = META.page_title || SITE.page_title || "Mix & Master Walkthrough";
         document.getElementById("hdr-kicker").textContent = META.kicker || "";
-        document.getElementById("hdr-headline").textContent = META.headline || "";
+        document.getElementById("hdr-headline").textContent = META.headline || TRACK.label || "";
         document.getElementById("hdr-subtitle").textContent = META.subtitle || "";
         document.getElementById("btn-spec-delta").innerHTML = `Delta vs ${escHtml(refShort)} (&Delta; dB)`;
+
+        if (TRACK.status !== "ready" || ITERATIONS.length === 0) {
+          document.getElementById("hdr-badges").innerHTML = `
+            <span class="px-2.5 py-1 rounded-md bg-[var(--content)] border border-[var(--border)] text-[var(--warning)]">
+              Status: <strong>${escHtml(TRACK.subtitle_tag || "Analyzing")}</strong>
+            </span>
+          `;
+          return;
+        }
 
         const bK = baselineIter.kpis || {};
         const fK = finalIter.kpis || {};
@@ -264,15 +441,36 @@
       }
 
       // ---------- TABS ----------
+      function applyTabVisibility() {
+        const isPending = TRACK.status !== "ready" || ITERATIONS.length === 0;
+        const pendingEl = document.getElementById("pending-panel");
+        const navEl = document.getElementById("main-tabs");
+        if (isPending) {
+          pendingEl.classList.remove("hidden");
+          navEl.classList.add("hidden");
+          ["walkthrough", "spectrum", "temporal", "architecture"].forEach(id => {
+            document.getElementById("tab-" + id).classList.add("hidden");
+          });
+          document.getElementById("pending-title").textContent = `${TRACK.label} — Mix & Master Pipeline Active`;
+          document.getElementById("pending-badge").textContent = TRACK.subtitle_tag || "Analyzing";
+          document.getElementById("pending-body").textContent =
+            META.pending_note || "Stem separation (htdemucs_ft), temporal section mapping, neural baseline auditing, and evolutionary mixing are currently running. Reload once passes are published!";
+          return;
+        }
+        pendingEl.classList.add("hidden");
+        navEl.classList.remove("hidden");
+        document.querySelectorAll(".tab-btn").forEach(b => b.dataset.active = String(b.dataset.tab === activeTab));
+        ["walkthrough", "spectrum", "temporal", "architecture"].forEach(id => {
+          document.getElementById("tab-" + id).classList.toggle("hidden", id !== activeTab);
+        });
+        if (activeTab === "spectrum") drawSpectrum();
+        if (activeTab === "temporal") { drawLufsArc(); drawAutoCanvas(); }
+      }
+
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          const t = btn.dataset.tab;
-          document.querySelectorAll(".tab-btn").forEach(b => b.dataset.active = String(b.dataset.tab === t));
-          ["walkthrough", "spectrum", "temporal", "architecture"].forEach(id => {
-            document.getElementById("tab-" + id).classList.toggle("hidden", id !== t);
-          });
-          if (t === "spectrum") drawSpectrum();
-          if (t === "temporal") { drawLufsArc(); drawAutoCanvas(); }
+          activeTab = btn.dataset.tab;
+          applyTabVisibility();
         });
       });
 
@@ -291,11 +489,13 @@
 
         const cur = ITERATIONS.find(i => i.id === activeIter) || finalIter;
         document.getElementById("iter-title").textContent = `${cur.title} — Listening Critique`;
-        document.getElementById("iter-badge").textContent = cur.badge;
-        document.getElementById("iter-heard").textContent = cur.heard;
-        document.getElementById("iter-next").textContent = cur.next;
+        document.getElementById("iter-badge").textContent = cur.badge || "";
+        document.getElementById("iter-heard").textContent = cur.heard || "";
+        document.getElementById("iter-next").textContent = cur.next || "";
         const root = META.workspace_root || "";
-        document.getElementById("iter-file").textContent = `Saved file: ${root ? root + "/" : ""}${cur.file}`;
+        document.getElementById("iter-file").textContent = cur.file
+          ? `Saved file: ${root ? root + "/" : ""}${cur.file}`
+          : "";
 
         const ul = document.getElementById("iter-moves");
         ul.innerHTML = (cur.moves || []).map(m => `<li>${escHtml(m)}</li>`).join("");
@@ -332,19 +532,23 @@
         }
 
         const ns = cur.neural_scores;
-        if (ns && ns.fx_pneuma != null) {
-          const pqStr = ns.audiobox_pq != null ? `PQ ${ns.audiobox_pq.toFixed(2)}` : (ns.fx_all_tool != null ? `Tool ${ns.fx_all_tool.toFixed(3)}` : "Neural Cos");
+        if (ns && (ns.fx_all_tool != null || ns.fx_pneuma != null)) {
+          const fxVal = ns.fx_all_tool != null ? ns.fx_all_tool : ns.fx_pneuma;
+          const fxTag = ns.fx_all_tool != null ? "Tool" : "Pneuma";
+          const pqStr = ns.audiobox_pq != null ? `PQ ${ns.audiobox_pq.toFixed(2)}` : "Neural Cos";
           cards.push({
             label: "Fx-Encoder++",
-            val: ns.fx_pneuma.toFixed(3),
-            ref: `Pneuma | ${pqStr}`,
+            val: fxVal.toFixed(3),
+            ref: `${fxTag} | ${pqStr}`,
             accent: true
           });
         }
         if (ns && ns.afx_tool_mid != null && ns.afx_tool_side != null) {
-          const btStr = ns.bt_v4_lcb != null
-            ? `BTv4 ${ns.bt_v4_lcb.toFixed(2)}`
-            : (ns.bt_v3_est10 != null ? `BTv3 ${ns.bt_v3_est10.toFixed(1)}/10` : "Tool 0.87 / 0.73");
+          const btStr = ns.bt_v5_lcb != null
+            ? `BTv5 ${ns.bt_v5_lcb.toFixed(2)}`
+            : (ns.bt_v4_lcb != null
+              ? `BTv4 ${ns.bt_v4_lcb.toFixed(2)}`
+              : (ns.bt_v3_est10 != null ? `BTv3 ${ns.bt_v3_est10.toFixed(1)}/10` : "Tool 0.87 / 0.73"));
           const tqStr = ns.textq_avg != null ? ` | Tq ${ns.textq_avg.toFixed(2)}` : "";
           cards.push({
             label: "AFx-Rep M / S",
@@ -423,12 +627,13 @@
       }
 
       function getClipUrl(ver, tag) {
+        const subdir = (TRACK && TRACK.clips_subdir) ? TRACK.clips_subdir : "clips";
         const proto = window.location.protocol;
         if (proto === "http:" || proto === "https:" || proto === "file:") {
-          return `./clips/${ver}_${tag}.mp3`;
+          return `./${subdir}/${ver}_${tag}.mp3`;
         }
         const root = META.workspace_root || "";
-        return root ? `file://${root}/iterations/clips/${ver}_${tag}.mp3` : `./clips/${ver}_${tag}.mp3`;
+        return root ? `file://${root}/iterations/${subdir}/${ver}_${tag}.mp3` : `./${subdir}/${ver}_${tag}.mp3`;
       }
 
       function getReplayGainInfo(ver) {
@@ -468,6 +673,10 @@
         }
       }
 
+      function formatClipTag(tag) {
+        return /^\d{4}$/.test(tag) ? `${tag.slice(0, 2)}:${tag.slice(2)}` : tag;
+      }
+
       function loadAudioClip(preserveTime, overrideVer = null) {
         const audio = document.getElementById("ab-audio");
         const st = document.getElementById("audio-status");
@@ -475,6 +684,14 @@
         const iterObj = ITERATIONS.find(i => i.id === ver);
 
         applyReplayGain(ver);
+
+        if (CLIPS.length === 0) {
+          audio.pause();
+          audio.removeAttribute("src");
+          audio.load();
+          st.textContent = "No audio clips exported for this track yet.";
+          return;
+        }
 
         if (iterObj && Array.isArray(iterObj.available_clips) && iterObj.available_clips.length > 0 && !iterObj.available_clips.includes(activeClip)) {
           const avail = ITERATIONS
@@ -484,7 +701,7 @@
           audio.pause();
           audio.removeAttribute("src");
           audio.load();
-          st.textContent = `Clip ${activeClip.slice(0, 2)}:${activeClip.slice(2)} was not exported for ${iterObj.short}. Available on: ${avail || "later passes"}.`;
+          st.textContent = `Clip ${formatClipTag(activeClip)} was not exported for ${iterObj.short}. Available on: ${avail || "later passes"}.`;
           return;
         }
 
@@ -498,7 +715,7 @@
           if (preserveTime && prevTime < audio.duration) audio.currentTime = prevTime;
           if (wasPlaying) audio.play().catch(() => {});
         };
-        st.textContent = `Loaded: ${ver.toUpperCase()} @ ${activeClip.slice(0, 2)}:${activeClip.slice(2)}  (${url})`;
+        st.textContent = `Loaded: [${TRACK.label}] ${ver.toUpperCase()} @ ${formatClipTag(activeClip)}  (${url})`;
         audio.onerror = () => {
           const proto = window.location.protocol;
           if (proto === "http:" || proto === "https:") {
@@ -583,7 +800,6 @@
         else { yMin = -34; yMax = 4; yTicks = [-30, -20, -10, -5, 0]; }
         const yOf = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * ph;
 
-        // Shaded frequency zones (theme-aware using muted-foreground + alpha)
         const zones = [
           { f1: 35, f2: 115, name: "Sub/Bass" },
           { f1: 135, f2: 480, name: "Mud Zone" },
@@ -602,7 +818,6 @@
           ctx.fillText(z.name, (xOf(z.f1) + xOf(z.f2)) / 2, pad.t + 13);
         });
 
-        // Delta target tolerance band (+-1.5 dB)
         if (activeSpecMode === "delta") {
           ctx.save();
           ctx.fillStyle = success;
@@ -611,7 +826,6 @@
           ctx.restore();
         }
 
-        // Grid lines
         ctx.strokeStyle = border;
         ctx.lineWidth = 1;
         yTicks.forEach(yv => {
@@ -633,7 +847,6 @@
 
         const refSpec = SPECTRA[refId];
 
-        // Plot curves
         Object.entries(SPECTRA).forEach(([id, obj]) => {
           if (!activeCurves.has(id)) return;
           if (activeSpecMode === "delta" && id === refId) return;
@@ -656,7 +869,6 @@
           ctx.restore();
         });
 
-        // Hover crosshair
         if (hoverFreqIdx >= 0 && hoverFreqIdx < FREQS.length) {
           const x = xOf(FREQS[hoverFreqIdx]);
           ctx.strokeStyle = fg;
@@ -728,23 +940,23 @@
 
         const cmpIter = ITERATIONS.find(it => it.id === activeArcIterId) || finalIter;
         document.getElementById("lufs-arc-title").textContent =
-          `Macro-Dynamic Loudness Arc: ${baselineIter.short || "Original"} vs ${cmpIter.short} (Per-Section LUFS)`;
-        document.getElementById("leg-final-label").textContent = cmpIter.short;
+          `Macro-Dynamic Loudness Arc: ${baselineIter.short || "Original"} vs ${cmpIter.short || "Final"} (Per-Section LUFS)`;
+        document.getElementById("leg-final-label").textContent = cmpIter.short || "Final";
 
         const vals = SECTIONS.map(s => getSectionCompareLufs(s)).filter(v => v != null);
         if (vals.length >= 2) {
-          const introVal = vals[0];
+          const minVal = Math.min(...vals);
           const maxVal = Math.max(...vals);
-          const span = (maxVal - introVal).toFixed(2);
-          const chorusVal = SECTIONS[2] ? getSectionCompareLufs(SECTIONS[2]) : null;
-          const chorusStr = chorusVal != null ? ` → ${chorusVal.toFixed(2)} Chorus A` : "";
+          const span = (maxVal - minVal).toFixed(2);
           document.getElementById("lufs-arc-sub").textContent =
-            `Original was flat/backwards (Intro & Lead louder than Choruses & Breakdown). ${cmpIter.short} builds a +${span} dB Tool-style arc (${introVal.toFixed(2)} Intro${chorusStr} → ${maxVal.toFixed(2)} Peak Climax).`;
+            `${cmpIter.short} spans a +${span} dB dynamic arc across ${SECTIONS.length} sections (${minVal.toFixed(2)} quietest → ${maxVal.toFixed(2)} peak climax LUFS).`;
+        } else {
+          document.getElementById("lufs-arc-sub").textContent = "";
         }
 
         const durSec = META.track_duration_sec || 340;
         document.getElementById("auto-title").textContent =
-          `${finalIter.short} Raised-Cosine Stem & Master Automation Curves (00:00 – ${fmtTime(durSec)})`;
+          `${finalIter.short || "Final"} Raised-Cosine Stem & Master Automation Curves (00:00 – ${fmtTime(durSec)})`;
       }
 
       function drawLufsArc() {
@@ -772,6 +984,7 @@
           const v = getSectionCompareLufs(s);
           if (v != null) allVals.push(v);
         });
+        if (allVals.length === 0) return;
         const yMin = Math.min(-13.0, Math.floor(Math.min(...allVals) - 1));
         const yMax = Math.max(-7.5, Math.ceil(Math.max(...allVals) + 0.5));
         const yOf = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * ph;
@@ -780,7 +993,8 @@
         const border = cssVar("--border");
         const fg = cssVar("--foreground");
 
-        for (let yv = Math.ceil(yMin); yv <= Math.floor(yMax); yv += 1) {
+        const step = (yMax - yMin) > 10 ? 2 : 1;
+        for (let yv = Math.ceil(yMin); yv <= Math.floor(yMax); yv += step) {
           const y = yOf(yv);
           ctx.strokeStyle = border; ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
@@ -815,7 +1029,7 @@
           ctx.fillStyle = muted; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
           ctx.fillText(s.name, cx, H - 20);
           ctx.font = "10px ui-monospace, monospace";
-          ctx.fillText(s.range.split(" ")[0], cx, H - 6);
+          ctx.fillText((s.range || "").split(" ")[0], cx, H - 6);
         });
       }
 
@@ -856,7 +1070,6 @@
 
         const border = cssVar("--border"), muted = cssVar("--muted-foreground"), fg = cssVar("--foreground");
 
-        // Highlight active section
         const act = SECTIONS[activeSectionIdx];
         if (act) {
           ctx.save();
@@ -866,7 +1079,6 @@
           ctx.restore();
         }
 
-        // Section dividers
         SECTIONS.forEach((s, i) => {
           const x = xOf(s.t0);
           ctx.strokeStyle = border; ctx.lineWidth = 1;
@@ -876,7 +1088,6 @@
           ctx.fillText(s.name, (xOf(s.t0) + xOf(s.t1)) / 2, H - 10);
         });
 
-        // Y grid
         for (let yv = Math.ceil(yMin); yv <= Math.floor(yMax); yv += 1) {
           const y = yOf(yv);
           ctx.strokeStyle = yv === 0 ? muted : border;
@@ -886,13 +1097,13 @@
           ctx.fillText((yv > 0 ? "+" : "") + yv + " dB", pad.l - 6, y + 4);
         }
 
-        // Plot lanes (0.25s step so sharp transitions like pre-Chorus A & drum fill spotlight render crisply!)
         let legX = pad.l;
+        const step = Math.max(0.25, durSec / 1400);
         AUTO_LANES.forEach(lane => {
           const col = cssVar(lane.colorVar);
           ctx.strokeStyle = col; ctx.lineWidth = 2.2;
           ctx.beginPath();
-          for (let t = 0; t <= durSec; t += 0.25) {
+          for (let t = 0; t <= durSec; t += step) {
             const x = xOf(t), y = yOf(evalCosine(lane.knots, t));
             if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
@@ -927,14 +1138,17 @@
         SECTIONS.forEach((s, i) => {
           const b = document.createElement("button");
           b.className = "mode-btn px-2.5 py-1 rounded border border-[var(--border)] text-xs font-mono cursor-pointer";
-          b.textContent = `${s.name} (${s.range.split(" ")[0]})`;
+          b.textContent = `${s.name} (${(s.range || "").split(" ")[0]})`;
           b.dataset.active = String(i === activeSectionIdx);
           b.onclick = () => { activeSectionIdx = i; renderSectionControls(); drawAutoCanvas(); };
           pills.appendChild(b);
         });
 
         const s = SECTIONS[activeSectionIdx];
-        if (!s) return;
+        if (!s) {
+          document.getElementById("sec-detail").innerHTML = "";
+          return;
+        }
         const cmpIter = ITERATIONS.find(it => it.id === activeArcIterId) || finalIter;
         const cVal = getSectionCompareLufs(s);
         const origStr = s.origLufs != null ? `${s.origLufs.toFixed(2)} LUFS` : "—";
@@ -944,14 +1158,14 @@
           <div>
             <div class="font-semibold text-[var(--foreground)] mb-1">Raw Stem Measurement (${escHtml(s.range)})</div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">${escHtml(s.raw)}</p>
-            <div class="mt-2 font-mono">Orig: <strong>${origStr}</strong> &rarr; ${escHtml(cmpIter.short)}: <strong class="text-[var(--success)]">${cmpStr}</strong></div>
+            <div class="mt-2 font-mono">Orig: <strong>${origStr}</strong> &rarr; ${escHtml(cmpIter.short || "Final")}: <strong class="text-[var(--success)]">${cmpStr}</strong></div>
           </div>
           <div>
             <div class="font-semibold text-[var(--foreground)] mb-1">What I Heard</div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">${escHtml(s.heard)}</p>
           </div>
           <div>
-            <div class="font-semibold text-[var(--foreground)] mb-1">Exact ${escHtml(finalIter.short)} Automation Applied</div>
+            <div class="font-semibold text-[var(--foreground)] mb-1">Exact ${escHtml(finalIter.short || "Final")} Automation Applied</div>
             <p class="text-[var(--foreground)] leading-relaxed">${escHtml(s.auto)}</p>
           </div>
         `;
@@ -974,35 +1188,50 @@
         `).join("");
       }
 
+      function renderAllForTrack() {
+        renderTrackSwitcher();
+        renderHeader();
+        applyTabVisibility();
+        if (TRACK.status !== "ready" || ITERATIONS.length === 0) return;
+        const rgToggleEl = document.getElementById("rg-toggle");
+        if (rgToggleEl) rgToggleEl.checked = replayGainEnabled;
+        renderIterUI();
+        renderQuickAbButtons();
+        renderClipBtns();
+        loadAudioClip(false);
+        renderCurveToggles();
+        renderSpectralNotes();
+        renderLufsCompareControls();
+        renderSectionControls();
+        renderArchitecture();
+        if (activeTab === "spectrum") drawSpectrum();
+        if (activeTab === "temporal") { drawLufsArc(); drawAutoCanvas(); }
+      }
+
       // ---------- INIT & LIVE THEME SYNC ----------
       const rgToggleEl = document.getElementById("rg-toggle");
       if (rgToggleEl) {
-        rgToggleEl.checked = replayGainEnabled;
         rgToggleEl.addEventListener("change", () => {
           replayGainEnabled = rgToggleEl.checked;
           applyReplayGain(activeIter);
         });
       }
 
-      renderHeader();
-      renderIterUI();
-      renderQuickAbButtons();
-      renderClipBtns();
-      loadAudioClip(false);
-      renderCurveToggles();
-      renderSpectralNotes();
-      renderLufsCompareControls();
-      renderSectionControls();
-      renderArchitecture();
+      bindTrack(TRACKS.find(t => t.id === activeTrackId) || TRACKS[0]);
+      renderAllForTrack();
 
       function redrawAll() {
+        if (TRACK.status !== "ready") return;
         renderCurveToggles();
         drawSpectrum();
         drawLufsArc();
         drawAutoCanvas();
       }
       window.addEventListener("themechange", redrawAll);
-      window.addEventListener("resize", () => { drawSpectrum(); drawLufsArc(); drawAutoCanvas(); });
+      window.addEventListener("resize", () => {
+        if (TRACK.status !== "ready") return;
+        drawSpectrum(); drawLufsArc(); drawAutoCanvas();
+      });
     })();
   </script>
 </body>
