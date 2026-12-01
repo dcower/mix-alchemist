@@ -33,27 +33,27 @@ SAFE_CLIP_RE = re.compile(r"^(orig|v\d+)_[0-9a-zA-Z_-]+\.mp3$")
 
 STANDALONE_THEME_CSS = """  <style>
     :root {
-      --background: #0d0f14;
-      --content: #13161f;
-      --card: #181c27;
-      --border: #282e3f;
-      --foreground: #e8ecf4;
-      --muted-foreground: #94a0b8;
-      --primary: #3b82f6;
-      --primary-foreground: #ffffff;
-      --secondary: #1f2636;
-      --secondary-foreground: #e8ecf4;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --error: #ef4444;
-      --chart-1: #3b82f6;
-      --chart-2: #22c55e;
-      --chart-3: #f59e0b;
-      --chart-4: #a855f7;
-      --chart-5: #06b6d4;
-      --chart-6: #ec4899;
+      --bg: #0b0d10;
+      --surface: #13161b;
+      --well: #0e1116;
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-strong: rgba(255, 255, 255, 0.16);
+      --fg: #eef1f5;
+      --muted: #8b93a1;
+      --dim: #5e6675;
+      --accent: #e59a3c;
+      --accent-soft: rgba(229, 154, 60, 0.14);
+      --ok: #34d399;
+      --bad: #f87171;
+      --chart-1: #60a5fa;
+      --chart-2: #34d399;
+      --chart-3: #e59a3c;
+      --chart-4: #a78bfa;
+      --chart-5: #2dd4bf;
+      --chart-6: #fb923c;
+      --foreground: #eef1f5;
+      --error: #f87171;
     }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
   </style>"""
 
 
@@ -166,6 +166,10 @@ def extract_spectrum(m: dict[str, Any], prefer_32: bool = True) -> tuple[list[fl
 
 
 def extract_kpis(m: dict[str, Any]) -> dict[str, Any]:
+    ta = m.get("translation_audit") if isinstance(m.get("translation_audit"), dict) else {}
+    sb = m.get("stem_balance_db") or m.get("stem_balance_heavy_db") or {}
+    n = m.get("neural") if isinstance(m.get("neural"), dict) else {}
+    mono = ta.get("mono_sum_drop_db") if ta.get("mono_sum_drop_db") is not None else m.get("mono_drop_db")
     return {
         "lufs": m.get("integrated_lufs"),
         "maxSt": m.get("max_st_lufs"),
@@ -176,6 +180,13 @@ def extract_kpis(m: dict[str, Any]) -> dict[str, Any]:
         "corr": m.get("correlation") if m.get("correlation") is not None else m.get("correlation_heavy"),
         "specRmse": m.get("spec_rmse_40_12k_db"),
         "sterRmse": m.get("stereo_rmse_400_6k_db"),
+        "monoDrop": mono,
+        "smMid": m.get("sm_ms_mid_400_1k_db"),
+        "smHi": m.get("sm_ms_high_5k_12k_db"),
+        "sizzle": n.get("cymbal_sizzle_db"),
+        "rough": n.get("hf_sustain_rough"),
+        "dg": sb.get("drums_minus_guitars") if isinstance(sb, dict) else None,
+        "bg": sb.get("bass_minus_guitars") if isinstance(sb, dict) else None,
     }
 
 
@@ -185,13 +196,37 @@ def extract_neural_from_metrics(m: dict[str, Any]) -> dict[str, Any]:
     if isinstance(n, dict):
         if "fx_tool" in n and "fx_all_tool" not in out:
             out["fx_all_tool"] = n["fx_tool"]
-        for k in ("fx_pneuma", "fx_fear_inoculum", "afx_tool_mid", "afx_tool_side", "afx_pneuma_mid", "afx_pneuma_side", "audiobox_pq", "audiobox_ce"):
+        for k in (
+            "fx_pneuma",
+            "fx_fear_inoculum",
+            "afx_tool_mid",
+            "afx_tool_side",
+            "afx_pneuma_mid",
+            "afx_pneuma_side",
+            "audiobox_pq",
+            "audiobox_ce",
+            "textq_drums",
+            "textq_bass",
+            "textq_other",
+        ):
             if k in n and k not in out:
                 out[k] = n[k]
+        if "bt_v6_heavy_lcb" in n and "bt_v6_lcb" not in out:
+            out["bt_v6_lcb"] = n["bt_v6_heavy_lcb"]
         if "bt_v5_heavy_lcb" in n and "bt_v5_lcb" not in out:
             out["bt_v5_lcb"] = n["bt_v5_heavy_lcb"]
         if "bt_v4_heavy_lcb" in n and "bt_v4_lcb" not in out:
             out["bt_v4_lcb"] = n["bt_v4_heavy_lcb"]
+        if "bt_v3_heavy_lcb" in n and "bt_v3_lcb" not in out:
+            out["bt_v3_lcb"] = n["bt_v3_heavy_lcb"]
+    for ver in ("v6", "v5", "v4", "v3"):
+        blk = m.get(f"bt_verifier_{ver}")
+        if isinstance(blk, dict) and blk.get("lcb") is not None and f"bt_{ver}_lcb" not in out:
+            out[f"bt_{ver}_lcb"] = round(float(blk["lcb"]), 3)
+    if "textq_avg" not in out:
+        tq_vals = [out[k] for k in ("textq_drums", "textq_bass", "textq_other") if out.get(k) is not None]
+        if len(tq_vals) == 3:
+            out["textq_avg"] = round(sum(tq_vals) / 3.0, 3)
     return out
 
 

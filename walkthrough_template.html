@@ -4,192 +4,1002 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mix &amp; Master Walkthrough</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <!--__STANDALONE_THEME__-->
   <style>
-    .track-pill[data-active="true"] {
-      background-color: var(--primary);
-      color: var(--primary-foreground);
-      border-color: var(--primary);
+    :root {
+      --bg: #0b0d10;
+      --surface: #13161b;
+      --well: #0e1116;
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-strong: rgba(255, 255, 255, 0.16);
+      --fg: #eef1f5;
+      --muted: #8b93a1;
+      --dim: #5e6675;
+      --accent: #e59a3c;
+      --accent-soft: rgba(229, 154, 60, 0.14);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.12);
+      --bad: #f87171;
+      --bad-soft: rgba(248, 113, 113, 0.12);
+      --chart-1: #60a5fa;
+      --chart-2: #34d399;
+      --chart-3: #e59a3c;
+      --chart-4: #a78bfa;
+      --chart-5: #2dd4bf;
+      --chart-6: #fb923c;
+      --foreground: #eef1f5;
+      --error: #f87171;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      --radius-lg: 10px;
+      --radius-md: 7px;
+      --radius-sm: 5px;
     }
-    .tab-btn[data-active="true"] {
-      background-color: var(--primary);
-      color: var(--primary-foreground);
-      border-color: var(--primary);
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
-    .iter-pill[data-active="true"] {
-      background-color: var(--primary);
-      color: var(--primary-foreground);
-      border-color: var(--primary);
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .num { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 18px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
-    .mode-btn[data-active="true"] {
-      background-color: var(--secondary);
-      color: var(--secondary-foreground);
-      border-color: var(--primary);
+
+    /* ---------- TOP STUDIO HEADER ---------- */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
     }
-    canvas { display: block; width: 100%; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.01em;
+      color: var(--fg);
+    }
+    .brand-sub {
+      font-weight: 400;
+      color: var(--dim);
+      font-size: 12px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--well);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--fg); }
+    .seg-btn[data-active="true"] {
+      background: var(--surface);
+      color: var(--fg);
+      border-color: var(--hairline-strong);
+    }
+    .seg-btn[data-active="true"] .seg-dot {
+      background: var(--accent);
+    }
+    .seg-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--dim);
+      transition: background 120ms ease;
+    }
+
+    .track-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .track-meta-sep { color: var(--dim); }
+
+    /* ---------- STICKY LISTENING CONSOLE ---------- */
+    .console {
+      position: sticky;
+      top: 8px;
+      z-index: 30;
+      background: rgba(19, 22, 27, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .console-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .console-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-right: 4px;
+    }
+
+    .ver-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ver-btn {
+      appearance: none;
+      background: var(--well);
+      border: 1px solid var(--hairline);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color 110ms ease, color 110ms ease, background 110ms ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ver-btn:hover {
+      border-color: var(--hairline-strong);
+      color: var(--fg);
+    }
+    .ver-btn[data-active="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--fg);
+    }
+    .ver-key {
+      font-size: 10px;
+      color: var(--dim);
+    }
+    .ver-btn[data-active="true"] .ver-key {
+      color: var(--accent);
+    }
+
+    .ver-select {
+      appearance: none;
+      background: var(--well);
+      border: 1px solid var(--hairline);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 24px 5px 9px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238b93a1' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+    }
+    .ver-select:hover, .ver-select:focus {
+      border-color: var(--hairline-strong);
+      color: var(--fg);
+      outline: none;
+    }
+    .ver-select[data-custom="true"] {
+      border-color: var(--accent);
+      color: var(--fg);
+      background-color: var(--accent-soft);
+    }
+
+    .ver-role {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .ver-role strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Transport Bar */
+    .transport {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--well);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 7px 10px;
+    }
+
+    .play-btn {
+      appearance: none;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+      color: var(--fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
+    }
+    .play-btn:hover { border-color: var(--accent); }
+    .play-btn[data-playing="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b0d10;
+    }
+
+    .timecode {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--muted);
+      min-width: 92px;
+      text-align: center;
+      user-select: none;
+    }
+    .timecode span { color: var(--fg); }
+
+    .scrub-wrap {
+      flex: 1 1 200px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      touch-action: none;
+    }
+    .scrub-rail {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.10);
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+    .scrub-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+    .scrub-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--fg);
+      border: 2px solid var(--accent);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 100ms ease;
+    }
+    .scrub-wrap:hover .scrub-thumb,
+    .scrub-wrap[data-dragging="true"] .scrub-thumb {
+      opacity: 1;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 110ms ease, color 110ms ease, background 110ms ease;
+      white-space: nowrap;
+    }
+    .ctrl-btn:hover {
+      border-color: var(--hairline-strong);
+      color: var(--fg);
+    }
+    .ctrl-btn[data-active="true"] {
+      border-color: rgba(229, 154, 60, 0.55);
+      color: var(--fg);
+    }
+    .ctrl-btn[data-rg="on"] {
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--fg);
+    }
+    .ctrl-btn .led {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--dim);
+    }
+    .ctrl-btn[data-active="true"] .led { background: var(--accent); }
+    .ctrl-btn[data-rg="on"] .led { background: var(--ok); }
+    .rg-val { color: var(--ok); }
+    .ctrl-btn[data-rg="off"] .rg-val { color: var(--dim); }
+
+    /* Section / Drop Clip Strip */
+    .clip-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .clip-pill {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--hairline);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 110ms ease, color 110ms ease, background 110ms ease;
+    }
+    .clip-pill:hover {
+      border-color: var(--hairline-strong);
+      color: var(--fg);
+    }
+    .clip-pill[data-active="true"] {
+      background: var(--well);
+      border-color: var(--accent);
+      color: var(--fg);
+    }
+    .clip-ts {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--dim);
+    }
+    .clip-pill[data-active="true"] .clip-ts { color: var(--accent); }
+
+    .console-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--dim);
+    }
+    .console-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .console-status.is-error { color: var(--bad); }
+
+    /* ---------- 5-METRIC STUDIO STRIP ---------- */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .metric-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--fg);
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+    .metric-val.is-accent { color: var(--accent); }
+    .metric-val.is-ok { color: var(--ok); }
+    .metric-val.is-bad { color: var(--bad); }
+    .metric-sub {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .metric-sub .delta-ok { color: var(--ok); }
+    .metric-sub .delta-bad { color: var(--bad); }
+
+    /* ---------- 1-SENTENCE MIX NOTE ---------- */
+    .mix-note {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mix-note-body {
+      flex: 1 1 480px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .mix-note-title {
+      color: var(--fg);
+      font-weight: 600;
+      margin-right: 6px;
+    }
+    .link-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--hairline);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 110ms ease, border-color 110ms ease;
+    }
+    .link-btn:hover {
+      color: var(--fg);
+      border-color: var(--hairline-strong);
+    }
+
+    /* ---------- INTERACTIVE SVG ANALYZER CARD ---------- */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .curve-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .curve-chip {
+      appearance: none;
+      background: var(--well);
+      border: 1px solid var(--hairline);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 110ms ease, color 110ms ease, opacity 110ms ease;
+    }
+    .curve-chip[data-active="false"] { opacity: 0.45; }
+    .curve-chip[data-active="true"] {
+      border-color: var(--hairline-strong);
+      color: var(--fg);
+    }
+    .curve-swatch {
+      width: 10px;
+      height: 2px;
+      border-radius: 1px;
+      display: inline-block;
+    }
+    .curve-swatch.is-dashed {
+      background: transparent !important;
+      border-top: 2px dashed #cbd5e1;
+      height: 0;
+    }
+
+    .svg-well {
+      background: var(--well);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 10px 10px 8px;
+      position: relative;
+    }
+
+    .analyzer-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .readout-bar {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 14px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--muted);
+      min-height: 24px;
+    }
+    .readout-bar strong { color: var(--fg); font-weight: 600; }
+    .readout-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* ---------- 3-TAB PROGRESSIVE DISCLOSURE DRAWER ---------- */
+    .drawer {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .drawer-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--hairline);
+      background: rgba(14, 17, 22, 0.55);
+    }
+    .drawer-body {
+      padding: 14px;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table.cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.cmp-table th {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--dim);
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--hairline);
+      white-space: nowrap;
+    }
+    table.cmp-table th:first-child,
+    table.cmp-table td:first-child { text-align: left; }
+    table.cmp-table td {
+      text-align: right;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    table.cmp-table td:first-child {
+      font-family: var(--font-sans);
+      color: var(--fg);
+      font-weight: 500;
+    }
+    table.cmp-table tbody tr {
+      cursor: pointer;
+      transition: background 90ms ease;
+    }
+    table.cmp-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    table.cmp-table tbody tr[data-active="true"] {
+      background: var(--accent-soft);
+    }
+    table.cmp-table tbody tr[data-active="true"] td:first-child {
+      box-shadow: inset 2px 0 0 var(--accent);
+    }
+    .tbl-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--dim);
+      margin-left: 6px;
+      font-weight: 400;
+    }
+    .val-accent { color: var(--accent) !important; font-weight: 600; }
+    .val-ok { color: var(--ok) !important; }
+    .val-bad { color: var(--bad) !important; }
+
+    /* Listening Log & Sections */
+    .log-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .sub-card {
+      background: var(--well);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sub-card h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sub-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .sub-card ul {
+      margin: 0;
+      padding-left: 16px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sub-card li strong { color: var(--fg); font-weight: 500; }
+    .sub-meta {
+      padding-top: 8px;
+      border-top: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--dim);
+      word-break: break-all;
+    }
+    .sub-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .sec-block {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sec-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    /* DSP & Model Notes */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .spec-notes-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .pending-box {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .log-grid, .notes-grid, .sec-detail-grid { grid-template-columns: 1fr; }
+      .spec-notes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .console { position: static; }
+    }
+    @media (max-width: 560px) {
+      .shell { padding: 10px 10px 36px; }
+      .spec-notes-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6">
-  <div class="max-w-6xl mx-auto space-y-5">
+<body>
+  <div class="shell">
 
-    <!-- Header -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
-      <!-- Multi-Track Switcher -->
-      <div id="track-switcher" class="hidden flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">RATAN Track</span>
-          <div id="track-pills" class="flex flex-wrap gap-1.5"></div>
-        </div>
-        <span id="track-status-hint" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+    <!-- Top Studio Header -->
+    <header class="topbar">
+      <div class="brand">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="1.5" y="7" width="3" height="7.5" rx="1" fill="#e59a3c" opacity="0.65" />
+          <rect x="6.5" y="2.5" width="3" height="12" rx="1" fill="#e59a3c" />
+          <rect x="11.5" y="5" width="3" height="9.5" rx="1" fill="#e59a3c" opacity="0.82" />
+        </svg>
+        <span>Mix Alchemist</span>
+        <span class="brand-sub">RATAN Mastering Console</span>
       </div>
 
-      <div class="flex flex-wrap items-start justify-between gap-4">
-        <div class="max-w-3xl">
-          <div id="hdr-kicker" class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]"></div>
-          <h1 id="hdr-headline" class="text-xl md:text-2xl font-bold mt-1"></h1>
-          <p id="hdr-subtitle" class="text-sm text-[var(--muted-foreground)] mt-1 leading-relaxed"></p>
-        </div>
-        <div id="hdr-badges" class="flex flex-wrap gap-2 text-xs font-mono"></div>
-      </div>
+      <div id="track-switcher" class="seg-group" role="tablist" aria-label="Track selector"></div>
 
-      <!-- Navigation Tabs -->
-      <nav id="main-tabs" class="flex flex-wrap gap-2 pt-2 border-t border-[var(--border)]">
-        <button class="tab-btn px-3.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium transition cursor-pointer" data-tab="walkthrough" data-active="true">1. Iteration Walkthrough &amp; A/B</button>
-        <button class="tab-btn px-3.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium transition cursor-pointer" data-tab="spectrum" data-active="false">2. 32-Band Spectral &amp; Stereo Lab</button>
-        <button class="tab-btn px-3.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium transition cursor-pointer" data-tab="temporal" data-active="false">3. Temporal Section Automation</button>
-        <button class="tab-btn px-3.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium transition cursor-pointer" data-tab="architecture" data-active="false">4. 3-Stem DSP &amp; Neural Architecture</button>
-      </nav>
+      <div id="track-meta" class="track-meta mono"></div>
     </header>
 
-    <!-- PENDING TRACK BANNER -->
-    <section id="pending-panel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 space-y-3">
-      <div class="flex items-center justify-between gap-3">
-        <h2 id="pending-title" class="text-base font-semibold">Track Analysis In Progress</h2>
-        <span id="pending-badge" class="text-xs font-mono px-2.5 py-1 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--warning)]">In Progress</span>
-      </div>
-      <p id="pending-body" class="text-sm text-[var(--muted-foreground)] leading-relaxed"></p>
+    <!-- Pending Banner -->
+    <section id="pending-panel" class="pending-box hidden">
+      <h2 id="pending-title" style="margin:0;font-size:15px;"></h2>
+      <p id="pending-body" style="margin:0;color:var(--muted);"></p>
     </section>
 
-    <!-- TAB 1: ITERATION WALKTHROUGH & A/B PLAYER -->
-    <section id="tab-walkthrough" class="space-y-4">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Select Mix Iteration</div>
-          <div id="iter-pills" class="flex flex-wrap gap-1.5"></div>
+    <!-- Main Track Content -->
+    <div id="track-workspace" style="display:flex;flex-direction:column;gap:14px;">
+
+      <!-- Sticky Listening Console -->
+      <section class="console" aria-label="Listening console">
+        <!-- Row 1: Version A/B Strip -->
+        <div class="console-row">
+          <div class="ver-strip">
+            <span class="console-label">Monitor</span>
+            <div id="ver-strip" class="ver-strip"></div>
+            <select id="all-ver-select" class="ver-select hidden" aria-label="All mix versions"></select>
+          </div>
+          <div id="ver-role" class="ver-role"></div>
         </div>
 
-        <!-- KPI Cards -->
-        <div id="kpi-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5"></div>
+        <!-- Row 2: Transport & ReplayGain -->
+        <div class="transport">
+          <button id="play-btn" class="play-btn" type="button" aria-label="Play or pause" data-playing="false">
+            <svg id="icon-play" width="13" height="13" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.8v10.4L12 7z"/></svg>
+            <svg id="icon-pause" class="hidden" width="13" height="13" viewBox="0 0 14 14" fill="currentColor"><rect x="2.5" y="2" width="3" height="10" rx="0.6"/><rect x="8.5" y="2" width="3" height="10" rx="0.6"/></svg>
+          </button>
 
-        <!-- Story & Listening Notes -->
-        <div class="grid md:grid-cols-2 gap-4 pt-2 border-t border-[var(--border)]">
-          <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-4 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <h3 id="iter-title" class="text-sm font-semibold">What I Heard (Listening Critique)</h3>
-              <span id="iter-badge" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] shrink-0"></span>
+          <div id="timecode" class="timecode"><span>00:00.0</span> / 00:00.0</div>
+
+          <div id="scrub-wrap" class="scrub-wrap" role="slider" aria-label="Playback position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="scrub-rail">
+              <div id="scrub-fill" class="scrub-fill"></div>
             </div>
-            <p id="iter-heard" class="text-sm leading-relaxed text-[var(--foreground)]"></p>
-            <div class="pt-2 border-t border-[var(--border)]">
-              <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-1">Key Issue Solved / Next Target</div>
-              <p id="iter-next" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+            <div id="scrub-thumb" class="scrub-thumb"></div>
+          </div>
+
+          <button id="loop-btn" class="ctrl-btn" type="button" data-active="true" title="Loop current section (L)">
+            <span class="led"></span>
+            <span>Loop</span>
+          </button>
+
+          <button id="rg-btn" class="ctrl-btn" type="button" data-rg="on" title="Track ReplayGain loudness match (R)">
+            <span class="led"></span>
+            <span>RG</span>
+            <span id="rg-val" class="rg-val">0.0 dB</span>
+          </button>
+        </div>
+
+        <!-- Row 3: Section / Drop Clip Picker -->
+        <div class="console-row" style="justify-content:flex-start;">
+          <span class="console-label">Section</span>
+          <div id="clip-strip" class="clip-strip"></div>
+        </div>
+
+        <div class="console-foot">
+          <span class="mono">Space Play · 1–6 A/B · R ReplayGain · L Loop · [ / ] Clip</span>
+          <span id="audio-status" class="console-status"></span>
+        </div>
+      </section>
+
+      <!-- Clean 5-Metric Studio Strip -->
+      <section id="metrics-strip" class="metrics-strip" aria-label="Key metrics"></section>
+
+      <!-- 1-Sentence Mix Note -->
+      <section class="mix-note" aria-label="Mix note">
+        <div class="mix-note-body">
+          <span id="note-title" class="mix-note-title"></span>
+          <span id="note-text"></span>
+        </div>
+        <button id="btn-full-notes" class="link-btn" type="button">Full notes &darr;</button>
+      </section>
+
+      <!-- Interactive SVG Spectral, Stereo & Dynamic Analyzer -->
+      <section class="panel" aria-label="Spectral and stereo analyzer">
+        <div class="panel-head">
+          <div class="seg-group" id="chart-mode-group">
+            <button class="seg-btn" type="button" data-chartmode="tonal" data-active="true">Tonal Balance</button>
+            <button class="seg-btn" type="button" data-chartmode="delta" data-active="false" id="btn-delta-mode">Delta vs Ref</button>
+            <button class="seg-btn" type="button" data-chartmode="stereo" data-active="false">Stereo Width (S&minus;M)</button>
+            <button class="seg-btn" type="button" data-chartmode="arc" data-active="false">Dynamic Arc</button>
+          </div>
+          <div id="curve-chips" class="curve-chips"></div>
+        </div>
+
+        <div class="svg-well">
+          <svg id="analyzer-svg" class="analyzer-svg" viewBox="0 0 920 300" preserveAspectRatio="xMidYMid meet"></svg>
+          <div id="analyzer-readout" class="readout-bar">Hover across the spectrum to inspect band levels.</div>
+        </div>
+      </section>
+
+      <!-- Calm 3-Tab Progressive Disclosure Drawer -->
+      <section id="studio-drawer" class="drawer" aria-label="Detailed analysis">
+        <div class="drawer-tabs">
+          <div class="seg-group" id="drawer-tab-group" role="tablist">
+            <button class="seg-btn" type="button" data-drawer="compare" data-active="true">Version Comparison</button>
+            <button class="seg-btn" type="button" data-drawer="log" data-active="false">Blind Listening Log</button>
+            <button class="seg-btn" type="button" data-drawer="dsp" data-active="false">DSP &amp; Model Notes</button>
+          </div>
+          <span id="drawer-hint" class="mono" style="font-size:11px;color:var(--dim);">Click any row to audition</span>
+        </div>
+
+        <!-- Drawer 1: Version Comparison Table -->
+        <div id="drawer-compare" class="drawer-body">
+          <div class="table-wrap">
+            <table class="cmp-table" id="cmp-table">
+              <thead>
+                <tr>
+                  <th>Version</th>
+                  <th>Blind</th>
+                  <th>BT v6 / v5</th>
+                  <th>LUFS</th>
+                  <th>Crest</th>
+                  <th>LRA</th>
+                  <th>Corr</th>
+                  <th>Mono</th>
+                  <th>Fx Tool</th>
+                  <th>Audiobox PQ</th>
+                </tr>
+              </thead>
+              <tbody id="cmp-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Drawer 2: Blind Listening Log & Section Automation -->
+        <div id="drawer-log" class="drawer-body hidden">
+          <div class="log-grid">
+            <div class="sub-card">
+              <h3>
+                <span id="log-title">Listening Notes</span>
+                <span id="log-badge" class="sub-tag"></span>
+              </h3>
+              <p id="log-heard"></p>
+              <div class="sub-meta" style="color:var(--muted);">
+                <strong style="color:var(--fg);">Next target:</strong> <span id="log-next"></span>
+              </div>
+            </div>
+            <div class="sub-card">
+              <h3><span>DSP &amp; Mixing Moves</span><span id="log-rg-tag" class="sub-tag"></span></h3>
+              <ul id="log-moves"></ul>
+              <div id="log-file" class="sub-meta"></div>
             </div>
           </div>
 
-          <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-4 space-y-2">
-            <h3 class="text-sm font-semibold">DSP &amp; Mixing Moves Applied</h3>
-            <ul id="iter-moves" class="text-xs space-y-1.5 list-disc pl-4 text-[var(--foreground)]"></ul>
-            <div class="pt-2 border-t border-[var(--border)] text-xs font-mono text-[var(--muted-foreground)] break-all" id="iter-file"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Synchronized A/B Clip Player -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 class="text-sm font-semibold">Synchronized A/B Audio Switcher (Preserves Playback Time)</h3>
-            <p class="text-xs text-[var(--muted-foreground)]">Pick a section below, hit Play, then switch iterations above (or click quick A/B buttons) to hear the exact before/after jump in real time.</p>
-          </div>
-          <div id="section-clip-btns" class="flex flex-wrap gap-1.5"></div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3 bg-[var(--content)] border border-[var(--border)] rounded-lg p-3">
-          <audio id="ab-audio" controls class="flex-1 min-w-[260px] h-9"></audio>
-          <div id="quick-ab-btns" class="flex flex-wrap gap-1.5"></div>
-          <label for="rg-toggle" title="Matches integrated loudness across iterations using Track ReplayGain (preserves section macro-dynamics)" class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs cursor-pointer select-none hover:border-[var(--primary)] transition">
-            <input id="rg-toggle" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
-            <span class="font-medium text-[var(--foreground)]">ReplayGain</span>
-            <span id="rg-badge" class="font-mono text-[11px] text-[var(--success)]"></span>
-          </label>
-        </div>
-        <div id="audio-status" class="text-xs font-mono text-[var(--muted-foreground)]"></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: 32-BAND SPECTRAL & STEREO LAB -->
-    <section id="tab-spectrum" class="hidden space-y-4">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap gap-1.5">
-            <button class="mode-btn px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium cursor-pointer" data-specmode="tonal" data-active="true">Tonal Balance (dB)</button>
-            <button id="btn-spec-delta" class="mode-btn px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium cursor-pointer" data-specmode="delta" data-active="false">Delta vs Ref (&Delta; dB)</button>
-            <button class="mode-btn px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium cursor-pointer" data-specmode="stereo" data-active="false">Stereo Width (Side &minus; Mid dB)</button>
-          </div>
-          <div id="curve-toggles" class="flex flex-wrap gap-2 text-xs"></div>
-        </div>
-
-        <div class="relative bg-[var(--content)] border border-[var(--border)] rounded-lg p-3">
-          <canvas id="spec-canvas" height="360"></canvas>
-          <div id="spec-readout" class="mt-2 pt-2 border-t border-[var(--border)] text-xs font-mono text-[var(--muted-foreground)] flex flex-wrap gap-x-4 gap-y-1">
-            Hover over the spectrum to inspect exact 1/3-octave band values across mixes.
+          <div id="sec-block" class="sec-block">
+            <div class="panel-head">
+              <span class="mono" style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;" id="auto-heading">Section Automation</span>
+              <div id="sec-pills" class="clip-strip"></div>
+            </div>
+            <div class="svg-well">
+              <svg id="auto-svg" class="analyzer-svg" viewBox="0 0 920 190" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+            <div id="sec-detail" class="sec-detail-grid"></div>
           </div>
         </div>
 
-        <div id="spectral-notes-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
-      </div>
-    </section>
-
-    <!-- TAB 3: TEMPORAL AUTOMATION -->
-    <section id="tab-temporal" class="hidden space-y-4">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 id="lufs-arc-title" class="text-sm font-semibold">Macro-Dynamic Loudness Arc</h2>
-            <p id="lufs-arc-sub" class="text-xs text-[var(--muted-foreground)]"></p>
-          </div>
-          <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
-            <div id="lufs-compare-btns" class="flex flex-wrap gap-1"></div>
-            <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-sm" id="leg-orig"></span>Original</span>
-            <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-sm" id="leg-final"></span><span id="leg-final-label">Final</span></span>
-          </div>
+        <!-- Drawer 3: DSP & Model Notes -->
+        <div id="drawer-dsp" class="drawer-body hidden">
+          <div id="arch-grid" class="notes-grid"></div>
+          <div id="spec-notes-grid" class="spec-notes-grid"></div>
         </div>
-        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3">
-          <canvas id="lufs-arc-canvas" height="215"></canvas>
-        </div>
-      </div>
+      </section>
 
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 id="auto-title" class="text-sm font-semibold">Raised-Cosine Stem &amp; Master Automation Curves</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Click any section pill (or click directly on the timeline) to inspect raw stem imbalances and exact temporal automation moves.</p>
-          </div>
-        </div>
-        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3">
-          <canvas id="auto-canvas" height="240" class="cursor-pointer"></canvas>
-        </div>
-
-        <div id="sec-pills" class="flex flex-wrap gap-1.5"></div>
-        <div id="sec-detail" class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-4 grid md:grid-cols-3 gap-4 text-xs"></div>
-      </div>
-    </section>
-
-    <!-- TAB 4: ARCHITECTURE CARDS -->
-    <section id="tab-architecture" class="hidden space-y-4">
-      <div id="arch-grid" class="grid md:grid-cols-2 gap-4"></div>
-    </section>
-
+    </div>
   </div>
 
   <script>
@@ -217,27 +1027,59 @@
             architecture_cards: RAW.architecture_cards || []
           }];
 
-      // Resolve initial track from URL (?track= or #hash) or site default
-      function getInitialTrackId() {
+      // ---------- URL HASH PARSING & PERSISTENCE ----------
+      function parseLocationTarget() {
+        let trackId = null;
+        let iterId = null;
         try {
-          const params = new URLSearchParams(window.location.search);
-          const q = params.get("track");
-          if (q && TRACKS.some(t => t.id === q)) return q;
-          const h = (window.location.hash || "").replace(/^#/, "");
-          if (h && TRACKS.some(t => t.id === h)) return h;
+          const hash = (window.location.hash || "").replace(/^#/, "").trim();
+          if (hash) {
+            const parts = hash.split("/").filter(Boolean);
+            if (parts[0]) {
+              const found = TRACKS.find(t => t.id.toLowerCase() === parts[0].toLowerCase());
+              if (found) {
+                trackId = found.id;
+                if (parts[1] && (found.iterations || []).some(it => it.id.toLowerCase() === parts[1].toLowerCase())) {
+                  iterId = (found.iterations || []).find(it => it.id.toLowerCase() === parts[1].toLowerCase()).id;
+                }
+              }
+            }
+          }
+          if (!trackId) {
+            const params = new URLSearchParams(window.location.search);
+            const q = params.get("track");
+            if (q) {
+              const found = TRACKS.find(t => t.id.toLowerCase() === q.toLowerCase());
+              if (found) trackId = found.id;
+            }
+          }
         } catch (_) {}
-        return (SITE.default_track && TRACKS.some(t => t.id === SITE.default_track))
-          ? SITE.default_track
-          : TRACKS[0].id;
+        if (!trackId) {
+          trackId = (SITE.default_track && TRACKS.some(t => t.id === SITE.default_track))
+            ? SITE.default_track
+            : TRACKS[0].id;
+        }
+        return { trackId, iterId };
       }
 
-      // Per-track saved state so switching songs remembers each song's position
-      const trackState = {};
-      let activeTrackId = getInitialTrackId();
-      let activeTab = "walkthrough";
-      let activeSpecMode = "tonal";
+      function syncUrlHash(trackId, iterId) {
+        try {
+          const nextHash = iterId ? `#${trackId}/${iterId}` : `#${trackId}`;
+          if (window.location.hash !== nextHash) {
+            window.history.replaceState(null, "", nextHash);
+          }
+        } catch (_) {}
+      }
 
-      // Active track derived bindings
+      // ---------- STATE ----------
+      const trackState = {};
+      const initialLoc = parseLocationTarget();
+      let activeTrackId = initialLoc.trackId;
+      let activeChartMode = "tonal";
+      let activeDrawer = "compare";
+      let loopEnabled = true;
+
+      // Active track bindings
       let TRACK = TRACKS[0];
       let META = {};
       let FREQS = [];
@@ -248,24 +1090,25 @@
       let CLIPS = [];
       let SPECTRAL_NOTES = [];
       let ARCH_CARDS = [];
-      let refId = "reference";
-      let refShort = "Reference";
+      let refId = "ref_target";
+      let refShort = "Ref";
       let baselineIter = {};
       let finalIter = {};
-      let sectionCompareIters = [];
 
-      // Active track mutable state
+      // Active per-track state
       let activeIter = "orig";
       let activeClip = "0000";
       let replayGainEnabled = true;
       let activeCurves = new Set();
       let activeSectionIdx = 0;
-      let activeArcIterId = "orig";
       let hoverFreqIdx = -1;
 
-      function cssVar(name) {
-        return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888888";
-      }
+      // ---------- AUDIO POOL (GAPLESS TIME-SYNCED A/B) ----------
+      const audioPool = new Map();
+      let currentAudio = null;
+      let currentAudioKey = "";
+      let isDraggingScrub = false;
+      let rafId = null;
 
       function escHtml(str) {
         return String(str ?? "")
@@ -275,10 +1118,27 @@
           .replace(/"/g, "&quot;");
       }
 
-      function fmtTime(sec) {
+      function cssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#8b93a1";
+      }
+
+      function fmtTimeSec(sec) {
+        if (!isFinite(sec) || sec < 0) return "00:00.0";
         const m = Math.floor(sec / 60);
         const s = Math.floor(sec % 60);
-        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+        const d = Math.floor((sec % 1) * 10);
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${d}`;
+      }
+
+      function fmtDuration(sec) {
+        if (!isFinite(sec) || sec <= 0) return "0:00";
+        const m = Math.floor(sec / 60);
+        const s = Math.round(sec % 60);
+        return `${m}:${String(s).padStart(2, "0")}`;
+      }
+
+      function formatClipTag(tag) {
+        return /^\d{4}$/.test(tag) ? `${tag.slice(0, 2)}:${tag.slice(2)}` : tag;
       }
 
       function initTrackState(tr) {
@@ -288,39 +1148,36 @@
         const defId = m.default_iteration || (iters[iters.length - 1] && iters[iters.length - 1].id) || "orig";
         const fIt = iters.find(i => i.id === defId) || iters[iters.length - 1] || {};
         const bIt = iters[0] || {};
-        const secCmp = iters.filter(it => it.id !== bIt.id && it.section_lufs && Object.keys(it.section_lufs).length > 0);
-        const arcId = (secCmp.find(it => it.id === fIt.id) || secCmp[secCmp.length - 1] || fIt).id || "orig";
+        const curves = new Set();
+        const rId = m.reference_id || "ref_target";
+        if (tr.spectra && tr.spectra[rId]) curves.add(rId);
+        if (bIt.id && tr.spectra && tr.spectra[bIt.id]) curves.add(bIt.id);
+        if (fIt.id && tr.spectra && tr.spectra[fIt.id]) curves.add(fIt.id);
         const st = {
           activeIter: fIt.id || "orig",
           activeClip: m.default_clip || (tr.clips && tr.clips[0] && tr.clips[0].tag) || "0000",
           replayGainEnabled: (m.replaygain && m.replaygain.enabled_default !== undefined)
             ? Boolean(m.replaygain.enabled_default)
             : true,
-          activeCurves: new Set(
-            Object.entries(tr.spectra || {})
-              .filter(([, obj]) => obj.defaultVisible)
-              .map(([id]) => id)
-          ),
-          activeSectionIdx: Math.min(m.default_section_idx ?? 0, Math.max(0, (tr.sections || []).length - 1)),
-          activeArcIterId: arcId
+          activeCurves: curves,
+          activeSectionIdx: Math.min(m.default_section_idx ?? 0, Math.max(0, (tr.sections || []).length - 1))
         };
         trackState[tr.id] = st;
         return st;
       }
 
-      function saveCurrentTrackState() {
+      function saveTrackState() {
         if (!TRACK || !TRACK.id) return;
         trackState[TRACK.id] = {
           activeIter,
           activeClip,
           replayGainEnabled,
           activeCurves: new Set(activeCurves),
-          activeSectionIdx,
-          activeArcIterId
+          activeSectionIdx
         };
       }
 
-      function bindTrack(tr) {
+      function bindTrack(tr, overrideIterId = null) {
         TRACK = tr;
         META = tr.meta || {};
         FREQS = tr.freqs || [];
@@ -332,298 +1189,29 @@
         SPECTRAL_NOTES = tr.spectral_notes || [];
         ARCH_CARDS = tr.architecture_cards || [];
 
-        refId = META.reference_id || "reference";
-        refShort = META.reference_short || "Reference";
+        refId = META.reference_id || "ref_target";
+        refShort = META.reference_short || "Ref";
         baselineIter = ITERATIONS[0] || {};
-        const defaultIterId = META.default_iteration || (ITERATIONS[ITERATIONS.length - 1] && ITERATIONS[ITERATIONS.length - 1].id) || "orig";
-        finalIter = ITERATIONS.find(i => i.id === defaultIterId) || ITERATIONS[ITERATIONS.length - 1] || baselineIter;
-        sectionCompareIters = ITERATIONS.filter(it => it.id !== baselineIter.id && it.section_lufs && Object.keys(it.section_lufs).length > 0);
+        const defId = META.default_iteration || (ITERATIONS[ITERATIONS.length - 1] && ITERATIONS[ITERATIONS.length - 1].id) || "orig";
+        finalIter = ITERATIONS.find(i => i.id === defId) || ITERATIONS[ITERATIONS.length - 1] || baselineIter;
 
         const st = initTrackState(tr);
-        activeIter = st.activeIter;
+        activeIter = (overrideIterId && ITERATIONS.some(i => i.id === overrideIterId))
+          ? overrideIterId
+          : st.activeIter;
         activeClip = st.activeClip;
         replayGainEnabled = st.replayGainEnabled;
         activeCurves = new Set(st.activeCurves);
+        if (SPECTRA[activeIter]) activeCurves.add(activeIter);
         activeSectionIdx = st.activeSectionIdx;
-        activeArcIterId = st.activeArcIterId;
         hoverFreqIdx = -1;
       }
 
-      // ---------- TRACK SWITCHER ----------
-      function renderTrackSwitcher() {
-        const wrap = document.getElementById("track-switcher");
-        const pills = document.getElementById("track-pills");
-        const hint = document.getElementById("track-status-hint");
-        if (TRACKS.length <= 1) {
-          wrap.classList.add("hidden");
-          wrap.classList.remove("flex");
-          return;
-        }
-        wrap.classList.remove("hidden");
-        wrap.classList.add("flex");
-        pills.innerHTML = "";
-        TRACKS.forEach(tr => {
-          const btn = document.createElement("button");
-          btn.className = "track-pill px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-semibold cursor-pointer transition inline-flex items-center gap-2";
-          btn.dataset.active = String(tr.id === activeTrackId);
-          const tagTxt = tr.subtitle_tag ? `<span class="font-mono text-[10px] opacity-80">${escHtml(tr.subtitle_tag)}</span>` : "";
-          btn.innerHTML = `<span>${escHtml(tr.label)}</span>${tagTxt}`;
-          btn.onclick = () => selectTrack(tr.id);
-          pills.appendChild(btn);
-        });
-        const readyCount = TRACKS.filter(t => t.status === "ready").length;
-        hint.textContent = `${readyCount} / ${TRACKS.length} tracks ready • ReplayGain matched per track`;
-      }
-
-      function selectTrack(trackId) {
-        const next = TRACKS.find(t => t.id === trackId);
-        if (!next) return;
-        const audio = document.getElementById("ab-audio");
-        if (audio) {
-          audio.pause();
-        }
-        saveCurrentTrackState();
-        activeTrackId = next.id;
-        bindTrack(next);
-        try {
-          if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-            window.history.replaceState(null, "", `#${next.id}`);
-          }
-        } catch (_) {}
-        renderAllForTrack();
-      }
-
-      // ---------- HEADER ----------
-      function renderHeader() {
-        document.title = META.page_title || SITE.page_title || "Mix & Master Walkthrough";
-        document.getElementById("hdr-kicker").textContent = META.kicker || "";
-        document.getElementById("hdr-headline").textContent = META.headline || TRACK.label || "";
-        document.getElementById("hdr-subtitle").textContent = META.subtitle || "";
-        document.getElementById("btn-spec-delta").innerHTML = `Delta vs ${escHtml(refShort)} (&Delta; dB)`;
-
-        if (TRACK.status !== "ready" || ITERATIONS.length === 0) {
-          document.getElementById("hdr-badges").innerHTML = `
-            <span class="px-2.5 py-1 rounded-md bg-[var(--content)] border border-[var(--border)] text-[var(--warning)]">
-              Status: <strong>${escHtml(TRACK.subtitle_tag || "Analyzing")}</strong>
-            </span>
-          `;
-          return;
-        }
-
-        const bK = baselineIter.kpis || {};
-        const fK = finalIter.kpis || {};
-        const tRef = META.ref_targets || {};
-        const badges = [];
-
-        if (bK.specRmse != null && fK.specRmse != null) {
-          badges.push({ label: "SpecRMSE", value: `${bK.specRmse.toFixed(2)} &rarr; ${fK.specRmse.toFixed(2)} dB` });
-        }
-        if (fK.crest != null) {
-          const refNote = tRef.crest != null ? ` (Ref ${tRef.crest.toFixed(2)})` : "";
-          badges.push({ label: "1s Crest", value: `${fK.crest.toFixed(2)} dB${refNote}` });
-        }
-        if (fK.corr != null) {
-          const refNote = tRef.corr != null ? ` (Ref ${tRef.corr.toFixed(3)})` : "";
-          badges.push({ label: "Corr", value: `${fK.corr.toFixed(3)}${refNote}` });
-        }
-        if (bK.lra != null && fK.lra != null) {
-          badges.push({ label: "LRA", value: `${bK.lra.toFixed(2)} &rarr; ${fK.lra.toFixed(2)} LU` });
-        }
-        if (finalIter.translation_audit && finalIter.translation_audit.mono_sum_drop_db != null) {
-          badges.push({ label: "Mono Drop", value: `${finalIter.translation_audit.mono_sum_drop_db.toFixed(2)} dB` });
-        }
-
-        document.getElementById("hdr-badges").innerHTML = badges.map(b => `
-          <span class="px-2.5 py-1 rounded-md bg-[var(--content)] border border-[var(--border)]">
-            ${escHtml(b.label)}: <strong class="text-[var(--success)]">${b.value}</strong>
-          </span>
-        `).join("");
-      }
-
-      // ---------- TABS ----------
-      function applyTabVisibility() {
-        const isPending = TRACK.status !== "ready" || ITERATIONS.length === 0;
-        const pendingEl = document.getElementById("pending-panel");
-        const navEl = document.getElementById("main-tabs");
-        if (isPending) {
-          pendingEl.classList.remove("hidden");
-          navEl.classList.add("hidden");
-          ["walkthrough", "spectrum", "temporal", "architecture"].forEach(id => {
-            document.getElementById("tab-" + id).classList.add("hidden");
-          });
-          document.getElementById("pending-title").textContent = `${TRACK.label} — Mix & Master Pipeline Active`;
-          document.getElementById("pending-badge").textContent = TRACK.subtitle_tag || "Analyzing";
-          document.getElementById("pending-body").textContent =
-            META.pending_note || "Stem separation (htdemucs_ft), temporal section mapping, neural baseline auditing, and evolutionary mixing are currently running. Reload once passes are published!";
-          return;
-        }
-        pendingEl.classList.add("hidden");
-        navEl.classList.remove("hidden");
-        document.querySelectorAll(".tab-btn").forEach(b => b.dataset.active = String(b.dataset.tab === activeTab));
-        ["walkthrough", "spectrum", "temporal", "architecture"].forEach(id => {
-          document.getElementById("tab-" + id).classList.toggle("hidden", id !== activeTab);
-        });
-        if (activeTab === "spectrum") drawSpectrum();
-        if (activeTab === "temporal") { drawLufsArc(); drawAutoCanvas(); }
-      }
-
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeTab = btn.dataset.tab;
-          applyTabVisibility();
-        });
-      });
-
-      // ---------- TAB 1: ITERATIONS & A/B PLAYER ----------
-      function renderIterUI() {
-        const pills = document.getElementById("iter-pills");
-        pills.innerHTML = "";
-        ITERATIONS.forEach(it => {
-          const b = document.createElement("button");
-          b.className = "iter-pill px-3 py-1 rounded-md border border-[var(--border)] text-xs font-mono cursor-pointer transition";
-          b.textContent = it.short;
-          b.dataset.active = String(it.id === activeIter);
-          b.onclick = () => { activeIter = it.id; renderIterUI(); loadAudioClip(true); };
-          pills.appendChild(b);
-        });
-
-        const cur = ITERATIONS.find(i => i.id === activeIter) || finalIter;
-        document.getElementById("iter-title").textContent = `${cur.title} — Listening Critique`;
-        document.getElementById("iter-badge").textContent = cur.badge || "";
-        document.getElementById("iter-heard").textContent = cur.heard || "";
-        document.getElementById("iter-next").textContent = cur.next || "";
-        const root = META.workspace_root || "";
-        document.getElementById("iter-file").textContent = cur.file
-          ? `Saved file: ${root ? root + "/" : ""}${cur.file}`
-          : "";
-
-        const ul = document.getElementById("iter-moves");
-        ul.innerHTML = (cur.moves || []).map(m => `<li>${escHtml(m)}</li>`).join("");
-
-        const k = cur.kpis || {};
-        const tRef = META.ref_targets || {};
-        const cards = [
-          { label: "Int LUFS", val: k.lufs != null ? k.lufs.toFixed(2) : "—", ref: tRef.lufs != null ? `Target ${tRef.lufs}` : "Integrated" },
-          { label: "Max ST LUFS", val: k.maxSt != null ? k.maxSt.toFixed(2) : "—", ref: tRef.max_st != null ? `${refShort} ${tRef.max_st}` : "Short-Term" },
-          { label: "LRA (LU)", val: k.lra != null ? k.lra.toFixed(2) : "—", ref: "Higher = Open" },
-          { label: "True Peak", val: k.tp != null ? k.tp.toFixed(2) + " dB" : "—", ref: "Safe <= -1.0" },
-          { label: "1s Crest", val: k.crest != null ? k.crest.toFixed(2) + " dB" : "—", ref: tRef.crest != null ? `${refShort} ${tRef.crest.toFixed(2)}` : "Punch" },
-          { label: "Stereo Corr", val: k.corr != null ? k.corr.toFixed(3) : "—", ref: tRef.corr != null ? `${refShort} ${tRef.corr.toFixed(3)}` : "Phase" },
-          { label: "Spec RMSE", val: k.specRmse != null ? k.specRmse.toFixed(2) + " dB" : "—", ref: "Lower = Closer" },
-          { label: "Stereo RMSE", val: k.sterRmse != null ? k.sterRmse.toFixed(2) + " dB" : "—", ref: "400–6k M/S" }
-        ];
-
-        const audit = cur.translation_audit;
-        if (audit && audit.mono_sum_drop_db != null) {
-          cards.push({
-            label: "Mono Sum Drop",
-            val: `${audit.mono_sum_drop_db.toFixed(2)} dB`,
-            ref: "Safe > -1.5 dB",
-            accent: true
-          });
-        }
-        if (audit && audit.small_speaker_300_3k_mono_drop_db != null) {
-          cards.push({
-            label: "Small-Spkr 300–3k",
-            val: `${audit.small_speaker_300_3k_mono_drop_db.toFixed(2)} dB`,
-            ref: "Mono Clarity",
-            accent: true
-          });
-        }
-
-        const ns = cur.neural_scores;
-        if (ns && (ns.fx_all_tool != null || ns.fx_pneuma != null)) {
-          const fxVal = ns.fx_all_tool != null ? ns.fx_all_tool : ns.fx_pneuma;
-          const fxTag = ns.fx_all_tool != null ? "Tool" : "Pneuma";
-          const pqStr = ns.audiobox_pq != null ? `PQ ${ns.audiobox_pq.toFixed(2)}` : "Neural Cos";
-          cards.push({
-            label: "Fx-Encoder++",
-            val: fxVal.toFixed(3),
-            ref: `${fxTag} | ${pqStr}`,
-            accent: true
-          });
-        }
-        if (ns && ns.afx_tool_mid != null && ns.afx_tool_side != null) {
-          const btStr = ns.bt_v5_lcb != null
-            ? `BTv5 ${ns.bt_v5_lcb.toFixed(2)}`
-            : (ns.bt_v4_lcb != null
-              ? `BTv4 ${ns.bt_v4_lcb.toFixed(2)}`
-              : (ns.bt_v3_est10 != null ? `BTv3 ${ns.bt_v3_est10.toFixed(1)}/10` : "Tool 0.87 / 0.73"));
-          const tqStr = ns.textq_avg != null ? ` | Tq ${ns.textq_avg.toFixed(2)}` : "";
-          cards.push({
-            label: "AFx-Rep M / S",
-            val: `${ns.afx_tool_mid.toFixed(2)} / ${ns.afx_tool_side.toFixed(2)}`,
-            ref: `${btStr}${tqStr}`,
-            accent: true
-          });
-        }
-
-        const grid = document.getElementById("kpi-grid");
-        grid.className = cards.length >= 12
-          ? "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5"
-          : (cards.length > 8
-            ? "grid grid-cols-2 sm:grid-cols-5 gap-2.5"
-            : "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5");
-
-        grid.innerHTML = cards.map(c => `
-          <div class="bg-[var(--content)] border ${c.accent ? "border-[var(--primary)]" : "border-[var(--border)]"} rounded-lg p-2.5">
-            <div class="text-xs text-[var(--muted-foreground)]">${escHtml(c.label)}</div>
-            <div class="text-base font-mono font-bold mt-0.5 tabular-nums ${c.accent ? "text-[var(--success)]" : ""}">${escHtml(c.val)}</div>
-            <div class="text-xs text-[var(--muted-foreground)] font-mono mt-0.5">${escHtml(c.ref)}</div>
-          </div>
-        `).join("");
-      }
-
-      function renderQuickAbButtons() {
-        const wrap = document.getElementById("quick-ab-btns");
-        wrap.innerHTML = "";
-
-        const buttons = [];
+      function getQuickAbIds() {
         if (Array.isArray(META.quick_ab_ids) && META.quick_ab_ids.length > 0) {
-          META.quick_ab_ids.forEach((qid, idx) => {
-            const it = ITERATIONS.find(x => x.id === qid);
-            if (!it) return;
-            const prefix = idx === 0 ? "A: " : (it.id === finalIter.id ? "B: " : "");
-            buttons.push({ label: `${prefix}${it.short}`, id: it.id, syncIter: true });
-          });
-        } else {
-          const finalIdx = ITERATIONS.findIndex(it => it.id === finalIter.id);
-          const prevIter = finalIdx > 1 ? ITERATIONS[finalIdx - 1] : null;
-          if (baselineIter.id) {
-            buttons.push({ label: `A: ${baselineIter.short}`, id: baselineIter.id, syncIter: true });
-          }
-          if (prevIter && prevIter.id !== baselineIter.id) {
-            buttons.push({ label: prevIter.short, id: prevIter.id, syncIter: true });
-          }
-          if (finalIter.id && finalIter.id !== baselineIter.id) {
-            buttons.push({ label: `B: ${finalIter.short}`, id: finalIter.id, syncIter: true });
-          }
+          return META.quick_ab_ids.filter(id => ITERATIONS.some(it => it.id === id));
         }
-
-        buttons.forEach(cfg => {
-          const btn = document.createElement("button");
-          btn.className = "px-2.5 py-1.5 text-xs font-mono rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer transition";
-          btn.textContent = cfg.label;
-          btn.onclick = () => {
-            activeIter = cfg.id;
-            renderIterUI();
-            loadAudioClip(true, cfg.id);
-          };
-          wrap.appendChild(btn);
-        });
-      }
-
-      function renderClipBtns() {
-        const wrap = document.getElementById("section-clip-btns");
-        wrap.innerHTML = "";
-        CLIPS.forEach(c => {
-          const b = document.createElement("button");
-          b.className = "mode-btn px-2.5 py-1 rounded border border-[var(--border)] text-xs font-mono cursor-pointer";
-          b.textContent = c.label;
-          b.dataset.active = String(c.tag === activeClip);
-          b.onclick = () => { activeClip = c.tag; renderClipBtns(); loadAudioClip(false); };
-          wrap.appendChild(b);
-        });
+        return ITERATIONS.slice(0, 6).map(it => it.id);
       }
 
       function getClipUrl(ver, tag) {
@@ -637,402 +1225,772 @@
       }
 
       function getReplayGainInfo(ver) {
-        const iterObj = ITERATIONS.find(i => i.id === ver) || finalIter;
-        const rg = (iterObj && iterObj.replaygain) || {};
+        const it = ITERATIONS.find(i => i.id === ver) || finalIter;
+        const rg = (it && it.replaygain) || {};
         const refLufs = rg.ref_lufs != null ? rg.ref_lufs : (META.replaygain && META.replaygain.ref_lufs);
         let gainDb = rg.track_gain_db;
-        if (gainDb == null && refLufs != null && iterObj && iterObj.kpis && iterObj.kpis.lufs != null) {
-          gainDb = refLufs - iterObj.kpis.lufs;
+        if (gainDb == null && refLufs != null && it && it.kpis && it.kpis.lufs != null) {
+          gainDb = refLufs - it.kpis.lufs;
         }
         if (gainDb == null || !isFinite(gainDb)) gainDb = 0;
-        return { gainDb, refLufs };
+        const linear = Math.min(1.0, Math.max(0.05, Math.pow(10, gainDb / 20)));
+        return { gainDb, linear, refLufs };
       }
 
-      function applyReplayGain(ver = null) {
-        const audio = document.getElementById("ab-audio");
-        const badge = document.getElementById("rg-badge");
-        const toggle = document.getElementById("rg-toggle");
+      function stopAllAudio() {
+        audioPool.forEach(a => {
+          try { a.pause(); } catch (_) {}
+        });
+        updatePlayUI(false);
+      }
+
+      function clearAudioPool() {
+        stopAllAudio();
+        audioPool.forEach(a => {
+          try { a.removeAttribute("src"); a.load(); } catch (_) {}
+        });
+        audioPool.clear();
+        currentAudio = null;
+        currentAudioKey = "";
+      }
+
+      function setAudioStatus(msg, isError = false) {
+        const el = document.getElementById("audio-status");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.toggle("is-error", Boolean(isError));
+      }
+
+      function updatePlayUI(playing) {
+        const btn = document.getElementById("play-btn");
+        const iPlay = document.getElementById("icon-play");
+        const iPause = document.getElementById("icon-pause");
+        if (!btn) return;
+        btn.dataset.playing = String(Boolean(playing));
+        iPlay.classList.toggle("hidden", Boolean(playing));
+        iPause.classList.toggle("hidden", !playing);
+      }
+
+      function updateReplayGainUI(ver = null) {
+        const btn = document.getElementById("rg-btn");
+        const valEl = document.getElementById("rg-val");
         const targetVer = ver || activeIter;
-        if (toggle) toggle.checked = replayGainEnabled;
-        const { gainDb, refLufs } = getReplayGainInfo(targetVer);
-        if (replayGainEnabled) {
-          const linear = Math.min(1, Math.max(0.05, Math.pow(10, gainDb / 20)));
-          audio.volume = linear;
-          if (badge) {
+        const { gainDb, linear, refLufs } = getReplayGainInfo(targetVer);
+        if (currentAudio) {
+          currentAudio.volume = replayGainEnabled ? linear : 1.0;
+        }
+        if (btn) {
+          btn.dataset.rg = replayGainEnabled ? "on" : "off";
+          btn.title = refLufs != null
+            ? `Track ReplayGain matched to ${refLufs.toFixed(1)} LUFS (R)`
+            : "Track ReplayGain loudness match (R)";
+        }
+        if (valEl) {
+          if (replayGainEnabled) {
             const sign = gainDb > 0 ? "+" : "";
-            const refStr = refLufs != null ? ` (matched to ${refLufs.toFixed(1)} LUFS)` : "";
-            badge.textContent = `RG: ${sign}${gainDb.toFixed(1)} dB${refStr}`;
-            badge.className = "font-mono text-[11px] text-[var(--success)]";
-          }
-        } else {
-          audio.volume = 1.0;
-          if (badge) {
-            badge.textContent = "RG: Off (0.0 dB)";
-            badge.className = "font-mono text-[11px] text-[var(--muted-foreground)]";
+            valEl.textContent = `${sign}${gainDb.toFixed(1)} dB`;
+          } else {
+            valEl.textContent = "Off";
           }
         }
       }
 
-      function formatClipTag(tag) {
-        return /^\d{4}$/.test(tag) ? `${tag.slice(0, 2)}:${tag.slice(2)}` : tag;
+      function updateTimeUI() {
+        const tc = document.getElementById("timecode");
+        const fill = document.getElementById("scrub-fill");
+        const thumb = document.getElementById("scrub-thumb");
+        const wrap = document.getElementById("scrub-wrap");
+        if (!currentAudio || !isFinite(currentAudio.duration) || currentAudio.duration <= 0) {
+          if (tc) tc.innerHTML = "<span>00:00.0</span> / 00:00.0";
+          if (fill) fill.style.width = "0%";
+          if (thumb) thumb.style.left = "0%";
+          return;
+        }
+        const cur = currentAudio.currentTime || 0;
+        const dur = currentAudio.duration;
+        const pct = Math.max(0, Math.min(100, (cur / dur) * 100));
+        if (tc) tc.innerHTML = `<span>${fmtTimeSec(cur)}</span> / ${fmtTimeSec(dur)}`;
+        if (!isDraggingScrub) {
+          if (fill) fill.style.width = pct.toFixed(2) + "%";
+          if (thumb) thumb.style.left = pct.toFixed(2) + "%";
+          if (wrap) wrap.setAttribute("aria-valuenow", String(Math.round(pct)));
+        }
       }
 
-      function loadAudioClip(preserveTime, overrideVer = null) {
-        const audio = document.getElementById("ab-audio");
-        const st = document.getElementById("audio-status");
-        const ver = overrideVer || activeIter;
-        const iterObj = ITERATIONS.find(i => i.id === ver);
+      function tickTransport() {
+        updateTimeUI();
+        if (currentAudio && !currentAudio.paused) {
+          rafId = requestAnimationFrame(tickTransport);
+        } else {
+          rafId = null;
+        }
+      }
 
-        applyReplayGain(ver);
+      function ensureRaf() {
+        if (!rafId) rafId = requestAnimationFrame(tickTransport);
+      }
+
+      function getOrCreateAudio(url) {
+        if (audioPool.has(url)) return audioPool.get(url);
+        if (audioPool.size >= 10) {
+          const oldestKey = audioPool.keys().next().value;
+          if (oldestKey && oldestKey !== currentAudioKey) {
+            const oldA = audioPool.get(oldestKey);
+            try { oldA.pause(); oldA.removeAttribute("src"); } catch (_) {}
+            audioPool.delete(oldestKey);
+          }
+        }
+        const a = new Audio();
+        a.preload = "auto";
+        a.loop = loopEnabled;
+        a.src = url;
+        audioPool.set(url, a);
+        return a;
+      }
+
+      function loadAudioClip(preserveTime, autoPlayOverride = null) {
+        const ver = activeIter;
+        const it = ITERATIONS.find(i => i.id === ver);
+        updateReplayGainUI(ver);
 
         if (CLIPS.length === 0) {
-          audio.pause();
-          audio.removeAttribute("src");
-          audio.load();
-          st.textContent = "No audio clips exported for this track yet.";
+          stopAllAudio();
+          setAudioStatus("No audio clips available for this track.");
           return;
         }
-
-        if (iterObj && Array.isArray(iterObj.available_clips) && iterObj.available_clips.length > 0 && !iterObj.available_clips.includes(activeClip)) {
+        if (it && Array.isArray(it.available_clips) && it.available_clips.length > 0 && !it.available_clips.includes(activeClip)) {
+          stopAllAudio();
           const avail = ITERATIONS
-            .filter(it => Array.isArray(it.available_clips) && it.available_clips.includes(activeClip))
-            .map(it => it.short)
+            .filter(x => Array.isArray(x.available_clips) && x.available_clips.includes(activeClip))
+            .map(x => x.short)
             .join(", ");
-          audio.pause();
-          audio.removeAttribute("src");
-          audio.load();
-          st.textContent = `Clip ${formatClipTag(activeClip)} was not exported for ${iterObj.short}. Available on: ${avail || "later passes"}.`;
+          setAudioStatus(`Clip ${formatClipTag(activeClip)} unavailable on ${it.short} (available: ${avail || "later passes"}).`, true);
           return;
         }
 
-        const wasPlaying = !audio.paused && audio.currentTime > 0;
-        const prevTime = preserveTime ? audio.currentTime : 0;
+        const prevAudio = currentAudio;
+        const wasPlaying = autoPlayOverride !== null
+          ? autoPlayOverride
+          : Boolean(prevAudio && !prevAudio.paused);
+        const prevTime = (preserveTime && prevAudio && isFinite(prevAudio.currentTime))
+          ? prevAudio.currentTime
+          : 0;
+
         const url = getClipUrl(ver, activeClip);
-        audio.src = url;
-        audio.load();
-        audio.onloadedmetadata = () => {
-          applyReplayGain(ver);
-          if (preserveTime && prevTime < audio.duration) audio.currentTime = prevTime;
-          if (wasPlaying) audio.play().catch(() => {});
-        };
-        st.textContent = `Loaded: [${TRACK.label}] ${ver.toUpperCase()} @ ${formatClipTag(activeClip)}  (${url})`;
-        audio.onerror = () => {
-          const proto = window.location.protocol;
-          if (proto === "http:" || proto === "https:") {
-            st.textContent = `Unable to load audio clip (${url}). Please try another section or reload.`;
+        const { linear } = getReplayGainInfo(ver);
+
+        if (prevAudio && currentAudioKey === url) {
+          prevAudio.loop = loopEnabled;
+          prevAudio.volume = replayGainEnabled ? linear : 1.0;
+          if (!preserveTime) prevAudio.currentTime = 0;
+          if (wasPlaying && prevAudio.paused) {
+            prevAudio.play().then(() => { updatePlayUI(true); ensureRaf(); }).catch(() => {});
+          }
+          setAudioStatus(`${TRACK.label} · ${ver} · ${formatClipTag(activeClip)}`);
+          return;
+        }
+
+        const nextAudio = getOrCreateAudio(url);
+        nextAudio.loop = loopEnabled;
+        nextAudio.volume = replayGainEnabled ? linear : 1.0;
+        const swapToken = `${TRACK.id}|${ver}|${activeClip}|${Date.now()}`;
+        nextAudio._swapToken = swapToken;
+
+        const commitSwap = () => {
+          if (nextAudio._swapToken !== swapToken) return;
+          const liveTime = (preserveTime && prevAudio && !prevAudio.paused && isFinite(prevAudio.currentTime))
+            ? prevAudio.currentTime
+            : prevTime;
+          if (isFinite(nextAudio.duration) && nextAudio.duration > 0) {
+            nextAudio.currentTime = preserveTime ? Math.min(liveTime, Math.max(0, nextAudio.duration - 0.05)) : 0;
+          }
+          nextAudio.volume = replayGainEnabled ? getReplayGainInfo(ver).linear : 1.0;
+          nextAudio.loop = loopEnabled;
+
+          if (prevAudio && prevAudio !== nextAudio) {
+            try { prevAudio.pause(); } catch (_) {}
+          }
+          currentAudio = nextAudio;
+          currentAudioKey = url;
+          updateTimeUI();
+
+          if (wasPlaying) {
+            nextAudio.play().then(() => {
+              updatePlayUI(true);
+              ensureRaf();
+            }).catch(() => {
+              updatePlayUI(false);
+            });
           } else {
-            const root = META.workspace_root || "";
-            const hint = root ? `${escHtml(root)}/iterations/walkthrough.html` : "index.html";
-            st.innerHTML = `Sandboxed preview may block local <span class="font-mono">file://</span> audio playback — open <span class="font-mono text-[var(--foreground)]">${hint}</span> directly in your browser for instant synced A/B playback!`;
+            updatePlayUI(false);
           }
         };
+
+        nextAudio.onended = () => {
+          if (currentAudio === nextAudio && !nextAudio.loop) {
+            updatePlayUI(false);
+            updateTimeUI();
+          }
+        };
+        nextAudio.onerror = () => {
+          if (nextAudio._swapToken !== swapToken) return;
+          updatePlayUI(false);
+          const proto = window.location.protocol;
+          if (proto === "http:" || proto === "https:") {
+            setAudioStatus(`Unable to load ${url}`, true);
+          } else {
+            const root = META.workspace_root || "";
+            const pathHint = root ? `${root}/iterations/walkthrough.html` : "index.html";
+            setAudioStatus(`Local preview blocked file:// audio — open ${pathHint} directly in browser.`, true);
+          }
+        };
+
+        if (nextAudio.readyState >= 2) {
+          commitSwap();
+        } else {
+          if (!wasPlaying && prevAudio && prevAudio !== nextAudio) {
+            try { prevAudio.pause(); } catch (_) {}
+            currentAudio = nextAudio;
+            currentAudioKey = url;
+          }
+          const onReady = () => {
+            nextAudio.removeEventListener("canplay", onReady);
+            nextAudio.removeEventListener("loadedmetadata", onReady);
+            commitSwap();
+          };
+          nextAudio.addEventListener("canplay", onReady);
+          nextAudio.addEventListener("loadedmetadata", onReady);
+          try { nextAudio.load(); } catch (_) {}
+        }
+
+        setAudioStatus(`${TRACK.label} · ${ver} · ${formatClipTag(activeClip)}`);
       }
 
-      // ---------- TAB 2: 32-BAND SPECTRUM & STEREO CANVAS ----------
-      function renderSpectralNotes() {
-        document.getElementById("spectral-notes-grid").innerHTML = SPECTRAL_NOTES.map(n => `
-          <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3">
-            <div class="font-semibold text-[var(--foreground)]">${escHtml(n.title)}</div>
-            <p class="text-[var(--muted-foreground)] mt-1 leading-relaxed">${n.body}</p>
+      // ---------- TRACK & VERSION SELECTION ----------
+      function selectTrack(trackId, overrideIterId = null, updateHash = true) {
+        const next = TRACKS.find(t => t.id === trackId);
+        if (!next) return;
+        clearAudioPool();
+        saveTrackState();
+        activeTrackId = next.id;
+        bindTrack(next, overrideIterId);
+        if (updateHash) syncUrlHash(activeTrackId, activeIter);
+        renderAllForTrack();
+      }
+
+      function selectVersion(iterId, preserveTime = true, updateHash = true) {
+        if (!ITERATIONS.some(it => it.id === iterId)) return;
+        const prevIter = activeIter;
+        activeIter = iterId;
+        // Swap active curve cleanly so analyzer stays uncluttered
+        if (prevIter && prevIter !== baselineIter.id && prevIter !== refId && prevIter !== finalIter.id) {
+          activeCurves.delete(prevIter);
+        }
+        if (SPECTRA[activeIter]) activeCurves.add(activeIter);
+        saveTrackState();
+        if (updateHash) syncUrlHash(activeTrackId, activeIter);
+        renderVersionConsole();
+        renderMetricsStrip();
+        renderMixNote();
+        renderCurveChips();
+        renderAnalyzerSvg();
+        renderComparisonTable();
+        renderListeningLog();
+        loadAudioClip(preserveTime);
+      }
+
+      // ---------- RENDER: TOP HEADER ----------
+      function renderTopbar() {
+        document.title = META.page_title || SITE.page_title || "Mix Alchemist";
+        const sw = document.getElementById("track-switcher");
+        sw.innerHTML = "";
+        TRACKS.forEach(tr => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "seg-btn";
+          btn.setAttribute("role", "tab");
+          btn.setAttribute("aria-selected", String(tr.id === activeTrackId));
+          btn.dataset.active = String(tr.id === activeTrackId);
+          btn.innerHTML = `<span class="seg-dot"></span><span>${escHtml(tr.label)}</span>`;
+          btn.onclick = () => selectTrack(tr.id);
+          sw.appendChild(btn);
+        });
+
+        const durLabel = META.duration_label || fmtDuration(META.track_duration_sec || 0);
+        const bpmLabel = META.bpm_label || "120 BPM";
+        const passes = ITERATIONS.length;
+        const rgRef = META.replaygain && META.replaygain.ref_lufs != null
+          ? `RG ${META.replaygain.ref_lufs.toFixed(1)} LUFS`
+          : "";
+        const parts = [durLabel, bpmLabel, `${passes} passes`];
+        if (rgRef) parts.push(rgRef);
+        document.getElementById("track-meta").innerHTML = parts
+          .map(p => `<span>${escHtml(p)}</span>`)
+          .join('<span class="track-meta-sep">&middot;</span>');
+      }
+
+      // ---------- RENDER: CONSOLE VERSION STRIP & CLIPS ----------
+      function renderVersionConsole() {
+        const quickIds = getQuickAbIds();
+        const strip = document.getElementById("ver-strip");
+        strip.innerHTML = "";
+        quickIds.forEach((id, idx) => {
+          const it = ITERATIONS.find(x => x.id === id);
+          if (!it) return;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ver-btn";
+          btn.dataset.active = String(it.id === activeIter);
+          btn.title = `${it.title} (key ${idx + 1})`;
+          btn.innerHTML = `<span class="ver-key">${idx + 1}</span><span>${escHtml(it.short)}</span>`;
+          btn.onclick = () => selectVersion(it.id, true);
+          strip.appendChild(btn);
+        });
+
+        const sel = document.getElementById("all-ver-select");
+        if (ITERATIONS.length > quickIds.length) {
+          sel.classList.remove("hidden");
+          const isCustom = !quickIds.includes(activeIter);
+          sel.dataset.custom = String(isCustom);
+          sel.innerHTML = `<option value="">All ${ITERATIONS.length} passes</option>` +
+            ITERATIONS.map(it => {
+              const selected = it.id === activeIter && isCustom ? " selected" : "";
+              const bTxt = it.blind && it.blind.score != null ? ` · ${it.blind.score.toFixed(2)}` : "";
+              return `<option value="${escHtml(it.id)}"${selected}>${escHtml(it.short)}${escHtml(bTxt)}</option>`;
+            }).join("");
+        } else {
+          sel.classList.add("hidden");
+        }
+
+        const cur = ITERATIONS.find(i => i.id === activeIter) || finalIter;
+        const roleEl = document.getElementById("ver-role");
+        const b = cur.blind;
+        if (b && b.score != null) {
+          roleEl.innerHTML = `${escHtml(b.rank || "Blind")} &middot; <strong>${b.score.toFixed(2)} / 10</strong>`;
+        } else if (b && b.rank) {
+          roleEl.innerHTML = `<strong>${escHtml(b.rank)}</strong>`;
+        } else {
+          roleEl.textContent = cur.badge || "";
+        }
+        updateReplayGainUI(activeIter);
+      }
+
+      function renderClipStrip() {
+        const strip = document.getElementById("clip-strip");
+        strip.innerHTML = "";
+        CLIPS.forEach(c => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "clip-pill";
+          btn.dataset.active = String(c.tag === activeClip);
+          const cleanLabel = String(c.label || "").replace(/^\d{2}:\d{2}\s*/, "");
+          btn.innerHTML = `<span class="clip-ts">${escHtml(formatClipTag(c.tag))}</span><span>${escHtml(cleanLabel || c.label)}</span>`;
+          btn.onclick = () => {
+            activeClip = c.tag;
+            saveTrackState();
+            renderClipStrip();
+            loadAudioClip(false);
+          };
+          strip.appendChild(btn);
+        });
+      }
+
+      // ---------- RENDER: 5-METRIC STUDIO STRIP ----------
+      function renderMetricsStrip() {
+        const cur = ITERATIONS.find(i => i.id === activeIter) || finalIter;
+        const k = cur.kpis || {};
+        const ns = cur.neural_scores || {};
+        const b = cur.blind || null;
+        const baseBlind = baselineIter.blind && baselineIter.blind.score != null ? baselineIter.blind.score : null;
+
+        // 1. Blind Score
+        let m1Val = "Unrated";
+        let m1Cls = "";
+        let m1Sub = cur.id === baselineIter.id ? "Raw reference baseline" : "Pre-blind pass";
+        if (b && b.score != null) {
+          m1Val = `${b.score.toFixed(2)} / 10`;
+          m1Cls = b.rank && b.rank.includes("#1") ? "is-accent" : (b.score >= 7.5 ? "is-ok" : (cur.id === baselineIter.id ? "is-bad" : ""));
+          const dStr = (baseBlind != null && cur.id !== baselineIter.id)
+            ? ` <span class="delta-ok">+${(b.score - baseBlind).toFixed(2)} vs orig</span>`
+            : "";
+          m1Sub = `${escHtml(b.rank || "Blind")}${dStr}`;
+        } else if (b && b.rank) {
+          m1Val = b.rank;
+          m1Cls = "is-accent";
+          m1Sub = ns.tool_pct ? escHtml(ns.tool_pct) : "Queued for next blind round";
+        }
+
+        // 2. Verifier (BT_v6 / v5)
+        let m2Label = "Verifier";
+        let m2Val = "—";
+        let m2Sub = "No verifier audit";
+        if (ns.bt_v6_lcb != null) {
+          m2Label = "BT_v6 LCB";
+          m2Val = ns.bt_v6_lcb.toFixed(2);
+          const v5Part = ns.bt_v5_lcb != null ? `BT_v5 ${ns.bt_v5_lcb.toFixed(2)}` : "";
+          const pctPart = ns.tool_pct ? ` · ${ns.tool_pct}` : "";
+          m2Sub = escHtml(`${v5Part}${pctPart}`.replace(/^ · /, "") || "Fatigue-proof 13-seed");
+        } else if (ns.bt_v5_lcb != null) {
+          m2Label = "BT_v5 LCB";
+          m2Val = ns.bt_v5_lcb.toFixed(2);
+          const v4Part = ns.bt_v4_lcb != null ? `BT_v4 ${ns.bt_v4_lcb.toFixed(2)}` : "13-seed ensemble";
+          m2Sub = escHtml(v4Part);
+        } else if (ns.bt_v4_lcb != null) {
+          m2Label = "BT_v4 LCB";
+          m2Val = ns.bt_v4_lcb.toFixed(2);
+          m2Sub = "13-seed ensemble";
+        } else if (ns.bt_v3_est10 != null) {
+          m2Label = "BT_v3 Est";
+          m2Val = `${ns.bt_v3_est10.toFixed(1)} / 10`;
+          m2Sub = "Early verifier";
+        } else if (k.specRmse != null) {
+          m2Label = "Spec RMSE";
+          m2Val = `${k.specRmse.toFixed(2)} dB`;
+          m2Sub = "40 Hz – 12 kHz vs Ref";
+        }
+
+        // 3. Loudness / Crest
+        const lufsStr = k.lufs != null ? `${k.lufs.toFixed(2)} LUFS` : "—";
+        const crestPart = k.crest != null ? `Crest ${k.crest.toFixed(2)} dB` : "";
+        const lraPart = k.lra != null ? `LRA ${k.lra.toFixed(1)} LU` : "";
+        const m3Sub = [crestPart, lraPart].filter(Boolean).join(" · ") || "—";
+
+        // 4. Stereo / Mono
+        const corrStr = k.corr != null ? (k.corr >= 0 ? `+${k.corr.toFixed(3)}` : k.corr.toFixed(3)) : "—";
+        const monoVal = k.monoDrop != null ? k.monoDrop : (cur.translation_audit && cur.translation_audit.mono_sum_drop_db);
+        const monoPart = monoVal != null ? `Mono ${monoVal.toFixed(2)} dB` : "";
+        const smPart = k.smHi != null
+          ? `smHi ${k.smHi.toFixed(1)}`
+          : (k.smMid != null ? `smMid ${k.smMid.toFixed(1)}` : (k.sterRmse != null ? `RMSE ${k.sterRmse.toFixed(2)}` : ""));
+        const m4Sub = [monoPart, smPart].filter(Boolean).join(" · ") || "Stereo correlation";
+
+        // 5. Audiobox PQ / Neural
+        let m5Label = "Audiobox PQ";
+        let m5Val = "—";
+        let m5Sub = "—";
+        if (ns.audiobox_pq != null) {
+          m5Val = ns.audiobox_pq.toFixed(3);
+          const fx = ns.fx_all_tool != null ? `Fx ${ns.fx_all_tool.toFixed(3)}` : "";
+          const afx = (ns.afx_tool_mid != null && ns.afx_tool_side != null)
+            ? `AFx ${ns.afx_tool_mid.toFixed(2)}/${ns.afx_tool_side.toFixed(2)}`
+            : "";
+          m5Sub = [fx, afx].filter(Boolean).join(" · ") || "Meta Audiobox";
+        } else if (ns.fx_all_tool != null || ns.fx_pneuma != null) {
+          m5Label = "Fx-Encoder++";
+          m5Val = (ns.fx_all_tool != null ? ns.fx_all_tool : ns.fx_pneuma).toFixed(3);
+          m5Sub = (ns.afx_tool_mid != null && ns.afx_tool_side != null)
+            ? `AFx ${ns.afx_tool_mid.toFixed(2)} / ${ns.afx_tool_side.toFixed(2)}`
+            : "Neural cosine";
+        } else {
+          m5Label = "True Peak";
+          m5Val = k.tp != null ? `${k.tp.toFixed(2)} dBTP` : "—";
+          m5Sub = k.specRmse != null ? `SpecRMSE ${k.specRmse.toFixed(2)} dB` : "Broadcast ceiling";
+        }
+
+        const cards = [
+          { label: "Blind Score", val: m1Val, cls: m1Cls, sub: m1Sub, rawSub: true },
+          { label: m2Label, val: m2Val, cls: "", sub: m2Sub, rawSub: false },
+          { label: "Loudness / Crest", val: lufsStr, cls: "", sub: m3Sub, rawSub: false },
+          { label: "Stereo / Mono", val: corrStr, cls: "", sub: m4Sub, rawSub: false },
+          { label: m5Label, val: m5Val, cls: "", sub: m5Sub, rawSub: false }
+        ];
+
+        document.getElementById("metrics-strip").innerHTML = cards.map(c => `
+          <div class="metric-card">
+            <div class="metric-label">${escHtml(c.label)}</div>
+            <div class="metric-val ${c.cls}">${escHtml(c.val)}</div>
+            <div class="metric-sub">${c.rawSub ? c.sub : escHtml(c.sub)}</div>
           </div>
         `).join("");
       }
 
-      function renderCurveToggles() {
-        const wrap = document.getElementById("curve-toggles");
+      // ---------- RENDER: 1-SENTENCE MIX NOTE ----------
+      function getOneLiner(it) {
+        if (it.one_liner) return it.one_liner;
+        const h = String(it.heard || "").trim();
+        if (!h) return "";
+        const m = h.match(/^.{20,210}?[.!?](?:\s|$)/);
+        return m ? m[0].trim() : (h.length > 200 ? h.slice(0, 197) + "..." : h);
+      }
+
+      function renderMixNote() {
+        const cur = ITERATIONS.find(i => i.id === activeIter) || finalIter;
+        document.getElementById("note-title").textContent = `${cur.short}:`;
+        document.getElementById("note-text").textContent = getOneLiner(cur);
+      }
+
+      // ---------- RENDER: INTERACTIVE SVG ANALYZER ----------
+      function getCurveColor(id, obj) {
+        if (id === activeIter) return "#e59a3c";
+        if (id === refId) return "#cbd5e1";
+        if (id === baselineIter.id) return "#f87171";
+        return cssVar(obj.colorVar || "--chart-1");
+      }
+
+      function renderCurveChips() {
+        const wrap = document.getElementById("curve-chips");
         wrap.innerHTML = "";
-        Object.entries(SPECTRA).forEach(([id, obj]) => {
-          const lbl = document.createElement("label");
-          lbl.className = "flex items-center gap-1.5 px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] cursor-pointer select-none";
-          const cb = document.createElement("input");
-          cb.type = "checkbox";
-          cb.checked = activeCurves.has(id);
-          cb.className = "accent-[var(--primary)]";
-          cb.onchange = () => {
-            if (cb.checked) activeCurves.add(id); else activeCurves.delete(id);
-            drawSpectrum();
+        if (activeChartMode === "arc") {
+          const cur = ITERATIONS.find(i => i.id === activeIter) || finalIter;
+          wrap.innerHTML = `
+            <span class="curve-chip" data-active="true" style="cursor:default;">
+              <span class="curve-swatch" style="background:#f87171;height:6px;width:6px;border-radius:1px;"></span>
+              <span>${escHtml(baselineIter.short || "Original")}</span>
+            </span>
+            <span class="curve-chip" data-active="true" style="cursor:default;">
+              <span class="curve-swatch" style="background:#e59a3c;height:6px;width:6px;border-radius:1px;"></span>
+              <span>${escHtml(cur.short || "Selected")}</span>
+            </span>`;
+          return;
+        }
+
+        // Show Reference + quick AB curves + activeIter (keeps chip bar calm even with 17 passes)
+        const quickSet = new Set([refId, ...getQuickAbIds(), activeIter]);
+        const keys = Object.keys(SPECTRA).filter(id => quickSet.has(id));
+        keys.forEach(id => {
+          if (activeChartMode === "delta" && id === refId) return;
+          const obj = SPECTRA[id];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "curve-chip";
+          const isOn = activeCurves.has(id);
+          btn.dataset.active = String(isOn);
+          const col = getCurveColor(id, obj);
+          btn.innerHTML = `<span class="curve-swatch ${obj.dashed ? "is-dashed" : ""}" style="background:${col};"></span><span>${escHtml(obj.shortLabel || id)}</span>`;
+          btn.onclick = () => {
+            if (activeCurves.has(id)) activeCurves.delete(id); else activeCurves.add(id);
+            saveTrackState();
+            renderCurveChips();
+            renderAnalyzerSvg();
           };
-          const dot = document.createElement("span");
-          dot.className = "inline-block w-2.5 h-2.5 rounded-full";
-          dot.style.backgroundColor = cssVar(obj.colorVar);
-          const txt = document.createElement("span");
-          txt.textContent = obj.label;
-          lbl.append(cb, dot, txt);
-          wrap.appendChild(lbl);
+          wrap.appendChild(btn);
         });
       }
 
-      document.querySelectorAll("[data-specmode]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeSpecMode = btn.dataset.specmode;
-          document.querySelectorAll("[data-specmode]").forEach(b => b.dataset.active = String(b.dataset.specmode === activeSpecMode));
-          drawSpectrum();
-        });
-      });
+      function renderAnalyzerSvg() {
+        const svg = document.getElementById("analyzer-svg");
+        const readout = document.getElementById("analyzer-readout");
+        if (!svg) return;
 
-      function drawSpectrum() {
-        const canvas = document.getElementById("spec-canvas");
-        if (!canvas || FREQS.length === 0) return;
-        const dpr = window.devicePixelRatio || 1;
-        const rect = canvas.getBoundingClientRect();
-        if (rect.width === 0) return;
-        canvas.width = Math.round(rect.width * dpr);
-        canvas.height = Math.round(360 * dpr);
-        const ctx = canvas.getContext("2d");
-        ctx.scale(dpr, dpr);
-        const W = rect.width, H = 360;
-        const pad = { l: 50, r: 20, t: 22, b: 36 };
-        const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+        if (activeChartMode === "arc") {
+          renderDynamicArcSvg(svg, readout);
+          return;
+        }
+        if (FREQS.length === 0) {
+          svg.innerHTML = "";
+          readout.textContent = "No spectral data available.";
+          return;
+        }
 
-        ctx.clearRect(0, 0, W, H);
-        const fg = cssVar("--foreground");
-        const muted = cssVar("--muted-foreground");
-        const border = cssVar("--border");
-        const success = cssVar("--success");
+        const W = 920, H = 300;
+        const pad = { l: 48, r: 16, t: 20, b: 30 };
+        const pw = W - pad.l - pad.r;
+        const ph = H - pad.t - pad.b;
 
         const fMin = Math.log10(FREQS[0]);
         const fMax = Math.log10(FREQS[FREQS.length - 1]);
         const xOf = f => pad.l + ((Math.log10(f) - fMin) / (fMax - fMin)) * pw;
 
         let yMin, yMax, yTicks;
-        if (activeSpecMode === "tonal") { yMin = -50; yMax = -4; yTicks = [-45, -35, -25, -15, -5]; }
-        else if (activeSpecMode === "delta") { yMin = -10; yMax = 12; yTicks = [-8, -4, 0, 4, 8, 12]; }
+        if (activeChartMode === "tonal") { yMin = -48; yMax = -2; yTicks = [-45, -35, -25, -15, -5]; }
+        else if (activeChartMode === "delta") { yMin = -10; yMax = 10; yTicks = [-8, -4, 0, 4, 8]; }
         else { yMin = -34; yMax = 4; yTicks = [-30, -20, -10, -5, 0]; }
         const yOf = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * ph;
 
+        const parts = [];
+
+        // Subtle zone shading
         const zones = [
-          { f1: 35, f2: 115, name: "Sub/Bass" },
-          { f1: 135, f2: 480, name: "Mud Zone" },
-          { f1: 2000, f2: 5000, name: "Bite/Presence" },
-          { f1: 9500, f2: 18000, name: "Air/Fizz" }
+          { f1: Math.max(FREQS[0], 32), f2: 120, name: "Sub / Bass" },
+          { f1: 140, f2: 480, name: "Low-Mid" },
+          { f1: 2000, f2: 5000, name: "Presence" },
+          { f1: 8000, f2: Math.min(FREQS[FREQS.length - 1], 18000), name: "Air" }
         ];
         zones.forEach((z, idx) => {
-          ctx.save();
-          ctx.fillStyle = muted;
-          ctx.globalAlpha = idx % 2 === 0 ? 0.08 : 0.04;
-          ctx.fillRect(xOf(z.f1), pad.t, xOf(z.f2) - xOf(z.f1), ph);
-          ctx.restore();
-          ctx.fillStyle = muted;
-          ctx.font = "11px ui-monospace, monospace";
-          ctx.textAlign = "center";
-          ctx.fillText(z.name, (xOf(z.f1) + xOf(z.f2)) / 2, pad.t + 13);
+          if (z.f2 <= z.f1) return;
+          const x1 = xOf(z.f1), x2 = xOf(z.f2);
+          parts.push(`<rect x="${x1.toFixed(1)}" y="${pad.t}" width="${(x2 - x1).toFixed(1)}" height="${ph}" fill="rgba(255,255,255,${idx % 2 === 0 ? 0.025 : 0.014})" />`);
+          parts.push(`<text x="${((x1 + x2) / 2).toFixed(1)}" y="${pad.t + 12}" text-anchor="middle" fill="#5e6675" font-family="ui-monospace,monospace" font-size="10">${z.name}</text>`);
         });
 
-        if (activeSpecMode === "delta") {
-          ctx.save();
-          ctx.fillStyle = success;
-          ctx.globalAlpha = 0.14;
-          ctx.fillRect(pad.l, yOf(1.5), pw, yOf(-1.5) - yOf(1.5));
-          ctx.restore();
+        // Delta tolerance band
+        if (activeChartMode === "delta") {
+          const yTop = yOf(1.5), yBot = yOf(-1.5);
+          parts.push(`<rect x="${pad.l}" y="${yTop.toFixed(1)}" width="${pw}" height="${(yBot - yTop).toFixed(1)}" fill="rgba(52,211,153,0.09)" />`);
         }
 
-        ctx.strokeStyle = border;
-        ctx.lineWidth = 1;
+        // Horizontal gridlines
         yTicks.forEach(yv => {
           const y = yOf(yv);
-          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
-          ctx.fillStyle = muted;
-          ctx.font = "11px ui-monospace, monospace";
-          ctx.textAlign = "right";
-          ctx.fillText((yv > 0 && activeSpecMode === "delta" ? "+" : "") + yv + " dB", pad.l - 6, y + 4);
+          const isZero = yv === 0;
+          parts.push(`<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="${isZero ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.06)"}" stroke-width="1" />`);
+          const lbl = (yv > 0 && activeChartMode === "delta" ? "+" : "") + yv;
+          parts.push(`<text x="${pad.l - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#6b7280" font-family="ui-monospace,monospace" font-size="10">${lbl} dB</text>`);
         });
 
+        // Vertical frequency gridlines
         [30, 60, 100, 200, 500, 1000, 2000, 5000, 10000, 16000].forEach(fv => {
+          if (fv < FREQS[0] * 0.9 || fv > FREQS[FREQS.length - 1] * 1.1) return;
           const x = xOf(fv);
-          ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
-          ctx.fillStyle = muted;
-          ctx.textAlign = "center";
-          ctx.fillText(fv >= 1000 ? (fv / 1000) + "k" : fv + "", x, H - 12);
+          parts.push(`<line x1="${x.toFixed(1)}" y1="${pad.t}" x2="${x.toFixed(1)}" y2="${pad.t + ph}" stroke="rgba(255,255,255,0.05)" stroke-width="1" />`);
+          const lbl = fv >= 1000 ? `${fv / 1000}k` : `${fv}`;
+          parts.push(`<text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#6b7280" font-family="ui-monospace,monospace" font-size="10">${lbl}</text>`);
         });
 
+        // Curves (draw activeIter last so it sits crisply on top)
         const refSpec = SPECTRA[refId];
+        const drawOrder = Object.keys(SPECTRA).filter(id => activeCurves.has(id) && !(activeChartMode === "delta" && id === refId));
+        drawOrder.sort((a, b) => (a === activeIter ? 1 : (b === activeIter ? -1 : 0)));
 
-        Object.entries(SPECTRA).forEach(([id, obj]) => {
-          if (!activeCurves.has(id)) return;
-          if (activeSpecMode === "delta" && id === refId) return;
-          const vals = FREQS.map((_, i) => {
-            if (activeSpecMode === "tonal") return obj.tot[i];
-            if (activeSpecMode === "delta") return obj.tot[i] - (refSpec ? refSpec.tot[i] : 0);
-            return obj.sm[i];
+        const hoverDots = [];
+        drawOrder.forEach(id => {
+          const obj = SPECTRA[id];
+          const col = getCurveColor(id, obj);
+          const isSel = id === activeIter;
+          const sw = isSel ? 2.4 : (obj.dashed ? 1.5 : 1.45);
+          const op = isSel ? 1 : (id === baselineIter.id ? 0.72 : (obj.dashed ? 0.65 : 0.75));
+          const pts = FREQS.map((f, i) => {
+            const rawV = activeChartMode === "tonal" ? obj.tot[i]
+              : activeChartMode === "delta" ? (obj.tot[i] - (refSpec ? refSpec.tot[i] : 0))
+              : obj.sm[i];
+            const clampedY = Math.max(pad.t, Math.min(pad.t + ph, yOf(rawV)));
+            return { x: xOf(f), y: clampedY, v: rawV };
           });
-          ctx.save();
-          ctx.strokeStyle = cssVar(obj.colorVar);
-          ctx.lineWidth = (id === finalIter.id || id === refId) ? 2.6 : 1.7;
-          if (obj.dashed) ctx.setLineDash([6, 4]);
-          ctx.beginPath();
-          vals.forEach((v, i) => {
-            const x = xOf(FREQS[i]);
-            const y = Math.max(pad.t, Math.min(pad.t + ph, yOf(v)));
-            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          });
-          ctx.stroke();
-          ctx.restore();
+          const d = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+          const dash = obj.dashed ? ' stroke-dasharray="5 4"' : "";
+          parts.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-opacity="${op}" stroke-linejoin="round" stroke-linecap="round"${dash} />`);
+
+          if (hoverFreqIdx >= 0 && hoverFreqIdx < pts.length) {
+            const hp = pts[hoverFreqIdx];
+            hoverDots.push({ id, obj, col, x: hp.x, y: hp.y, v: hp.v });
+          }
         });
 
+        // Hover crosshair
         if (hoverFreqIdx >= 0 && hoverFreqIdx < FREQS.length) {
-          const x = xOf(FREQS[hoverFreqIdx]);
-          ctx.strokeStyle = fg;
-          ctx.lineWidth = 1;
-          ctx.setLineDash([3, 3]);
-          ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
-          ctx.setLineDash([]);
+          const hx = xOf(FREQS[hoverFreqIdx]);
+          parts.push(`<line x1="${hx.toFixed(1)}" y1="${pad.t}" x2="${hx.toFixed(1)}" y2="${pad.t + ph}" stroke="rgba(238,241,245,0.35)" stroke-width="1" stroke-dasharray="3 3" />`);
+          hoverDots.forEach(hd => {
+            parts.push(`<circle cx="${hd.x.toFixed(1)}" cy="${hd.y.toFixed(1)}" r="${hd.id === activeIter ? 4 : 3}" fill="${hd.col}" stroke="#0b0d10" stroke-width="1.5" />`);
+          });
 
           const f = FREQS[hoverFreqIdx];
-          const fStr = f >= 1000 ? (f / 1000).toFixed(2) + " kHz" : f.toFixed(0) + " Hz";
-          let html = `<strong class="text-[var(--foreground)]">${fStr}</strong>`;
-          Object.entries(SPECTRA).forEach(([id, obj]) => {
-            if (!activeCurves.has(id)) return;
-            if (activeSpecMode === "delta" && id === refId) return;
-            const v = activeSpecMode === "tonal" ? obj.tot[hoverFreqIdx]
-                    : activeSpecMode === "delta" ? (obj.tot[hoverFreqIdx] - (refSpec ? refSpec.tot[hoverFreqIdx] : 0))
-                    : obj.sm[hoverFreqIdx];
-            const s = (v >= 0 && activeSpecMode === "delta" ? "+" : "") + v.toFixed(2) + " dB";
-            html += `<span><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:${cssVar(obj.colorVar)}"></span>${escHtml(obj.shortLabel || obj.label.split(" ")[0])}: <strong class="text-[var(--foreground)]">${s}</strong></span>`;
-          });
-          document.getElementById("spec-readout").innerHTML = html;
-        }
-      }
-
-      document.getElementById("spec-canvas").addEventListener("mousemove", e => {
-        if (FREQS.length === 0) return;
-        const rect = e.target.getBoundingClientRect();
-        const padL = 50, padR = 20, pw = rect.width - padL - padR;
-        const rel = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / pw));
-        const fMin = Math.log10(FREQS[0]);
-        const fMax = Math.log10(FREQS[FREQS.length - 1]);
-        const fTarget = Math.pow(10, fMin + rel * (fMax - fMin));
-        let best = 0, bestD = 1e9;
-        FREQS.forEach((f, i) => {
-          const d = Math.abs(Math.log10(f) - Math.log10(fTarget));
-          if (d < bestD) { bestD = d; best = i; }
-        });
-        hoverFreqIdx = best;
-        drawSpectrum();
-      });
-
-      // ---------- TAB 3: TEMPORAL AUTOMATION & LUFS ARC ----------
-      function getSectionCompareLufs(sec) {
-        const cmpIter = ITERATIONS.find(it => it.id === activeArcIterId);
-        if (cmpIter && cmpIter.section_lufs && sec.metrics_key && cmpIter.section_lufs[sec.metrics_key] != null) {
-          return cmpIter.section_lufs[sec.metrics_key];
-        }
-        return sec.finalLufs;
-      }
-
-      function renderLufsCompareControls() {
-        const wrap = document.getElementById("lufs-compare-btns");
-        wrap.innerHTML = "";
-        if (sectionCompareIters.length > 1) {
-          sectionCompareIters.forEach(it => {
-            const b = document.createElement("button");
-            b.className = "mode-btn px-2 py-0.5 rounded border border-[var(--border)] text-xs font-mono cursor-pointer";
-            b.textContent = it.short;
-            b.dataset.active = String(it.id === activeArcIterId);
-            b.onclick = () => {
-              activeArcIterId = it.id;
-              renderLufsCompareControls();
-              drawLufsArc();
-              renderSectionControls();
-            };
-            wrap.appendChild(b);
-          });
-        }
-
-        const cmpIter = ITERATIONS.find(it => it.id === activeArcIterId) || finalIter;
-        document.getElementById("lufs-arc-title").textContent =
-          `Macro-Dynamic Loudness Arc: ${baselineIter.short || "Original"} vs ${cmpIter.short || "Final"} (Per-Section LUFS)`;
-        document.getElementById("leg-final-label").textContent = cmpIter.short || "Final";
-
-        const vals = SECTIONS.map(s => getSectionCompareLufs(s)).filter(v => v != null);
-        if (vals.length >= 2) {
-          const minVal = Math.min(...vals);
-          const maxVal = Math.max(...vals);
-          const span = (maxVal - minVal).toFixed(2);
-          document.getElementById("lufs-arc-sub").textContent =
-            `${cmpIter.short} spans a +${span} dB dynamic arc across ${SECTIONS.length} sections (${minVal.toFixed(2)} quietest → ${maxVal.toFixed(2)} peak climax LUFS).`;
+          const fStr = f >= 1000 ? `${(f / 1000).toFixed(2)} kHz` : `${f.toFixed(0)} Hz`;
+          readout.innerHTML = `<strong>${fStr}</strong>` + hoverDots.map(hd => {
+            const s = (hd.v >= 0 && activeChartMode === "delta" ? "+" : "") + hd.v.toFixed(2) + " dB";
+            return `<span><span class="readout-dot" style="background:${hd.col}"></span>${escHtml(hd.obj.shortLabel || hd.id)}: <strong>${s}</strong></span>`;
+          }).join("");
         } else {
-          document.getElementById("lufs-arc-sub").textContent = "";
+          const modeHint = activeChartMode === "tonal"
+            ? "1/3-octave relative spectrum — hover to inspect band levels."
+            : activeChartMode === "delta"
+              ? `Spectral delta vs ${refShort} (shaded band = ±1.5 dB tolerance).`
+              : "Side minus Mid stereo width across frequency (lower = tighter center).";
+          readout.textContent = modeHint;
         }
 
-        const durSec = META.track_duration_sec || 340;
-        document.getElementById("auto-title").textContent =
-          `${finalIter.short || "Final"} Raised-Cosine Stem & Master Automation Curves (00:00 – ${fmtTime(durSec)})`;
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        svg.innerHTML = parts.join("");
       }
 
-      function drawLufsArc() {
-        const canvas = document.getElementById("lufs-arc-canvas");
-        if (!canvas || SECTIONS.length === 0) return;
-        const cmpIter = ITERATIONS.find(it => it.id === activeArcIterId) || finalIter;
-        const cmpColor = cssVar(cmpIter.colorVar || "--chart-1");
-        document.getElementById("leg-orig").style.backgroundColor = cssVar(baselineIter.colorVar || "--error");
-        document.getElementById("leg-final").style.backgroundColor = cmpColor;
+      function renderDynamicArcSvg(svg, readout) {
+        const W = 920, H = 260;
+        const pad = { l: 54, r: 16, t: 22, b: 44 };
+        const pw = W - pad.l - pad.r;
+        const ph = H - pad.t - pad.b;
+        const cur = ITERATIONS.find(i => i.id === activeIter) || finalIter;
 
-        const dpr = window.devicePixelRatio || 1;
-        const rect = canvas.getBoundingClientRect();
-        if (rect.width === 0) return;
-        canvas.width = Math.round(rect.width * dpr);
-        canvas.height = Math.round(215 * dpr);
-        const ctx = canvas.getContext("2d");
-        ctx.scale(dpr, dpr);
-        const W = rect.width, H = 215;
-        const pad = { l: 54, r: 18, t: 18, b: 42 };
-        const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
-
-        const allVals = [];
-        SECTIONS.forEach(s => {
-          if (s.origLufs != null) allVals.push(s.origLufs);
-          const v = getSectionCompareLufs(s);
-          if (v != null) allVals.push(v);
+        const secVals = SECTIONS.map(s => {
+          const curVal = (cur.section_lufs && s.metrics_key && cur.section_lufs[s.metrics_key] != null)
+            ? cur.section_lufs[s.metrics_key]
+            : s.finalLufs;
+          return { name: s.name, range: (s.range || "").split(" ")[0], orig: s.origLufs, cur: curVal };
         });
-        if (allVals.length === 0) return;
-        const yMin = Math.min(-13.0, Math.floor(Math.min(...allVals) - 1));
-        const yMax = Math.max(-7.5, Math.ceil(Math.max(...allVals) + 0.5));
+
+        const nums = secVals.flatMap(x => [x.orig, x.cur]).filter(v => v != null);
+        if (nums.length === 0) {
+          svg.innerHTML = "";
+          readout.textContent = "Per-section LUFS arc unavailable for this pass.";
+          return;
+        }
+        const yMin = Math.min(-14, Math.floor(Math.min(...nums) - 1.5));
+        const yMax = Math.max(-7, Math.ceil(Math.max(...nums) + 1));
         const yOf = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * ph;
 
-        const muted = cssVar("--muted-foreground");
-        const border = cssVar("--border");
-        const fg = cssVar("--foreground");
-
-        const step = (yMax - yMin) > 10 ? 2 : 1;
+        const parts = [];
+        const step = (yMax - yMin) > 12 ? 4 : 2;
         for (let yv = Math.ceil(yMin); yv <= Math.floor(yMax); yv += step) {
           const y = yOf(yv);
-          ctx.strokeStyle = border; ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
-          ctx.fillStyle = muted; ctx.font = "11px ui-monospace, monospace"; ctx.textAlign = "right";
-          ctx.fillText(yv + " LUFS", pad.l - 6, y + 4);
+          parts.push(`<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />`);
+          parts.push(`<text x="${pad.l - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#6b7280" font-family="ui-monospace,monospace" font-size="10">${yv} LUFS</text>`);
         }
 
-        const slotW = pw / SECTIONS.length;
-        const barW = Math.min(28, slotW * 0.32);
-
-        SECTIONS.forEach((s, i) => {
+        const slotW = pw / secVals.length;
+        const barW = Math.min(26, slotW * 0.30);
+        secVals.forEach((s, i) => {
           const cx = pad.l + (i + 0.5) * slotW;
-          if (s.origLufs != null) {
-            const yO = yOf(s.origLufs);
-            ctx.fillStyle = cssVar(baselineIter.colorVar || "--error");
-            ctx.globalAlpha = 0.65;
-            ctx.fillRect(cx - barW - 2, yO, barW, pad.t + ph - yO);
+          if (s.orig != null) {
+            const yO = yOf(s.orig);
+            parts.push(`<rect x="${(cx - barW - 2).toFixed(1)}" y="${yO.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1, pad.t + ph - yO).toFixed(1)}" rx="2" fill="#f87171" fill-opacity="0.55" />`);
           }
-          const cVal = getSectionCompareLufs(s);
-          if (cVal != null) {
-            const yV = yOf(cVal);
-            ctx.fillStyle = cmpColor;
-            ctx.globalAlpha = 0.95;
-            ctx.fillRect(cx + 2, yV, barW, pad.t + ph - yV);
-            ctx.globalAlpha = 1.0;
-
-            ctx.fillStyle = fg; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "center";
-            ctx.fillText(cVal.toFixed(1), cx + 2 + barW / 2, yV - 4);
+          if (s.cur != null) {
+            const yC = yOf(s.cur);
+            parts.push(`<rect x="${(cx + 2).toFixed(1)}" y="${yC.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1, pad.t + ph - yC).toFixed(1)}" rx="2" fill="#e59a3c" fill-opacity="0.92" />`);
+            parts.push(`<text x="${(cx + 2 + barW / 2).toFixed(1)}" y="${(yC - 5).toFixed(1)}" text-anchor="middle" fill="#eef1f5" font-family="ui-monospace,monospace" font-size="9.5">${s.cur.toFixed(1)}</text>`);
           }
-          ctx.globalAlpha = 1.0;
+          parts.push(`<text x="${cx.toFixed(1)}" y="${H - 22}" text-anchor="middle" fill="#8b93a1" font-family="-apple-system,sans-serif" font-size="10.5">${escHtml(s.name)}</text>`);
+          parts.push(`<text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#5e6675" font-family="ui-monospace,monospace" font-size="9.5">${escHtml(s.range)}</text>`);
+        });
 
-          ctx.fillStyle = muted; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(s.name, cx, H - 20);
-          ctx.font = "10px ui-monospace, monospace";
-          ctx.fillText((s.range || "").split(" ")[0], cx, H - 6);
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        svg.innerHTML = parts.join("");
+
+        const curNums = secVals.map(x => x.cur).filter(v => v != null);
+        if (curNums.length >= 2) {
+          const span = (Math.max(...curNums) - Math.min(...curNums)).toFixed(1);
+          readout.innerHTML = `<strong>${escHtml(cur.short)}</strong> spans a <strong>${span} dB</strong> macro-dynamic arc across ${secVals.length} sections (${Math.min(...curNums).toFixed(1)} to ${Math.max(...curNums).toFixed(1)} LUFS).`;
+        } else {
+          readout.textContent = "Per-section LUFS comparison: Original vs selected pass.";
+        }
+      }
+
+      // ---------- RENDER: DRAWER 1 (VERSION COMPARISON TABLE) ----------
+      function renderComparisonTable() {
+        const tbody = document.getElementById("cmp-tbody");
+        tbody.innerHTML = ITERATIONS.map(it => {
+          const k = it.kpis || {};
+          const ns = it.neural_scores || {};
+          const b = it.blind;
+          const blindStr = b && b.score != null ? b.score.toFixed(2) : (b && b.rank ? b.rank : "—");
+          const blindCls = b && b.rank && b.rank.includes("#1") ? "val-accent" : (b && b.score != null && b.score >= 7.8 ? "val-ok" : (it.id === baselineIter.id ? "val-bad" : ""));
+          const btStr = ns.bt_v6_lcb != null
+            ? `${ns.bt_v6_lcb.toFixed(2)} (v6)`
+            : (ns.bt_v5_lcb != null ? `${ns.bt_v5_lcb.toFixed(2)} (v5)` : (ns.bt_v4_lcb != null ? `${ns.bt_v4_lcb.toFixed(2)} (v4)` : "—"));
+          const monoVal = k.monoDrop != null ? k.monoDrop : (it.translation_audit && it.translation_audit.mono_sum_drop_db);
+          const fxVal = ns.fx_all_tool != null ? ns.fx_all_tool : ns.fx_pneuma;
+          const roleNote = b && b.rank ? b.rank : (it.id === finalIter.id ? "Default" : "");
+          return `
+            <tr data-iter="${escHtml(it.id)}" data-active="${String(it.id === activeIter)}">
+              <td>${escHtml(it.short)}<span class="tbl-sub">${escHtml(roleNote)}</span></td>
+              <td class="${blindCls}">${escHtml(blindStr)}</td>
+              <td>${escHtml(btStr)}</td>
+              <td>${k.lufs != null ? k.lufs.toFixed(2) : "—"}</td>
+              <td>${k.crest != null ? k.crest.toFixed(2) : "—"}</td>
+              <td>${k.lra != null ? k.lra.toFixed(1) : "—"}</td>
+              <td>${k.corr != null ? k.corr.toFixed(3) : "—"}</td>
+              <td>${monoVal != null ? monoVal.toFixed(2) : "—"}</td>
+              <td>${fxVal != null ? fxVal.toFixed(3) : "—"}</td>
+              <td>${ns.audiobox_pq != null ? ns.audiobox_pq.toFixed(3) : "—"}</td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll("tr").forEach(tr => {
+          tr.onclick = () => selectVersion(tr.dataset.iter, true);
         });
       }
 
+      // ---------- RENDER: DRAWER 2 (LISTENING LOG & AUTOMATION SVG) ----------
       function evalCosine(knots, t) {
         if (!knots || knots.length === 0) return 0;
         if (t <= knots[0][0]) return knots[0][1];
@@ -1047,19 +2005,13 @@
         return knots[knots.length - 1][1];
       }
 
-      function drawAutoCanvas() {
-        const canvas = document.getElementById("auto-canvas");
-        if (!canvas || SECTIONS.length === 0) return;
-        const dpr = window.devicePixelRatio || 1;
-        const rect = canvas.getBoundingClientRect();
-        if (rect.width === 0) return;
-        canvas.width = Math.round(rect.width * dpr);
-        canvas.height = Math.round(240 * dpr);
-        const ctx = canvas.getContext("2d");
-        ctx.scale(dpr, dpr);
-        const W = rect.width, H = 240;
-        const pad = { l: 48, r: 18, t: 28, b: 30 };
-        const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+      function renderAutoSvg() {
+        const svg = document.getElementById("auto-svg");
+        if (!svg || SECTIONS.length === 0) return;
+        const W = 920, H = 190;
+        const pad = { l: 44, r: 14, t: 24, b: 24 };
+        const pw = W - pad.l - pad.r;
+        const ph = H - pad.t - pad.b;
         const durSec = META.track_duration_sec || 340;
         const xOf = t => pad.l + (t / durSec) * pw;
 
@@ -1068,170 +2020,355 @@
         const yMax = Math.max(2.8, Math.ceil(Math.max(...allY, 2) + 0.5));
         const yOf = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * ph;
 
-        const border = cssVar("--border"), muted = cssVar("--muted-foreground"), fg = cssVar("--foreground");
-
+        const parts = [];
         const act = SECTIONS[activeSectionIdx];
         if (act) {
-          ctx.save();
-          ctx.fillStyle = muted;
-          ctx.globalAlpha = 0.14;
-          ctx.fillRect(xOf(act.t0), pad.t, xOf(act.t1) - xOf(act.t0), ph);
-          ctx.restore();
+          const x1 = xOf(act.t0), x2 = xOf(act.t1);
+          parts.push(`<rect x="${x1.toFixed(1)}" y="${pad.t}" width="${(x2 - x1).toFixed(1)}" height="${ph}" fill="rgba(229,154,60,0.10)" />`);
+        }
+
+        for (let yv = Math.ceil(yMin); yv <= Math.floor(yMax); yv += 1) {
+          const y = yOf(yv);
+          parts.push(`<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="${yv === 0 ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.05)"}" stroke-width="1" />`);
+          parts.push(`<text x="${pad.l - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#6b7280" font-family="ui-monospace,monospace" font-size="9.5">${yv > 0 ? "+" : ""}${yv}</text>`);
         }
 
         SECTIONS.forEach((s, i) => {
           const x = xOf(s.t0);
-          ctx.strokeStyle = border; ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
-          ctx.fillStyle = i === activeSectionIdx ? fg : muted;
-          ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "center";
-          ctx.fillText(s.name, (xOf(s.t0) + xOf(s.t1)) / 2, H - 10);
+          parts.push(`<line x1="${x.toFixed(1)}" y1="${pad.t}" x2="${x.toFixed(1)}" y2="${pad.t + ph}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />`);
+          const cx = (xOf(s.t0) + xOf(s.t1)) / 2;
+          parts.push(`<text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="middle" fill="${i === activeSectionIdx ? "#eef1f5" : "#5e6675"}" font-family="ui-monospace,monospace" font-size="9.5">${escHtml(s.name)}</text>`);
         });
-
-        for (let yv = Math.ceil(yMin); yv <= Math.floor(yMax); yv += 1) {
-          const y = yOf(yv);
-          ctx.strokeStyle = yv === 0 ? muted : border;
-          ctx.lineWidth = yv === 0 ? 1.2 : 1;
-          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
-          ctx.fillStyle = muted; ctx.font = "11px ui-monospace, monospace"; ctx.textAlign = "right";
-          ctx.fillText((yv > 0 ? "+" : "") + yv + " dB", pad.l - 6, y + 4);
-        }
 
         let legX = pad.l;
-        const step = Math.max(0.25, durSec / 1400);
+        const step = Math.max(0.5, durSec / 260);
         AUTO_LANES.forEach(lane => {
-          const col = cssVar(lane.colorVar);
-          ctx.strokeStyle = col; ctx.lineWidth = 2.2;
-          ctx.beginPath();
+          const col = cssVar(lane.colorVar || "--chart-3");
+          const pts = [];
           for (let t = 0; t <= durSec; t += step) {
-            const x = xOf(t), y = yOf(evalCosine(lane.knots, t));
-            if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            pts.push(`${pts.length === 0 ? "M" : "L"}${xOf(t).toFixed(1)},${yOf(evalCosine(lane.knots, t)).toFixed(1)}`);
           }
-          ctx.stroke();
-
-          ctx.fillStyle = col;
-          ctx.fillRect(legX, 8, 12, 3);
-          ctx.fillStyle = fg;
-          ctx.font = "11px ui-monospace, monospace"; ctx.textAlign = "left";
-          ctx.fillText(lane.label, legX + 16, 13);
-          legX += Math.max(130, lane.label.length * 7.5 + 26);
+          parts.push(`<path d="${pts.join(" ")}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" />`);
+          parts.push(`<rect x="${legX}" y="8" width="10" height="2.5" rx="1" fill="${col}" />`);
+          parts.push(`<text x="${legX + 14}" y="12" fill="#8b93a1" font-family="ui-monospace,monospace" font-size="10">${escHtml(lane.label)}</text>`);
+          legX += Math.max(120, lane.label.length * 6.8 + 26);
         });
+
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        svg.innerHTML = parts.join("");
       }
 
-      document.getElementById("auto-canvas").addEventListener("click", e => {
-        if (SECTIONS.length === 0) return;
-        const rect = e.target.getBoundingClientRect();
-        const padL = 48, padR = 18, pw = rect.width - padL - padR;
-        const durSec = META.track_duration_sec || 340;
-        const t = Math.max(0, Math.min(durSec, ((e.clientX - rect.left - padL) / pw) * durSec));
-        const idx = SECTIONS.findIndex(s => t >= s.t0 && t <= s.t1);
-        if (idx >= 0) {
-          activeSectionIdx = idx;
-          renderSectionControls();
-          drawAutoCanvas();
+      function renderSectionInspector() {
+        const block = document.getElementById("sec-block");
+        if (!SECTIONS.length) {
+          block.classList.add("hidden");
+          return;
         }
-      });
-
-      function renderSectionControls() {
+        block.classList.remove("hidden");
         const pills = document.getElementById("sec-pills");
         pills.innerHTML = "";
         SECTIONS.forEach((s, i) => {
-          const b = document.createElement("button");
-          b.className = "mode-btn px-2.5 py-1 rounded border border-[var(--border)] text-xs font-mono cursor-pointer";
-          b.textContent = `${s.name} (${(s.range || "").split(" ")[0]})`;
-          b.dataset.active = String(i === activeSectionIdx);
-          b.onclick = () => { activeSectionIdx = i; renderSectionControls(); drawAutoCanvas(); };
-          pills.appendChild(b);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "clip-pill";
+          btn.dataset.active = String(i === activeSectionIdx);
+          btn.innerHTML = `<span class="clip-ts">${escHtml((s.range || "").split(" ")[0])}</span><span>${escHtml(s.name)}</span>`;
+          btn.onclick = () => {
+            activeSectionIdx = i;
+            saveTrackState();
+            renderSectionInspector();
+          };
+          pills.appendChild(btn);
         });
 
+        renderAutoSvg();
         const s = SECTIONS[activeSectionIdx];
-        if (!s) {
-          document.getElementById("sec-detail").innerHTML = "";
-          return;
-        }
-        const cmpIter = ITERATIONS.find(it => it.id === activeArcIterId) || finalIter;
-        const cVal = getSectionCompareLufs(s);
-        const origStr = s.origLufs != null ? `${s.origLufs.toFixed(2)} LUFS` : "—";
-        const cmpStr = cVal != null ? `${cVal.toFixed(2)} LUFS` : "—";
-
+        const cur = ITERATIONS.find(i => i.id === activeIter) || finalIter;
+        const curLufs = (cur.section_lufs && s.metrics_key && cur.section_lufs[s.metrics_key] != null)
+          ? cur.section_lufs[s.metrics_key]
+          : s.finalLufs;
         document.getElementById("sec-detail").innerHTML = `
-          <div>
-            <div class="font-semibold text-[var(--foreground)] mb-1">Raw Stem Measurement (${escHtml(s.range)})</div>
-            <p class="text-[var(--muted-foreground)] leading-relaxed">${escHtml(s.raw)}</p>
-            <div class="mt-2 font-mono">Orig: <strong>${origStr}</strong> &rarr; ${escHtml(cmpIter.short || "Final")}: <strong class="text-[var(--success)]">${cmpStr}</strong></div>
+          <div class="sub-card">
+            <h3><span>Raw Stem Measurement</span><span class="sub-tag">${escHtml(s.range)}</span></h3>
+            <p>${escHtml(s.raw)}</p>
+            <div class="sub-meta">Orig ${s.origLufs != null ? s.origLufs.toFixed(1) : "—"} &rarr; ${escHtml(cur.short)} <strong style="color:var(--ok);">${curLufs != null ? curLufs.toFixed(1) : "—"} LUFS</strong></div>
           </div>
-          <div>
-            <div class="font-semibold text-[var(--foreground)] mb-1">What I Heard</div>
-            <p class="text-[var(--muted-foreground)] leading-relaxed">${escHtml(s.heard)}</p>
+          <div class="sub-card">
+            <h3><span>Listening Diagnosis</span></h3>
+            <p>${escHtml(s.heard)}</p>
           </div>
-          <div>
-            <div class="font-semibold text-[var(--foreground)] mb-1">Exact ${escHtml(finalIter.short || "Final")} Automation Applied</div>
-            <p class="text-[var(--foreground)] leading-relaxed">${escHtml(s.auto)}</p>
+          <div class="sub-card">
+            <h3><span>Section Automation</span></h3>
+            <p style="color:var(--fg);">${escHtml(s.auto)}</p>
           </div>
         `;
       }
 
-      // ---------- TAB 4: ARCHITECTURE CARDS ----------
-      function renderArchitecture() {
-        document.getElementById("arch-grid").innerHTML = ARCH_CARDS.map(card => `
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-sm font-semibold">${escHtml(card.title)}</h3>
-              <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">${escHtml(card.badge)}</span>
-            </div>
-            <ul class="text-xs space-y-1.5 list-disc pl-4 text-[var(--muted-foreground)] leading-relaxed">
-              ${(card.bullets || []).map(b => `
-                <li><strong class="text-[var(--foreground)]">${escHtml(b.lead)}</strong> ${escHtml(b.text)}</li>
-              `).join("")}
+      function renderListeningLog() {
+        const cur = ITERATIONS.find(i => i.id === activeIter) || finalIter;
+        document.getElementById("log-title").textContent = cur.title || cur.short;
+        document.getElementById("log-badge").textContent = cur.badge || "";
+        document.getElementById("log-heard").textContent = cur.heard || "";
+        document.getElementById("log-next").textContent = cur.next || "";
+        const { gainDb } = getReplayGainInfo(cur.id);
+        document.getElementById("log-rg-tag").textContent = `RG ${gainDb > 0 ? "+" : ""}${gainDb.toFixed(1)} dB`;
+        document.getElementById("log-moves").innerHTML = (cur.moves || [])
+          .map(m => `<li>${escHtml(m)}</li>`)
+          .join("");
+        const root = META.workspace_root || "";
+        document.getElementById("log-file").textContent = cur.file
+          ? `File: ${root ? root + "/" : ""}${cur.file}`
+          : "";
+        renderSectionInspector();
+      }
+
+      // ---------- RENDER: DRAWER 3 (DSP & MODEL NOTES) ----------
+      function renderDspNotes() {
+        document.getElementById("arch-grid").innerHTML = ARCH_CARDS.map(c => `
+          <div class="sub-card">
+            <h3>
+              <span>${escHtml(c.title)}</span>
+              <span class="sub-tag">${escHtml(c.badge || "")}</span>
+            </h3>
+            <ul>
+              ${(c.bullets || []).map(b => `<li><strong>${escHtml(b.lead)}</strong> ${escHtml(b.text)}</li>`).join("")}
             </ul>
+          </div>
+        `).join("");
+
+        document.getElementById("spec-notes-grid").innerHTML = SPECTRAL_NOTES.map(n => `
+          <div class="sub-card">
+            <h3><span>${escHtml(n.title)}</span></h3>
+            <p>${n.body}</p>
           </div>
         `).join("");
       }
 
-      function renderAllForTrack() {
-        renderTrackSwitcher();
-        renderHeader();
-        applyTabVisibility();
-        if (TRACK.status !== "ready" || ITERATIONS.length === 0) return;
-        const rgToggleEl = document.getElementById("rg-toggle");
-        if (rgToggleEl) rgToggleEl.checked = replayGainEnabled;
-        renderIterUI();
-        renderQuickAbButtons();
-        renderClipBtns();
-        loadAudioClip(false);
-        renderCurveToggles();
-        renderSpectralNotes();
-        renderLufsCompareControls();
-        renderSectionControls();
-        renderArchitecture();
-        if (activeTab === "spectrum") drawSpectrum();
-        if (activeTab === "temporal") { drawLufsArc(); drawAutoCanvas(); }
-      }
-
-      // ---------- INIT & LIVE THEME SYNC ----------
-      const rgToggleEl = document.getElementById("rg-toggle");
-      if (rgToggleEl) {
-        rgToggleEl.addEventListener("change", () => {
-          replayGainEnabled = rgToggleEl.checked;
-          applyReplayGain(activeIter);
+      function applyDrawerVisibility() {
+        document.querySelectorAll("[data-drawer]").forEach(b => {
+          b.dataset.active = String(b.dataset.drawer === activeDrawer);
         });
+        ["compare", "log", "dsp"].forEach(id => {
+          document.getElementById("drawer-" + id).classList.toggle("hidden", id !== activeDrawer);
+        });
+        const hints = {
+          compare: "Click any row to audition",
+          log: "Full critique, moves & temporal automation",
+          dsp: "3-stem DSP stack & neural verifier notes"
+        };
+        document.getElementById("drawer-hint").textContent = hints[activeDrawer] || "";
+        if (activeDrawer === "log") renderAutoSvg();
       }
 
-      bindTrack(TRACKS.find(t => t.id === activeTrackId) || TRACKS[0]);
-      renderAllForTrack();
-
-      function redrawAll() {
-        if (TRACK.status !== "ready") return;
-        renderCurveToggles();
-        drawSpectrum();
-        drawLufsArc();
-        drawAutoCanvas();
+      function renderAllForTrack() {
+        renderTopbar();
+        const isPending = TRACK.status !== "ready" || ITERATIONS.length === 0;
+        document.getElementById("pending-panel").classList.toggle("hidden", !isPending);
+        document.getElementById("track-workspace").classList.toggle("hidden", isPending);
+        if (isPending) {
+          document.getElementById("pending-title").textContent = `${TRACK.label} — Analysis in progress`;
+          document.getElementById("pending-body").textContent = META.pending_note || "Stem separation and mastering passes are running.";
+          return;
+        }
+        const hasRef = Boolean(SPECTRA[refId] && SPECTRA[refId].tot && SPECTRA[refId].tot.length > 0);
+        const deltaBtn = document.getElementById("btn-delta-mode");
+        deltaBtn.textContent = `Delta vs ${refShort}`;
+        deltaBtn.classList.toggle("hidden", !hasRef);
+        if (!hasRef && activeChartMode === "delta") {
+          activeChartMode = "tonal";
+          document.querySelectorAll("[data-chartmode]").forEach(b => {
+            b.dataset.active = String(b.dataset.chartmode === activeChartMode);
+          });
+        }
+        document.getElementById("loop-btn").dataset.active = String(loopEnabled);
+        renderVersionConsole();
+        renderClipStrip();
+        renderMetricsStrip();
+        renderMixNote();
+        renderCurveChips();
+        renderAnalyzerSvg();
+        renderComparisonTable();
+        renderListeningLog();
+        renderDspNotes();
+        applyDrawerVisibility();
+        loadAudioClip(false, false);
       }
-      window.addEventListener("themechange", redrawAll);
-      window.addEventListener("resize", () => {
-        if (TRACK.status !== "ready") return;
-        drawSpectrum(); drawLufsArc(); drawAutoCanvas();
+
+      // ---------- EVENT LISTENERS ----------
+      document.getElementById("all-ver-select").addEventListener("change", e => {
+        if (e.target.value) selectVersion(e.target.value, true);
       });
+
+      document.getElementById("play-btn").addEventListener("click", () => {
+        if (!currentAudio) {
+          loadAudioClip(false, true);
+          return;
+        }
+        if (currentAudio.paused) {
+          const { linear } = getReplayGainInfo(activeIter);
+          currentAudio.volume = replayGainEnabled ? linear : 1.0;
+          currentAudio.loop = loopEnabled;
+          currentAudio.play().then(() => { updatePlayUI(true); ensureRaf(); }).catch(() => {});
+        } else {
+          currentAudio.pause();
+          updatePlayUI(false);
+        }
+      });
+
+      document.getElementById("loop-btn").addEventListener("click", () => {
+        loopEnabled = !loopEnabled;
+        document.getElementById("loop-btn").dataset.active = String(loopEnabled);
+        audioPool.forEach(a => { a.loop = loopEnabled; });
+      });
+
+      document.getElementById("rg-btn").addEventListener("click", () => {
+        replayGainEnabled = !replayGainEnabled;
+        saveTrackState();
+        updateReplayGainUI(activeIter);
+      });
+
+      // Interactive Scrub Bar
+      const scrubWrap = document.getElementById("scrub-wrap");
+      function seekFromClientX(clientX) {
+        if (!currentAudio || !isFinite(currentAudio.duration) || currentAudio.duration <= 0) return;
+        const rect = scrubWrap.getBoundingClientRect();
+        const pct = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+        currentAudio.currentTime = pct * currentAudio.duration;
+        document.getElementById("scrub-fill").style.width = (pct * 100).toFixed(2) + "%";
+        document.getElementById("scrub-thumb").style.left = (pct * 100).toFixed(2) + "%";
+        updateTimeUI();
+      }
+      scrubWrap.addEventListener("pointerdown", e => {
+        isDraggingScrub = true;
+        scrubWrap.dataset.dragging = "true";
+        scrubWrap.setPointerCapture(e.pointerId);
+        seekFromClientX(e.clientX);
+      });
+      scrubWrap.addEventListener("pointermove", e => {
+        if (!isDraggingScrub) return;
+        seekFromClientX(e.clientX);
+      });
+      scrubWrap.addEventListener("pointerup", e => {
+        if (!isDraggingScrub) return;
+        isDraggingScrub = false;
+        scrubWrap.dataset.dragging = "false";
+        try { scrubWrap.releasePointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      // Chart mode toggle
+      document.querySelectorAll("[data-chartmode]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeChartMode = btn.dataset.chartmode;
+          document.querySelectorAll("[data-chartmode]").forEach(b => {
+            b.dataset.active = String(b.dataset.chartmode === activeChartMode);
+          });
+          hoverFreqIdx = -1;
+          renderCurveChips();
+          renderAnalyzerSvg();
+        });
+      });
+
+      // SVG spectrum crosshair hover
+      const analyzerSvg = document.getElementById("analyzer-svg");
+      function handleSvgHover(clientX) {
+        if (activeChartMode === "arc" || FREQS.length === 0) return;
+        const rect = analyzerSvg.getBoundingClientRect();
+        const relX = (clientX - rect.left) / Math.max(1, rect.width) * 920;
+        const padL = 48, padR = 16, pw = 920 - padL - padR;
+        const frac = Math.max(0, Math.min(1, (relX - padL) / pw));
+        const fMin = Math.log10(FREQS[0]);
+        const fMax = Math.log10(FREQS[FREQS.length - 1]);
+        const fTarget = Math.pow(10, fMin + frac * (fMax - fMin));
+        let best = 0, bestD = 1e9;
+        FREQS.forEach((f, i) => {
+          const d = Math.abs(Math.log10(f) - Math.log10(fTarget));
+          if (d < bestD) { bestD = d; best = i; }
+        });
+        if (best !== hoverFreqIdx) {
+          hoverFreqIdx = best;
+          renderAnalyzerSvg();
+        }
+      }
+      analyzerSvg.addEventListener("mousemove", e => handleSvgHover(e.clientX));
+      analyzerSvg.addEventListener("mouseleave", () => {
+        if (hoverFreqIdx !== -1) {
+          hoverFreqIdx = -1;
+          renderAnalyzerSvg();
+        }
+      });
+
+      // Drawer tabs & "Full notes" jump
+      document.querySelectorAll("[data-drawer]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeDrawer = btn.dataset.drawer;
+          applyDrawerVisibility();
+        });
+      });
+      document.getElementById("btn-full-notes").addEventListener("click", () => {
+        activeDrawer = "log";
+        applyDrawerVisibility();
+        document.getElementById("studio-drawer").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      // Automation SVG click-to-select section
+      document.getElementById("auto-svg").addEventListener("click", e => {
+        if (!SECTIONS.length) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const relX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 920;
+        const padL = 44, padR = 14, pw = 920 - padL - padR;
+        const durSec = META.track_duration_sec || 340;
+        const t = Math.max(0, Math.min(durSec, ((relX - padL) / pw) * durSec));
+        const idx = SECTIONS.findIndex(s => t >= s.t0 && t <= s.t1);
+        if (idx >= 0) {
+          activeSectionIdx = idx;
+          saveTrackState();
+          renderSectionInspector();
+        }
+      });
+
+      // Keyboard shortcuts (Space, 1-9, R, L, [, ])
+      window.addEventListener("keydown", e => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        if (e.code === "Space") {
+          e.preventDefault();
+          document.getElementById("play-btn").click();
+        } else if (e.key === "r" || e.key === "R") {
+          document.getElementById("rg-btn").click();
+        } else if (e.key === "l" || e.key === "L") {
+          document.getElementById("loop-btn").click();
+        } else if (e.key >= "1" && e.key <= "9") {
+          const idx = Number(e.key) - 1;
+          const quickIds = getQuickAbIds();
+          if (quickIds[idx]) selectVersion(quickIds[idx], true);
+        } else if ((e.key === "[" || e.key === "]") && CLIPS.length > 1) {
+          const ci = CLIPS.findIndex(c => c.tag === activeClip);
+          const nextIdx = e.key === "]"
+            ? (ci + 1) % CLIPS.length
+            : (ci - 1 + CLIPS.length) % CLIPS.length;
+          activeClip = CLIPS[nextIdx].tag;
+          saveTrackState();
+          renderClipStrip();
+          loadAudioClip(false);
+        }
+      });
+
+      // Hashchange listener (URL bar edits & browser back/forward)
+      window.addEventListener("hashchange", () => {
+        const target = parseLocationTarget();
+        if (target.trackId !== activeTrackId) {
+          selectTrack(target.trackId, target.iterId, false);
+        } else if (target.iterId && target.iterId !== activeIter) {
+          selectVersion(target.iterId, true, false);
+        }
+      });
+
+      // ---------- BOOT ----------
+      bindTrack(TRACKS.find(t => t.id === activeTrackId) || TRACKS[0], initialLoc.iterId);
+      syncUrlHash(activeTrackId, activeIter);
+      renderAllForTrack();
     })();
   </script>
 </body>

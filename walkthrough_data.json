@@ -35,10 +35,14 @@
         },
         "quick_ab_ids": [
           "orig",
+          "v6",
           "v13",
+          "v14",
           "v15",
           "v16"
-        ]
+        ],
+        "duration_label": "5:40",
+        "bpm_label": "120 BPM"
       },
       "iterations": [
         {
@@ -77,7 +81,13 @@
             "bt_v4_est10": 1.0,
             "bt_v5_lcb": -8.634,
             "bt_v5_est10": 1.12
-          }
+          },
+          "blind": {
+            "score": 4.45,
+            "rank": "R8 #5",
+            "note": "Raw baseline anchor (Skep 4.5 / Prod 4.4)"
+          },
+          "one_liner": "Raw unmastered baseline: warm midrange but recessed drums, flat chorus lift, and narrow stereo image."
         },
         {
           "id": "v1",
@@ -195,7 +205,7 @@
         },
         {
           "id": "v4",
-          "short": "v4 Static",
+          "short": "v4",
           "title": "v4 — Static Pneuma Spectral Lock (R5 MUSHRA #4: 7.0 / 10)",
           "badge": "R5 MUSHRA: 7.0/10",
           "file": "iterations/v4_final_pneuma_matched_master.wav",
@@ -233,7 +243,7 @@
         },
         {
           "id": "v5",
-          "short": "v5 Auto",
+          "short": "v5",
           "title": "v5 — Section-Automated Mix",
           "badge": "Pass 5",
           "file": "iterations/v5_temporal_section_automated_FINAL.wav",
@@ -271,7 +281,7 @@
         },
         {
           "id": "v6",
-          "short": "v6 R2 Win",
+          "short": "v6",
           "title": "v6 — Pro Studio Dynamics & Multi-Stage Master (R2: 9.1 / R4 MUSHRA: 6.0)",
           "badge": "R4 MUSHRA: 6.0/10",
           "file": "iterations/v6_pro_dynamics_multiband_convo_FINAL.wav",
@@ -305,11 +315,17 @@
             "bt_v4_est10": 5.27,
             "bt_v5_lcb": -7.0117,
             "bt_v5_est10": 4.6
-          }
+          },
+          "blind": {
+            "score": 6.45,
+            "rank": "R6 #5",
+            "note": "Early Steven Wilson cut (baseline before Phase-5 DSP)"
+          },
+          "one_liner": "Early Steven Wilson producer's cut establishing 8-section macro-dynamics, ducked delay, and breakdown fill spotlight."
         },
         {
           "id": "v7",
-          "short": "v7 SW Cut",
+          "short": "v7",
           "title": "v7 — Steven Wilson Producer's Cut Experiment (Blind Critic: 5.7 / 10)",
           "badge": "Blind: 5.7/10",
           "file": "iterations/v7_steven_wilson_producers_cut_FINAL.wav",
@@ -347,7 +363,7 @@
         },
         {
           "id": "v8",
-          "short": "v8 R3 Win",
+          "short": "v8",
           "title": "v8 — v4 Warmth + 3D Room Master (R3 Winner / R5 MUSHRA #3: 7.4 / 10)",
           "badge": "R3 Win / R6: 6.95",
           "file": "iterations/v8_blind_critic_refined_FINAL.wav",
@@ -385,7 +401,7 @@
         },
         {
           "id": "v9",
-          "short": "v9 CMA-ES",
+          "short": "v9",
           "title": "v9 — CMA-ES Neural & Stem-Evolved Mix (Blind R3: 7.9 / 10)",
           "badge": "R3 #3 (7.9/10)",
           "file": "iterations/v9_cmaes_evolved_pneuma_stems.wav",
@@ -423,7 +439,7 @@
         },
         {
           "id": "v10",
-          "short": "v10 Warm #1",
+          "short": "v10",
           "title": "v10 — Deep CMA-ES + AFx-Rep Side (TOP-3 FINALIST: R7 Skeptic #1, 8.1/10)",
           "badge": "R7 T-#1 (7.80)",
           "file": "iterations/v10_cmaes_btv2_afx_FINAL.wav",
@@ -459,11 +475,16 @@
             "Solved v8/v9's AFx-Rep Side dead-zone: restored natural 60–140 Hz stereo room/cab Side (master_side_hpf=58.4 Hz, keeping true sub <55 Hz mono) + 6-band mono-flat L/R dual-cab tilt + pure-Side mono-canceling micro-chorus (>400 Hz, 11.4%).",
             "Deep 10-gen × 12-pop (121 mixes on M5 Pro MPS) CMA-ES evolution seeded on v8's warm sub-gravity + 0.80s woody drum room backbone against Phase-2 BT Verifier v2 + Multi-Album Tool Stem Blueprint + AFx-Rep Mid/Side (loss 14.62 -> 13.26).",
             "Evolved zero master multiband clamping (mb_comp_wet=0.000, rear_bus_mix=0.005), cleaner room (0.127), Crest 11.00 dB, Mono Sum Drop -0.50 dB, and 100% 5/5 Spearman=1.000 concordance between MUSHRA blind order and Fx-Encoder++ Tool / TextQ."
-          ]
+          ],
+          "blind": {
+            "score": 7.65,
+            "rank": "R6 #1",
+            "note": "Round-6 Dual ZC winner before v13–v16 cascade"
+          }
         },
         {
           "id": "v11",
-          "short": "v11 R5/R6",
+          "short": "v11",
           "title": "v11 — Phase-3 CMA-ES + BT v3 Master (R5/R6 #1, R7 ZC #4: 6.70)",
           "badge": "R6 #1 / R7: 6.70",
           "file": "iterations/v11_cmaes_btv3_3way_fixed_FINAL.wav",
@@ -503,7 +524,7 @@
         },
         {
           "id": "v12",
-          "short": "v12 Cons #1",
+          "short": "v12",
           "title": "v12 — Phase-4 Per-Section BT v4 Master (TOP-3 FINALIST: Unanimous Top-2, 7.80)",
           "badge": "R7 T-#1 (7.80)",
           "file": "iterations/v12_cmaes_btv4_persection_FINAL.wav",
@@ -543,7 +564,7 @@
         },
         {
           "id": "v13",
-          "short": "v13 R8 #3",
+          "short": "v13",
           "title": "v13 — Phase-4 Genetic Crossover (R8 Dual ZC #3: 7.65 / Producer #1: 8.4)",
           "badge": "R8 #3 (7.65)",
           "file": "iterations/v13_cmaes_crossover_FINAL.wav",
@@ -579,11 +600,17 @@
             "Genetic Crossover Breeding (10 gens × 12 pop = 121 mixes on M5 Pro MPS): combined v12's short airy 0.48s drum room (0.057) & per-section Chorus/Solo/Breakdown deltas with v10/v11's warm bass DNA (bass_gain +3.54 dB, bass_sub_56 +1.71 dB, kick_sc_duck 1.70 dB -> B-G +0.36 dB, +0.98 dB over v12).",
             "Silky Non-Spiky Cymbals + Cohesive Guitar Wall: capped drums_cym_attack to +0.67 dB (curing v12's +3.00 dB spike) with -0.97 dB sustain cleanup + 0.58 dB soothe; Chorus punch restored (chorus_drums +0.23 dB, chorus_mid_1k_2k +1.35 dB) -> Guitar AFx_Side 0.765 (#1) & Drum AvgGap 0.0605 (#1 evolved!).",
             "All-Time Objective Sweep (Zero Reward Hacking): BT_v4 -4.731 (#1, above unseen Tool mean -4.756), zero-shot BT_v3 -4.263 (#1), zero-shot BT_v2 mu -3.360 (#1), independent Audiobox PQ 7.332 (#1), AFx-Rep Tool Side 0.561 (#1), 3-stem gap 0.0763 (#1), Crest 11.14 dB (avg GR -0.30 dB), MonoDrop -0.35 dB (#1) & SmallSpk -0.90 dB (#1)."
-          ]
+          ],
+          "blind": {
+            "score": 7.65,
+            "rank": "R8 #3",
+            "note": "Producer #1 (8.4) / Skeptic 6.9 (+3.20 vs orig)"
+          },
+          "one_liner": "First Phase-5 DSP + BT_v5 pass; Producer's #1 pick (8.4) for forward punch and energetic guitars."
         },
         {
           "id": "v14",
-          "short": "v14 SoundCity",
+          "short": "v14",
           "title": "v14 — Phase-5 Pro DSP & Sound City 3D Room (R8 Dual ZC #4: 7.50 / Skeptic #2: 7.9)",
           "badge": "R8 #4 (7.50)",
           "file": "iterations/v14_cmaes_btv5_soundcity_FINAL.wav",
@@ -619,11 +646,17 @@
             "Shell-Only True-Stereo Woody Drum Room (22 ms pre-delay, <3.5 kHz only so zero crash wash) + Vectorized STFT Cymbal De-Swish (6.2–13.5 kHz sustain smoothing, attacks untouched) -> Drum AFx_Mid 0.8708 (0.0002 from Tool!) & AFx_Side 0.6849.",
             "Asymmetric Twin-Amp Guitar Saturation + Fast Snare/Bass-Sidechain Mid-Only Pocket Carve (500 Hz–2.2 kHz) + Evolvable Bass EQ/Wal Grind -> Bass AFx_Mid jumped +0.082 to 0.900 (Fx++ 0.957 beating Tool!).",
             "121-mix CMA-ES on 13-seed BT_v5: Chorus jumped -7.20 -> -1.26 (+5.94!), zero-shot BT_v4 -2.143 / BT_v3 -1.745, AFx-Rep Tool Side 0.629 (#1), Audiobox PQ 7.353, Crest 11.13 dB, MonoDrop -0.38 dB."
-          ]
+          ],
+          "blind": {
+            "score": 7.5,
+            "rank": "R8 #4",
+            "note": "Sound City 3D Room; Skeptic 7.9 / Producer 7.1"
+          },
+          "one_liner": "Added Sound City 3D drum room and chorus lift, cutting BT_v5 to -1.81 with crisp stereo depth."
         },
         {
           "id": "v15",
-          "short": "v15 R8 #2",
+          "short": "v15",
           "title": "v15 — Silky Analog & Elastic Headroom Island (R8 DUAL ZC #2: 7.85 / Producer #2: 8.2)",
           "badge": "R8 #2 (7.85)",
           "file": "iterations/v15_cmaes_btv5_silky_FINAL.wav",
@@ -659,11 +692,17 @@
             "81-mix CMA-ES Silky Analog Island warm-started from v14: constrained cym_attack +0.10 dB & STFT De-Swish 0.653 -> silkiest cymbal_sizzle_db (-17.50 dB) & tightest sub_oct_35_80 ratio.",
             "Opened elastic transient headroom to Crest(1s)=11.55 dB (Drum Crest 14.81 dB, IntLUFS -10.47, MonoDrop -0.40 dB) with cleanest stem balance (D-G +1.49/+1.92 dB) & StereoRMSE 3.50 dB.",
             "All-time #1 Bass neural accuracy (AFx_Mid 0.9161, Fx++ 0.9578, AvgGap 0.0711) & first mix beating Tool Drum AFx_Mid (0.8744 vs 0.8710); Audiobox PQ 7.351."
-          ]
+          ],
+          "blind": {
+            "score": 7.85,
+            "rank": "R8 #2",
+            "note": "Silky analog top & 11.55 dB crest (Skep 7.5 / Prod 8.2)"
+          },
+          "one_liner": "Silky analog island pass: tamed cymbal sizzle to -17.50 dB and opened elastic 11.55 dB crest (R8 #2 at 7.85)."
         },
         {
           "id": "v16",
-          "short": "v16 FINAL #1",
+          "short": "v16",
           "title": "v16 — Grand Crossover (v14 × v15 × v13) (R8 BLIND & OBJECTIVE CHAMPION: 7.90 / 75% TOOL)",
           "badge": "R8 #1 (7.90 / 75% Tool)",
           "file": "RATAN - Permeate - MASTERED (v16 FINAL CHAMPION).wav",
@@ -699,7 +738,13 @@
             "81-mix Grand Genetic Crossover (v14 × v15 × v13) optimized under DUAL BT_v5 + BT_v4 LCB + silky hf_sustain_rough guardrail (cym_attack +0.22 dB, STFT De-Swish 0.676, Shell-Only 3D room 4.3% @ 1.09x width).",
             "Twin-Amp Guitar Sat (drive 1.24, mix 26%) + Dynamic Mid-Only Pocket Carve (-2.40 dB) + Evolvable Wal Bass EQ (+1.50 dB @ 140/220 Hz) + Per-Section Chorus drive (+1.10 dB) & Solo wah protection.",
             "All-Time #1 Sweep: BT_v5 -1.734 (75.0% All-20 / 87.5% Unseen Tool), zero-shot BT_v3 -1.734, Fx_Tool 0.7528, TextQ 0.713/0.705/0.657, AFx_Mid 0.829, Audiobox PQ 7.354, Crest 11.20 dB, MonoDrop -0.38 dB."
-          ]
+          ],
+          "blind": {
+            "score": 7.9,
+            "rank": "R8 #1",
+            "note": "Final blind champion: Skeptic #1 (8.2, 6-0) / Prod 7.6 (+3.45 vs orig)"
+          },
+          "one_liner": "Final blind & objective champion (7.90 / 10): blends v14's 3D room with v15's silky top and 75% All-20 Tool parity."
         }
       ],
       "spectral_notes": [
@@ -1326,7 +1371,9 @@
           "v4",
           "v5",
           "v6"
-        ]
+        ],
+        "duration_label": "14:08",
+        "bpm_label": "120 BPM"
       },
       "iterations": [
         {
@@ -1344,11 +1391,21 @@
             "Decoded 2025-01-07-01_Heartbeat.mp3 (14:07.7, 120 BPM) and separated clean stems via htdemucs_ft on MPS (residual -35.28 dBFS); confirmed 100% instrumental (vocals RMS -45.9 dBFS) and folded lead harmonics cleanly into guitars.wav.",
             "Audited 8 representative sections spanning Ambient (-27.2 LUFS) -> Mid Drive (-11.9) -> Heavy Riffs (-10.3) -> Peak Climax (-9.2) on 13-seed BT_v5 (-8.354 heavy / -8.872 dynamic) & per-stem neural X-ray (Drums 0.034, Bass 0.059, Guitars 0.031).",
             "Identified 4 Smoking Guns: (1) Over-wide hollow center (MonoDrop -2.03 dB, Corr +0.258), (2) Buried Bass (B-G = -8.05 dB), (3) 220–500 Hz guitar mud & +0.45 dBTP raw clipping, (4) 4-regime temporal dynamics requiring dedicated Ambient vs Heavy treatment."
-          ]
+          ],
+          "blind": {
+            "score": 4.45,
+            "rank": "R3 #5",
+            "note": "Raw baseline anchor (Skep 4.6 / Prod 4.3)"
+          },
+          "one_liner": "14:08 epic with 11.45 LU natural range, but hollowed over-wide center (-2.03 dB mono drop) and buried bass (-8.05 dB).",
+          "neural_scores": {
+            "bt_v6_lcb": -6.865,
+            "tool_pct": "0% Tool"
+          }
         },
         {
           "id": "v1",
-          "short": "v1 R2/R3 #1",
+          "short": "v1",
           "title": "v1 — Center-Anchor + Warm Sub (R2 & R3 DUAL ZC #1: 8.20 ALL-TIME RECORD!)",
           "badge": "R3 #1 (8.20 ALL-TIME!)",
           "file": "iterations/heartbeat/v1_btv5_anchor_FINAL.wav",
@@ -1356,7 +1413,9 @@
           "colorVar": "--chart-1",
           "defaultVisible": true,
           "neural_scores": {
-            "textq_avg": 0.656
+            "textq_avg": 0.656,
+            "bt_v6_lcb": -5.865,
+            "tool_pct": "13% Unseen"
           },
           "heard": "BACK-TO-BACK DUAL ZERO-CONTEXT BLIND CHAMPION — NEW ALL-TIME PROJECT RECORD AT 8.20 / 10 IN ROUND-3 (Unanimous Top-2: Critic B Prog-Metal Producer #1 UNDEFEATED 8.4/10 [4–0!] & Critic A Mastering Skeptic #2 8.0/10 — +3.75 pts over hidden raw anchor orig 4.45!; also won Round-2 at 8.00/10)! Why it beat even higher-BT_v5 mixes blindly: open elastic 11.49 dB crest, silky -17.60 dB bronze top, balanced D-G (+0.98 dB), deep 40–120 Hz sub anchor, zero anti-phase seconds (MonoDrop -0.61 dB), and Audiobox PQ 7.410! Serves as the elastic warmth anchor for hb_v6–v10.",
           "next": "Awaiting per-stem Demucs X-ray & BT_v5 Integrated Gradients to guide Heartbeat v2 (targeting remaining hf_sustain_rough 0.789, heavy crest headroom >11.3 dB, and AFx_Side refinement).",
@@ -1364,11 +1423,17 @@
             "81-mix CMA-ES on 13-seed BT_v5 with 4-Regime smooth raised-cosine automation (Ambient / Mid-Drive / Heavy / Climax) keeping quiet ambient passages untouched (-22.2 / -26.4 LUFS) while clamping peaks safely to -1.04 dBTP (LRA 11.68 LU).",
             "Center-Anchor Stereo Architecture (NO guitar widening!): mono <70.5 Hz, tightened Side in 250 Hz–2.5 kHz (guit_mid_side_scale 0.33, guit_hi_mid_side_scale 0.51) + dynamic Mid pocket carve (-2.37 dB) -> MonoDrop -2.03 -> -0.61 dB, zero anti-phase seconds!",
             "Bass Rescue (+5.77 dB gain, +1.65 dB @ 90 Hz, +1.46 dB @ 140 Hz, -1.88 dB kick SC -> B-G -8.05 -> -2.59 dB) + STFT Cymbal De-Swish (0.84 strength -> Sizzle -17.60 dB) + subtle Shell-Only 3D room (4.1%) -> SpecRMSE 1.71 dB, Fx_Tool 0.702, Audiobox PQ 7.410!"
-          ]
+          ],
+          "blind": {
+            "score": 8.2,
+            "rank": "R3 #1",
+            "note": "All-time Dual ZC record: Prod #1 (8.4, 4-0) / Skep 8.0 (+3.75 vs orig)"
+          },
+          "one_liner": "Back-to-back blind champion (8.20 / 10): anchored phantom center, rescued sub-bass, and preserved open 11.49 dB elastic crest."
         },
         {
           "id": "v2",
-          "short": "v2 Skep #1 (7.9)",
+          "short": "v2",
           "title": "v2 — No-LPF Analog High-Shelf (R1 #1 7.40 / R2 T-#2: 7.65 [Skep #1 7.9 6–0])",
           "badge": "R2 T-#2 (7.65 / Skep #1)",
           "file": "iterations/heartbeat/v2_btv5_refined_FINAL.wav",
@@ -1384,11 +1449,17 @@
             "Eliminated all 3 brickwall Butterworth LPFs in favor of smooth analog high-shelves -> AFx-Rep M/S surged 0.829/0.505 (v1) -> 0.863/0.616 (v2, beating orig on both Mid & Side!).",
             "Restored silky 4–10 kHz presence/brilliance without harshness (Sizzle -16.05 dB, hf_sustain_rough slashed 0.836 -> 0.655) + mono-flat L/R twin-cab tilt + Mid_Drive bus glue (02:20 jumped +1.54 BT_v5!).",
             "Preserved full 14:08 epic arc: IntLUFS -10.67, LRA 11.87 LU (Ambient -23.2/-27.5 LUFS untouched), Heavy Crest 11.18 dB, TP -1.04 dBTP (avg GR -0.24 dB), MonoDrop -0.60 dB (0 anti-phase secs), D-G -0.28 dB, B-G -2.48 dB."
-          ]
+          ],
+          "blind": {
+            "score": 7.65,
+            "rank": "R2 T-#2",
+            "note": "Round-1 #1 (7.40) & R2 Skeptic #1 (7.9, 6-0)"
+          },
+          "one_liner": "Replaced brickwall LPFs with smooth analog high-shelves, rebounding AFx-Rep Side and winning R2 Skeptic #1 (7.9)."
         },
         {
           "id": "v3",
-          "short": "v3 R3 #2 (7.95)",
+          "short": "v3",
           "title": "v3 — Wide 3D Crossover (R3 DUAL ZC #2: 7.95 [Skeptic #1: 8.3 6–0!])",
           "badge": "R3 #2 (7.95 / Skep #1)",
           "file": "RATAN - Heartbeat - MASTERED (v3 FINAL CHAMPION).wav",
@@ -1396,7 +1467,9 @@
           "colorVar": "--chart-4",
           "defaultVisible": false,
           "neural_scores": {
-            "textq_avg": 0.622
+            "textq_avg": 0.622,
+            "bt_v6_lcb": -5.791,
+            "tool_pct": "13% Unseen"
           },
           "heard": "ROUND-3 MASTERING SKEPTIC #1 UNDEFEATED (8.3/10, 6–0! Dual ZC #2 at 7.95, +3.50 pts over orig 4.45!). Praised for cleanest 200–400 Hz low-mids, sharpest kick/snare snap, open 11.46 dB crest, and balanced D-G (+0.75 dB). Also hit AFx-Rep M/S 0.880/0.631, sm_ms_mid -6.18 dB (0.02 dB from Tool), Audiobox PQ 7.413, epic LRA 12.17 LU, and first Drums stem beating Tool's intra-catalog mean (-0.0121 gap)!",
           "next": "Final release-ready Heartbeat master exported to workspace root! All 3 evolved passes (v3 Objective #1 / Prod 8.1, v1 R2 Blind #1 8.00 / Warm Sub, v2 R2 Skeptic #1 7.9 / Crisp Low-Mids) are one-click ReplayGain-matched in the Quick A/B bar!",
@@ -1404,11 +1477,17 @@
             "Wide 3D Center-Anchored Crossover (81 CMA-ES mixes on Dual BT_v5 + BT_v4): relaxed guit_mid_side_scale & center_carve -> sm_ms_mid = -6.18 dB (0.02 dB from Tool -6.20 dB!), AFx-Rep M/S 0.880/0.631 (#1!), MonoDrop -0.70 dB (0 anti-phase secs).",
             "Ultra-Clean Bass Rescue (bass_growl_mix 0.004, zero bass LPF/shelf -> Bass AFx_Mid 0.823, B-G -2.20 dB, D-G +0.94 dB) + No-LPF analog high-shelves -> Sizzle -15.32 dB, Rough 0.687, Fx_Pneuma 0.655 (#1!), Fx_Tool 0.694.",
             "All-Time Heartbeat Sweep: BT_v5 -5.831 (#1; 08:30 Climax -3.777!), BT_v4 -6.098 (#1), zero-shot BT_v3 -5.039 (#1), Audiobox PQ 7.413 (#1 across BOTH songs!) / CE 6.981, epic LRA 12.17 LU, TP -1.04 dBTP."
-          ]
+          ],
+          "blind": {
+            "score": 7.95,
+            "rank": "R3 #2",
+            "note": "Round-3 Skeptic #1 (8.3, 6-0) / Prod 7.6 (+3.50 vs orig)"
+          },
+          "one_liner": "Wide 3D crossover: cleanest 200-400 Hz low-mids, 11.46 dB crest, and R3 Skeptic #1 undefeated (8.3, 6-0)."
         },
         {
           "id": "v4",
-          "short": "v4 SW Cinema",
+          "short": "v4",
           "title": "v4 — Steven Wilson Temporal Cinema (R3 DUAL ZC #3: 7.80 [Producer #2: 8.1])",
           "badge": "R3 #3 (7.80 / Prod #2)",
           "file": "iterations/heartbeat/v4_steven_wilson_cinema_FINAL.wav",
@@ -1416,7 +1495,9 @@
           "colorVar": "--chart-5",
           "defaultVisible": true,
           "neural_scores": {
-            "textq_avg": 0.691
+            "textq_avg": 0.691,
+            "bt_v6_lcb": -5.214,
+            "tool_pct": "50% Unseen"
           },
           "heard": "ROUND-3 PROG-METAL PRODUCER #2 (8.1/10! Dual ZC #3 at 7.80, +3.35 pts over orig 4.45!) — praised for wide translucent separation, snare crack, and silkiest roughness (0.580), trailing v1 only on leaner sub (B-G -2.82) & hotter sizzle (-13.63 dB). Deployed full Steven Wilson Temporal Cinema (pre-drop tension/release across 7 drops, ducked tape delay, ambient shimmer/BBD chorus) and jumped BT_v5 +1.15 to -4.684 (50% Unseen-8 Tool, Fx_Tool 0.783, AFx M/S 0.915/0.689, Audiobox PQ 7.425, Drums -0.0276 / Guitars +0.0057 gap)!",
           "next": "Sizzle (-13.63 dB) & drum-forward tilt (D-G +2.88 dB) leave clear headroom for hb_v5 (Joe Barresi 24-Band STFT TrackSpacer + Pultec + Scheps Rear Bus + Soothe2) to push straight past -3.8!",
@@ -1424,11 +1505,17 @@
             "Steven Wilson Temporal Cinema: pre_drop_tension_release on all 7 mapped drops (+5.7 dB drop impact!), ducked ping-pong tape delay blooming into leads/ambient, ambient_shimmer_micro_halo + BBD analog chorus gated strictly to Ambient interludes, + 17 drum fill spotlights.",
             "Cured all 3 Stage-0 IG Drags: eased quadruple-stacked 145–300 Hz cuts ~50%, added 20 ms drum transient snap (Tr20 +3.41 -> +5.04 dB), and focused >4.8 kHz Side (smHi -2.77 -> -7.35 dB, Tool -7.77 dB).",
             "All-Time Project Sweep: BT_v5 -4.684 (+1.15 vs v3 / +3.67 vs orig), BT_v4 -5.017, zero-shot BT_v3 -4.010, Fx_Tool 0.7832 (#1!), TextQ 0.72/0.70/0.65, AFx M/S 0.915/0.689 (#1!), Rough 0.580, Audiobox PQ 7.425 (#1!), LRA 12.01 LU, TP -1.04 dBTP."
-          ]
+          ],
+          "blind": {
+            "score": 7.8,
+            "rank": "R3 #3",
+            "note": "Round-3 Producer #2 (8.1) / Skep 7.5; Steven Wilson cinema"
+          },
+          "one_liner": "Steven Wilson Temporal Cinema: 7 mapped drop arcs, ducked tape delay, ambient shimmer, and R3 Producer #2 (8.1)."
         },
         {
           "id": "v5",
-          "short": "v5 Barresi",
+          "short": "v5",
           "title": "v5 — Joe Barresi De-Masking (BT v5: -3.98 / PQ: 7.451 / R3 Blind: 7.30)",
           "badge": "BTv5 -3.98 / R3: 7.30",
           "file": "iterations/heartbeat/v5_barresi_demask_FINAL.wav",
@@ -1436,7 +1523,9 @@
           "colorVar": "--chart-1",
           "defaultVisible": false,
           "neural_scores": {
-            "textq_avg": 0.715
+            "textq_avg": 0.715,
+            "bt_v6_lcb": -4.781,
+            "tool_pct": "63% Unseen"
           },
           "heard": "TEXTBOOK ANTI-BIAS LESSON IN VERIFIER OVER-OPTIMIZATION! Smashed every objective record (BT_v5 -3.982 = 62.5% Unseen-8 Tool, Fx_Tool 0.800, AFx_Side 0.731, Audiobox PQ 7.451 #1 across both songs, BOTH Drums -0.0290 & Guitars -0.0038 beating Tool's intra-catalog mean!), BUT in Round-3 strict -10.000 LUFS blind testing finished #4 (7.30: Producer 7.8 / Skeptic 6.8) — because chasing -3.98 BT_v5 stacked four 3–9 kHz boosts and flattened Heavy Crest1s to 10.59 dB! Directly gave us the exact elastic-crest (11.35–11.85 dB) & silky-top laws for hb_v6–v10!",
           "next": "Heavy Crest1s tightened to 10.59 dB under dense Rear Bus + TrackSpacer glue — hb_v6 (4-Regime Per-Section Genomes) & hb_v7 (Bob Ludwig 15 ips Tape + Soft-Clipper Elastic Mastering) will reopen crest to 11.3–11.8 dB!",
@@ -1444,11 +1533,17 @@
             "Joe Barresi De-Masking Stack: 24-Band STFT Dynamic TrackSpacer (kick+snare+bass carving Mid-weighted guitars) + Pultec EQP-1A low-end trick + Andrew Scheps Rear Bus (bass+guitars parallel sustain) + Dual-Band Soothe2 + Shell-Only 3D Woody Room.",
             "Cured all v4 watch-items: Sizzle -13.63 -> -15.14 dB, 120–300 Hz chest -7.87 -> -7.00 dB (Tool -6.86), B-G -2.82 -> -0.78 dB (+2.04 dB!), D-G +2.88 -> +2.10 dB, smHi -7.28 dB, MonoDrop -0.56 dB (0 anti-phase secs).",
             "All-Time Records: BT_v5 -3.982 (Dynamic -5.822), BT_v4 -4.585, zero-shot BT_v3 -3.321, Fx_Tool 0.7999 (FI 0.834!), TextQ 0.75/0.72/0.68, AFx M/S 0.901/0.731, Audiobox PQ 7.451 (#1!), LRA 11.34 LU, TP -1.04 dBTP."
-          ]
+          ],
+          "blind": {
+            "score": 7.3,
+            "rank": "R3 #4",
+            "note": "Prod 7.8 / Skep 6.8 — caught 10.59 dB crest & 3-9 kHz over-opt"
+          },
+          "one_liner": "Joe Barresi TrackSpacer + Rear Bus hit BT_v5 -3.98 & PQ 7.451, but flattened crest (10.59 dB) & bright 3-9 kHz dropped R3 blind to 7.30."
         },
         {
           "id": "v6",
-          "short": "v6 4-Regime",
+          "short": "v6",
           "title": "v6 — True 4-Regime Independent Genomes + 120 BPM Cinema (BT v5: -3.87 / PQ: 7.476)",
           "badge": "Obj #1 (BTv5 -3.87 / PQ 7.48)",
           "file": "iterations/heartbeat/v6_four_regime_genomes_FINAL.wav",
@@ -1456,7 +1551,9 @@
           "colorVar": "--chart-3",
           "defaultVisible": true,
           "neural_scores": {
-            "textq_avg": 0.735
+            "textq_avg": 0.735,
+            "bt_v6_lcb": -4.665,
+            "tool_pct": "75% Unseen / 35% All-20"
           },
           "heard": "ALL-TIME HEARTBEAT OBJECTIVE SWEEP (warm-started pre-R3 unblinding via 6×10s 4-regime CMA-ES, 73 mixes): smashed BT_v5 Heavy to -3.873 (04:00 = -2.877, 08:30 = -3.191), BT_v5 Dyn to -5.902 (+0.628 over v4), zero-shot BT_v3 to -2.679, FIRST Heartbeat master past 0.800 Fx_Tool (0.8035; Fear Inoculum 0.8358!), NEW ALL-TIME Audiobox PQ 7.476 / CE 6.910, and NEW ALL-TIME TextQ avg 0.735 (D 0.761 / B 0.738 / G 0.707)! Cleaner top & wider macro-arc than v5 (lowest Rough 0.575, LRA 12.00 LU, Crest1s rebounded +0.47 dB to 11.06 dB, MonoDrop -0.64 dB with 0 anti-phase secs). Enters Round-4 Blind alongside Blind-Law-locked hb_v7 & hb_v8!",
           "next": "Warm-started pre-R3 unblinding, so D-G (+1.68 dB), leaner bass (B-G -2.82 dB), Crest1s (11.06 dB), and Sizzle (-15.25 dB) leave clear headroom for BT_v6-guided hb_v7 (Bob Ludwig 15 ips Tape + Elastic 11.35–11.85 dB Crest) and hb_v8 (50/85 Hz Kick/Bass Crossover + Snare-Wire Air) to unify objective records with 8.3+ blind perfection!",
@@ -1464,7 +1561,13 @@
             "True 4-Regime Independent Per-Section Genomes (Mid-Drive, Heavy, Climax, Breakdown deltas) + 120 BPM Steven Wilson Temporal Cinema (7 drops, ducked tape delay, ambient shimmer/BBD chorus) across all 12 canonical clips.",
             "All-Time Objective Records: BT_v5 Heavy -3.873 / Dyn -5.902, BT_v4 -4.608, zero-shot BT_v3 -2.679, Fx_Tool 0.8035 (FI 0.8358, Pn 0.7463), AFx-Rep M/S 0.911/0.730, TextQ 0.761/0.738/0.707, Audiobox PQ 7.476 / CE 6.910!",
             "Restored epic LRA 12.00 LU, reopened Heavy Crest1s +0.47 dB over v5 (10.59 -> 11.06 dB), cut hf_sustain_rough to all-time low 0.575, smHi -8.94 dB, MonoDrop -0.64 dB (MinAmbCorr +0.072, 0 anti-phase secs), TP -1.04 dBTP."
-          ]
+          ],
+          "blind": {
+            "score": null,
+            "rank": "Pending R4",
+            "note": "Objective #1 (BT_v6 -4.67, BT_v5 -3.87, PQ 7.476); enters Round-4 Blind"
+          },
+          "one_liner": "True 4-Regime per-section genomes hit all-time objective records (BT_v6 -4.67, Fx_Tool 0.804, PQ 7.476, Rough 0.575); slightly narrow stereo field guiding widescreen v8."
         }
       ],
       "spectral_notes": [
