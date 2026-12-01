@@ -1292,7 +1292,7 @@
     {
       "id": "heartbeat",
       "label": "Heartbeat",
-      "subtitle_tag": "14:08 • orig–v1",
+      "subtitle_tag": "14:08 • orig–v2",
       "status": "ready",
       "metrics_subdir": "heartbeat",
       "clips_subdir": "heartbeat/clips",
@@ -1305,10 +1305,10 @@
         "reference_label": "Reference Target (metrics only)",
         "page_title": "Mix & Master Walkthrough — RATAN: Heartbeat",
         "headline": "RATAN — “Heartbeat” (14:08) — Multi-Regime Neural Remix & Master",
-        "subtitle": "14:08 progressive epic (120.2 BPM, 11.68 LU epic macro-dynamic range, 100% instrumental) remixed via htdemucs_ft stems, 4-regime temporal automation (Ambient / Mid-Drive / Heavy / Climax), and Phase-5 Pro Studio DSP CMA-ES on 13-seed BT_v5. Heartbeat v1 slashed MonoDrop from -2.03 -> -0.61 dB (zero anti-phase seconds across 14:08!), rescued Bass +5.46 dB, lifted Fx_Tool +0.158 -> 0.702, pushed Audiobox PQ to 7.410 (highest across both songs!), and jumped BT_v5 +2.10 LCB!",
+        "subtitle": "14:08 progressive epic (120.2 BPM, 11.87 LU epic macro-dynamic range, 100% instrumental) remixed via htdemucs_ft stems, 4-regime temporal automation, and Phase-5 Pro Studio DSP CMA-ES on 13-seed BT_v5. Heartbeat v2 replaced brickwall digital LPFs with smooth analog high-shelves — rebounding AFx-Rep M/S to 0.863/0.616 (beating orig on BOTH Mid & Side!), lifting BT_v5 to -5.88 (+2.48 over orig, zero-shot BT_v3 +2.95!), cutting roughness 0.836 -> 0.655, and preserving full 11.87 LU epic dynamics (0 anti-phase secs)!",
         "pending_note": "Heartbeat is actively in Stage 1: decoding 24-bit WAV, 1-second temporal/dynamic regime mapping, htdemucs_ft stem separation, and baseline BT_v5 / AFx-Rep / Fx-Encoder++ X-ray. Check back shortly for interactive A/B clips, spectral curves, and evolved passes!",
         "workspace_root": "",
-        "default_iteration": "v1",
+        "default_iteration": "v2",
         "default_clip": "0400",
         "default_section_idx": 3,
         "track_duration_sec": 848,
@@ -1321,7 +1321,8 @@
         },
         "quick_ab_ids": [
           "orig",
-          "v1"
+          "v1",
+          "v2"
         ]
       },
       "iterations": [
@@ -1360,6 +1361,26 @@
             "81-mix CMA-ES on 13-seed BT_v5 with 4-Regime smooth raised-cosine automation (Ambient / Mid-Drive / Heavy / Climax) keeping quiet ambient passages untouched (-22.2 / -26.4 LUFS) while clamping peaks safely to -1.04 dBTP (LRA 11.68 LU).",
             "Center-Anchor Stereo Architecture (NO guitar widening!): mono <70.5 Hz, tightened Side in 250 Hz–2.5 kHz (guit_mid_side_scale 0.33, guit_hi_mid_side_scale 0.51) + dynamic Mid pocket carve (-2.37 dB) -> MonoDrop -2.03 -> -0.61 dB, zero anti-phase seconds!",
             "Bass Rescue (+5.77 dB gain, +1.65 dB @ 90 Hz, +1.46 dB @ 140 Hz, -1.88 dB kick SC -> B-G -8.05 -> -2.59 dB) + STFT Cymbal De-Swish (0.84 strength -> Sizzle -17.60 dB) + subtle Shell-Only 3D room (4.1%) -> SpecRMSE 1.71 dB, Fx_Tool 0.702, Audiobox PQ 7.410!"
+          ]
+        },
+        {
+          "id": "v2",
+          "short": "v2 AnalogShelf",
+          "title": "v2 — No-LPF Analog High-Shelf + IG/Per-Stem Refined Pass (BT v5: -5.88 / AFx M/S: 0.86/0.62)",
+          "badge": "Pass 2 (+2.48 BTv5)",
+          "file": "iterations/heartbeat/v2_btv5_refined_FINAL.wav",
+          "metrics_file": "metrics_v2.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": true,
+          "neural_scores": {
+            "textq_avg": 0.588
+          },
+          "heard": "MAJOR ANALOG-SHELF BREAKTHROUGH across all 14:08! Per-stem AFx-Rep ablation caught that hard digital Butterworth LPFs (bass 4.8k, guitars 10.2k, drums 15.2k) were causing -0.14 to -0.35 AFx_Mid/Side crashes — replacing all 3 with smooth analog high-shelves + IG/per-stem fixes rebounded AFx-Rep M/S from 0.829/0.505 -> 0.863/0.616 (beating orig on BOTH Mid & Side while keeping MonoDrop locked at -0.60 dB and ZERO anti-phase seconds!). Swept every verifier over v1: BT_v5 Heavy -6.26 -> -5.88 (+2.48 vs orig), Dynamic -7.32 -> -6.70 (02:20 jumped +1.54!, 13:20 +0.90!), BT_v4 -6.61 -> -6.19, zero-shot BT_v3 -5.95 -> -5.18 (+2.95 vs orig!), silky Sizzle -16.05 dB & Roughness slashed 0.836 -> 0.655, Heavy Crest opened to 11.18 dB, epic LRA 11.87 LU (Ambient 00:15 -23.2 / 06:45 -27.5 untouched), and Audiobox CE 6.990!",
+          "next": "Strict -10.000 ± 0.0078 LUFS Blind Showdown (v2 vs v1 vs orig) staged in blind_ab_hb1/ — ready for zero-context blind auditing and optional v1×v2 crossover v3!",
+          "moves": [
+            "Eliminated all 3 brickwall Butterworth LPFs in favor of smooth analog high-shelves -> AFx-Rep M/S surged 0.829/0.505 (v1) -> 0.863/0.616 (v2, beating orig on both Mid & Side!).",
+            "Restored silky 4–10 kHz presence/brilliance without harshness (Sizzle -16.05 dB, hf_sustain_rough slashed 0.836 -> 0.655) + mono-flat L/R twin-cab tilt + Mid_Drive bus glue (02:20 jumped +1.54 BT_v5!).",
+            "Preserved full 14:08 epic arc: IntLUFS -10.67, LRA 11.87 LU (Ambient -23.2/-27.5 LUFS untouched), Heavy Crest 11.18 dB, TP -1.04 dBTP (avg GR -0.24 dB), MonoDrop -0.60 dB (0 anti-phase secs), D-G -0.28 dB, B-G -2.48 dB."
           ]
         }
       ],
@@ -1616,6 +1637,42 @@
             {
               "lead": "Smoking Gun #3 & #4 — 220–500 Hz Mud & +0.45 dBTP Clipping:",
               "text": "Carve guitar mud + dynamic Mid pocket carve + STFT cymbal de-swish (sizzle -12.96 dB) + true-peak safe -1.04 dBTP limiting while preserving the epic 11.45 LU dynamic range!"
+            }
+          ]
+        },
+        {
+          "title": "3. v1 -> v2 Breakthrough: Eliminating Brickwall Digital LPFs",
+          "badge": "AFx M/S 0.863 / 0.616",
+          "bullets": [
+            {
+              "lead": "Why v1 Lost Side Air:",
+              "text": "Per-stem AFx-Rep (48 kHz) ablation revealed hard digital Butterworth LPFs (4.8k bass, 10.2k guitars, 15.2k drums) caused -0.14 to -0.35 AFx_Mid/Side crashes."
+            },
+            {
+              "lead": "Smooth Analog High-Shelves + Mono-Flat Twin-Cab Tilt:",
+              "text": "Swapping all 3 brickwall LPFs for smooth analog high-shelves rebounded AFx-Rep M/S from 0.829/0.505 -> 0.863/0.616 (beating orig!) while holding MonoDrop at -0.60 dB and zero anti-phase seconds across 14:08."
+            },
+            {
+              "lead": "Silky Cymbal Control + Mid-Drive Glue:",
+              "text": "Restored 4–10 kHz bite (Sizzle -16.05 dB) while cutting roughness 0.836 -> 0.655 and gluing Mid_Drive builds (02:20 jumped +1.54 BT_v5, 13:20 +0.90!)."
+            }
+          ]
+        },
+        {
+          "title": "4. Multi-Verifier Sweep & Strict -10.000 LUFS Blind Staging",
+          "badge": "+2.48 BTv5 / +2.95 BTv3",
+          "bullets": [
+            {
+              "lead": "Monotonic Multi-Verifier Climb (orig -> v1 -> v2):",
+              "text": "BT_v5 Heavy -8.35 -> -6.26 -> -5.88; BT_v4 -8.33 -> -6.61 -> -6.19; zero-shot BT_v3 -8.13 -> -5.95 -> -5.18 (+2.95!); Dynamic BT_v5 -8.87 -> -7.32 -> -6.70."
+            },
+            {
+              "lead": "Epic 11.87 LU Dynamic Range Intact:",
+              "text": "4-regime raised-cosine automation preserved quiet Ambient Intro (-23.2 LUFS) & Interlude (-27.5 LUFS) untouched (+18.6 dB arc contrast!) while taming +0.45 dBTP clipping cleanly to -1.04 dBTP (avg GR -0.24 dB)."
+            },
+            {
+              "lead": "ReplayGain A/B & Blind Showdown Ready:",
+              "text": "Use the Quick A/B bar (Original vs v1 vs v2) with Track ReplayGain ON (-12.36 LUFS) across all 8 timestamps spanning Ambient, Heavy Groove, Mid Climax, Soaring Lead, and Final Outro!"
             }
           ]
         }
