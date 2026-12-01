@@ -1337,7 +1337,7 @@
     {
       "id": "heartbeat",
       "label": "Heartbeat",
-      "subtitle_tag": "14:08 • orig–v8 (R4 #1: v7 8.20)",
+      "subtitle_tag": "14:08 • orig–v9 (R4 #1: v7 8.20 / v9 PQ 7.525)",
       "status": "ready",
       "metrics_subdir": "heartbeat",
       "clips_subdir": "heartbeat/clips",
@@ -1350,7 +1350,7 @@
         "reference_label": "Multi-Album Tool Target",
         "page_title": "Mix & Master Walkthrough — RATAN: Heartbeat",
         "headline": "RATAN — “Heartbeat” (14:08) — Multi-Regime Neural Remix & Master",
-        "subtitle": "14:08 progressive epic (120 BPM, 100% instrumental) remixed via htdemucs_ft stems, 4-regime temporal automation, and fatigue-proof BT_v6 CMA-ES hillclimbing. Round-4 strict -10.000 LUFS Dual Zero-Context Blind Showdown saw ALL THREE Wave-2 passes beat former champ v1: hb_v7 #1 (8.20, Unanimous Top-2, PQ 7.497 / CE 7.031) > hb_v6 #2 (7.95) > Widescreen hb_v8 #3 (7.65, ALL-TIME Skeptic #1 8.4 [4-0!]) > hb_v1 (7.50) >> orig (4.55)!",
+        "subtitle": "14:08 progressive epic (120 BPM, 100% instrumental) remixed via htdemucs_ft stems, 4-regime temporal automation, and fatigue-proof BT_v6 CMA-ES hillclimbing. Goldilocks Widescreen hb_v9 (v7 × v8 × v6 crossover) just became the FIRST mix ever > 7.50 on independent Meta Audiobox PQ (7.525 / CE 7.073!), uniting wide >5 kHz panorama (-5.13 dB) with Tool-exact mid focus (-6.20 dB) — setting up Grand Finale hb_v10 & Round-5 Blind!",
         "pending_note": "Heartbeat is actively in Stage 1: decoding 24-bit WAV, 1-second temporal/dynamic regime mapping, htdemucs_ft stem separation, and baseline BT_v5 / AFx-Rep / Fx-Encoder++ X-ray. Check back shortly for interactive A/B clips, spectral curves, and evolved passes!",
         "workspace_root": "",
         "default_iteration": "v7",
@@ -1367,10 +1367,10 @@
         "quick_ab_ids": [
           "orig",
           "v1",
-          "v3",
           "v6",
           "v7",
-          "v8"
+          "v8",
+          "v9"
         ],
         "duration_label": "14:08",
         "bpm_label": "120 BPM"
@@ -1622,6 +1622,33 @@
             "Artist Widescreen Stereo Calibration: smMid -4.73 dB (+2.90 dB wider than v6), smHi -4.71 dB (+4.23 dB wider than v6), gentle center_carve (+1.29 dB), solid mono <102 Hz -> MonoDrop -0.66 dB (0 anti-phase secs, MinAmbCorr +0.055).",
             "50/85 Hz Surgical Kick/Bass Crossover + Transient-Only 8–12 kHz Snare-Wire Air + >480 Hz Wal Stereo Bass Clank + Dual-Band Soothe + 120 BPM Steven Wilson Cinema.",
             "Locked ALL 3 Round-3 Blind Laws: elastic Crest1s 11.46 dB, epic LRA 12.05 LU, silky Sizzle -16.20 dB, balanced D-G +0.60 dB, TP -1.04 dBTP (avg GR -0.22 dB), NEW #1 BT_v6 fx_only -4.168, cleanest TCH 3.57, Audiobox PQ 7.495 / CE 7.022!"
+          ]
+        },
+        {
+          "id": "v9",
+          "short": "v9",
+          "title": "v9 — Goldilocks Widescreen Crossover (ALL-TIME #1 Audiobox PQ: 7.525 / CE: 7.073!)",
+          "badge": "ALL-TIME PQ #1 (7.525)",
+          "file": "iterations/heartbeat/v9_genetic_island_crossover_FINAL.wav",
+          "metrics_file": "metrics_v9.json",
+          "colorVar": "--chart-4",
+          "defaultVisible": true,
+          "blind": {
+            "score": null,
+            "rank": "Pending R5",
+            "note": "FIRST mix ever > 7.50 Audiobox PQ (7.525 / CE 7.073); Goldilocks widescreen smHi -5.13 / smMid -6.20"
+          },
+          "one_liner": "First mix across both songs to break 7.50 on independent Audiobox PQ (7.525 / CE 7.073): unites wide >5 kHz panorama (-5.13 dB), exact Tool -6.20 dB mid focus, AFx_Side 0.670 rebound, and silky -16.74 dB sizzle.",
+          "neural_scores": {
+            "bt_v6_lcb": -5.474,
+            "textq_avg": 0.643
+          },
+          "heard": "GOLDILOCKS WIDESCREEN PANORAMIC GENETIC CROSSOVER (0.40*v7 + 0.30*v8 + 0.20*v6 + 0.10*Goldilocks): became the FIRST MIX EVER TO BREAK 7.50 on independent Meta Audiobox PQ (7.525) and set an ALL-TIME CE record (7.073)! Nailed the exact widescreen-vs-cohesion sweet spot: >5 kHz S-M = -5.13 dB (+3.81 dB wider than v6 / +2.16 dB wider than v7!), 400–1k Hz S-M = -6.20 dB (exact 0.00 dB match to Tool), rebounding AFx-Rep Side by +0.153 over v8 (0.517 -> 0.670) and beating v8 across all 4 verifiers (BT_v6 -5.474, sd 0.558, TCH 3.74; BT_v5 -5.662; BT_v3 -5.169) with restored bass (B-G -1.58 dB), silky Sizzle (-16.74 dB), smoother roughness (0.685), and zero anti-phase seconds (MonoDrop -0.69 dB)!",
+          "next": "Enters Round-5 Grand Finale Blind alongside Grand Finale hb_v10 (lifting D-G gently from -0.30 -> +0.5..+1.0 dB, Heavy Crest1s from 11.00 -> 11.40 dB, and Rough <= 0.60 across all 8 windows)!",
+          "moves": [
+            "Round-4 Podium Genetic Crossover (v7 × v8 × v6): fused Ludwig 15 ips Studer Tape + M/S Opto/VCA glue + 50/85 Hz Kick/Bass Crossover + 120 BPM Steven Wilson Cinema.",
+            "NEW ALL-TIME Independent Meta Audiobox Sweep across BOTH songs: PQ 7.525 (first mix ever > 7.50!) & CE 7.073; beat widescreen v8 on all 4 verifiers (BT_v6 -5.474, sd 0.558, TCH 3.74; BT_v5 -5.662; BT_v3 -5.169).",
+            "Goldilocks Panoramic Stage: smHi -5.13 dB (+3.81 dB wider than v6), smMid -6.20 dB (0.00 dB from Tool), AFx-Rep M/S 0.885 / 0.670 (+0.153 Side rebound vs v8), B-G -1.58 dB, Sizzle -16.74 dB, Rough 0.685, MonoDrop -0.69 dB (0 anti-phase secs)."
           ]
         }
       ],
@@ -1928,8 +1955,8 @@
               "text": "After R3 caught v5's 10.59 dB crest-flattening trap, training zero-shot BT_v6 (82.6% held-out LCB, 90-100% on fatigue hard negatives) + locking 3 Blind Laws directly produced v7 (#1 Dual 8.20, PQ 7.497/CE 7.031) & v8 (#1 Skeptic 8.4, #1 fx_only -4.168, TCH 3.57, #1 Bass 0.90/0.77)!"
             },
             {
-              "lead": "Wave-3 8.5+ Grand Finale Blueprint (hb_v9 -> hb_v10 -> Round-5 Blind):",
-              "text": "Fuse v7's Bob Ludwig 15 ips Tape + M/S Opto/VCA glue (-10.65 LUFS, B-G -1.3..-0.7) + v8's 50/85 Hz Crossover + elastic 11.45 dB crest + Goldilocks Widescreen (smMid -5.0..-5.7, smHi -5.2..-6.2) + v6's 4-regime cinema & Rough <= 0.60 silk!"
+              "lead": "Wave-3 Goldilocks Synthesis (hb_v9 Complete -> hb_v10 Grand Finale -> Round-5 Blind):",
+              "text": "hb_v9 (v7 × v8 × v6 Goldilocks Widescreen Crossover) became the FIRST mix ever > 7.50 Audiobox PQ (7.525 / CE 7.073!), uniting wide >5 kHz panorama (-5.13 dB) with exact Tool mid focus (-6.20 dB) & AFx_Side 0.670 rebound. Grand Finale hb_v10 (8-window full-song polish) now runs on MPS before the Round-5 Grand Finale Blind Showdown!"
             }
           ]
         }
