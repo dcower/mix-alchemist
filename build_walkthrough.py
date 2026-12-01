@@ -185,6 +185,28 @@ def build() -> None:
             merged_it["section_lufs"] = m["section_lufs"]
         merged_iterations.append(merged_it)
 
+    # Compute Track ReplayGain (matched to min integrated LUFS - 0.5 dB so gain <= 1.0 everywhere)
+    lufs_vals = [
+        it["kpis"]["lufs"]
+        for it in merged_iterations
+        if it.get("kpis", {}).get("lufs") is not None
+    ]
+    rg_ref_lufs = round(min(lufs_vals) - 0.5, 2) if lufs_vals else -10.5
+    meta["replaygain"] = {
+        "enabled_default": True,
+        "mode": "track",
+        "ref_lufs": rg_ref_lufs,
+    }
+    for it in merged_iterations:
+        lufs = it.get("kpis", {}).get("lufs")
+        gain_db = round(rg_ref_lufs - lufs, 2) if lufs is not None else 0.0
+        linear_gain = round(min(1.0, max(0.05, 10.0 ** (gain_db / 20.0))), 4)
+        it["replaygain"] = {
+            "track_gain_db": gain_db,
+            "linear_gain": linear_gain,
+            "ref_lufs": rg_ref_lufs,
+        }
+
     # Assemble spectra dictionary (Reference metrics curve first, then every iteration in order)
     ref_id = meta.get("reference_id", "ref_target")
     spectra[ref_id] = {

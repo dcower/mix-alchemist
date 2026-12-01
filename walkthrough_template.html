@@ -94,6 +94,11 @@
         <div class="flex flex-wrap items-center gap-3 bg-[var(--content)] border border-[var(--border)] rounded-lg p-3">
           <audio id="ab-audio" controls class="flex-1 min-w-[260px] h-9"></audio>
           <div id="quick-ab-btns" class="flex flex-wrap gap-1.5"></div>
+          <label for="rg-toggle" title="Matches integrated loudness across iterations using Track ReplayGain (preserves section macro-dynamics)" class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs cursor-pointer select-none hover:border-[var(--primary)] transition">
+            <input id="rg-toggle" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
+            <span class="font-medium text-[var(--foreground)]">ReplayGain</span>
+            <span id="rg-badge" class="font-mono text-[11px] text-[var(--success)]"></span>
+          </label>
         </div>
         <div id="audio-status" class="text-xs font-mono text-[var(--muted-foreground)]"></div>
       </div>
@@ -189,6 +194,9 @@
       // ---------- STATE ----------
       let activeIter = finalIter.id;
       let activeClip = META.default_clip || (CLIPS[0] && CLIPS[0].tag) || "0000";
+      let replayGainEnabled = (META.replaygain && META.replaygain.enabled_default !== undefined)
+        ? Boolean(META.replaygain.enabled_default)
+        : true;
       let activeSpecMode = "tonal";
       let activeCurves = new Set(
         Object.entries(SPECTRA)
@@ -390,11 +398,50 @@
         return root ? `file://${root}/iterations/clips/${ver}_${tag}.mp3` : `./clips/${ver}_${tag}.mp3`;
       }
 
+      function getReplayGainInfo(ver) {
+        const iterObj = ITERATIONS.find(i => i.id === ver) || finalIter;
+        const rg = (iterObj && iterObj.replaygain) || {};
+        const refLufs = rg.ref_lufs != null ? rg.ref_lufs : (META.replaygain && META.replaygain.ref_lufs);
+        let gainDb = rg.track_gain_db;
+        if (gainDb == null && refLufs != null && iterObj && iterObj.kpis && iterObj.kpis.lufs != null) {
+          gainDb = refLufs - iterObj.kpis.lufs;
+        }
+        if (gainDb == null || !isFinite(gainDb)) gainDb = 0;
+        return { gainDb, refLufs };
+      }
+
+      function applyReplayGain(ver = null) {
+        const audio = document.getElementById("ab-audio");
+        const badge = document.getElementById("rg-badge");
+        const toggle = document.getElementById("rg-toggle");
+        const targetVer = ver || activeIter;
+        if (toggle) toggle.checked = replayGainEnabled;
+        const { gainDb, refLufs } = getReplayGainInfo(targetVer);
+        if (replayGainEnabled) {
+          const linear = Math.min(1, Math.max(0.05, Math.pow(10, gainDb / 20)));
+          audio.volume = linear;
+          if (badge) {
+            const sign = gainDb > 0 ? "+" : "";
+            const refStr = refLufs != null ? ` (matched to ${refLufs.toFixed(1)} LUFS)` : "";
+            badge.textContent = `RG: ${sign}${gainDb.toFixed(1)} dB${refStr}`;
+            badge.className = "font-mono text-[11px] text-[var(--success)]";
+          }
+        } else {
+          audio.volume = 1.0;
+          if (badge) {
+            badge.textContent = "RG: Off (0.0 dB)";
+            badge.className = "font-mono text-[11px] text-[var(--muted-foreground)]";
+          }
+        }
+      }
+
       function loadAudioClip(preserveTime, overrideVer = null) {
         const audio = document.getElementById("ab-audio");
         const st = document.getElementById("audio-status");
         const ver = overrideVer || activeIter;
         const iterObj = ITERATIONS.find(i => i.id === ver);
+
+        applyReplayGain(ver);
 
         if (iterObj && Array.isArray(iterObj.available_clips) && iterObj.available_clips.length > 0 && !iterObj.available_clips.includes(activeClip)) {
           const avail = ITERATIONS
@@ -414,6 +461,7 @@
         audio.src = url;
         audio.load();
         audio.onloadedmetadata = () => {
+          applyReplayGain(ver);
           if (preserveTime && prevTime < audio.duration) audio.currentTime = prevTime;
           if (wasPlaying) audio.play().catch(() => {});
         };
@@ -894,6 +942,15 @@
       }
 
       // ---------- INIT & LIVE THEME SYNC ----------
+      const rgToggleEl = document.getElementById("rg-toggle");
+      if (rgToggleEl) {
+        rgToggleEl.checked = replayGainEnabled;
+        rgToggleEl.addEventListener("change", () => {
+          replayGainEnabled = rgToggleEl.checked;
+          applyReplayGain(activeIter);
+        });
+      }
+
       renderHeader();
       renderIterUI();
       renderQuickAbButtons();
