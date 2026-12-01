@@ -144,8 +144,8 @@ BAND9_CENTERS = [
 ]
 
 
-def extract_spectrum(m: dict[str, Any]) -> tuple[list[float], list[float], list[float], list[float], list[float]]:
-    if m.get("freqs") and m.get("cur_tot"):
+def extract_spectrum(m: dict[str, Any], prefer_32: bool = True) -> tuple[list[float], list[float], list[float], list[float], list[float]]:
+    if prefer_32 and m.get("freqs") and m.get("cur_tot"):
         return (
             m["freqs"],
             m.get("cur_tot", []),
@@ -270,13 +270,21 @@ def build_track_payload(
     ref_tot: list[float] | None = None
     ref_sm: list[float] | None = None
 
+    loaded_pairs: list[tuple[dict[str, Any], dict[str, Any]]] = []
     for it in raw_iterations:
         iter_id = it["id"]
         metrics_file = it.get("metrics_file") or f"metrics_{iter_id}.json"
         m = load_json(metrics_dir / metrics_file)
         track_metrics[iter_id] = m
+        loaded_pairs.append((it, m))
 
-        m_freqs, m_tot, m_sm, m_rtot, m_rsm = extract_spectrum(m)
+    all_have_32 = all(bool(m.get("freqs") and m.get("cur_tot")) for _, m in loaded_pairs)
+
+    for it, m in loaded_pairs:
+        iter_id = it["id"]
+        metrics_file = it.get("metrics_file") or f"metrics_{iter_id}.json"
+
+        m_freqs, m_tot, m_sm, m_rtot, m_rsm = extract_spectrum(m, prefer_32=all_have_32)
         if freqs is None:
             freqs = m_freqs
             ref_tot = m_rtot

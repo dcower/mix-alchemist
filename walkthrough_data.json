@@ -1292,7 +1292,7 @@
     {
       "id": "heartbeat",
       "label": "Heartbeat",
-      "subtitle_tag": "14:08 • Baseline Live",
+      "subtitle_tag": "14:08 • orig–v1",
       "status": "ready",
       "metrics_subdir": "heartbeat",
       "clips_subdir": "heartbeat/clips",
@@ -1305,10 +1305,10 @@
         "reference_label": "Reference Target (metrics only)",
         "page_title": "Mix & Master Walkthrough — RATAN: Heartbeat",
         "headline": "RATAN — “Heartbeat” (14:08) — Multi-Regime Neural Remix & Master",
-        "subtitle": "14-minute progressive epic (120.2 BPM, 11.45 LU natural dynamic range, 100% instrumental) decomposed via htdemucs_ft into drums, bass, and guitars across 4 temporal dynamic regimes (Ambient Intro/Interludes, Mid-Drive Builds, Heavy Riffs/Choruses, and Climax/Leads/Outro). Original baseline live now across 8 clickable clips with ReplayGain ON — multi-regime CMA-ES passes incoming!",
+        "subtitle": "14:08 progressive epic (120.2 BPM, 11.68 LU epic macro-dynamic range, 100% instrumental) remixed via htdemucs_ft stems, 4-regime temporal automation (Ambient / Mid-Drive / Heavy / Climax), and Phase-5 Pro Studio DSP CMA-ES on 13-seed BT_v5. Heartbeat v1 slashed MonoDrop from -2.03 -> -0.61 dB (zero anti-phase seconds across 14:08!), rescued Bass +5.46 dB, lifted Fx_Tool +0.158 -> 0.702, pushed Audiobox PQ to 7.410 (highest across both songs!), and jumped BT_v5 +2.10 LCB!",
         "pending_note": "Heartbeat is actively in Stage 1: decoding 24-bit WAV, 1-second temporal/dynamic regime mapping, htdemucs_ft stem separation, and baseline BT_v5 / AFx-Rep / Fx-Encoder++ X-ray. Check back shortly for interactive A/B clips, spectral curves, and evolved passes!",
         "workspace_root": "",
-        "default_iteration": "orig",
+        "default_iteration": "v1",
         "default_clip": "0400",
         "default_section_idx": 3,
         "track_duration_sec": 848,
@@ -1320,7 +1320,8 @@
           "corr": 0.728
         },
         "quick_ab_ids": [
-          "orig"
+          "orig",
+          "v1"
         ]
       },
       "iterations": [
@@ -1339,6 +1340,26 @@
             "Decoded 2025-01-07-01_Heartbeat.mp3 (14:07.7, 120.2 BPM) and separated clean stems via htdemucs_ft on MPS (residual -35.28 dBFS); confirmed 100% instrumental (vocals RMS -45.9 dBFS) and folded lead harmonics cleanly into guitars.wav.",
             "Audited 8 representative sections spanning Ambient (-27.2 LUFS) -> Mid Drive (-11.9) -> Heavy Riffs (-10.3) -> Peak Climax (-9.2) on 13-seed BT_v5 (-8.354 heavy / -8.872 dynamic) & per-stem neural X-ray (Drums 0.034, Bass 0.059, Guitars 0.031).",
             "Identified 4 Smoking Guns: (1) Over-wide hollow center (MonoDrop -2.03 dB, Corr +0.258), (2) Buried Bass (B-G = -8.05 dB), (3) 220–500 Hz guitar mud & +0.45 dBTP raw clipping, (4) 4-regime temporal dynamics requiring dedicated Ambient vs Heavy treatment."
+          ]
+        },
+        {
+          "id": "v1",
+          "short": "v1 Anchor",
+          "title": "v1 — Center-Anchor + Bass Rescue + 4-Regime CMA-ES Pass (BT v5: -6.26 / PQ: 7.410)",
+          "badge": "Pass 1 (+2.10 BTv5)",
+          "file": "iterations/heartbeat/v1_btv5_anchor_FINAL.wav",
+          "metrics_file": "metrics_v1.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": true,
+          "neural_scores": {
+            "textq_avg": 0.656
+          },
+          "heard": "MASSIVE FIRST-PASS TRANSFORMATION across all 14:08! Solved Heartbeat's #1–#4 smoking guns simultaneously: anchored the hollow over-wide center (MonoDrop -2.03 -> -0.61 dB, sm_ms_mid +0.34 -> -7.17 dB, Heavy Corr +0.258 -> +0.734, ZERO negative-correlation seconds across the entire 14:08 track!), rescued the buried Bass foundation (+5.46 dB from B-G -8.05 -> -2.59 dB, D-G +0.33 dB), cured raw +0.45 dBTP clipping (-1.04 dBTP, avg limiter GR only -0.23 dB), and preserved the full epic 11.68 LU macro-dynamic arc (quiet ambient sections 00:15 -22.2 LUFS & 06:45 -26.4 LUFS untouched!). Lifted BT_v5 by +2.10 LCB (-8.35 -> -6.26, 08:30 climax -4.46!), zero-shot BT_v3 +2.18, Fx_Tool +0.158 (0.544 -> 0.702), Sizzle -12.96 -> -17.60 dB, and Audiobox PQ to 7.410 / CE 6.986!",
+          "next": "Awaiting per-stem Demucs X-ray & BT_v5 Integrated Gradients to guide Heartbeat v2 (targeting remaining hf_sustain_rough 0.789, heavy crest headroom >11.3 dB, and AFx_Side refinement).",
+          "moves": [
+            "81-mix CMA-ES on 13-seed BT_v5 with 4-Regime smooth raised-cosine automation (Ambient / Mid-Drive / Heavy / Climax) keeping quiet ambient passages untouched (-22.2 / -26.4 LUFS) while clamping peaks safely to -1.04 dBTP (LRA 11.68 LU).",
+            "Center-Anchor Stereo Architecture (NO guitar widening!): mono <70.5 Hz, tightened Side in 250 Hz–2.5 kHz (guit_mid_side_scale 0.33, guit_hi_mid_side_scale 0.51) + dynamic Mid pocket carve (-2.37 dB) -> MonoDrop -2.03 -> -0.61 dB, zero anti-phase seconds!",
+            "Bass Rescue (+5.77 dB gain, +1.65 dB @ 90 Hz, +1.46 dB @ 140 Hz, -1.88 dB kick SC -> B-G -8.05 -> -2.59 dB) + STFT Cymbal De-Swish (0.84 strength -> Sizzle -17.60 dB) + subtle Shell-Only 3D room (4.1%) -> SpecRMSE 1.71 dB, Fx_Tool 0.702, Audiobox PQ 7.410!"
           ]
         }
       ],
