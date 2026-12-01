@@ -1337,7 +1337,7 @@
     {
       "id": "heartbeat",
       "label": "Heartbeat",
-      "subtitle_tag": "14:08 • orig–v7 (R3: v1 8.20)",
+      "subtitle_tag": "14:08 • orig–v8 (R4 Staged)",
       "status": "ready",
       "metrics_subdir": "heartbeat",
       "clips_subdir": "heartbeat/clips",
@@ -1350,7 +1350,7 @@
         "reference_label": "Multi-Album Tool Target",
         "page_title": "Mix & Master Walkthrough — RATAN: Heartbeat",
         "headline": "RATAN — “Heartbeat” (14:08) — Multi-Regime Neural Remix & Master",
-        "subtitle": "14:08 progressive epic (120 BPM, 100% instrumental) remixed via htdemucs_ft stems, 4-regime temporal automation, and fatigue-proof BT_v6 CMA-ES hillclimbing (v6 4-Regime Genomes: BT_v6 -4.67 / Fx_Tool 0.804; v7 Bob Ludwig 15 ips Studer Tape + M/S Opto/VCA: ALL-TIME record Audiobox PQ 7.497 / CE 7.031 & zero crest-hacking TCH 3.99; widescreen v8–v10 underway!).",
+        "subtitle": "14:08 progressive epic (120 BPM, 100% instrumental) remixed via htdemucs_ft stems, 4-regime temporal automation, and fatigue-proof BT_v6 CMA-ES hillclimbing. Widescreen hb_v8 opens the stereo field +4.2 dB wider than v6 while locking elastic 11.46 dB crest, new #1 BT_v6 fx_only (-4.168), cleanest TCH (3.57), and Audiobox PQ 7.495 / CE 7.022 — entering Round-4 Blind vs v7, v6, v1, orig!",
         "pending_note": "Heartbeat is actively in Stage 1: decoding 24-bit WAV, 1-second temporal/dynamic regime mapping, htdemucs_ft stem separation, and baseline BT_v5 / AFx-Rep / Fx-Encoder++ X-ray. Check back shortly for interactive A/B clips, spectral curves, and evolved passes!",
         "workspace_root": "",
         "default_iteration": "v1",
@@ -1368,9 +1368,9 @@
           "orig",
           "v1",
           "v3",
-          "v4",
           "v6",
-          "v7"
+          "v7",
+          "v8"
         ],
         "duration_label": "14:08",
         "bpm_label": "120 BPM"
@@ -1594,6 +1594,34 @@
             "Bob Ludwig 15 ips Studer Tape + M/S Opto/VCA + 4x Soft-Clipper Elastic Mastering (avg limiter GR only -0.18 dB, max -1.40 dB, TP -1.04 dBTP) + >480 Hz Wal Stereo Bass Clank + 120 BPM Steven Wilson Cinema.",
             "All-Time Independent Meta Audiobox Sweep: PQ 7.497 (#1 across both songs) & CE 7.031 (first mix > 7.00), BT_v6 -5.122 (sd 0.608, TCH 3.99), BT_v5 -4.972, Fx_Tool 0.7736 (FI 0.809), AFx-Rep M/S 0.887 / 0.715.",
             "Hit all 3 Round-3 Blind Laws: Sizzle -16.91 dB, BA 120–300 Hz -7.08 dB, D-G +0.25 dB, B-G -1.51 dB, IntLUFS -10.68, LRA 11.58 LU, MonoDrop -0.60 dB (MinAmbCorr +0.067, 0 anti-phase secs)."
+          ]
+        },
+        {
+          "id": "v8",
+          "short": "v8",
+          "title": "v8 — Widescreen Panoramic Modern Precision (fx_only #1: -4.168 / PQ: 7.495 / Crest: 11.46 dB)",
+          "badge": "Widescreen #1 fx_only (-4.17)",
+          "file": "iterations/heartbeat/v8_modern_precision_FINAL.wav",
+          "metrics_file": "metrics_v8.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": true,
+          "blind": {
+            "score": null,
+            "rank": "Pending R4",
+            "note": "First widescreen panoramic pass (+4.2 dB wider >5 kHz vs v6), #1 fx_only (-4.168), PQ 7.495 / CE 7.022"
+          },
+          "one_liner": "First artist-calibrated widescreen panoramic pass (+4.23 dB wider >5 kHz than v6) with elastic 11.46 dB crest, new #1 BT_v6 fx_only (-4.168), cleanest TCH (3.57), and Audiobox PQ 7.495 / CE 7.022.",
+          "neural_scores": {
+            "bt_v6_lcb": -6.037,
+            "bt_v6_fx_only": -4.168,
+            "textq_avg": 0.627
+          },
+          "heard": "First Widescreen Panoramic Heartbeat pass directly answering the artist's monitor feedback ('v6 felt narrow'): opened 400–1k Hz S-M to -4.73 dB (+2.90 dB wider than v6) and >5 kHz S-M to -4.71 dB (+4.23 dB wider than v6!) while keeping <102 Hz solid mono (MonoDrop -0.66 dB, 0 anti-phase secs). Hit NEW ALL-TIME #1 BT_v6 fx_only (-4.168, beating v7 -4.209 & R3 #1 v1 -4.356), cleanest ever TCH (3.57), independent Meta Audiobox PQ 7.495 / CE 7.022 (second mix ever > 7.00 CE!), and locked all 3 Round-3 Blind Laws (elastic Crest1s 11.46 dB, LRA 12.05 LU, silky Sizzle -16.20 dB, balanced D-G +0.60 dB).",
+          "next": "Round-4 strict -10.000 ± 0.0078 LUFS Blind Showdown (v8 vs v7 vs v6 vs v1 vs orig) is staged! Widescreen hb_v9 will blend v8's panoramic stereo width & 11.46 dB elasticity with v7's Bass (-1.36 dB) and v6's silky roughness (0.575).",
+          "moves": [
+            "Artist Widescreen Stereo Calibration: smMid -4.73 dB (+2.90 dB wider than v6), smHi -4.71 dB (+4.23 dB wider than v6), gentle center_carve (+1.29 dB), solid mono <102 Hz -> MonoDrop -0.66 dB (0 anti-phase secs, MinAmbCorr +0.055).",
+            "50/85 Hz Surgical Kick/Bass Crossover + Transient-Only 8–12 kHz Snare-Wire Air + >480 Hz Wal Stereo Bass Clank + Dual-Band Soothe + 120 BPM Steven Wilson Cinema.",
+            "Locked ALL 3 Round-3 Blind Laws: elastic Crest1s 11.46 dB, epic LRA 12.05 LU, silky Sizzle -16.20 dB, balanced D-G +0.60 dB, TP -1.04 dBTP (avg GR -0.22 dB), NEW #1 BT_v6 fx_only -4.168, cleanest TCH 3.57, Audiobox PQ 7.495 / CE 7.022!"
           ]
         }
       ],
@@ -1900,8 +1928,8 @@
               "text": "R3 IG trace proved v5 farmed +1.23 pts on DSP_Dyn by flattening Crest to 10.59 dB & stacking 3–9 kHz boosts. Adding 3 synthetic Tool hard negatives (flat spiky crest, stacked 3–9k glare, drum-forward D-G>+3) hit 82.60% held-out LCB (90–100% on all 3 new fatigue negatives!), slashed v5's hack margin -52%, and gave 90.0% zero-shot fx_only concordance on HB R3!"
             },
             {
-              "lead": "Wave-2 & Artist Widescreen Calibration (hb_v6 -> hb_v10):",
-              "text": "hb_v6 (4-Regime Genomes) hit BT_v6 -4.665 / Fx_Tool 0.804 / 75% Unseen Tool; hb_v7 (Bob Ludwig 15 ips Tape + M/S Opto/VCA) hit ALL-TIME Audiobox PQ 7.497 / CE 7.031 & TCH 3.99. Incorporating the artist's monitor feedback ('v6 felt a bit narrow stereo-wise'), hb_v8–v10 open up >250 Hz panoramic width (smMid -5.5..-3.8, smHi -6.2..-4.2, solid mono <105 Hz) while keeping all 3 Blind Laws!"
+              "lead": "Wave-2 Complete & Round-4 Blind Staged (hb_v6 -> hb_v8):",
+              "text": "hb_v6 (4-Regime Genomes: BT_v6 -4.67, Fx_Tool 0.804), hb_v7 (Ludwig 15 ips Tape + M/S Opto/VCA: PQ 7.497 / CE 7.031, Bass +0.2036 gap), and Widescreen hb_v8 (smMid -4.73 / smHi -4.71, #1 fx_only -4.168, TCH 3.57, Crest 11.46 dB, PQ 7.495) now face R3 champ hb_v1 (8.20) & raw anchor orig in Round-4 strict -10.000 LUFS Dual Zero-Context Blind testing!"
             }
           ]
         }
