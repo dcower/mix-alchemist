@@ -183,6 +183,10 @@ def build() -> None:
             merged_it["translation_audit"] = m["translation_audit"]
         if "section_lufs" in m:
             merged_it["section_lufs"] = m["section_lufs"]
+        if "neural_scores" in m or "neural_scores" in it:
+            merged_ns = dict(m.get("neural_scores", {}))
+            merged_ns.update(it.get("neural_scores", {}))
+            merged_it["neural_scores"] = merged_ns
         merged_iterations.append(merged_it)
 
     # Compute Track ReplayGain (matched to min integrated LUFS - 0.5 dB so gain <= 1.0 everywhere)

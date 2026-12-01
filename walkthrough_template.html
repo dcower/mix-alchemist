@@ -331,10 +331,31 @@
           });
         }
 
+        const ns = cur.neural_scores;
+        if (ns && ns.fx_pneuma != null) {
+          const pqStr = ns.audiobox_pq != null ? `PQ ${ns.audiobox_pq.toFixed(2)}` : (ns.fx_all_tool != null ? `Tool ${ns.fx_all_tool.toFixed(3)}` : "Neural Cos");
+          cards.push({
+            label: "Fx-Encoder++",
+            val: ns.fx_pneuma.toFixed(3),
+            ref: `Pneuma | ${pqStr}`,
+            accent: true
+          });
+        }
+        if (ns && ns.afx_tool_mid != null && ns.afx_tool_side != null) {
+          cards.push({
+            label: "AFx-Rep M / S",
+            val: `${ns.afx_tool_mid.toFixed(2)} / ${ns.afx_tool_side.toFixed(2)}`,
+            ref: "Tool 0.87 / 0.73",
+            accent: true
+          });
+        }
+
         const grid = document.getElementById("kpi-grid");
-        grid.className = cards.length > 8
-          ? "grid grid-cols-2 sm:grid-cols-5 gap-2.5"
-          : "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5";
+        grid.className = cards.length >= 12
+          ? "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5"
+          : (cards.length > 8
+            ? "grid grid-cols-2 sm:grid-cols-5 gap-2.5"
+            : "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5");
 
         grid.innerHTML = cards.map(c => `
           <div class="bg-[var(--content)] border ${c.accent ? "border-[var(--primary)]" : "border-[var(--border)]"} rounded-lg p-2.5">
