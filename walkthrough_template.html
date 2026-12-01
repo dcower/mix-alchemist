@@ -598,6 +598,14 @@
       touch-action: none;
     }
 
+    .rta-canvas {
+      display: block;
+      width: 100%;
+      height: 300px;
+      user-select: none;
+      touch-action: none;
+    }
+
     .readout-bar {
       margin-top: 8px;
       padding-top: 8px;
@@ -924,11 +932,12 @@
         <button id="btn-full-notes" class="link-btn" type="button">Full notes &darr;</button>
       </section>
 
-      <!-- Interactive SVG Spectral, Stereo & Dynamic Analyzer -->
+      <!-- Interactive Spectral, Live RTA, Stereo & Dynamic Analyzer -->
       <section class="panel" aria-label="Spectral and stereo analyzer">
         <div class="panel-head">
           <div class="seg-group" id="chart-mode-group">
-            <button class="seg-btn" type="button" data-chartmode="tonal" data-active="true">Tonal Balance</button>
+            <button class="seg-btn" type="button" data-chartmode="rta" data-active="true">Live RTA</button>
+            <button class="seg-btn" type="button" data-chartmode="tonal" data-active="false">Tonal Balance</button>
             <button class="seg-btn" type="button" data-chartmode="delta" data-active="false" id="btn-delta-mode">Delta vs Ref</button>
             <button class="seg-btn" type="button" data-chartmode="stereo" data-active="false">Stereo Width (S&minus;M)</button>
             <button class="seg-btn" type="button" data-chartmode="arc" data-active="false">Dynamic Arc</button>
@@ -937,8 +946,9 @@
         </div>
 
         <div class="svg-well">
-          <svg id="analyzer-svg" class="analyzer-svg" viewBox="0 0 920 300" preserveAspectRatio="xMidYMid meet"></svg>
-          <div id="analyzer-readout" class="readout-bar">Hover across the spectrum to inspect band levels.</div>
+          <canvas id="rta-canvas" class="rta-canvas"></canvas>
+          <svg id="analyzer-svg" class="analyzer-svg hidden" viewBox="0 0 920 300" preserveAspectRatio="xMidYMid meet"></svg>
+          <div id="analyzer-readout" class="readout-bar">Press Play (Space) for real-time FFT spectrum, or hover to inspect band levels.</div>
         </div>
       </section>
 
@@ -961,6 +971,7 @@
                 <tr>
                   <th data-sort="version">Version<span class="sort-ind"></span></th>
                   <th data-sort="blind">Blind<span class="sort-ind"></span></th>
+                  <th data-sort="elo" title="Global cross-round Bradley-Terry / Elo rating anchored at orig = 1000">Global Elo<span class="sort-ind"></span></th>
                   <th data-sort="bt">BT v6 / v5<span class="sort-ind"></span></th>
                   <th data-sort="lufs">LUFS<span class="sort-ind"></span></th>
                   <th data-sort="crest">Crest<span class="sort-ind"></span></th>
@@ -1091,9 +1102,38 @@
       const trackState = {};
       const initialLoc = parseLocationTarget();
       let activeTrackId = initialLoc.trackId;
-      let activeChartMode = "tonal";
+      let activeChartMode = "rta";
       let activeDrawer = "compare";
       let loopEnabled = true;
+
+      // Live RTA state
+      let rtaChannelMode = "lr"; // "lr" | "ms"
+      let rtaShowTarget = true;
+      let rtaShowOrig = true;
+      let rtaShowPeak = true;
+      let rtaHoverFreq = null;
+      const RTA_POINTS = 144;
+      const RTA_FMIN = 25;
+      const RTA_FMAX = 18000;
+      const rtaLogFreqs = Array.from({ length: RTA_POINTS }, (_, i) =>
+        Math.pow(10, Math.log10(RTA_FMIN) + (i / (RTA_POINTS - 1)) * (Math.log10(RTA_FMAX) - Math.log10(RTA_FMIN)))
+      );
+      const rtaPeakHold = new Float32Array(RTA_POINTS).fill(-90);
+      let rtaAlignEma = null;
+      let rtaLastFrameTs = 0;
+
+      // Web Audio API graph (lazy init on http/https user gesture; safe fallback on file://)
+      let audioCtx = null;
+      let rgGainNode = null;
+      let analyserMix = null;
+      let analyserMid = null;
+      let analyserSide = null;
+      let fftBufMix = null;
+      let fftBufMid = null;
+      let fftBufSide = null;
+      let webAudioAvailable = false;
+      let webAudioFailed = false;
+      let RTA_REF = null;
 
       // Active track bindings
       let TRACK = TRACKS[0];
@@ -1201,6 +1241,7 @@
         META = tr.meta || {};
         FREQS = tr.freqs || [];
         SPECTRA = tr.spectra || {};
+        RTA_REF = tr.rta_ref || null;
         ITERATIONS = tr.iterations || [];
         SECTIONS = tr.sections || [];
         AUTO_LANES = tr.auto_lanes || [];
@@ -1257,21 +1298,132 @@
         return { gainDb, linear, refLufs };
       }
 
+      function resetRtaPeakHold() {
+        rtaPeakHold.fill(-90);
+        rtaAlignEma = null;
+      }
+
+      function initWebAudioGraph() {
+        if (webAudioAvailable || webAudioFailed) return webAudioAvailable;
+        const proto = window.location.protocol;
+        if (proto !== "http:" && proto !== "https:") {
+          webAudioFailed = true;
+          return false;
+        }
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) { webAudioFailed = true; return false; }
+          audioCtx = new Ctx();
+          rgGainNode = audioCtx.createGain();
+          rgGainNode.gain.value = 1.0;
+
+          analyserMix = audioCtx.createAnalyser();
+          analyserMix.fftSize = 4096;
+          analyserMix.smoothingTimeConstant = 0.78;
+          analyserMix.minDecibels = -90;
+          analyserMix.maxDecibels = -6;
+
+          rgGainNode.connect(analyserMix);
+          analyserMix.connect(audioCtx.destination);
+
+          // Real-time Mid / Side matrix into parallel AnalyserNodes (pulled via silent 0-gain sink)
+          const splitter = audioCtx.createChannelSplitter(2);
+          rgGainNode.connect(splitter);
+
+          const midSum = audioCtx.createGain();
+          midSum.gain.value = 1.0;
+          const midL = audioCtx.createGain(); midL.gain.value = 0.5;
+          const midR = audioCtx.createGain(); midR.gain.value = 0.5;
+          splitter.connect(midL, 0); splitter.connect(midR, 1);
+          midL.connect(midSum); midR.connect(midSum);
+
+          const sideSum = audioCtx.createGain();
+          sideSum.gain.value = 1.0;
+          const sideL = audioCtx.createGain(); sideL.gain.value = 0.5;
+          const sideR = audioCtx.createGain(); sideR.gain.value = -0.5;
+          splitter.connect(sideL, 0); splitter.connect(sideR, 1);
+          sideL.connect(sideSum); sideR.connect(sideSum);
+
+          analyserMid = audioCtx.createAnalyser();
+          analyserMid.fftSize = 4096;
+          analyserMid.smoothingTimeConstant = 0.78;
+          analyserMid.minDecibels = -90;
+          analyserMid.maxDecibels = -6;
+
+          analyserSide = audioCtx.createAnalyser();
+          analyserSide.fftSize = 4096;
+          analyserSide.smoothingTimeConstant = 0.78;
+          analyserSide.minDecibels = -90;
+          analyserSide.maxDecibels = -6;
+
+          const silentSink = audioCtx.createGain();
+          silentSink.gain.value = 0.0;
+          midSum.connect(analyserMid); analyserMid.connect(silentSink);
+          sideSum.connect(analyserSide); analyserSide.connect(silentSink);
+          silentSink.connect(audioCtx.destination);
+
+          fftBufMix = new Float32Array(analyserMix.frequencyBinCount);
+          fftBufMid = new Float32Array(analyserMid.frequencyBinCount);
+          fftBufSide = new Float32Array(analyserSide.frequencyBinCount);
+          webAudioAvailable = true;
+          return true;
+        } catch (_) {
+          webAudioFailed = true;
+          return false;
+        }
+      }
+
+      function connectAudioElementToGraph(a) {
+        if (!a || a._waConnected) return;
+        if (!initWebAudioGraph()) return;
+        try {
+          const src = audioCtx.createMediaElementSource(a);
+          src.connect(rgGainNode);
+          a._waConnected = true;
+          a._waSource = src;
+          a.volume = 1.0;
+        } catch (_) {
+          // Keep direct audio.volume fallback cleanly if MediaElementSource fails
+        }
+      }
+
+      function applyAudioGainFor(audioEl, ver) {
+        const { linear } = getReplayGainInfo(ver);
+        const target = replayGainEnabled ? linear : 1.0;
+        if (audioEl && audioEl._waConnected && rgGainNode && audioCtx) {
+          audioEl.volume = 1.0;
+          try {
+            rgGainNode.gain.setTargetAtTime(target, audioCtx.currentTime, 0.012);
+          } catch (_) {
+            rgGainNode.gain.value = target;
+          }
+        } else if (audioEl) {
+          audioEl.volume = target;
+        }
+      }
+
       function stopAllAudio() {
         audioPool.forEach(a => {
           try { a.pause(); } catch (_) {}
         });
         updatePlayUI(false);
+        if (activeChartMode === "rta") drawRtaFrame(performance.now());
       }
 
       function clearAudioPool() {
         stopAllAudio();
         audioPool.forEach(a => {
-          try { a.removeAttribute("src"); a.load(); } catch (_) {}
+          try {
+            if (a._waSource) a._waSource.disconnect();
+            a.pause();
+            a.removeAttribute("src");
+            a.load();
+          } catch (_) {}
         });
         audioPool.clear();
         currentAudio = null;
         currentAudioKey = "";
+        resetRtaPeakHold();
       }
 
       function setAudioStatus(msg, isError = false) {
@@ -1295,9 +1447,9 @@
         const btn = document.getElementById("rg-btn");
         const valEl = document.getElementById("rg-val");
         const targetVer = ver || activeIter;
-        const { gainDb, linear, refLufs } = getReplayGainInfo(targetVer);
+        const { gainDb, refLufs } = getReplayGainInfo(targetVer);
         if (currentAudio) {
-          currentAudio.volume = replayGainEnabled ? linear : 1.0;
+          applyAudioGainFor(currentAudio, targetVer);
         }
         if (btn) {
           btn.dataset.rg = replayGainEnabled ? "on" : "off";
@@ -1337,8 +1489,11 @@
         }
       }
 
-      function tickTransport() {
+      function tickTransport(ts) {
         updateTimeUI();
+        if (activeChartMode === "rta") {
+          drawRtaFrame(ts || performance.now());
+        }
         if (currentAudio && !currentAudio.paused) {
           rafId = requestAnimationFrame(tickTransport);
         } else {
@@ -1356,11 +1511,18 @@
           const oldestKey = audioPool.keys().next().value;
           if (oldestKey && oldestKey !== currentAudioKey) {
             const oldA = audioPool.get(oldestKey);
-            try { oldA.pause(); oldA.removeAttribute("src"); } catch (_) {}
+            try {
+              if (oldA._waSource) oldA._waSource.disconnect();
+              oldA.pause();
+              oldA.removeAttribute("src");
+            } catch (_) {}
             audioPool.delete(oldestKey);
           }
         }
         const a = new Audio();
+        if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+          a.crossOrigin = "anonymous";
+        }
         a.preload = "auto";
         a.loop = loopEnabled;
         a.src = url;
@@ -1401,9 +1563,14 @@
 
         if (prevAudio && currentAudioKey === url) {
           prevAudio.loop = loopEnabled;
-          prevAudio.volume = replayGainEnabled ? linear : 1.0;
-          if (!preserveTime) prevAudio.currentTime = 0;
+          if (wasPlaying) connectAudioElementToGraph(prevAudio);
+          applyAudioGainFor(prevAudio, ver);
+          if (!preserveTime) {
+            prevAudio.currentTime = 0;
+            resetRtaPeakHold();
+          }
           if (wasPlaying && prevAudio.paused) {
+            if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
             prevAudio.play().then(() => { updatePlayUI(true); ensureRaf(); }).catch(() => {});
           }
           setAudioStatus(`${TRACK.label} · ${ver} · ${formatClipTag(activeClip)}`);
@@ -1412,7 +1579,7 @@
 
         const nextAudio = getOrCreateAudio(url);
         nextAudio.loop = loopEnabled;
-        nextAudio.volume = replayGainEnabled ? linear : 1.0;
+        applyAudioGainFor(nextAudio, ver);
         const swapToken = `${TRACK.id}|${ver}|${activeClip}|${Date.now()}`;
         nextAudio._swapToken = swapToken;
 
@@ -1424,7 +1591,9 @@
           if (isFinite(nextAudio.duration) && nextAudio.duration > 0) {
             nextAudio.currentTime = preserveTime ? Math.min(liveTime, Math.max(0, nextAudio.duration - 0.05)) : 0;
           }
-          nextAudio.volume = replayGainEnabled ? getReplayGainInfo(ver).linear : 1.0;
+          if (!preserveTime) resetRtaPeakHold();
+          if (wasPlaying) connectAudioElementToGraph(nextAudio);
+          applyAudioGainFor(nextAudio, ver);
           nextAudio.loop = loopEnabled;
 
           if (prevAudio && prevAudio !== nextAudio) {
@@ -1435,6 +1604,7 @@
           updateTimeUI();
 
           if (wasPlaying) {
+            if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
             nextAudio.play().then(() => {
               updatePlayUI(true);
               ensureRaf();
@@ -1443,6 +1613,7 @@
             });
           } else {
             updatePlayUI(false);
+            if (activeChartMode === "rta") drawRtaFrame(performance.now());
           }
         };
 
@@ -1750,6 +1921,62 @@
       function renderCurveChips() {
         const wrap = document.getElementById("curve-chips");
         wrap.innerHTML = "";
+        if (activeChartMode === "rta") {
+          const mkToggle = (label, active, swatchColor, dashed, onClick) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "curve-chip";
+            btn.dataset.active = String(active);
+            const sw = swatchColor
+              ? `<span class="curve-swatch ${dashed ? "is-dashed" : ""}" style="${dashed ? `border-top-color:${swatchColor};` : `background:${swatchColor};`}"></span>`
+              : "";
+            btn.innerHTML = `${sw}<span>${escHtml(label)}</span>`;
+            btn.onclick = onClick;
+            return btn;
+          };
+
+          const msGroup = document.createElement("div");
+          msGroup.className = "seg-group";
+          msGroup.style.padding = "1px";
+          [
+            { id: "lr", label: "L+R" },
+            { id: "ms", label: "Mid / Side" }
+          ].forEach(m => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "seg-btn";
+            b.style.padding = "3px 8px";
+            b.style.fontSize = "11px";
+            b.dataset.active = String(rtaChannelMode === m.id);
+            b.textContent = m.label;
+            b.onclick = () => {
+              rtaChannelMode = m.id;
+              resetRtaPeakHold();
+              renderCurveChips();
+              drawRtaFrame(performance.now());
+            };
+            msGroup.appendChild(b);
+          });
+          wrap.appendChild(msGroup);
+
+          wrap.appendChild(mkToggle("Target Ref", rtaShowTarget, "#34d399", true, () => {
+            rtaShowTarget = !rtaShowTarget;
+            renderCurveChips();
+            drawRtaFrame(performance.now());
+          }));
+          wrap.appendChild(mkToggle("Original", rtaShowOrig, "#94a3b8", true, () => {
+            rtaShowOrig = !rtaShowOrig;
+            renderCurveChips();
+            drawRtaFrame(performance.now());
+          }));
+          wrap.appendChild(mkToggle("Peak Hold", rtaShowPeak, "#e59a3c", false, () => {
+            rtaShowPeak = !rtaShowPeak;
+            if (!rtaShowPeak) rtaPeakHold.fill(-90);
+            renderCurveChips();
+            drawRtaFrame(performance.now());
+          }));
+          return;
+        }
         if (activeChartMode === "arc") {
           const cur = ITERATIONS.find(i => i.id === activeIter) || finalIter;
           wrap.innerHTML = `
@@ -1787,10 +2014,390 @@
         });
       }
 
+      // ---------- FABFILTER-STYLE REAL-TIME WEB AUDIO FFT ANALYZER (LIVE RTA) ----------
+      function interpCurveAtFreq(freqsArr, valsArr, f) {
+        if (!freqsArr || !valsArr || freqsArr.length === 0 || valsArr.length === 0) return null;
+        const lf = Math.log10(Math.max(1, f));
+        if (f <= freqsArr[0]) return valsArr[0];
+        const last = Math.min(freqsArr.length, valsArr.length) - 1;
+        if (f >= freqsArr[last]) return valsArr[last];
+        for (let i = 0; i < last; i++) {
+          if (f >= freqsArr[i] && f <= freqsArr[i + 1]) {
+            const lf0 = Math.log10(Math.max(1, freqsArr[i]));
+            const lf1 = Math.log10(Math.max(1, freqsArr[i + 1]));
+            const t = (lf1 > lf0) ? (lf - lf0) / (lf1 - lf0) : 0;
+            return valsArr[i] + (valsArr[i + 1] - valsArr[i]) * t;
+          }
+        }
+        return valsArr[last];
+      }
+
+      function sampleFftLogCurve(analyser, buf, sr) {
+        analyser.getFloatFrequencyData(buf);
+        const binHz = sr / (analyser.fftSize || 4096);
+        const out = new Float32Array(RTA_POINTS);
+        const maxBin = buf.length - 1;
+        for (let i = 0; i < RTA_POINTS; i++) {
+          const fc = rtaLogFreqs[i];
+          const fLo = i === 0 ? fc * 0.92 : Math.sqrt(rtaLogFreqs[i - 1] * fc);
+          const fHi = i === RTA_POINTS - 1 ? fc * 1.08 : Math.sqrt(fc * rtaLogFreqs[i + 1]);
+          const b0 = Math.max(1, Math.min(maxBin, Math.floor(fLo / binHz)));
+          const b1 = Math.max(b0, Math.min(maxBin, Math.ceil(fHi / binHz)));
+          let linSum = 0;
+          let cnt = 0;
+          for (let b = b0; b <= b1; b++) {
+            const db = buf[b];
+            if (isFinite(db) && db > -140) {
+              linSum += Math.pow(10, db / 10);
+              cnt++;
+            }
+          }
+          out[i] = (cnt > 0 && linSum > 0) ? Math.max(-90, 10 * Math.log10(linSum / cnt)) : -90;
+        }
+        // Light 3-tap perceptual smoothing across log bins for studio legibility
+        const sm = new Float32Array(RTA_POINTS);
+        for (let i = 0; i < RTA_POINTS; i++) {
+          const a = out[Math.max(0, i - 1)];
+          const b = out[i];
+          const c = out[Math.min(RTA_POINTS - 1, i + 1)];
+          sm[i] = 0.22 * a + 0.56 * b + 0.22 * c;
+        }
+        return sm;
+      }
+
+      function drawSmoothPath(ctx, pts) {
+        if (!pts.length) return;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[Math.max(0, i - 1)];
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const p3 = pts[Math.min(pts.length - 1, i + 2)];
+          const cp1x = p1.x + (p2.x - p0.x) / 6;
+          const cp1y = p1.y + (p2.y - p0.y) / 6;
+          const cp2x = p2.x - (p3.x - p1.x) / 6;
+          const cp2y = p2.y - (p3.y - p1.y) / 6;
+          ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
+        }
+      }
+
+      function getRtaRefCurve() {
+        if (RTA_REF && RTA_REF.freqs && RTA_REF.tot && RTA_REF.tot.length > 0) {
+          return { freqs: RTA_REF.freqs, tot: RTA_REF.tot };
+        }
+        const refSp = SPECTRA[refId];
+        if (refSp && refSp.tot && refSp.tot.length > 0 && FREQS.length > 0) {
+          return { freqs: FREQS, tot: refSp.tot };
+        }
+        return null;
+      }
+
+      function meanOverBand(freqsArr, valsArr, f1, f2) {
+        let sum = 0, cnt = 0;
+        for (let i = 0; i < freqsArr.length; i++) {
+          const f = freqsArr[i];
+          if (f >= f1 && f <= f2 && isFinite(valsArr[i]) && valsArr[i] > -85) {
+            sum += valsArr[i];
+            cnt++;
+          }
+        }
+        return cnt > 0 ? sum / cnt : null;
+      }
+
+      function drawRtaFrame(nowTs) {
+        const canvas = document.getElementById("rta-canvas");
+        const readout = document.getElementById("analyzer-readout");
+        if (!canvas || activeChartMode !== "rta") return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const W = rect.width;
+        const H = 300;
+        if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+          canvas.width = Math.round(W * dpr);
+          canvas.height = Math.round(H * dpr);
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const pad = { l: 46, r: 16, t: 22, b: 28 };
+        const pw = W - pad.l - pad.r;
+        const ph = H - pad.t - pad.b;
+
+        const logMin = Math.log10(RTA_FMIN);
+        const logMax = Math.log10(RTA_FMAX);
+        const xOf = f => pad.l + ((Math.log10(Math.max(RTA_FMIN, Math.min(RTA_FMAX, f))) - logMin) / (logMax - logMin)) * pw;
+
+        const isLive = Boolean(currentAudio && !currentAudio.paused && currentAudio._waConnected && webAudioAvailable && analyserMix);
+        const yMin = isLive ? -72 : -50;
+        const yMax = isLive ? -8 : -2;
+        const yTicks = isLive ? [-60, -48, -36, -24, -12] : [-45, -35, -25, -15, -5];
+        const yOf = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * ph;
+
+        // Background
+        ctx.fillStyle = "#0e1116";
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle studio frequency bands
+        const zones = [
+          { f1: 30, f2: 120, name: "Sub / Bass" },
+          { f1: 140, f2: 480, name: "Low-Mid" },
+          { f1: 2000, f2: 5000, name: "Presence" },
+          { f1: 8000, f2: 18000, name: "Air" }
+        ];
+        ctx.font = "10px ui-monospace, SF Mono, Menlo, monospace";
+        ctx.textAlign = "center";
+        zones.forEach((z, idx) => {
+          const x1 = xOf(z.f1), x2 = xOf(z.f2);
+          ctx.fillStyle = idx % 2 === 0 ? "rgba(255,255,255,0.024)" : "rgba(255,255,255,0.012)";
+          ctx.fillRect(x1, pad.t, x2 - x1, ph);
+          ctx.fillStyle = "#5e6675";
+          ctx.fillText(z.name, (x1 + x2) / 2, pad.t + 12);
+        });
+
+        // Gridlines
+        ctx.lineWidth = 1;
+        yTicks.forEach(yv => {
+          const y = Math.round(yOf(yv)) + 0.5;
+          ctx.strokeStyle = "rgba(255,255,255,0.06)";
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+          ctx.fillStyle = "#6b7280";
+          ctx.textAlign = "right";
+          ctx.fillText(`${yv} dB`, pad.l - 7, y + 3.5);
+        });
+
+        [30, 60, 125, 250, 500, 1000, 2000, 4000, 8000, 16000].forEach(fv => {
+          const x = Math.round(xOf(fv)) + 0.5;
+          ctx.strokeStyle = "rgba(255,255,255,0.05)";
+          ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+          ctx.fillStyle = "#6b7280";
+          ctx.textAlign = "center";
+          ctx.fillText(fv >= 1000 ? `${fv / 1000}k` : String(fv), x, H - 9);
+        });
+
+        // Clip drawing region
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(pad.l, pad.t, pw, ph);
+        ctx.clip();
+
+        const dt = rtaLastFrameTs > 0 ? Math.min(0.1, Math.max(0.008, (nowTs - rtaLastFrameTs) / 1000)) : 0.016;
+        rtaLastFrameTs = nowTs;
+
+        let livePrimary = null;
+        let liveSide = null;
+        let alignAnchorDb = null;
+
+        if (isLive) {
+          const sr = audioCtx.sampleRate || 44100;
+          if (rtaChannelMode === "ms" && analyserMid && analyserSide) {
+            livePrimary = sampleFftLogCurve(analyserMid, fftBufMid, sr);
+            liveSide = sampleFftLogCurve(analyserSide, fftBufSide, sr);
+          } else {
+            livePrimary = sampleFftLogCurve(analyserMix, fftBufMix, sr);
+          }
+          const curMean = meanOverBand(rtaLogFreqs, livePrimary, 100, 4000);
+          if (curMean !== null) {
+            rtaAlignEma = rtaAlignEma === null ? curMean : (0.90 * rtaAlignEma + 0.10 * curMean);
+            alignAnchorDb = rtaAlignEma;
+          }
+
+          // Update decaying peak hold
+          const decayDb = 6.5 * dt;
+          for (let i = 0; i < RTA_POINTS; i++) {
+            const v = livePrimary[i];
+            if (v >= rtaPeakHold[i]) rtaPeakHold[i] = v;
+            else rtaPeakHold[i] = Math.max(-90, rtaPeakHold[i] - decayDb);
+          }
+
+          // Draw Side fill + line first (in M/S mode)
+          if (rtaChannelMode === "ms" && liveSide) {
+            const sPts = rtaLogFreqs.map((f, i) => ({ x: xOf(f), y: Math.min(pad.t + ph, Math.max(pad.t, yOf(liveSide[i]))) }));
+            drawSmoothPath(ctx, sPts);
+            ctx.lineTo(sPts[sPts.length - 1].x, pad.t + ph);
+            ctx.lineTo(sPts[0].x, pad.t + ph);
+            ctx.closePath();
+            const gS = ctx.createLinearGradient(0, pad.t, 0, pad.t + ph);
+            gS.addColorStop(0, "rgba(56, 189, 248, 0.24)");
+            gS.addColorStop(1, "rgba(56, 189, 248, 0.01)");
+            ctx.fillStyle = gS;
+            ctx.fill();
+            drawSmoothPath(ctx, sPts);
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          }
+
+          // Draw Primary (L+R or Mid) filled amber spectrum
+          const pPts = rtaLogFreqs.map((f, i) => ({ x: xOf(f), y: Math.min(pad.t + ph, Math.max(pad.t, yOf(livePrimary[i]))) }));
+          drawSmoothPath(ctx, pPts);
+          ctx.lineTo(pPts[pPts.length - 1].x, pad.t + ph);
+          ctx.lineTo(pPts[0].x, pad.t + ph);
+          ctx.closePath();
+          const gP = ctx.createLinearGradient(0, pad.t, 0, pad.t + ph);
+          gP.addColorStop(0, "rgba(229, 154, 60, 0.34)");
+          gP.addColorStop(1, "rgba(229, 154, 60, 0.02)");
+          ctx.fillStyle = gP;
+          ctx.fill();
+
+          drawSmoothPath(ctx, pPts);
+          ctx.strokeStyle = "#e59a3c";
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+
+          // Peak Hold trace
+          if (rtaShowPeak) {
+            const pkPts = rtaLogFreqs.map((f, i) => ({ x: xOf(f), y: Math.min(pad.t + ph, Math.max(pad.t, yOf(rtaPeakHold[i]))) }));
+            drawSmoothPath(ctx, pkPts);
+            ctx.strokeStyle = "rgba(229, 154, 60, 0.45)";
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          }
+        } else {
+          // Clean Idle State: plot active version's static spectral curve
+          const curSpec = SPECTRA[activeIter];
+          if (curSpec && curSpec.tot && curSpec.tot.length > 0 && FREQS.length > 0) {
+            const idlePts = FREQS.map((f, i) => ({ x: xOf(f), y: Math.min(pad.t + ph, Math.max(pad.t, yOf(curSpec.tot[i]))) }));
+            drawSmoothPath(ctx, idlePts);
+            ctx.lineTo(idlePts[idlePts.length - 1].x, pad.t + ph);
+            ctx.lineTo(idlePts[0].x, pad.t + ph);
+            ctx.closePath();
+            const gIdle = ctx.createLinearGradient(0, pad.t, 0, pad.t + ph);
+            gIdle.addColorStop(0, "rgba(229, 154, 60, 0.22)");
+            gIdle.addColorStop(1, "rgba(229, 154, 60, 0.01)");
+            ctx.fillStyle = gIdle;
+            ctx.fill();
+            drawSmoothPath(ctx, idlePts);
+            ctx.strokeStyle = "#e59a3c";
+            ctx.lineWidth = 2.0;
+            ctx.stroke();
+            alignAnchorDb = meanOverBand(FREQS, curSpec.tot, 100, 4000);
+          }
+        }
+
+        // Overlay 1: Original baseline curve (level-aligned in live mode)
+        const origSpec = baselineIter.id ? SPECTRA[baselineIter.id] : null;
+        let origOffset = 0;
+        if (rtaShowOrig && origSpec && origSpec.tot && origSpec.tot.length > 0 && FREQS.length > 0) {
+          if (isLive && alignAnchorDb !== null) {
+            const oMean = meanOverBand(FREQS, origSpec.tot, 100, 4000);
+            if (oMean !== null) origOffset = alignAnchorDb - oMean;
+          }
+          const oPts = FREQS.map((f, i) => ({ x: xOf(f), y: Math.min(pad.t + ph, Math.max(pad.t, yOf(origSpec.tot[i] + origOffset))) }));
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          drawSmoothPath(ctx, oPts);
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.58)";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Overlay 2: Target Reference curve (dashed emerald, dynamically level-aligned over 100 Hz - 4 kHz)
+        const refData = getRtaRefCurve();
+        let refOffset = 0;
+        if (rtaShowTarget && refData) {
+          if (alignAnchorDb !== null) {
+            const rMean = meanOverBand(refData.freqs, refData.tot, 100, 4000);
+            if (rMean !== null) refOffset = alignAnchorDb - rMean;
+          }
+          const rPts = refData.freqs.map((f, i) => ({ x: xOf(f), y: Math.min(pad.t + ph, Math.max(pad.t, yOf(refData.tot[i] + refOffset))) }));
+          ctx.save();
+          ctx.setLineDash([6, 4]);
+          drawSmoothPath(ctx, rPts);
+          ctx.strokeStyle = "#34d399";
+          ctx.lineWidth = 1.85;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Hover crosshair
+        if (rtaHoverFreq !== null) {
+          const hx = xOf(rtaHoverFreq);
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = "rgba(238,241,245,0.35)";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, pad.t + ph); ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore(); // end clip
+
+        // Subtle status pill top-right
+        const pillText = isLive
+          ? (rtaChannelMode === "ms" ? "LIVE FFT · MID / SIDE · 4096" : "LIVE FFT · L+R · 4096")
+          : (webAudioFailed && currentAudio && !currentAudio.paused
+              ? "STATIC PREVIEW · LIVE FFT ON HTTPS / LOCALHOST"
+              : "IDLE · PRESS PLAY (SPACE) FOR LIVE FFT");
+        ctx.font = "10px ui-monospace, SF Mono, Menlo, monospace";
+        const tw = ctx.measureText(pillText).width;
+        const px = W - pad.r - tw - 16;
+        const py = pad.t + 6;
+        ctx.fillStyle = "rgba(11, 13, 16, 0.78)";
+        ctx.strokeStyle = isLive ? "rgba(229, 154, 60, 0.45)" : "rgba(255, 255, 255, 0.12)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(px, py, tw + 14, 20, 4) : ctx.rect(px, py, tw + 14, 20);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = isLive ? "#e59a3c" : "#8b93a1";
+        ctx.textAlign = "left";
+        ctx.fillText(pillText, px + 7, py + 13.5);
+
+        // Readout bar
+        const curIt = ITERATIONS.find(i => i.id === activeIter) || finalIter;
+        if (rtaHoverFreq !== null) {
+          const fStr = rtaHoverFreq >= 1000 ? `${(rtaHoverFreq / 1000).toFixed(2)} kHz` : `${Math.round(rtaHoverFreq)} Hz`;
+          const chunks = [`<strong>${fStr}</strong>`];
+          if (isLive && livePrimary) {
+            const pVal = interpCurveAtFreq(rtaLogFreqs, livePrimary, rtaHoverFreq);
+            if (rtaChannelMode === "ms" && liveSide) {
+              const sVal = interpCurveAtFreq(rtaLogFreqs, liveSide, rtaHoverFreq);
+              if (pVal !== null) chunks.push(`<span><span class="readout-dot" style="background:#e59a3c"></span>Mid: <strong>${pVal.toFixed(1)} dB</strong></span>`);
+              if (sVal !== null) chunks.push(`<span><span class="readout-dot" style="background:#38bdf8"></span>Side: <strong>${sVal.toFixed(1)} dB</strong></span>`);
+              if (pVal !== null && sVal !== null) chunks.push(`<span>S&minus;M: <strong>${(sVal - pVal).toFixed(1)} dB</strong></span>`);
+            } else if (pVal !== null) {
+              chunks.push(`<span><span class="readout-dot" style="background:#e59a3c"></span>${escHtml(curIt.short)} Live: <strong>${pVal.toFixed(1)} dB</strong></span>`);
+            }
+          } else {
+            const curSpec = SPECTRA[activeIter];
+            const cVal = curSpec ? interpCurveAtFreq(FREQS, curSpec.tot, rtaHoverFreq) : null;
+            if (cVal !== null) chunks.push(`<span><span class="readout-dot" style="background:#e59a3c"></span>${escHtml(curIt.short)}: <strong>${cVal.toFixed(1)} dB</strong></span>`);
+          }
+          if (rtaShowTarget && refData) {
+            const rVal = interpCurveAtFreq(refData.freqs, refData.tot, rtaHoverFreq);
+            if (rVal !== null) chunks.push(`<span><span class="readout-dot" style="background:#34d399"></span>${escHtml(refShort)}: <strong>${(rVal + refOffset).toFixed(1)} dB</strong></span>`);
+          }
+          if (rtaShowOrig && origSpec) {
+            const oVal = interpCurveAtFreq(FREQS, origSpec.tot, rtaHoverFreq);
+            if (oVal !== null) chunks.push(`<span><span class="readout-dot" style="background:#94a3b8"></span>Orig: <strong>${(oVal + origOffset).toFixed(1)} dB</strong></span>`);
+          }
+          readout.innerHTML = chunks.join("");
+        } else {
+          const liveNote = isLive
+            ? (rtaChannelMode === "ms"
+                ? `<span><span class="readout-dot" style="background:#e59a3c"></span>Mid</span><span><span class="readout-dot" style="background:#38bdf8"></span>Side</span><span><span class="readout-dot" style="background:#34d399"></span>${escHtml(refShort)} Target (level-aligned 100 Hz–4 kHz)</span>`
+                : `<span><span class="readout-dot" style="background:#e59a3c"></span>${escHtml(curIt.short)} Live FFT</span><span><span class="readout-dot" style="background:#34d399"></span>${escHtml(refShort)} Target (level-aligned 100 Hz–4 kHz)</span>`)
+            : `<span><span class="readout-dot" style="background:#e59a3c"></span>${escHtml(curIt.short)} Static Curve</span><span><span class="readout-dot" style="background:#34d399"></span>${escHtml(refShort)} Target</span><span>Hit Space to run live 4096-pt FFT</span>`;
+          readout.innerHTML = liveNote;
+        }
+      }
+
       function renderAnalyzerSvg() {
         const svg = document.getElementById("analyzer-svg");
+        const rtaCanvas = document.getElementById("rta-canvas");
         const readout = document.getElementById("analyzer-readout");
         if (!svg) return;
+
+        const isRta = activeChartMode === "rta";
+        if (rtaCanvas) rtaCanvas.classList.toggle("hidden", !isRta);
+        svg.classList.toggle("hidden", isRta);
+        if (isRta) {
+          drawRtaFrame(performance.now());
+          return;
+        }
 
         if (activeChartMode === "arc") {
           renderDynamicArcSvg(svg, readout);
@@ -1982,6 +2589,7 @@
         switch (key) {
           case "version": return idx;
           case "blind": return it.blind && num(it.blind.score) !== null ? it.blind.score : null;
+          case "elo": return it.elo && num(it.elo.rating) !== null ? it.elo.rating : null;
           case "bt": {
             if (num(ns.bt_v6_lcb) !== null) return ns.bt_v6_lcb;
             if (num(ns.bt_v5_lcb) !== null) return ns.bt_v5_lcb;
@@ -2034,6 +2642,12 @@
           const b = it.blind;
           const blindStr = b && b.score != null ? b.score.toFixed(2) : (b && b.rank ? b.rank : "—");
           const blindCls = b && b.rank && b.rank.includes("#1") ? "val-accent" : (b && b.score != null && b.score >= 7.8 ? "val-ok" : (it.id === baselineIter.id ? "val-bad" : ""));
+          const el = it.elo;
+          const eloStr = el && typeof el.rating === "number" ? String(Math.round(el.rating)) : "—";
+          const eloCls = el && el.is_top ? "val-accent" : (el && typeof el.rating === "number" && el.rating > 1000 ? "val-ok" : (it.id === baselineIter.id ? "val-bad" : ""));
+          const eloTitle = el && typeof el.rating === "number"
+            ? `${Math.round(el.rating)}${el.ci_half != null ? ` ± ${Math.round(el.ci_half)}` : ""}${el.ci_lo != null && el.ci_hi != null ? ` [95% CI: ${Math.round(el.ci_lo)}–${Math.round(el.ci_hi)}]` : ""}${el.note ? ` · ${el.note}` : ""}`
+            : "Not included in blind comparisons";
           const btStr = ns.bt_v6_lcb != null
             ? `${ns.bt_v6_lcb.toFixed(2)} (v6)`
             : (ns.bt_v5_lcb != null ? `${ns.bt_v5_lcb.toFixed(2)} (v5)` : (ns.bt_v4_lcb != null ? `${ns.bt_v4_lcb.toFixed(2)} (v4)` : "—"));
@@ -2044,6 +2658,7 @@
             <tr data-iter="${escHtml(it.id)}" data-active="${String(it.id === activeIter)}">
               <td>${escHtml(it.short)}<span class="tbl-sub">${escHtml(roleNote)}</span></td>
               <td class="${blindCls}">${escHtml(blindStr)}</td>
+              <td class="${eloCls}" title="${escHtml(eloTitle)}">${escHtml(eloStr)}</td>
               <td>${escHtml(btStr)}</td>
               <td>${k.lufs != null ? k.lufs.toFixed(2) : "—"}</td>
               <td>${k.crest != null ? k.crest.toFixed(2) : "—"}</td>
@@ -2276,13 +2891,15 @@
           return;
         }
         if (currentAudio.paused) {
-          const { linear } = getReplayGainInfo(activeIter);
-          currentAudio.volume = replayGainEnabled ? linear : 1.0;
+          connectAudioElementToGraph(currentAudio);
+          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+          applyAudioGainFor(currentAudio, activeIter);
           currentAudio.loop = loopEnabled;
           currentAudio.play().then(() => { updatePlayUI(true); ensureRaf(); }).catch(() => {});
         } else {
           currentAudio.pause();
           updatePlayUI(false);
+          if (activeChartMode === "rta") drawRtaFrame(performance.now());
         }
       });
 
@@ -2337,6 +2954,26 @@
           renderCurveChips();
           renderAnalyzerSvg();
         });
+      });
+
+      // Live RTA canvas crosshair hover + resize
+      const rtaCanvasEl = document.getElementById("rta-canvas");
+      function handleRtaHover(clientX) {
+        if (activeChartMode !== "rta") return;
+        const rect = rtaCanvasEl.getBoundingClientRect();
+        const padL = 46, padR = 16;
+        const pw = Math.max(1, rect.width - padL - padR);
+        const frac = Math.max(0, Math.min(1, (clientX - rect.left - padL) / pw));
+        rtaHoverFreq = Math.pow(10, Math.log10(RTA_FMIN) + frac * (Math.log10(RTA_FMAX) - Math.log10(RTA_FMIN)));
+        if (!currentAudio || currentAudio.paused) drawRtaFrame(performance.now());
+      }
+      rtaCanvasEl.addEventListener("mousemove", e => handleRtaHover(e.clientX));
+      rtaCanvasEl.addEventListener("mouseleave", () => {
+        rtaHoverFreq = null;
+        if (!currentAudio || currentAudio.paused) drawRtaFrame(performance.now());
+      });
+      window.addEventListener("resize", () => {
+        if (activeChartMode === "rta") drawRtaFrame(performance.now());
       });
 
       // SVG spectrum crosshair hover

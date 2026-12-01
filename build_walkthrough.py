@@ -419,6 +419,17 @@ def build_track_payload(
         s["finalLufs"] = resolve_section_lufs(final_sec_lufs, mkey, idx)
         merged_sections.append(s)
 
+    # Also capture a 32-band reference spectrum for Live RTA overlay even on mixed-bin tracks (e.g. Heartbeat)
+    rta_ref: dict[str, Any] | None = None
+    for _, m in loaded_pairs:
+        if m.get("freqs") and m.get("ref_tot"):
+            rta_ref = {
+                "freqs": m["freqs"],
+                "tot": m["ref_tot"],
+                "sm": m.get("ref_sm", []),
+            }
+            break
+
     track_payload = {
         "id": track_id,
         "label": label,
@@ -428,6 +439,7 @@ def build_track_payload(
         "meta": meta,
         "freqs": freqs or [],
         "spectra": spectra,
+        "rta_ref": rta_ref,
         "iterations": merged_iterations,
         "spectral_notes": raw_track.get("spectral_notes", []),
         "sections": merged_sections,
