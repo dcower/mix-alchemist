@@ -712,7 +712,7 @@
       background: rgba(255, 255, 255, 0.03);
     }
     table.cmp-table tbody tr[data-active="true"] {
-      background: var(--accent-soft);
+      background: rgba(255, 255, 255, 0.048);
     }
     table.cmp-table tbody tr[data-active="true"] td:first-child {
       box-shadow: inset 2px 0 0 var(--accent);
@@ -724,8 +724,9 @@
       margin-left: 6px;
       font-weight: 400;
     }
-    .val-accent { color: var(--accent) !important; font-weight: 600; }
-    .val-ok { color: var(--ok) !important; }
+    .val-best { color: var(--ok) !important; font-weight: 600; }
+    .val-mid { color: #cfd6e2 !important; }
+    .val-warn { color: #d49a4a !important; }
     .val-bad { color: var(--bad) !important; }
 
     /* Listening Log & Sections */
@@ -1128,12 +1129,42 @@
       let analyserMix = null;
       let analyserMid = null;
       let analyserSide = null;
+      let analyserL = null;
+      let analyserR = null;
       let fftBufMix = null;
       let fftBufMid = null;
       let fftBufSide = null;
+      let timeBufL = null;
+      let timeBufR = null;
       let webAudioAvailable = false;
       let webAudioFailed = false;
       let RTA_REF = null;
+
+      // Live 9-band Tonal & 6-band Stereo S-M ballistics
+      const TONAL_BANDS = [
+        { name: "Sub",    f1: 25,   f2: 60,    fc: 38.7 },
+        { name: "Bass",   f1: 60,   f2: 120,   fc: 84.9 },
+        { name: "UpBass", f1: 120,  f2: 250,   fc: 173.2 },
+        { name: "LowMid", f1: 250,  f2: 500,   fc: 353.6 },
+        { name: "Mid",    f1: 500,  f2: 1000,  fc: 707.1 },
+        { name: "HiMid",  f1: 1000, f2: 2500,  fc: 1581.1 },
+        { name: "Pres",   f1: 2500, f2: 5000,  fc: 3535.5 },
+        { name: "Bril",   f1: 5000, f2: 10000, fc: 7071.1 },
+        { name: "Air",    f1: 10000,f2: 16000, fc: 12649.1 }
+      ];
+      const STEREO_BANDS = [
+        { name: "Sub/Bass", f1: 30,    f2: 120,   fc: 60.0 },
+        { name: "LowMid",   f1: 120,   f2: 400,   fc: 219.1 },
+        { name: "Mid",      f1: 400,   f2: 1000,  fc: 632.5 },
+        { name: "HiMid",    f1: 1000,  f2: 5000,  fc: 2236.1 },
+        { name: "High",     f1: 5000,  f2: 10000, fc: 7071.1 },
+        { name: "Air",      f1: 10000, f2: 16000, fc: 12649.1 }
+      ];
+      const liveTonalEma = new Float32Array(9).fill(-20);
+      let liveTonalInit = false;
+      const liveStereoEma = new Float32Array(6).fill(-10);
+      let liveStereoInit = false;
+      let liveCorrEma = 0.7;
 
       // Active track bindings
       let TRACK = TRACKS[0];
@@ -1301,6 +1332,9 @@
       function resetRtaPeakHold() {
         rtaPeakHold.fill(-90);
         rtaAlignEma = null;
+        liveTonalInit = false;
+        liveStereoInit = false;
+        liveCorrEma = 0.7;
       }
 
       function initWebAudioGraph() {
@@ -1360,11 +1394,21 @@
           silentSink.gain.value = 0.0;
           midSum.connect(analyserMid); analyserMid.connect(silentSink);
           sideSum.connect(analyserSide); analyserSide.connect(silentSink);
+
+          // Dedicated L/R time-domain analysers for live stereo phase correlation meter (-1 .. +1)
+          analyserL = audioCtx.createAnalyser();
+          analyserL.fftSize = 2048;
+          analyserR = audioCtx.createAnalyser();
+          analyserR.fftSize = 2048;
+          splitter.connect(analyserL, 0); analyserL.connect(silentSink);
+          splitter.connect(analyserR, 1); analyserR.connect(silentSink);
           silentSink.connect(audioCtx.destination);
 
           fftBufMix = new Float32Array(analyserMix.frequencyBinCount);
           fftBufMid = new Float32Array(analyserMid.frequencyBinCount);
           fftBufSide = new Float32Array(analyserSide.frequencyBinCount);
+          timeBufL = new Float32Array(analyserL.fftSize);
+          timeBufR = new Float32Array(analyserR.fftSize);
           webAudioAvailable = true;
           return true;
         } catch (_) {
@@ -1402,12 +1446,16 @@
         }
       }
 
+      function isLiveAudioActive() {
+        return Boolean(currentAudio && !currentAudio.paused && currentAudio._waConnected && webAudioAvailable && analyserMix);
+      }
+
       function stopAllAudio() {
         audioPool.forEach(a => {
           try { a.pause(); } catch (_) {}
         });
         updatePlayUI(false);
-        if (activeChartMode === "rta") drawRtaFrame(performance.now());
+        renderAnalyzerSvg();
       }
 
       function clearAudioPool() {
@@ -1491,13 +1539,14 @@
 
       function tickTransport(ts) {
         updateTimeUI();
-        if (activeChartMode === "rta") {
-          drawRtaFrame(ts || performance.now());
+        if (activeChartMode === "rta" || ((activeChartMode === "tonal" || activeChartMode === "stereo") && isLiveAudioActive())) {
+          renderLiveCanvas(ts || performance.now());
         }
         if (currentAudio && !currentAudio.paused) {
           rafId = requestAnimationFrame(tickTransport);
         } else {
           rafId = null;
+          renderAnalyzerSvg();
         }
       }
 
@@ -1607,13 +1656,14 @@
             if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
             nextAudio.play().then(() => {
               updatePlayUI(true);
+              renderAnalyzerSvg();
               ensureRaf();
             }).catch(() => {
               updatePlayUI(false);
             });
           } else {
             updatePlayUI(false);
-            if (activeChartMode === "rta") drawRtaFrame(performance.now());
+            renderAnalyzerSvg();
           }
         };
 
@@ -1800,14 +1850,14 @@
         let m1Sub = cur.id === baselineIter.id ? "Raw reference baseline" : "Pre-blind pass";
         if (b && b.score != null) {
           m1Val = `${b.score.toFixed(2)} / 10`;
-          m1Cls = b.rank && b.rank.includes("#1") ? "is-accent" : (b.score >= 7.5 ? "is-ok" : (cur.id === baselineIter.id ? "is-bad" : ""));
+          m1Cls = b.rank && b.rank.includes("#1") ? "is-ok" : (cur.id === baselineIter.id ? "is-bad" : "");
           const dStr = (baseBlind != null && cur.id !== baselineIter.id)
             ? ` <span class="delta-ok">+${(b.score - baseBlind).toFixed(2)} vs orig</span>`
             : "";
           m1Sub = `${escHtml(b.rank || "Blind")}${dStr}`;
         } else if (b && b.rank) {
           m1Val = b.rank;
-          m1Cls = "is-accent";
+          m1Cls = "";
           m1Sub = ns.tool_pct ? escHtml(ns.tool_pct) : "Queued for next blind round";
         }
 
@@ -2385,17 +2435,375 @@
         }
       }
 
+      function sumBandLinearPower(buf, binHz, f1, f2) {
+        const maxBin = buf.length - 1;
+        const b0 = Math.max(1, Math.min(maxBin, Math.floor(f1 / binHz)));
+        const b1 = Math.max(b0, Math.min(maxBin, Math.ceil(f2 / binHz)));
+        let sum = 0;
+        for (let b = b0; b <= b1; b++) {
+          const db = buf[b];
+          if (isFinite(db) && db > -140) sum += Math.pow(10, db / 10);
+        }
+        return sum;
+      }
+
+      function computeLiveCorrelation() {
+        if (!analyserL || !analyserR || !timeBufL || !timeBufR) return liveCorrEma;
+        analyserL.getFloatTimeDomainData(timeBufL);
+        analyserR.getFloatTimeDomainData(timeBufR);
+        let dot = 0, pL = 0, pR = 0;
+        for (let i = 0; i < timeBufL.length; i++) {
+          const l = timeBufL[i], r = timeBufR[i];
+          dot += l * r;
+          pL += l * l;
+          pR += r * r;
+        }
+        const denom = Math.sqrt(pL * pR);
+        if (denom > 1e-6) {
+          const c = Math.max(-1, Math.min(1, dot / denom));
+          liveCorrEma = 0.80 * liveCorrEma + 0.20 * c;
+        }
+        return liveCorrEma;
+      }
+
+      function drawStudioPill(ctx, xRight, yTop, text, isLive) {
+        ctx.font = "10px ui-monospace, SF Mono, Menlo, monospace";
+        const tw = ctx.measureText(text).width;
+        const px = xRight - tw - 14;
+        ctx.fillStyle = "rgba(11, 13, 16, 0.82)";
+        ctx.strokeStyle = isLive ? "rgba(229, 154, 60, 0.50)" : "rgba(255, 255, 255, 0.14)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(px, yTop, tw + 14, 20, 4);
+        else ctx.rect(px, yTop, tw + 14, 20);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = isLive ? "#e59a3c" : "#8b93a1";
+        ctx.textAlign = "left";
+        ctx.fillText(text, px + 7, yTop + 13.5);
+      }
+
+      function drawLiveTonalFrame() {
+        const canvas = document.getElementById("rta-canvas");
+        const readout = document.getElementById("analyzer-readout");
+        if (!canvas || !isLiveAudioActive()) return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        const W = rect.width, H = 300;
+        if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+          canvas.width = Math.round(W * dpr);
+          canvas.height = Math.round(H * dpr);
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const pad = { l: 48, r: 16, t: 24, b: 36 };
+        const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+        analyserMix.getFloatFrequencyData(fftBufMix);
+        const binHz = (audioCtx.sampleRate || 44100) / (analyserMix.fftSize || 4096);
+        const rawP = TONAL_BANDS.map(b => sumBandLinearPower(fftBufMix, binHz, b.f1, b.f2));
+        const totP = rawP.reduce((a, b) => a + b, 0) + 1e-12;
+        const relDb = rawP.map(p => Math.max(-44, 10 * Math.log10((p + 1e-12) / totP)));
+        for (let i = 0; i < 9; i++) {
+          liveTonalEma[i] = liveTonalInit ? (0.82 * liveTonalEma[i] + 0.18 * relDb[i]) : relDb[i];
+        }
+        liveTonalInit = true;
+
+        // Compute static ghost & Tool target in matching 9-band relative dB
+        const normTo9Band = (fArr, vArr) => {
+          if (!fArr || !vArr || !fArr.length) return null;
+          const lin = TONAL_BANDS.map(b => {
+            const d = interpCurveAtFreq(fArr, vArr, b.fc);
+            return d !== null ? Math.pow(10, d / 10) : 0;
+          });
+          const s = lin.reduce((a, b) => a + b, 0) + 1e-12;
+          return lin.map(v => Math.max(-44, 10 * Math.log10((v + 1e-12) / s)));
+        };
+        const refRaw = getRtaRefCurve();
+        const ref9 = refRaw ? normTo9Band(refRaw.freqs, refRaw.tot) : null;
+        const curSp = SPECTRA[activeIter];
+        const ghost9 = (curSp && curSp.tot && FREQS.length) ? normTo9Band(FREQS, curSp.tot) : null;
+
+        const yMin = -38, yMax = -1;
+        const yOf = v => pad.t + (1 - (Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * ph;
+        const slotW = pw / 9;
+        const xOfIdx = i => pad.l + (i + 0.5) * slotW;
+
+        ctx.fillStyle = "#0e1116";
+        ctx.fillRect(0, 0, W, H);
+
+        // Gridlines
+        ctx.font = "10px ui-monospace, SF Mono, Menlo, monospace";
+        [-35, -28, -21, -14, -7].forEach(yv => {
+          const y = Math.round(yOf(yv)) + 0.5;
+          ctx.strokeStyle = "rgba(255,255,255,0.06)";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+          ctx.fillStyle = "#6b7280";
+          ctx.textAlign = "right";
+          ctx.fillText(`${yv} dB`, pad.l - 7, y + 3.5);
+        });
+
+        // Translucent 9-band live bars
+        const barW = Math.min(44, slotW * 0.54);
+        for (let i = 0; i < 9; i++) {
+          const cx = xOfIdx(i);
+          const yVal = yOf(liveTonalEma[i]);
+          const bh = Math.max(1, pad.t + ph - yVal);
+          const g = ctx.createLinearGradient(0, yVal, 0, pad.t + ph);
+          g.addColorStop(0, "rgba(229, 154, 60, 0.36)");
+          g.addColorStop(1, "rgba(229, 154, 60, 0.04)");
+          ctx.fillStyle = g;
+          ctx.fillRect(cx - barW / 2, yVal, barW, bh);
+
+          ctx.fillStyle = "#8b93a1";
+          ctx.textAlign = "center";
+          ctx.fillText(TONAL_BANDS[i].name, cx, H - 18);
+          ctx.fillStyle = "#5e6675";
+          const fLbl = TONAL_BANDS[i].f2 >= 1000
+            ? `${TONAL_BANDS[i].f1 >= 1000 ? (TONAL_BANDS[i].f1 / 1000) + "k" : TONAL_BANDS[i].f1}-${TONAL_BANDS[i].f2 / 1000}k`
+            : `${TONAL_BANDS[i].f1}-${TONAL_BANDS[i].f2}`;
+          ctx.fillText(fLbl, cx, H - 6);
+        }
+
+        // Static full-track average ghost
+        if (ghost9) {
+          const gPts = ghost9.map((v, i) => ({ x: xOfIdx(i), y: yOf(v) }));
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          drawSmoothPath(ctx, gPts);
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.48)";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Tool Target Reference curve (emerald dashed)
+        if (ref9) {
+          const rPts = ref9.map((v, i) => ({ x: xOfIdx(i), y: yOf(v) }));
+          ctx.save();
+          ctx.setLineDash([6, 4]);
+          drawSmoothPath(ctx, rPts);
+          ctx.strokeStyle = "#34d399";
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Live amber curve + nodes
+        const lPts = Array.from(liveTonalEma).map((v, i) => ({ x: xOfIdx(i), y: yOf(v) }));
+        drawSmoothPath(ctx, lPts);
+        ctx.strokeStyle = "#e59a3c";
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        lPts.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = "#e59a3c";
+          ctx.fill();
+        });
+
+        drawStudioPill(ctx, W - pad.r, pad.t - 16, "LIVE · 9-BAND TONAL", true);
+
+        const curIt = ITERATIONS.find(i => i.id === activeIter) || finalIter;
+        readout.innerHTML =
+          `<span><span class="readout-dot" style="background:#e59a3c"></span><strong>${escHtml(curIt.short)} Live</strong></span>` +
+          `<span>Sub <strong>${liveTonalEma[0].toFixed(1)}</strong></span>` +
+          `<span>Bass <strong>${liveTonalEma[1].toFixed(1)}</strong></span>` +
+          `<span>LowMid <strong>${liveTonalEma[3].toFixed(1)}</strong></span>` +
+          `<span>Mid <strong>${liveTonalEma[4].toFixed(1)}</strong></span>` +
+          `<span>Pres <strong>${liveTonalEma[6].toFixed(1)}</strong></span>` +
+          `<span>Air <strong>${liveTonalEma[8].toFixed(1)} dB</strong></span>` +
+          `<span><span class="readout-dot" style="background:#34d399"></span>${escHtml(refShort)} Target</span>`;
+      }
+
+      function drawLiveStereoFrame() {
+        const canvas = document.getElementById("rta-canvas");
+        const readout = document.getElementById("analyzer-readout");
+        if (!canvas || !isLiveAudioActive() || !analyserMid || !analyserSide) return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        const W = rect.width, H = 300;
+        if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+          canvas.width = Math.round(W * dpr);
+          canvas.height = Math.round(H * dpr);
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const pad = { l: 48, r: 16, t: 40, b: 36 };
+        const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+        analyserMid.getFloatFrequencyData(fftBufMid);
+        analyserSide.getFloatFrequencyData(fftBufSide);
+        const binHz = (audioCtx.sampleRate || 44100) / (analyserMid.fftSize || 4096);
+
+        for (let i = 0; i < STEREO_BANDS.length; i++) {
+          const b = STEREO_BANDS[i];
+          const pM = sumBandLinearPower(fftBufMid, binHz, b.f1, b.f2);
+          const pS = sumBandLinearPower(fftBufSide, binHz, b.f1, b.f2);
+          const sm = Math.max(-34, Math.min(4, 10 * Math.log10((pS + 1e-12) / (pM + 1e-12))));
+          liveStereoEma[i] = liveStereoInit ? (0.82 * liveStereoEma[i] + 0.18 * sm) : sm;
+        }
+        liveStereoInit = true;
+        const corr = computeLiveCorrelation();
+
+        const yMin = -32, yMax = 4;
+        const yOf = v => pad.t + (1 - (Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * ph;
+        const slotW = pw / STEREO_BANDS.length;
+        const xOfIdx = i => pad.l + (i + 0.5) * slotW;
+
+        ctx.fillStyle = "#0e1116";
+        ctx.fillRect(0, 0, W, H);
+
+        // Compact Live Phase Correlation Bar (-1 <- 0 -> +1) in top header band
+        const meterW = Math.min(220, pw * 0.36);
+        const meterX = pad.l;
+        const meterY = 12;
+        const meterH = 8;
+        ctx.fillStyle = "rgba(255,255,255,0.08)";
+        ctx.fillRect(meterX, meterY, meterW, meterH);
+        const midX = meterX + meterW / 2;
+        const fillW = (corr / 1.0) * (meterW / 2);
+        ctx.fillStyle = corr < 0 ? "#f87171" : (corr > 0.25 ? "#34d399" : "#e59a3c");
+        if (fillW >= 0) ctx.fillRect(midX, meterY, fillW, meterH);
+        else ctx.fillRect(midX + fillW, meterY, -fillW, meterH);
+        ctx.fillStyle = "rgba(255,255,255,0.4)";
+        ctx.fillRect(midX - 0.5, meterY - 2, 1, meterH + 4);
+        ctx.font = "10px ui-monospace, SF Mono, Menlo, monospace";
+        ctx.fillStyle = "#6b7280";
+        ctx.textAlign = "left";
+        ctx.fillText("-1", meterX, meterY + 20);
+        ctx.textAlign = "center";
+        ctx.fillText("0", midX, meterY + 20);
+        ctx.textAlign = "right";
+        ctx.fillText("+1", meterX + meterW, meterY + 20);
+        ctx.textAlign = "left";
+        ctx.fillStyle = corr < 0 ? "#f87171" : "#eef1f5";
+        ctx.fillText(`PHASE CORR ${corr >= 0 ? "+" : ""}${corr.toFixed(2)}`, meterX + meterW + 12, meterY + 8);
+
+        // Gridlines
+        [-30, -20, -10, -5, 0].forEach(yv => {
+          const y = Math.round(yOf(yv)) + 0.5;
+          ctx.strokeStyle = yv === 0 ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.06)";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+          ctx.fillStyle = "#6b7280";
+          ctx.textAlign = "right";
+          ctx.fillText(`${yv} dB`, pad.l - 7, y + 3.5);
+        });
+
+        // X-axis labels
+        STEREO_BANDS.forEach((b, i) => {
+          const cx = xOfIdx(i);
+          ctx.strokeStyle = "rgba(255,255,255,0.04)";
+          ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, pad.t + ph); ctx.stroke();
+          ctx.fillStyle = "#8b93a1";
+          ctx.textAlign = "center";
+          ctx.fillText(b.name, cx, H - 18);
+          ctx.fillStyle = "#5e6675";
+          const fLbl = b.f2 >= 1000
+            ? `${b.f1 >= 1000 ? (b.f1 / 1000) + "k" : b.f1}-${b.f2 / 1000}k`
+            : `${b.f1}-${b.f2}`;
+          ctx.fillText(fLbl, cx, H - 6);
+        });
+
+        // Static average S-M ghost
+        const curSp = SPECTRA[activeIter];
+        if (curSp && curSp.sm && curSp.sm.length && FREQS.length) {
+          const gPts = STEREO_BANDS.map((b, i) => {
+            const v = interpCurveAtFreq(FREQS, curSp.sm, b.fc);
+            return { x: xOfIdx(i), y: yOf(v !== null ? v : -10) };
+          });
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          drawSmoothPath(ctx, gPts);
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.50)";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Tool Target S-M curve (emerald dashed)
+        const refSmFreqs = (RTA_REF && RTA_REF.sm && RTA_REF.sm.length) ? RTA_REF.freqs
+          : (SPECTRA[refId] && SPECTRA[refId].sm && SPECTRA[refId].sm.length ? FREQS : null);
+        const refSmVals = (RTA_REF && RTA_REF.sm && RTA_REF.sm.length) ? RTA_REF.sm
+          : (SPECTRA[refId] && SPECTRA[refId].sm ? SPECTRA[refId].sm : null);
+        if (refSmFreqs && refSmVals) {
+          const rPts = STEREO_BANDS.map((b, i) => {
+            const v = interpCurveAtFreq(refSmFreqs, refSmVals, b.fc);
+            return { x: xOfIdx(i), y: yOf(v !== null ? v : -10) };
+          });
+          ctx.save();
+          ctx.setLineDash([6, 4]);
+          drawSmoothPath(ctx, rPts);
+          ctx.strokeStyle = "#34d399";
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Live S-M curve (amber fill + stroke + nodes)
+        const lPts = Array.from(liveStereoEma).map((v, i) => ({ x: xOfIdx(i), y: yOf(v) }));
+        drawSmoothPath(ctx, lPts);
+        ctx.lineTo(lPts[lPts.length - 1].x, pad.t + ph);
+        ctx.lineTo(lPts[0].x, pad.t + ph);
+        ctx.closePath();
+        const gSt = ctx.createLinearGradient(0, pad.t, 0, pad.t + ph);
+        gSt.addColorStop(0, "rgba(229, 154, 60, 0.28)");
+        gSt.addColorStop(1, "rgba(229, 154, 60, 0.02)");
+        ctx.fillStyle = gSt;
+        ctx.fill();
+
+        drawSmoothPath(ctx, lPts);
+        ctx.strokeStyle = "#e59a3c";
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        lPts.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 3.4, 0, Math.PI * 2);
+          ctx.fillStyle = "#e59a3c";
+          ctx.fill();
+        });
+
+        drawStudioPill(ctx, W - pad.r, 8, "LIVE · S−M + CORR", true);
+
+        const curIt = ITERATIONS.find(i => i.id === activeIter) || finalIter;
+        readout.innerHTML =
+          `<span><span class="readout-dot" style="background:#e59a3c"></span><strong>${escHtml(curIt.short)} Live S&minus;M</strong></span>` +
+          `<span>Sub <strong>${liveStereoEma[0].toFixed(1)}</strong></span>` +
+          `<span>Mid(400-1k) <strong>${liveStereoEma[2].toFixed(1)}</strong></span>` +
+          `<span>HiMid <strong>${liveStereoEma[3].toFixed(1)}</strong></span>` +
+          `<span>High(5-10k) <strong>${liveStereoEma[4].toFixed(1)} dB</strong></span>` +
+          `<span>Corr <strong>${corr >= 0 ? "+" : ""}${corr.toFixed(2)}</strong></span>` +
+          `<span><span class="readout-dot" style="background:#34d399"></span>${escHtml(refShort)} Target</span>`;
+      }
+
+      function renderLiveCanvas(nowTs) {
+        if (activeChartMode === "rta") {
+          drawRtaFrame(nowTs);
+        } else if (activeChartMode === "tonal") {
+          drawLiveTonalFrame();
+        } else if (activeChartMode === "stereo") {
+          drawLiveStereoFrame();
+        }
+      }
+
       function renderAnalyzerSvg() {
         const svg = document.getElementById("analyzer-svg");
         const rtaCanvas = document.getElementById("rta-canvas");
         const readout = document.getElementById("analyzer-readout");
         if (!svg) return;
 
-        const isRta = activeChartMode === "rta";
-        if (rtaCanvas) rtaCanvas.classList.toggle("hidden", !isRta);
-        svg.classList.toggle("hidden", isRta);
-        if (isRta) {
-          drawRtaFrame(performance.now());
+        const useLiveCanvas = activeChartMode === "rta" ||
+          ((activeChartMode === "tonal" || activeChartMode === "stereo") && isLiveAudioActive());
+        if (rtaCanvas) rtaCanvas.classList.toggle("hidden", !useLiveCanvas);
+        svg.classList.toggle("hidden", useLiveCanvas);
+        if (useLiveCanvas) {
+          renderLiveCanvas(performance.now());
           return;
         }
 
@@ -2514,6 +2922,12 @@
               ? `Spectral delta vs ${refShort} (shaded band = ±1.5 dB tolerance).`
               : "Side minus Mid stereo width across frequency (lower = tighter center).";
           readout.textContent = modeHint;
+        }
+
+        // Subtle AVG badge on static Tonal / Stereo SVGs
+        if (activeChartMode === "tonal" || activeChartMode === "stereo") {
+          parts.push(`<rect x="${W - pad.r - 42}" y="${pad.t + 4}" width="40" height="18" rx="4" fill="rgba(11,13,16,0.78)" stroke="rgba(255,255,255,0.14)" stroke-width="1" />`);
+          parts.push(`<text x="${W - pad.r - 22}" y="${pad.t + 16}" text-anchor="middle" fill="#8b93a1" font-family="ui-monospace,monospace" font-size="9.5">AVG</text>`);
         }
 
         svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -2635,38 +3049,84 @@
           });
         }
 
+        // Compute exact column maxima so emerald green strictly marks #1 best-in-column
+        const colMax = key => {
+          const vals = ITERATIONS
+            .map((it, idx) => getSortNumericValue(it, idx, key))
+            .filter(v => v !== null);
+          return vals.length ? Math.max(...vals) : null;
+        };
+        const maxBlind = colMax("blind");
+        const maxElo = colMax("elo");
+        const maxBt = colMax("bt");
+        const maxFx = colMax("fx");
+        const maxPq = colMax("pq");
+
         const tbody = document.getElementById("cmp-tbody");
-        tbody.innerHTML = indexed.map(({ it }) => {
+        tbody.innerHTML = indexed.map(({ it, idx }) => {
           const k = it.kpis || {};
           const ns = it.neural_scores || {};
           const b = it.blind;
-          const blindStr = b && b.score != null ? b.score.toFixed(2) : (b && b.rank ? b.rank : "—");
-          const blindCls = b && b.rank && b.rank.includes("#1") ? "val-accent" : (b && b.score != null && b.score >= 7.8 ? "val-ok" : (it.id === baselineIter.id ? "val-bad" : ""));
+          const isOrig = it.id === baselineIter.id;
+
+          // Intuitive semantics: Emerald bold = best/#1, Neutral light slate = standard/mid, Muted amber = mild caution, Red = worst/poor
+          const blindVal = b && typeof b.score === "number" ? b.score : null;
+          const blindStr = blindVal !== null ? blindVal.toFixed(2) : (b && b.rank ? b.rank : "—");
+          const blindCls = isOrig
+            ? "val-bad"
+            : (blindVal !== null && ((b.rank && b.rank.includes("#1")) || (maxBlind !== null && blindVal >= maxBlind - 1e-6))
+                ? "val-best"
+                : (blindVal !== null && blindVal < 7.0 ? "val-warn" : (blindVal !== null ? "val-mid" : "")));
+
           const el = it.elo;
-          const eloStr = el && typeof el.rating === "number" ? String(Math.round(el.rating)) : "—";
-          const eloCls = el && el.is_top ? "val-accent" : (el && typeof el.rating === "number" && el.rating > 1000 ? "val-ok" : (it.id === baselineIter.id ? "val-bad" : ""));
-          const eloTitle = el && typeof el.rating === "number"
-            ? `${Math.round(el.rating)}${el.ci_half != null ? ` ± ${Math.round(el.ci_half)}` : ""}${el.ci_lo != null && el.ci_hi != null ? ` [95% CI: ${Math.round(el.ci_lo)}–${Math.round(el.ci_hi)}]` : ""}${el.note ? ` · ${el.note}` : ""}`
+          const eloVal = el && typeof el.rating === "number" ? el.rating : null;
+          const eloStr = eloVal !== null ? String(Math.round(eloVal)) : "—";
+          const eloCls = isOrig
+            ? "val-bad"
+            : (eloVal !== null && maxElo !== null && eloVal >= maxElo - 1e-6
+                ? "val-best"
+                : (eloVal !== null && eloVal < 1300 ? "val-warn" : (eloVal !== null ? "val-mid" : "")));
+          const eloTitle = eloVal !== null
+            ? `${Math.round(eloVal)}${el.ci_half != null ? ` ± ${Math.round(el.ci_half)}` : ""}${el.ci_lo != null && el.ci_hi != null ? ` [95% CI: ${Math.round(el.ci_lo)}–${Math.round(el.ci_hi)}]` : ""}${el.note ? ` · ${el.note}` : ""}`
             : "Not included in blind comparisons";
+
+          const btVal = getSortNumericValue(it, idx, "bt");
           const btStr = ns.bt_v6_lcb != null
             ? `${ns.bt_v6_lcb.toFixed(2)} (v6)`
             : (ns.bt_v5_lcb != null ? `${ns.bt_v5_lcb.toFixed(2)} (v5)` : (ns.bt_v4_lcb != null ? `${ns.bt_v4_lcb.toFixed(2)} (v4)` : "—"));
+          const btCls = isOrig
+            ? "val-bad"
+            : (btVal !== null && maxBt !== null && btVal >= maxBt - 1e-6 ? "val-best" : (btVal !== null ? "val-mid" : ""));
+
+          const crestCls = k.crest != null && k.crest < 10.7 ? "val-warn" : "";
+
           const monoVal = k.monoDrop != null ? k.monoDrop : (it.translation_audit && it.translation_audit.mono_sum_drop_db);
+          const monoCls = monoVal != null
+            ? (monoVal <= -1.8 ? "val-bad" : (monoVal <= -1.2 ? "val-warn" : ""))
+            : "";
+
           const fxVal = ns.fx_all_tool != null ? ns.fx_all_tool : ns.fx_pneuma;
+          const fxCls = isOrig && fxVal != null
+            ? "val-bad"
+            : (fxVal != null && maxFx !== null && fxVal >= maxFx - 1e-6 ? "val-best" : "");
+
+          const pqVal = ns.audiobox_pq;
+          const pqCls = pqVal != null && maxPq !== null && pqVal >= maxPq - 1e-6 ? "val-best" : "";
+
           const roleNote = b && b.rank ? b.rank : (it.id === finalIter.id ? "Default" : "");
           return `
             <tr data-iter="${escHtml(it.id)}" data-active="${String(it.id === activeIter)}">
               <td>${escHtml(it.short)}<span class="tbl-sub">${escHtml(roleNote)}</span></td>
               <td class="${blindCls}">${escHtml(blindStr)}</td>
               <td class="${eloCls}" title="${escHtml(eloTitle)}">${escHtml(eloStr)}</td>
-              <td>${escHtml(btStr)}</td>
+              <td class="${btCls}">${escHtml(btStr)}</td>
               <td>${k.lufs != null ? k.lufs.toFixed(2) : "—"}</td>
-              <td>${k.crest != null ? k.crest.toFixed(2) : "—"}</td>
+              <td class="${crestCls}">${k.crest != null ? k.crest.toFixed(2) : "—"}</td>
               <td>${k.lra != null ? k.lra.toFixed(1) : "—"}</td>
               <td>${k.corr != null ? k.corr.toFixed(3) : "—"}</td>
-              <td>${monoVal != null ? monoVal.toFixed(2) : "—"}</td>
-              <td>${fxVal != null ? fxVal.toFixed(3) : "—"}</td>
-              <td>${ns.audiobox_pq != null ? ns.audiobox_pq.toFixed(3) : "—"}</td>
+              <td class="${monoCls}">${monoVal != null ? monoVal.toFixed(2) : "—"}</td>
+              <td class="${fxCls}">${fxVal != null ? fxVal.toFixed(3) : "—"}</td>
+              <td class="${pqCls}">${pqVal != null ? pqVal.toFixed(3) : "—"}</td>
             </tr>
           `;
         }).join("");
@@ -2895,11 +3355,11 @@
           if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
           applyAudioGainFor(currentAudio, activeIter);
           currentAudio.loop = loopEnabled;
-          currentAudio.play().then(() => { updatePlayUI(true); ensureRaf(); }).catch(() => {});
+          currentAudio.play().then(() => { updatePlayUI(true); renderAnalyzerSvg(); ensureRaf(); }).catch(() => {});
         } else {
           currentAudio.pause();
           updatePlayUI(false);
-          if (activeChartMode === "rta") drawRtaFrame(performance.now());
+          renderAnalyzerSvg();
         }
       });
 
@@ -2973,7 +3433,9 @@
         if (!currentAudio || currentAudio.paused) drawRtaFrame(performance.now());
       });
       window.addEventListener("resize", () => {
-        if (activeChartMode === "rta") drawRtaFrame(performance.now());
+        if (activeChartMode === "rta" || ((activeChartMode === "tonal" || activeChartMode === "stereo") && isLiveAudioActive())) {
+          renderLiveCanvas(performance.now());
+        }
       });
 
       // SVG spectrum crosshair hover
