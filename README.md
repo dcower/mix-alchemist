@@ -2,7 +2,7 @@
 
 Interactive web showcase documenting 8 iterative 3-stem remix & mastering passes for **RATAN — "05 Permeate"** (original mix through v1–v8, including synchronized real-time A/B MP3 playback, 32-band spectral & M/S stereo width charts, 8-section temporal automation lanes, and blind A/B listening evaluation results).
 
-**Live Showcase:** https://ratan.band/mix-alchemist/ (also redirects from https://ratan-band.github.io/mix-alchemist/)
+**Live Showcase:** https://dcower.github.io/mix-alchemist/
 
 ## Rebuilding Locally
 
