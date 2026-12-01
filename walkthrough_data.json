@@ -694,7 +694,7 @@
             "bt_v5_lcb": -1.7337,
             "bt_v5_est10": 10.0
           },
-          "heard": "GRAND GENETIC CROSSOVER (v14 × v15 × v13) — NEW ALL-TIME #1 ACROSS 7 BENCHMARKS & 75.0% (15/20) OF ALL COMMERCIAL TOOL TRACKS! Bred under DUAL 13-seed BT_v5 + 11-seed BT_v4 + silky hf_sustain_rough guardrail to fuse v14's Sound City 3D room & Chorus authority with v15's silky crash control (sizzle -16.57 dB, rough 0.637) and elastic punch (Crest 11.20 dB vs Pneuma 11.29, avg limiter GR -0.30 dB). Swept #1 ALL-TIME on BT_v5 (-1.734, +3.03 over v13; 87.5% strictly unseen Tool / 75.0% All-20 Tool; ALL 3 sections strictly beat the unseen Tool clean mean: Chorus -1.70, Solo -2.84 #1, Breakdown -1.25 #1!), zero-shot BT_v3 (-1.734 #1, Break -0.072!), Fx-Encoder++ Tool (0.7528 #1, first >0.75!), TextQ on ALL 3 stems (0.713/0.705/0.657 #1!), AFx-Rep Tool Mid (0.829 #1), and independent Meta Audiobox PQ (7.354 #1!), with MonoDrop -0.38 dB & SmallSpk -0.90 dB. (Round-8 -10.000 LUFS Dual Zero-Context Blind Showdown underway!)",
+          "heard": "GRAND GENETIC CROSSOVER (v14 × v15 × v13) — NEW ALL-TIME #1 ACROSS 7 BENCHMARKS & 75.0% (15/20) OF ALL COMMERCIAL TOOL TRACKS! Bred under DUAL 13-seed BT_v5 + 11-seed BT_v4 + silky hf_sustain_rough guardrail to fuse v14's Sound City 3D room & Chorus authority with v15's silky crash control (sizzle -16.57 dB, rough 0.637) and elastic punch (Crest 11.20 dB vs Pneuma 11.29, avg limiter GR -0.30 dB). Swept #1 ALL-TIME on BT_v5 (-1.734, +3.03 over v13; 87.5% strictly unseen Tool / 75.0% All-20 Tool; ALL 3 sections strictly beat the unseen Tool clean mean: Chorus -1.70, Solo -2.84 #1, Breakdown -1.25 #1!), zero-shot BT_v3 (-1.734 #1, Break -0.072!), Fx-Encoder++ Tool (0.7528 #1, first >0.75!), TextQ on ALL 3 stems (0.713/0.705/0.657 #1!), AFx-Rep Tool Mid (0.829 #1), independent Meta Audiobox PQ (7.354 #1!), and ALL-TIME #1 lowest 3-stem Demucs neural gap (0.0602: Drums 0.0547 beating orig, Bass AFx_Mid 0.9104 / Fx++ 0.9568, Guitars 0.0542!), with MonoDrop -0.38 dB & SmallSpk -0.90 dB. (Round-8 -10.000 LUFS Dual Zero-Context Blind Showdown underway!)",
           "next": "Currently undergoing Round-8 strict -10.000 ± 0.010 LUFS Dual Zero-Context Blind Showdown against v15, v14, v13, and hidden anchor orig — verdict will update here immediately!",
           "moves": [
             "81-mix Grand Genetic Crossover (v14 × v15 × v13) optimized under DUAL BT_v5 + BT_v4 LCB + silky hf_sustain_rough guardrail (cym_attack +0.22 dB, STFT De-Swish 0.676, Shell-Only 3D room 4.3% @ 1.09x width).",
@@ -1293,8 +1293,8 @@
     {
       "id": "heartbeat",
       "label": "Heartbeat",
-      "subtitle_tag": "Analyzing...",
-      "status": "pending",
+      "subtitle_tag": "14:08 • Baseline Live",
+      "status": "ready",
       "metrics_subdir": "heartbeat",
       "clips_subdir": "heartbeat/clips",
       "meta": {
@@ -1305,28 +1305,301 @@
         "reference_short": "Ref Target",
         "reference_label": "Reference Target (metrics only)",
         "page_title": "Mix & Master Walkthrough — RATAN: Heartbeat",
-        "headline": "RATAN — “Heartbeat” → Multi-Regime Neural Remix & Master",
-        "subtitle": "Full-length multi-section acoustic/temporal mapping, htdemucs_ft stem extraction, neural baseline auditing, and multi-regime CMA-ES evolution are currently running on Apple M5 Pro MPS.",
+        "headline": "RATAN — “Heartbeat” (14:08) — Multi-Regime Neural Remix & Master",
+        "subtitle": "14-minute progressive epic (120.2 BPM, 11.45 LU natural dynamic range, 100% instrumental) decomposed via htdemucs_ft into drums, bass, and guitars across 4 temporal dynamic regimes (Ambient Intro/Interludes, Mid-Drive Builds, Heavy Riffs/Choruses, and Climax/Leads/Outro). Original baseline live now across 8 clickable clips with ReplayGain ON — multi-regime CMA-ES passes incoming!",
         "pending_note": "Heartbeat is actively in Stage 1: decoding 24-bit WAV, 1-second temporal/dynamic regime mapping, htdemucs_ft stem separation, and baseline BT_v5 / AFx-Rep / Fx-Encoder++ X-ray. Check back shortly for interactive A/B clips, spectral curves, and evolved passes!",
         "workspace_root": "",
         "default_iteration": "orig",
-        "default_clip": "0000",
-        "default_section_idx": 0,
-        "track_duration_sec": 600,
+        "default_clip": "0400",
+        "default_section_idx": 3,
+        "track_duration_sec": 848,
         "ref_targets": {
           "lufs": -9.5,
           "max_st": -3.5,
           "p90_st": -5.48,
           "crest": 11.29,
           "corr": 0.728
-        }
+        },
+        "quick_ab_ids": [
+          "orig"
+        ]
       },
-      "iterations": [],
-      "spectral_notes": [],
-      "sections": [],
-      "auto_lanes": [],
-      "clips": [],
-      "architecture_cards": []
+      "iterations": [
+        {
+          "id": "orig",
+          "short": "Original",
+          "title": "Original Mix (14:08 Baseline — BT v5: -8.35 / MonoDrop: -2.03 dB)",
+          "badge": "Baseline (orig)",
+          "file": "2025-01-07-01_Heartbeat.mp3",
+          "metrics_file": "metrics_orig.json",
+          "colorVar": "--error",
+          "defaultVisible": true,
+          "heard": "Monumental 14:08 progressive composition (120.2 BPM, huge 11.45 LU natural macro-dynamic arc from -27.2 LUFS ambient interlude to -9.2 LUFS climax, strong Audiobox PQ 7.387 / CE 6.889 source recording, 100% instrumental!). Diagnostic X-ray revealed the EXACT OPPOSITE production problem to Permeate: instead of narrow/muffled, Heartbeat is severely over-wide/hollowed in the center (Heavy Corr +0.258, MonoDrop -2.03 dB, Mid 500–1k S-M = +0.34 dB vs Tool -8.26 dB!), its Bass is massively buried (-8.05 dB below guitars vs Tool -1.75 dB!), raw peaks clip at +0.45 dBTP, and 220–500 Hz guitar mud clouds the center.",
+          "next": "DO NOT widen Heartbeat! Anchor the phantom center (tighten Side 250 Hz–2.5 kHz + mono <110 Hz to bring MonoDrop from -2.03 -> > -0.6 dB), lift dead-center Bass foundation +5 to +7 dB with 60–120 Hz weight, carve 220–500 Hz guitar mud + dynamic Mid pocket carve, and evolve 4 distinct temporal regimes!",
+          "moves": [
+            "Decoded 2025-01-07-01_Heartbeat.mp3 (14:07.7, 120.2 BPM) and separated clean stems via htdemucs_ft on MPS (residual -35.28 dBFS); confirmed 100% instrumental (vocals RMS -45.9 dBFS) and folded lead harmonics cleanly into guitars.wav.",
+            "Audited 8 representative sections spanning Ambient (-27.2 LUFS) -> Mid Drive (-11.9) -> Heavy Riffs (-10.3) -> Peak Climax (-9.2) on 13-seed BT_v5 (-8.354 heavy / -8.872 dynamic) & per-stem neural X-ray (Drums 0.034, Bass 0.059, Guitars 0.031).",
+            "Identified 4 Smoking Guns: (1) Over-wide hollow center (MonoDrop -2.03 dB, Corr +0.258), (2) Buried Bass (B-G = -8.05 dB), (3) 220–500 Hz guitar mud & +0.45 dBTP raw clipping, (4) 4-regime temporal dynamics requiring dedicated Ambient vs Heavy treatment."
+          ]
+        }
+      ],
+      "spectral_notes": [
+        {
+          "title": "Sub & Buried Bass (25–120 Hz)",
+          "body": "Original Bass sits <strong>-8.05 dB below guitars</strong> (Tool: -1.75 dB) with thin Sub (-14.35 dB) and wide Bass Side (-4.77 dB S-M). Target: +5 to +7 dB dead-center mono bass lift (&lt;110 Hz)."
+        },
+        {
+          "title": "Hollow Over-Wide Center (250 Hz–2.5 kHz)",
+          "body": "Original Side actually exceeds Mid at 500–1k Hz (<strong>+0.34 dB S-M</strong> vs Tool -8.26 dB!), causing <strong>-2.03 dB Mono Drop</strong> and Corr +0.258. Target: anchor center rather than widening!"
+        },
+        {
+          "title": "Midrange Mud & Vocal-Free Harmonics",
+          "body": "UpBass (-6.44 dB) and Mid/HiMid (-8.49 / -8.29 dB) carry dense guitar buildup while vocals stem is silent (-45.9 dBFS, folded into guitars for zero harmonic loss)."
+        },
+        {
+          "title": "Top-End Sizzle & Raw Clipping",
+          "body": "Raw source hits <strong>+0.45 dBTP</strong> with high cymbal sizzle (-12.96 dB) and roughness (0.836). Target: silky STFT cymbal de-swish + true-peak safe -1.04 dBTP mastering preserving 11+ LU epic range."
+        }
+      ],
+      "sections": [
+        {
+          "id": "h1",
+          "name": "Intro Swell",
+          "range": "00:00 – 00:45",
+          "t0": 0,
+          "t1": 45,
+          "metrics_key": "0015",
+          "raw": "Ambient swell (-22.8 LUFS, Crest 12.4 dB, Corr +0.295; Drums -36.3, Bass -31.4, Guits -26.3 dB).",
+          "heard": "Haunting atmospheric opening swell setting up the 14-minute journey.",
+          "auto": "Regime 1 (Ambient): Preserve wide haunting atmosphere, gentle air & clean sub warmth, ZERO aggressive limiting."
+        },
+        {
+          "id": "h2",
+          "name": "Heavy Groove",
+          "range": "00:45 – 01:45",
+          "t0": 45,
+          "t1": 105,
+          "metrics_key": "0110",
+          "raw": "Opening heavy riff (-12.0 LUFS, Corr +0.150, BT_v5 -9.94; Drums -20.7, Bass -24.8, Guits -17.5 dB).",
+          "heard": "First heavy drop — huge riff energy, but ultra-wide/phasey guitars (+0.15 corr) and buried bass (-7.3 dB).",
+          "auto": "Regime 3 (Heavy Riffs): Anchor center M/S, lift dead-center Bass +6 dB, carve 220–500 Hz guitar mud."
+        },
+        {
+          "id": "h3",
+          "name": "Driving Verse",
+          "range": "01:45 – 03:30",
+          "t0": 105,
+          "t1": 210,
+          "metrics_key": "0220",
+          "raw": "Centered driving verse (-11.9 LUFS, Crest 14.2 dB, Corr +0.480; Drums -19.8, Bass -21.8, Guits -19.5 dB).",
+          "heard": "Tighter, centered rhythmic pocket building momentum toward the chorus.",
+          "auto": "Regime 2 (Mid-Drive Builds): Keep taut punch and natural build headroom into the 03:30 heavy drop."
+        },
+        {
+          "id": "h4",
+          "name": "Heavy Chorus",
+          "range": "03:30 – 04:30",
+          "t0": 210,
+          "t1": 270,
+          "metrics_key": "0400",
+          "raw": "Wide heavy chorus (-10.3 LUFS, Corr +0.224, BT_v5 -9.14; Drums -19.0, Bass -25.0, Guits -17.6 dB).",
+          "heard": "Massive wide chorus riff weakened by -7.4 dB buried bass and hollow center.",
+          "auto": "Regime 3 (Heavy Riffs): Tighten 250 Hz–2.5 kHz Side, punch Bass & Kick down center, keep outer stereo lush."
+        },
+        {
+          "id": "h5",
+          "name": "Ambient Interlude",
+          "range": "06:15 – 07:35",
+          "t0": 375,
+          "t1": 455,
+          "metrics_key": "0645",
+          "raw": "Deep ambient interlude (-27.2 LUFS, Crest 11.8 dB, Corr +0.186; Drums -44.2, Bass -38.0, Guits -30.1 dB).",
+          "heard": "Ultra-quiet atmospheric centerpiece creating epic Tool-style light-and-shade contrast (18 dB quieter than climax!).",
+          "auto": "Regime 1 (Ambient): Hands-off gentle transparency — NEVER squash or push up quiet ambient floor!"
+        },
+        {
+          "id": "h6",
+          "name": "Mid Climax",
+          "range": "07:35 – 09:00",
+          "t0": 455,
+          "t1": 540,
+          "metrics_key": "0830",
+          "raw": "Mid-song climax peak (-9.2 LUFS, Corr +0.339, BT_v5 -7.54; Drums -18.2, Bass -27.1, Guits -15.2 dB).",
+          "heard": "Loudest mid-track eruption — guitars surge to -15.2 dB while bass plunges -11.9 dB underneath!",
+          "auto": "Regime 4 (Climax/Outro): Rescue buried bass foundation, open transient headroom, de-swish heavy cymbals."
+        },
+        {
+          "id": "h7",
+          "name": "Soaring Lead",
+          "range": "10:20 – 12:15",
+          "t0": 620,
+          "t1": 735,
+          "metrics_key": "1115",
+          "raw": "Soaring lead & dense breakdown (-9.8 LUFS, Corr +0.239, BT_v5 -7.60; Drums -18.2, Bass -23.9, Guits -16.7 dB).",
+          "heard": "Emotional soaring lead flowing into a dense 8.6 dB-crest wall-of-sound breakdown at 11:45–12:15.",
+          "auto": "Regime 4 (Climax/Outro): Dynamic Mid pocket carve for snare/bass clarity + silky upper-mid lead protection."
+        },
+        {
+          "id": "h8",
+          "name": "Outro Climax",
+          "range": "12:15 – 14:08",
+          "t0": 735,
+          "t1": 848,
+          "metrics_key": "1320",
+          "raw": "Final grand outro climax (-10.6 LUFS, Crest 13.2 dB, Corr +0.266; Drums -18.4, Bass -24.3, Guits -17.4 dB).",
+          "heard": "Monumental closing movement needing cavernous bass authority and crisp, wide, non-fatiguing cymbals.",
+          "auto": "Regime 4 (Climax/Outro): Full bass authority + wide yet mono-solid guitar wall + broadcast-safe -1.04 dBTP ceiling."
+        }
+      ],
+      "auto_lanes": [
+        {
+          "key": "energy",
+          "label": "Target Regime Arc (dB)",
+          "colorVar": "--chart-5",
+          "knots": [
+            [
+              0,
+              -2.0
+            ],
+            [
+              44,
+              -2.0
+            ],
+            [
+              46,
+              0.2
+            ],
+            [
+              104,
+              0.2
+            ],
+            [
+              106,
+              -0.5
+            ],
+            [
+              209,
+              -0.5
+            ],
+            [
+              211,
+              0.4
+            ],
+            [
+              269,
+              0.4
+            ],
+            [
+              374,
+              0.0
+            ],
+            [
+              376,
+              -2.2
+            ],
+            [
+              454,
+              -2.2
+            ],
+            [
+              456,
+              0.5
+            ],
+            [
+              539,
+              0.8
+            ],
+            [
+              541,
+              -1.5
+            ],
+            [
+              584,
+              -1.5
+            ],
+            [
+              620,
+              0.6
+            ],
+            [
+              848,
+              0.8
+            ]
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "tag": "0015",
+          "label": "00:15 Intro Swell"
+        },
+        {
+          "tag": "0110",
+          "label": "01:10 Heavy Groove"
+        },
+        {
+          "tag": "0220",
+          "label": "02:20 Driving Verse"
+        },
+        {
+          "tag": "0400",
+          "label": "04:00 Heavy Chorus"
+        },
+        {
+          "tag": "0645",
+          "label": "06:45 Ambient Interlude"
+        },
+        {
+          "tag": "0830",
+          "label": "08:30 Mid Climax"
+        },
+        {
+          "tag": "1115",
+          "label": "11:15 Soaring Lead"
+        },
+        {
+          "tag": "1320",
+          "label": "13:20 Outro Climax"
+        }
+      ],
+      "architecture_cards": [
+        {
+          "title": "1. Heartbeat (14:08) Acoustic Mapping & htdemucs_ft Stems",
+          "badge": "120.2 BPM / 11.45 LU LRA",
+          "bullets": [
+            {
+              "lead": "100% Instrumental Verification:",
+              "text": "Separated full 847.7s track via htdemucs_ft on MPS (residual -35.28 dBFS). Vocals stem averaged -45.9 dBFS (silent except 2s of lead-guitar harmonics) and was folded cleanly into guitars.wav."
+            },
+            {
+              "lead": "4 True Dynamic Regimes Mapped:",
+              "text": "Ambient Intro/Interludes (-22.8 to -27.2 LUFS), Mid-Drive Builds (-11.9 LUFS), Heavy Riffs/Choruses (-10.3 to -12.0 LUFS), and Peak Climax/Leads/Outro (-9.2 to -10.6 LUFS)."
+            },
+            {
+              "lead": "Strong Native Source Recording:",
+              "text": "Baseline already scores Audiobox PQ 7.387 / CE 6.889 and natural per-stem neural closeness (Drums 0.034, Guitars 0.031) — meaning surgical fixes will unlock extraordinary results!"
+            }
+          ]
+        },
+        {
+          "title": "2. Opposite Problem to Permeate: 4 Heartbeat Smoking Guns",
+          "badge": "MonoDrop -2.03 dB -> Target > -0.6",
+          "bullets": [
+            {
+              "lead": "Smoking Gun #1 — Over-Wide Hollow Center:",
+              "text": "Heavy Corr is +0.258 with MonoDrop -2.03 dB and 500–1k Hz Side louder than Mid (+0.34 dB vs Tool -8.26 dB). Evolution will ANCHOR the center instead of widening!"
+            },
+            {
+              "lead": "Smoking Gun #2 — Massively Buried Bass (-8.05 dB):",
+              "text": "Heavy bass sits at -24.75 dBFS vs guitars -16.70 dBFS (plunging -11.9 dB during the 08:30 climax!). Target: +5 to +7 dB dead-center mono (<110 Hz) bass foundation lift."
+            },
+            {
+              "lead": "Smoking Gun #3 & #4 — 220–500 Hz Mud & +0.45 dBTP Clipping:",
+              "text": "Carve guitar mud + dynamic Mid pocket carve + STFT cymbal de-swish (sizzle -12.96 dB) + true-peak safe -1.04 dBTP limiting while preserving the epic 11.45 LU dynamic range!"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

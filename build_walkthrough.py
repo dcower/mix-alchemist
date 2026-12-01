@@ -131,6 +131,40 @@ def discover_available_clips(clips_dir: Path, iter_id: str, clip_tags: list[str]
     return [tag for tag in clip_tags if (clips_dir / f"{iter_id}_{tag}.mp3").is_file()]
 
 
+BAND9_CENTERS = [
+    ("Sub(25-60)", 38.7),
+    ("Bass(60-120)", 84.9),
+    ("UpBass(120-250)", 173.2),
+    ("LowMid(250-500)", 353.6),
+    ("Mid(500-1k)", 707.1),
+    ("HiMid(1k-2.5k)", 1581.1),
+    ("Pres(2.5k-5k)", 3535.5),
+    ("Bril(5k-10k)", 7071.1),
+    ("Air(10k-18k)", 13416.4),
+]
+
+
+def extract_spectrum(m: dict[str, Any]) -> tuple[list[float], list[float], list[float], list[float], list[float]]:
+    if m.get("freqs") and m.get("cur_tot"):
+        return (
+            m["freqs"],
+            m.get("cur_tot", []),
+            m.get("cur_sm", []),
+            m.get("ref_tot", []),
+            m.get("ref_sm", []),
+        )
+    b9 = m.get("heavy_9band")
+    if isinstance(b9, dict):
+        freqs, tot, sm = [], [], []
+        for name, fc in BAND9_CENTERS:
+            if name in b9:
+                freqs.append(fc)
+                tot.append(b9[name].get("rel_db", -20.0))
+                sm.append(b9[name].get("sm_db", -6.0))
+        return freqs, tot, sm, [], []
+    return [], [], [], [], []
+
+
 def extract_kpis(m: dict[str, Any]) -> dict[str, Any]:
     return {
         "lufs": m.get("integrated_lufs"),
@@ -138,11 +172,40 @@ def extract_kpis(m: dict[str, Any]) -> dict[str, Any]:
         "p90St": m.get("p90_st_lufs"),
         "lra": m.get("lra_lu"),
         "tp": m.get("true_peak_dbtp"),
-        "crest": m.get("median_1s_crest_db"),
-        "corr": m.get("correlation"),
+        "crest": m.get("median_1s_crest_db") if m.get("median_1s_crest_db") is not None else m.get("crest_1s_db"),
+        "corr": m.get("correlation") if m.get("correlation") is not None else m.get("correlation_heavy"),
         "specRmse": m.get("spec_rmse_40_12k_db"),
         "sterRmse": m.get("stereo_rmse_400_6k_db"),
     }
+
+
+def extract_neural_from_metrics(m: dict[str, Any]) -> dict[str, Any]:
+    out = dict(m.get("neural_scores", {}))
+    n = m.get("neural", {})
+    if isinstance(n, dict):
+        if "fx_tool" in n and "fx_all_tool" not in out:
+            out["fx_all_tool"] = n["fx_tool"]
+        for k in ("fx_pneuma", "fx_fear_inoculum", "afx_tool_mid", "afx_tool_side", "afx_pneuma_mid", "afx_pneuma_side", "audiobox_pq", "audiobox_ce"):
+            if k in n and k not in out:
+                out[k] = n[k]
+        if "bt_v5_heavy_lcb" in n and "bt_v5_lcb" not in out:
+            out["bt_v5_lcb"] = n["bt_v5_heavy_lcb"]
+        if "bt_v4_heavy_lcb" in n and "bt_v4_lcb" not in out:
+            out["bt_v4_lcb"] = n["bt_v4_heavy_lcb"]
+    return out
+
+
+def extract_section_lufs_map(m: dict[str, Any]) -> dict[str, float] | None:
+    if isinstance(m.get("section_lufs"), dict) and m["section_lufs"]:
+        return m["section_lufs"]
+    if isinstance(m.get("clips"), dict) and m["clips"]:
+        smap = {}
+        for tag, info in m["clips"].items():
+            if isinstance(info, dict) and info.get("lufs") is not None:
+                smap[tag] = info["lufs"]
+        if smap:
+            return smap
+    return None
 
 
 def resolve_section_lufs(
@@ -213,15 +276,16 @@ def build_track_payload(
         m = load_json(metrics_dir / metrics_file)
         track_metrics[iter_id] = m
 
+        m_freqs, m_tot, m_sm, m_rtot, m_rsm = extract_spectrum(m)
         if freqs is None:
-            freqs = m.get("freqs", [])
-            ref_tot = m.get("ref_tot", [])
-            ref_sm = m.get("ref_sm", [])
+            freqs = m_freqs
+            ref_tot = m_rtot
+            ref_sm = m_rsm
         else:
-            if len(m.get("freqs", [])) != len(freqs):
+            if m_freqs and len(m_freqs) != len(freqs):
                 raise ValueError(
                     f"[{track_id}] Frequency bin count mismatch in {metrics_file}: "
-                    f"{len(m.get('freqs', []))} vs {len(freqs)}"
+                    f"{len(m_freqs)} vs {len(freqs)}"
                 )
 
         merged_it = dict(it)
@@ -229,12 +293,18 @@ def build_track_payload(
         merged_it["available_clips"] = discover_available_clips(clips_dir, iter_id, clip_tags)
         if "translation_audit" in m:
             merged_it["translation_audit"] = m["translation_audit"]
-        if "section_lufs" in m:
-            merged_it["section_lufs"] = m["section_lufs"]
-        if "neural_scores" in m or "neural_scores" in it:
-            merged_ns = dict(m.get("neural_scores", {}))
+        elif m.get("mono_drop_db") is not None:
+            merged_it["translation_audit"] = {"mono_sum_drop_db": m["mono_drop_db"]}
+        sec_map = extract_section_lufs_map(m)
+        if sec_map:
+            merged_it["section_lufs"] = sec_map
+        m_ns = extract_neural_from_metrics(m)
+        if m_ns or "neural_scores" in it:
+            merged_ns = dict(m_ns)
             merged_ns.update(it.get("neural_scores", {}))
             merged_it["neural_scores"] = merged_ns
+        merged_it["_spec_tot"] = m_tot
+        merged_it["_spec_sm"] = m_sm
         merged_iterations.append(merged_it)
 
     lufs_vals = [
@@ -271,16 +341,18 @@ def build_track_payload(
         }
     for merged_it in merged_iterations:
         iter_id = merged_it["id"]
-        m = track_metrics[iter_id]
-        spectra[iter_id] = {
-            "label": merged_it.get("spectrum_label") or merged_it["title"],
-            "shortLabel": merged_it["short"],
-            "colorVar": merged_it.get("colorVar", "--chart-1"),
-            "dashed": False,
-            "defaultVisible": bool(merged_it.get("defaultVisible", False)),
-            "tot": m.get("cur_tot", []),
-            "sm": m.get("cur_sm", []),
-        }
+        spec_tot = merged_it.pop("_spec_tot", [])
+        spec_sm = merged_it.pop("_spec_sm", [])
+        if spec_tot:
+            spectra[iter_id] = {
+                "label": merged_it.get("spectrum_label") or merged_it["title"],
+                "shortLabel": merged_it["short"],
+                "colorVar": merged_it.get("colorVar", "--chart-1"),
+                "dashed": False,
+                "defaultVisible": bool(merged_it.get("defaultVisible", False)),
+                "tot": spec_tot,
+                "sm": spec_sm,
+            }
 
     default_iter_id = meta.get("default_iteration")
     if not default_iter_id or default_iter_id == "auto" or default_iter_id not in track_metrics:
@@ -288,8 +360,8 @@ def build_track_payload(
     meta["default_iteration"] = default_iter_id
 
     baseline_id = merged_iterations[0]["id"]
-    orig_sec_lufs = track_metrics.get(baseline_id, {}).get("section_lufs")
-    final_sec_lufs = track_metrics.get(default_iter_id, {}).get("section_lufs")
+    orig_sec_lufs = extract_section_lufs_map(track_metrics.get(baseline_id, {}))
+    final_sec_lufs = extract_section_lufs_map(track_metrics.get(default_iter_id, {}))
     if not final_sec_lufs:
         for merged_it in reversed(merged_iterations):
             if merged_it.get("section_lufs"):

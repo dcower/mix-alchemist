@@ -1,0 +1,221 @@
+{
+  "track": "Heartbeat",
+  "version": "orig",
+  "duration_s": 847.67,
+  "bpm_est": 120.2,
+  "integrated_lufs": -11.86,
+  "true_peak_dbtp": 0.45,
+  "lra_lu": 11.45,
+  "crest_1s_db": 12.99,
+  "crest_1s_full_db": 13.38,
+  "correlation_heavy": 0.258,
+  "correlation_full": 0.253,
+  "mono_drop_db": -2.03,
+  "stem_balance_heavy_db": {
+    "drums_rms": -18.82,
+    "bass_rms": -24.75,
+    "guitars_rms": -16.7,
+    "drums_minus_guitars": -2.11,
+    "bass_minus_guitars": -8.05
+  },
+  "vocals_audit": {
+    "overall_rms_dbfs": -45.9,
+    "active_secs_gt_m35": 4,
+    "active_secs_gt_m30": 3,
+    "active_secs_gt_m25": 2,
+    "is_instrumental": true,
+    "folded_into_guitars": true
+  },
+  "neural": {
+    "bt_v5_heavy_lcb": -8.354,
+    "bt_v5_heavy_mu": -7.818,
+    "bt_v5_heavy_sd": 0.536,
+    "bt_v5_heavy_windows": {
+      "0110_OpenHeavy": -9.938,
+      "0400_HeavyChorus": -9.14,
+      "0830_MidClimax": -7.538,
+      "1115_LeadClimax": -7.599,
+      "1320_OutroClimax": -7.961
+    },
+    "bt_v4_heavy_lcb": -8.333,
+    "bt_v5_dyn_lcb": -8.872,
+    "bt_v5_dyn_windows": {
+      "0220_MidDrive": -9.589,
+      "0945_PolyBuild": -9.144,
+      "1200_DenseBreak": -8.412
+    },
+    "bt_v4_dyn_lcb": -8.855,
+    "fx_pneuma": 0.4925,
+    "fx_fear_inoculum": 0.5824,
+    "fx_tool": 0.5441,
+    "afx_tool_mid": 0.8493,
+    "afx_tool_side": 0.6109,
+    "afx_pneuma_mid": 0.8233,
+    "afx_pneuma_side": 0.6236,
+    "audiobox_pq": 7.387,
+    "audiobox_ce": 6.889,
+    "cymbal_sizzle_db": -12.96,
+    "hf_sustain_rough": 0.836,
+    "bass_artic_db": -5.97,
+    "center_carve_db": -1.43
+  },
+  "per_stem_xray": {
+    "drums": {
+      "fx_tool": 0.6151,
+      "afx_mid_tool": 0.9166,
+      "afx_side_tool": 0.8095,
+      "textq_tool": 0.5631,
+      "avg_gap": 0.0338
+    },
+    "bass": {
+      "fx_tool": 0.9359,
+      "afx_mid_tool": 0.8361,
+      "afx_side_tool": 0.7913,
+      "textq_tool": 0.5769,
+      "avg_gap": 0.0589
+    },
+    "other": {
+      "fx_tool": 0.624,
+      "afx_mid_tool": 0.9119,
+      "afx_side_tool": 0.8147,
+      "textq_tool": 0.5217,
+      "avg_gap": 0.0305
+    }
+  },
+  "heavy_9band": {
+    "Sub(25-60)": {
+      "rel_db": -14.35,
+      "sm_db": -15.51
+    },
+    "Bass(60-120)": {
+      "rel_db": -6.15,
+      "sm_db": -4.77
+    },
+    "UpBass(120-250)": {
+      "rel_db": -6.44,
+      "sm_db": -2.9
+    },
+    "LowMid(250-500)": {
+      "rel_db": -10.64,
+      "sm_db": -0.13
+    },
+    "Mid(500-1k)": {
+      "rel_db": -8.49,
+      "sm_db": 0.34
+    },
+    "HiMid(1k-2.5k)": {
+      "rel_db": -8.29,
+      "sm_db": -0.63
+    },
+    "Pres(2.5k-5k)": {
+      "rel_db": -10.59,
+      "sm_db": -1.7
+    },
+    "Bril(5k-10k)": {
+      "rel_db": -15.74,
+      "sm_db": -1.78
+    },
+    "Air(10k-18k)": {
+      "rel_db": -24.54,
+      "sm_db": 0.16
+    }
+  },
+  "clips": {
+    "0015": {
+      "label": "00:15 Heartbeat Intro Swell",
+      "regime": "ambient_intro",
+      "start_s": 15,
+      "end_s": 35,
+      "lufs": -22.76,
+      "crest_1s": 12.4,
+      "corr": 0.295,
+      "d_rms": -36.25,
+      "b_rms": -31.39,
+      "g_rms": -26.27
+    },
+    "0110": {
+      "label": "01:10 Opening Heavy Groove",
+      "regime": "heavy_riff",
+      "start_s": 70,
+      "end_s": 90,
+      "lufs": -11.95,
+      "crest_1s": 13.84,
+      "corr": 0.15,
+      "d_rms": -20.72,
+      "b_rms": -24.79,
+      "g_rms": -17.49
+    },
+    "0220": {
+      "label": "02:20 Centered Driving Verse",
+      "regime": "mid_drive",
+      "start_s": 140,
+      "end_s": 160,
+      "lufs": -11.91,
+      "crest_1s": 14.18,
+      "corr": 0.48,
+      "d_rms": -19.75,
+      "b_rms": -21.75,
+      "g_rms": -19.51
+    },
+    "0400": {
+      "label": "04:00 Wide Heavy Chorus",
+      "regime": "heavy_riff",
+      "start_s": 240,
+      "end_s": 260,
+      "lufs": -10.33,
+      "crest_1s": 13.12,
+      "corr": 0.224,
+      "d_rms": -18.98,
+      "b_rms": -24.96,
+      "g_rms": -17.58
+    },
+    "0645": {
+      "label": "06:45 Deep Ambient Interlude",
+      "regime": "ambient_interlude",
+      "start_s": 405,
+      "end_s": 425,
+      "lufs": -27.18,
+      "crest_1s": 11.77,
+      "corr": 0.186,
+      "d_rms": -44.17,
+      "b_rms": -38.0,
+      "g_rms": -30.09
+    },
+    "0830": {
+      "label": "08:30 Mid-Song Climax Peak",
+      "regime": "climax_heavy",
+      "start_s": 510,
+      "end_s": 530,
+      "lufs": -9.22,
+      "crest_1s": 12.33,
+      "corr": 0.339,
+      "d_rms": -18.21,
+      "b_rms": -27.12,
+      "g_rms": -15.19
+    },
+    "1115": {
+      "label": "11:15 Soaring Lead / Climax",
+      "regime": "lead_climax",
+      "start_s": 675,
+      "end_s": 695,
+      "lufs": -9.76,
+      "crest_1s": 12.81,
+      "corr": 0.239,
+      "d_rms": -18.17,
+      "b_rms": -23.88,
+      "g_rms": -16.69
+    },
+    "1320": {
+      "label": "13:20 Final Grand Outro Climax",
+      "regime": "climax_heavy",
+      "start_s": 800,
+      "end_s": 820,
+      "lufs": -10.56,
+      "crest_1s": 13.17,
+      "corr": 0.266,
+      "d_rms": -18.38,
+      "b_rms": -24.27,
+      "g_rms": -17.35
+    }
+  }
+}
