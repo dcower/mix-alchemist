@@ -686,6 +686,22 @@
       padding: 7px 10px;
       border-bottom: 1px solid var(--hairline);
       white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: color 110ms ease, background 110ms ease;
+    }
+    table.cmp-table th:hover {
+      color: var(--fg);
+      background: rgba(255, 255, 255, 0.025);
+    }
+    table.cmp-table th[data-sorted="true"] {
+      color: var(--accent);
+    }
+    .sort-ind {
+      display: inline-block;
+      margin-left: 4px;
+      font-size: 9px;
+      opacity: 0.9;
     }
     table.cmp-table th:first-child,
     table.cmp-table td:first-child { text-align: left; }
@@ -966,16 +982,16 @@
             <table class="cmp-table" id="cmp-table">
               <thead>
                 <tr>
-                  <th>Version</th>
-                  <th>Blind</th>
-                  <th>BT v6 / v5</th>
-                  <th>LUFS</th>
-                  <th>Crest</th>
-                  <th>LRA</th>
-                  <th>Corr</th>
-                  <th>Mono</th>
-                  <th>Fx Tool</th>
-                  <th>Audiobox PQ</th>
+                  <th data-sort="version">Version<span class="sort-ind"></span></th>
+                  <th data-sort="blind">Blind<span class="sort-ind"></span></th>
+                  <th data-sort="bt">BT v6 / v5<span class="sort-ind"></span></th>
+                  <th data-sort="lufs">LUFS<span class="sort-ind"></span></th>
+                  <th data-sort="crest">Crest<span class="sort-ind"></span></th>
+                  <th data-sort="lra">LRA<span class="sort-ind"></span></th>
+                  <th data-sort="corr">Corr<span class="sort-ind"></span></th>
+                  <th data-sort="mono">Mono<span class="sort-ind"></span></th>
+                  <th data-sort="fx">Fx Tool<span class="sort-ind"></span></th>
+                  <th data-sort="pq">Audiobox PQ<span class="sort-ind"></span></th>
                 </tr>
               </thead>
               <tbody id="cmp-tbody"></tbody>
@@ -1125,6 +1141,7 @@
       let activeCurves = new Set();
       let activeSectionIdx = 0;
       let hoverFreqIdx = -1;
+      let tableSort = { key: null, dir: null };
 
       // ---------- AUDIO POOL (GAPLESS TIME-SYNCED A/B) ----------
       const audioPool = new Map();
@@ -1183,7 +1200,8 @@
             ? Boolean(m.replaygain.enabled_default)
             : true,
           activeCurves: curves,
-          activeSectionIdx: Math.min(m.default_section_idx ?? 0, Math.max(0, (tr.sections || []).length - 1))
+          activeSectionIdx: Math.min(m.default_section_idx ?? 0, Math.max(0, (tr.sections || []).length - 1)),
+          tableSort: { key: null, dir: null }
         };
         trackState[tr.id] = st;
         return st;
@@ -1196,7 +1214,8 @@
           activeClip,
           replayGainEnabled,
           activeCurves: new Set(activeCurves),
-          activeSectionIdx
+          activeSectionIdx,
+          tableSort: { ...tableSort }
         };
       }
 
@@ -1227,6 +1246,7 @@
         activeCurves = new Set(st.activeCurves);
         if (SPECTRA[activeIter]) activeCurves.add(activeIter);
         activeSectionIdx = st.activeSectionIdx;
+        tableSort = st.tableSort ? { ...st.tableSort } : { key: null, dir: null };
         hoverFreqIdx = -1;
       }
 
@@ -1977,10 +1997,61 @@
         }
       }
 
-      // ---------- RENDER: DRAWER 1 (VERSION COMPARISON TABLE) ----------
+      // ---------- RENDER: DRAWER 1 (SORTABLE VERSION COMPARISON TABLE) ----------
+      function getSortNumericValue(it, idx, key) {
+        const k = it.kpis || {};
+        const ns = it.neural_scores || {};
+        const num = v => (typeof v === "number" && isFinite(v)) ? v : null;
+        switch (key) {
+          case "version": return idx;
+          case "blind": return it.blind && num(it.blind.score) !== null ? it.blind.score : null;
+          case "bt": {
+            if (num(ns.bt_v6_lcb) !== null) return ns.bt_v6_lcb;
+            if (num(ns.bt_v5_lcb) !== null) return ns.bt_v5_lcb;
+            if (num(ns.bt_v4_lcb) !== null) return ns.bt_v4_lcb;
+            return null;
+          }
+          case "lufs": return num(k.lufs);
+          case "crest": return num(k.crest);
+          case "lra": return num(k.lra);
+          case "corr": return num(k.corr);
+          case "mono": {
+            const mv = k.monoDrop != null ? k.monoDrop : (it.translation_audit && it.translation_audit.mono_sum_drop_db);
+            return num(mv);
+          }
+          case "fx": return num(ns.fx_all_tool != null ? ns.fx_all_tool : ns.fx_pneuma);
+          case "pq": return num(ns.audiobox_pq);
+          default: return idx;
+        }
+      }
+
       function renderComparisonTable() {
+        const headers = document.querySelectorAll("#cmp-table thead th[data-sort]");
+        headers.forEach(th => {
+          const key = th.dataset.sort;
+          const isSorted = tableSort.key === key && Boolean(tableSort.dir);
+          th.dataset.sorted = String(isSorted);
+          const ind = th.querySelector(".sort-ind");
+          if (ind) ind.textContent = isSorted ? (tableSort.dir === "asc" ? "▲" : "▼") : "";
+        });
+
+        const indexed = ITERATIONS.map((it, idx) => ({ it, idx }));
+        if (tableSort.key && tableSort.dir) {
+          const key = tableSort.key;
+          const mult = tableSort.dir === "asc" ? 1 : -1;
+          indexed.sort((a, b) => {
+            const va = getSortNumericValue(a.it, a.idx, key);
+            const vb = getSortNumericValue(b.it, b.idx, key);
+            if (va === null && vb === null) return a.idx - b.idx;
+            if (va === null) return 1;
+            if (vb === null) return -1;
+            if (va !== vb) return (va - vb) * mult;
+            return a.idx - b.idx;
+          });
+        }
+
         const tbody = document.getElementById("cmp-tbody");
-        tbody.innerHTML = ITERATIONS.map(it => {
+        tbody.innerHTML = indexed.map(({ it }) => {
           const k = it.kpis || {};
           const ns = it.neural_scores || {};
           const b = it.blind;
@@ -2175,7 +2246,7 @@
           document.getElementById("drawer-" + id).classList.toggle("hidden", id !== activeDrawer);
         });
         const hints = {
-          compare: "Click any row to audition",
+          compare: "Click column header to sort · Click row to audition",
           log: "Full critique, moves & temporal automation",
           dsp: "3-stem DSP stack & neural verifier notes"
         };
@@ -2325,6 +2396,27 @@
         btn.addEventListener("click", () => {
           activeDrawer = btn.dataset.drawer;
           applyDrawerVisibility();
+        });
+      });
+
+      // Sortable comparison table column headers (1st click: best/desc or asc for version, 2nd: flip, 3rd: reset)
+      document.querySelectorAll("#cmp-table thead th[data-sort]").forEach(th => {
+        th.addEventListener("click", () => {
+          const key = th.dataset.sort;
+          const defaultDir = key === "version" ? "asc" : "desc";
+          if (tableSort.key !== key) {
+            if (key === "version" && tableSort.key !== null) {
+              tableSort = { key: null, dir: null };
+            } else {
+              tableSort = { key, dir: defaultDir };
+            }
+          } else if (tableSort.dir === defaultDir) {
+            tableSort = { key, dir: defaultDir === "desc" ? "asc" : "desc" };
+          } else {
+            tableSort = { key: null, dir: null };
+          }
+          saveTrackState();
+          renderComparisonTable();
         });
       });
       document.getElementById("btn-full-notes").addEventListener("click", () => {
