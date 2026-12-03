@@ -916,7 +916,7 @@
         </div>
 
         <div class="console-foot">
-          <span class="mono">Space Play · 1–6 A/B · R ReplayGain · L Loop · [ / ] Clip</span>
+          <span class="mono">Space Play · 1–9 A/B · R ReplayGain · L Loop · [ / ] Clip</span>
           <span id="audio-status" class="console-status"></span>
         </div>
       </section>
@@ -1806,8 +1806,12 @@
         const cur = ITERATIONS.find(i => i.id === activeIter) || finalIter;
         const roleEl = document.getElementById("ver-role");
         const b = cur.blind;
+        const rk = cur.kpis || {};
         if (b && b.score != null) {
           roleEl.innerHTML = `${escHtml(b.rank || "Blind")} &middot; <strong>${b.score.toFixed(2)} / 10</strong>`;
+        } else if (rk.reaperScore != null) {
+          const opsTxt = rk.opsCount != null ? `${rk.opsCount} ops` : "REAPER";
+          roleEl.innerHTML = `${escHtml(opsTxt)} &middot; <strong>${rk.reaperScore.toFixed(1)} / 100</strong>`;
         } else if (b && b.rank) {
           roleEl.innerHTML = `<strong>${escHtml(b.rank)}</strong>`;
         } else {
@@ -1837,11 +1841,69 @@
       }
 
       // ---------- RENDER: 5-METRIC STUDIO STRIP ----------
+      function isReaperStemTrack() {
+        return ITERATIONS.some(it => it.kpis && it.kpis.reaperScore != null) &&
+               !ITERATIONS.some(it => it.blind && it.blind.score != null);
+      }
+
       function renderMetricsStrip() {
         const cur = ITERATIONS.find(i => i.id === activeIter) || finalIter;
         const k = cur.kpis || {};
         const ns = cur.neural_scores || {};
         const b = cur.blind || null;
+
+        if (isReaperStemTrack()) {
+          const baseScore = baselineIter.kpis && baselineIter.kpis.reaperScore != null ? baselineIter.kpis.reaperScore : null;
+          const allScores = ITERATIONS.map(it => it.kpis && it.kpis.reaperScore).filter(v => v != null);
+          const maxScore = allScores.length ? Math.max(...allScores) : null;
+          const sVal = k.reaperScore;
+          const isBest = sVal != null && maxScore != null && sVal >= maxScore - 1e-6;
+          const sCls = cur.id === baselineIter.id ? "is-bad" : (isBest ? "is-ok" : "");
+          const dStr = (baseScore != null && sVal != null && cur.id !== baselineIter.id)
+            ? ` <span class="delta-ok">+${(sVal - baseScore).toFixed(1)} vs orig</span>`
+            : "";
+          const sSub = `${k.opsCount != null ? `${k.opsCount} REAPER ops` : "Raw baseline"}${dStr}`;
+
+          const rmseStr = k.specRmse != null ? `${k.specRmse.toFixed(2)} dB` : "—";
+          const rmseCls = k.specRmse != null && k.specRmse <= 0.6 ? "is-ok" : (k.specRmse != null && k.specRmse >= 3.5 ? "is-bad" : "");
+          const tiltSub = [
+            k.tilt != null ? `Tilt ${k.tilt.toFixed(2)} dB/oct` : "",
+            k.centroid != null ? `${Math.round(k.centroid)} Hz` : ""
+          ].filter(Boolean).join(" · ") || "vs Pneuma Ref";
+
+          const lufsStr = k.lufs != null ? `${k.lufs.toFixed(2)} LUFS` : "—";
+          const tpPart = k.tp != null ? `TP ${k.tp >= 0 ? "+" : ""}${k.tp.toFixed(2)} dBTP` : "";
+          const plrPart = k.plr != null ? `PLR ${k.plr.toFixed(1)} dB` : "";
+          const lufsSub = [plrPart, tpPart].filter(Boolean).join(" · ") || "—";
+
+          const corrStr = k.corr != null ? `${k.corr >= 0 ? "+" : ""}${k.corr.toFixed(3)}` : "—";
+          const subPart = k.subCorr != null ? `<150Hz +${k.subCorr.toFixed(2)}` : "";
+          const monoVal = k.monoDrop != null ? k.monoDrop : (cur.translation_audit && cur.translation_audit.mono_sum_drop_db);
+          const monoPart = monoVal != null ? `Mono ${monoVal.toFixed(2)} dB` : "";
+          const sterSub = [subPart, monoPart].filter(Boolean).join(" · ") || "Phase & mono";
+
+          const punchStr = k.punch != null ? `${k.punch.toFixed(2)} dB` : "—";
+          const clipVal = k.clipsCount != null ? k.clipsCount : 0;
+          const clipCls = clipVal > 0 || (k.tp != null && k.tp > 0) ? "is-bad" : "";
+          const punchSub = `${clipVal} clips · Crest ${k.crest != null ? k.crest.toFixed(1) : "—"} dB`;
+
+          const cards = [
+            { label: "REAPER Score", val: sVal != null ? `${sVal.toFixed(1)} / 100` : "—", cls: sCls, sub: sSub, rawSub: true },
+            { label: "Spec RMSE", val: rmseStr, cls: rmseCls, sub: tiltSub, rawSub: false },
+            { label: "Loudness / PLR", val: lufsStr, cls: "", sub: lufsSub, rawSub: false },
+            { label: "Stereo / Sub", val: corrStr, cls: "", sub: sterSub, rawSub: false },
+            { label: "Punch / Clips", val: punchStr, cls: clipCls, sub: punchSub, rawSub: false }
+          ];
+          document.getElementById("metrics-strip").innerHTML = cards.map(c => `
+            <div class="metric-card">
+              <div class="metric-label">${escHtml(c.label)}</div>
+              <div class="metric-val ${c.cls}">${escHtml(c.val)}</div>
+              <div class="metric-sub">${c.rawSub ? c.sub : escHtml(c.sub)}</div>
+            </div>
+          `).join("");
+          return;
+        }
+
         const baseBlind = baselineIter.blind && baselineIter.blind.score != null ? baselineIter.blind.score : null;
 
         // 1. Blind Score
@@ -3000,11 +3062,17 @@
         const k = it.kpis || {};
         const ns = it.neural_scores || {};
         const num = v => (typeof v === "number" && isFinite(v)) ? v : null;
+        const reaperMode = isReaperStemTrack();
         switch (key) {
           case "version": return idx;
-          case "blind": return it.blind && num(it.blind.score) !== null ? it.blind.score : null;
-          case "elo": return it.elo && num(it.elo.rating) !== null ? it.elo.rating : null;
+          case "blind": return reaperMode
+            ? num(k.reaperScore)
+            : (it.blind && num(it.blind.score) !== null ? it.blind.score : null);
+          case "elo": return reaperMode
+            ? num(k.specRmse)
+            : (it.elo && num(it.elo.rating) !== null ? it.elo.rating : null);
           case "bt": {
+            if (reaperMode) return num(k.tp);
             if (num(ns.bt_v6_lcb) !== null) return ns.bt_v6_lcb;
             if (num(ns.bt_v5_lcb) !== null) return ns.bt_v5_lcb;
             if (num(ns.bt_v4_lcb) !== null) return ns.bt_v4_lcb;
@@ -3012,26 +3080,32 @@
           }
           case "lufs": return num(k.lufs);
           case "crest": return num(k.crest);
-          case "lra": return num(k.lra);
+          case "lra": return reaperMode ? num(k.plr) : num(k.lra);
           case "corr": return num(k.corr);
           case "mono": {
             const mv = k.monoDrop != null ? k.monoDrop : (it.translation_audit && it.translation_audit.mono_sum_drop_db);
             return num(mv);
           }
-          case "fx": return num(ns.fx_all_tool != null ? ns.fx_all_tool : ns.fx_pneuma);
-          case "pq": return num(ns.audiobox_pq);
+          case "fx": return reaperMode ? num(k.subCorr) : num(ns.fx_all_tool != null ? ns.fx_all_tool : ns.fx_pneuma);
+          case "pq": return reaperMode ? num(k.punch) : num(ns.audiobox_pq);
           default: return idx;
         }
       }
 
       function renderComparisonTable() {
+        const reaperMode = isReaperStemTrack();
+        const colLabels = reaperMode
+          ? { version: "Version", blind: "Score", elo: "Spec RMSE", bt: "True Peak", lufs: "LUFS", crest: "Crest", lra: "PLR", corr: "Corr", mono: "Mono", fx: "<150Hz", pq: "Punch" }
+          : { version: "Version", blind: "Blind", elo: "Global Elo", bt: "BT v6 / v5", lufs: "LUFS", crest: "Crest", lra: "LRA", corr: "Corr", mono: "Mono", fx: "Fx Tool", pq: "Audiobox PQ" };
+
         const headers = document.querySelectorAll("#cmp-table thead th[data-sort]");
         headers.forEach(th => {
           const key = th.dataset.sort;
           const isSorted = tableSort.key === key && Boolean(tableSort.dir);
           th.dataset.sorted = String(isSorted);
-          const ind = th.querySelector(".sort-ind");
-          if (ind) ind.textContent = isSorted ? (tableSort.dir === "asc" ? "▲" : "▼") : "";
+          const lbl = colLabels[key] || key;
+          const arrow = isSorted ? (tableSort.dir === "asc" ? "▲" : "▼") : "";
+          th.innerHTML = `${escHtml(lbl)}<span class="sort-ind">${arrow}</span>`;
         });
 
         const indexed = ITERATIONS.map((it, idx) => ({ it, idx }));
@@ -3049,15 +3123,22 @@
           });
         }
 
-        // Compute exact column maxima so emerald green strictly marks #1 best-in-column
+        // Compute exact column maxima/minima so emerald green strictly marks #1 best-in-column
         const colMax = key => {
           const vals = ITERATIONS
             .map((it, idx) => getSortNumericValue(it, idx, key))
             .filter(v => v !== null);
           return vals.length ? Math.max(...vals) : null;
         };
+        const colMin = key => {
+          const vals = ITERATIONS
+            .map((it, idx) => getSortNumericValue(it, idx, key))
+            .filter(v => v !== null);
+          return vals.length ? Math.min(...vals) : null;
+        };
         const maxBlind = colMax("blind");
         const maxElo = colMax("elo");
+        const minRmse = colMin("elo");
         const maxBt = colMax("bt");
         const maxFx = colMax("fx");
         const maxPq = colMax("pq");
@@ -3068,6 +3149,37 @@
           const ns = it.neural_scores || {};
           const b = it.blind;
           const isOrig = it.id === baselineIter.id;
+
+          if (reaperMode) {
+            const sc = k.reaperScore;
+            const scCls = isOrig ? "val-bad" : (sc != null && maxBlind != null && sc >= maxBlind - 1e-6 ? "val-best" : (sc != null && sc < 85 ? "val-warn" : "val-mid"));
+            const rm = k.specRmse;
+            const rmCls = isOrig ? "val-bad" : (rm != null && minRmse != null && rm <= minRmse + 1e-6 ? "val-best" : (rm != null && rm > 3.0 ? "val-warn" : "val-mid"));
+            const tp = k.tp;
+            const tpCls = tp != null && tp > 0 ? "val-bad" : (tp != null && tp > -1.0 ? "val-warn" : (tp != null && tp <= -1.0 && !isOrig ? "val-best" : ""));
+            const monoVal = k.monoDrop != null ? k.monoDrop : (it.translation_audit && it.translation_audit.mono_sum_drop_db);
+            const monoCls = monoVal != null ? (monoVal <= -1.6 ? "val-bad" : (monoVal <= -1.1 ? "val-warn" : "")) : "";
+            const subC = k.subCorr;
+            const subCls = isOrig ? "val-bad" : (subC != null && maxFx != null && subC >= maxFx - 1e-6 ? "val-best" : "");
+            const punch = k.punch;
+            const punchCls = punch != null && maxPq != null && punch >= maxPq - 1e-6 ? "val-best" : "";
+            const roleNote = it.badge || (it.id === finalIter.id ? "Champion" : "");
+            return `
+              <tr data-iter="${escHtml(it.id)}" data-active="${String(it.id === activeIter)}">
+                <td>${escHtml(it.short)}<span class="tbl-sub">${escHtml(roleNote)}</span></td>
+                <td class="${scCls}">${sc != null ? sc.toFixed(1) : "—"}</td>
+                <td class="${rmCls}">${rm != null ? rm.toFixed(2) + " dB" : "—"}</td>
+                <td class="${tpCls}">${tp != null ? (tp >= 0 ? "+" : "") + tp.toFixed(2) : "—"}</td>
+                <td>${k.lufs != null ? k.lufs.toFixed(2) : "—"}</td>
+                <td>${k.crest != null ? k.crest.toFixed(2) : "—"}</td>
+                <td>${k.plr != null ? k.plr.toFixed(1) : "—"}</td>
+                <td>${k.corr != null ? k.corr.toFixed(3) : "—"}</td>
+                <td class="${monoCls}">${monoVal != null ? monoVal.toFixed(2) : "—"}</td>
+                <td class="${subCls}">${subC != null ? "+" + subC.toFixed(3) : "—"}</td>
+                <td class="${punchCls}">${punch != null ? punch.toFixed(2) : "—"}</td>
+              </tr>
+            `;
+          }
 
           // Intuitive semantics: Emerald bold = best/#1, Neutral light slate = standard/mid, Muted amber = mild caution, Red = worst/poor
           const blindVal = b && typeof b.score === "number" ? b.score : null;
@@ -3479,7 +3591,7 @@
       document.querySelectorAll("#cmp-table thead th[data-sort]").forEach(th => {
         th.addEventListener("click", () => {
           const key = th.dataset.sort;
-          const defaultDir = key === "version" ? "asc" : "desc";
+          const defaultDir = (key === "version" || (isReaperStemTrack() && key === "elo")) ? "asc" : "desc";
           if (tableSort.key !== key) {
             if (key === "version" && tableSort.key !== null) {
               tableSort = { key: null, dir: null };

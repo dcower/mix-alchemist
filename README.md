@@ -1,6 +1,6 @@
 # Mix Alchemist — Multi-Track Interactive Mix & Master Walkthrough
 
-Interactive multi-track web showcase documenting iterative 3-stem remix, neural evaluation, and evolutionary mastering passes for **RATAN — "Permeate"** (`orig` through `v16`, Final Champion `v16`) and **RATAN — "Heartbeat"** (`orig` through `v10`, Final Champion `v9`) — featuring a mastering-console Track Switcher with URL hash persistence (`#permeate/v16`, `#heartbeat/v9`), gapless time-synced A/B MP3 playback with Track ReplayGain loudness matching ON by default, interactive SVG spectral/stereo/dynamic analyzers, sortable version comparison table, and strict zero-context blind A/B evaluation audits.
+Interactive multi-track web showcase documenting iterative remix, neural evaluation, evolutionary mastering, and real multi-track REAPER stem mixing passes for **RATAN — "Permeate"** (`orig`–`v16`, Champion `v16`), **RATAN — "Heartbeat"** (`orig`–`v10`, Champion `v9`), and **RATAN — "Heartbeat (REAPER Stems)"** (`orig`–`v6`, 19-stem closed-loop REAPER mix of `10:30–11:00`, Champion `v6` `100/100`) — featuring a mastering-console Track Switcher with URL hash persistence (`#permeate/v16`, `#heartbeat/v9`, `#heartbeat_stems/v6`), gapless time-synced A/B MP3 playback with Track ReplayGain loudness matching ON by default, live 60 fps Web Audio RTA / Tonal Balance / Stereo S−M + Phase Correlation meters, sortable version comparison table, and strict zero-context blind A/B evaluation audits.
 
 **Live Showcase:** https://dcower.github.io/mix-alchemist/
 

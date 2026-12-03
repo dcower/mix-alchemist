@@ -187,6 +187,15 @@ def extract_kpis(m: dict[str, Any]) -> dict[str, Any]:
         "rough": n.get("hf_sustain_rough"),
         "dg": sb.get("drums_minus_guitars") if isinstance(sb, dict) else None,
         "bg": sb.get("bass_minus_guitars") if isinstance(sb, dict) else None,
+        "clipLufs": m.get("clip_lufs"),
+        "reaperScore": m.get("reaper_score"),
+        "subCorr": m.get("correlation_sub_150hz"),
+        "plr": m.get("plr_db"),
+        "punch": m.get("transient_punch_db"),
+        "tilt": m.get("tilt_db_per_oct"),
+        "centroid": m.get("centroid_hz"),
+        "clipsCount": m.get("clipped_samples"),
+        "opsCount": m.get("reaper_ops_count"),
     }
 
 
@@ -350,11 +359,11 @@ def build_track_payload(
         merged_it["_spec_sm"] = m_sm
         merged_iterations.append(merged_it)
 
-    lufs_vals = [
-        it["kpis"]["lufs"]
-        for it in merged_iterations
-        if it.get("kpis", {}).get("lufs") is not None
-    ]
+    def _effective_lufs(it_obj: dict[str, Any]) -> float | None:
+        kp = it_obj.get("kpis", {})
+        return kp.get("clipLufs") if kp.get("clipLufs") is not None else kp.get("lufs")
+
+    lufs_vals = [v for it in merged_iterations if (v := _effective_lufs(it)) is not None]
     rg_ref_lufs = round(min(lufs_vals) - 0.5, 2) if lufs_vals else -10.5
     meta["replaygain"] = {
         "enabled_default": True,
@@ -362,7 +371,7 @@ def build_track_payload(
         "ref_lufs": rg_ref_lufs,
     }
     for it in merged_iterations:
-        lufs = it.get("kpis", {}).get("lufs")
+        lufs = _effective_lufs(it)
         gain_db = round(rg_ref_lufs - lufs, 2) if lufs is not None else 0.0
         linear_gain = round(min(1.0, max(0.05, 10.0 ** (gain_db / 20.0))), 4)
         it["replaygain"] = {
