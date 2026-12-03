@@ -3,641 +3,593 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Stem-Aware, Anti-Hack Multi-Layer Mix Rating System · Interactive Technical Guide</title>
+<title>Stem-Aware, Perturbation-Robust Mix Evaluation · Interactive Flow</title>
 <style>
 :root{
-  --paper:#FAF8F4;--card:#FFFFFF;--ink:#1F2A36;--body:#36404B;--muted:#5B6470;--rule:#E3DED5;--hair:#EFECE6;
+  --paper:#FAF8F4;--card:#FFFFFF;--ink:#1F2A36;--body:#36404B;--muted:#5B6470;--rule:#E4DFD6;--hair:#F0ECE5;
   --dsp:#1B6A7A;--dsp-t:#E9F2F3;--ml:#5B3F9A;--ml-t:#F0ECF7;--llm:#9A5410;--llm-t:#FBF2E4;
   --hum:#1F7A4D;--hum-t:#E7F3EC;--red:#C2372F;--red-t:#FBEAE8;--pill:#E8EAEF;--pill-tx:#374151;
   --dark-bg:#0B0D11;--dark-glass:rgba(20,24,31,.88);--dark-line:rgba(255,255,255,.11);--dark-tx:#E6E9EE;--dark-mu:#9AA3AF;
   --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
-  --serif:"STIX Two Text","Cambria Math","Times New Roman",Times,serif;
   --sans:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth;background:var(--paper)}
-body{margin:0;background:var(--paper);color:var(--body);font:14.5px/1.6 var(--sans);overflow-x:hidden}
+body{margin:0;background:var(--paper);color:var(--body);font:14px/1.55 var(--sans);overflow-x:hidden}
 body.poster-mode{background:var(--dark-bg);color:var(--dark-tx);overflow:hidden;height:100dvh;overscroll-behavior:none}
 
-/* ================================================================ STICKY TOP NAV */
-#nav{position:sticky;top:0;z-index:30;background:rgba(250,248,244,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border-bottom:1px solid var(--rule);padding:0 max(16px,env(safe-area-inset-left))}
-body.poster-mode #nav{position:fixed;left:0;right:0;top:0;background:rgba(17,21,28,.90);border-bottom-color:var(--dark-line)}
-#nav-inner{max-width:1120px;margin:0 auto;min-height:54px;display:flex;align-items:center;gap:10px;padding:7px 0}
-.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:700;font-size:13.5px;letter-spacing:-.1px;white-space:nowrap;flex:none}
-.brand span{color:var(--muted);font-weight:500;font-size:12px}
+/* ================================================================ MINIMAL TOP NAV */
+#nav{position:sticky;top:0;z-index:30;background:rgba(250,248,244,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--hair);padding:0 max(20px,env(safe-area-inset-left))}
+body.poster-mode #nav{position:fixed;left:0;right:0;top:0;background:rgba(17,21,28,.92);border-bottom-color:var(--dark-line)}
+#nav-inner{max-width:1120px;margin:0 auto;height:52px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:700;font-size:13.5px;letter-spacing:-.15px;white-space:nowrap}
+.brand-dot{width:8px;height:8px;border-radius:50%;background:var(--dsp);box-shadow:0 0 0 3px var(--dsp-t);flex:none}
 body.poster-mode .brand{color:#F2F5F8}
-body.poster-mode .brand span{color:var(--dark-mu)}
-.brand-dot{width:9px;height:9px;border-radius:50%;background:var(--dsp);box-shadow:0 0 0 3px var(--dsp-t);flex:none}
+.nav-sp{flex:1}
 
-.nav-links{display:flex;align-items:center;gap:3px;flex:none}
-.nav-a{text-decoration:none;color:var(--body);font-size:12px;font-weight:550;padding:5px 9px;border-radius:8px;white-space:nowrap;transition:background .14s,color .14s}
-.nav-a:hover{background:rgba(31,42,54,.07);color:var(--ink)}
-body.poster-mode .nav-links{display:none}
-
-.nav-sp{flex:1;min-width:6px}
-
-/* Filter chips in nav (Guide mode & Poster mode) */
-#nav-filters{display:flex;align-items:center;gap:4px;flex:none}
-.fchip{appearance:none;border:1px solid var(--rule);background:#fff;color:var(--body);font:inherit;font-size:11.5px;
-  padding:4.5px 9px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:all .14s}
-.fchip:hover{border-color:#BDB6AA;color:var(--ink)}
-.fchip.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
-.fchip i{width:7px;height:7px;border-radius:50%;display:inline-block}
-body.poster-mode .fchip{background:rgba(255,255,255,.05);border-color:var(--dark-line);color:var(--dark-tx)}
-body.poster-mode .fchip.on{background:#E6E9EE;color:#11151B;border-color:#E6E9EE}
-
-/* Mode toggle & action buttons */
-.mode-seg{display:inline-flex;padding:2px;border-radius:10px;background:rgba(31,42,54,.07);border:1px solid var(--rule);flex:none}
+.mode-seg{display:inline-flex;padding:2px;border-radius:10px;background:rgba(31,42,54,.065);border:1px solid var(--rule);flex:none}
 body.poster-mode .mode-seg{background:rgba(255,255,255,.06);border-color:var(--dark-line)}
-.mseg{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;
-  padding:5px 10px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:all .14s}
+.mseg{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;
+  padding:5px 11px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:all .14s}
 .mseg.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.09)}
 body.poster-mode .mseg{color:var(--dark-mu)}
 body.poster-mode .mseg.on{background:#E6E9EE;color:#11151B}
 
-.nbtn{appearance:none;border:1px solid var(--rule);background:#fff;color:var(--ink);font:inherit;font-size:11.5px;font-weight:600;
-  padding:5.5px 10px;border-radius:9px;cursor:pointer;white-space:nowrap;flex:none;transition:all .14s}
-.nbtn:hover{background:#F3EFE8}
+.nbtn{appearance:none;border:1px solid var(--rule);background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:600;
+  padding:6px 11px;border-radius:9px;cursor:pointer;white-space:nowrap;flex:none;transition:background .14s}
+.nbtn:hover{background:#F2EEE6}
 .nbtn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
-.nbtn.pri:hover{background:#2B3948}
-body.poster-mode .nbtn{background:rgba(255,255,255,.07);border-color:var(--dark-line);color:var(--dark-tx)}
+.nbtn.pri:hover{background:#2C3B4B}
+body.poster-mode .nbtn{background:rgba(255,255,255,.08);border-color:var(--dark-line);color:var(--dark-tx)}
 body.poster-mode .nbtn.pri{background:#E6E9EE;color:#11151B;border-color:#E6E9EE}
-#navFilterBtn{display:none}
-#navFilterBtn.has-active{border-color:var(--dsp);color:var(--dsp);background:var(--dsp-t)}
 
-/* Mobile filter drawer below nav */
-#filter-drawer{display:none;position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));
-  top:calc(58px + env(safe-area-inset-top));z-index:35;padding:12px 14px;border-radius:14px;background:#fff;
-  border:1px solid var(--rule);box-shadow:0 20px 50px rgba(31,42,54,.20);flex-direction:column;gap:10px}
-body.poster-mode #filter-drawer{background:rgba(18,22,29,.97);border-color:var(--dark-line);color:var(--dark-tx)}
-#filter-drawer.open{display:flex}
-.fd-lab{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
-.fd-chips{display:flex;flex-wrap:wrap;gap:6px}
-#filter-drawer .fchip{min-height:36px;padding:6px 12px;font-size:12px}
-.fd-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--hair)}
+/* ================================================================ GUIDED FLOW MAIN PAGE */
+#flow-page{max-width:1120px;margin:0 auto;padding:22px max(22px,env(safe-area-inset-left)) 64px max(22px,env(safe-area-inset-right))}
+body.poster-mode #flow-page{display:none}
 
-/* ================================================================ ARTICLE / GUIDE VIEW (DEFAULT) */
-#guide{max-width:1080px;margin:0 auto;padding:28px max(20px,env(safe-area-inset-left)) 72px max(20px,env(safe-area-inset-right))}
-body.poster-mode #guide{display:none}
+/* BAND 1: AIRY MINIMAL HEADER */
+.band-hdr{margin-bottom:20px}
+.hdr-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.band-hdr h1{margin:0 0 6px;font-size:clamp(22px,2.8vw,30px);line-height:1.15;letter-spacing:-.5px;color:var(--ink)}
+.band-hdr p{margin:0;font-size:14px;color:var(--muted);max-width:740px}
+.key-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:11.5px;color:var(--muted)}
+.key-it{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.key-it i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.key-it.dash i{background:transparent;border:1.5px dashed var(--llm)}
 
-/* Hero */
-.hero{padding-bottom:24px;border-bottom:1px solid var(--rule);margin-bottom:32px}
-.kicker{font:700 11px/1.2 var(--sans);letter-spacing:1.3px;text-transform:uppercase;color:var(--dsp);margin-bottom:8px}
-.hero h1{margin:0 0 10px;font-size:clamp(26px,4vw,38px);line-height:1.14;letter-spacing:-.6px;color:var(--ink)}
-.hero .lede{margin:0 0 16px;font-size:clamp(14.5px,1.8vw,17px);line-height:1.52;color:var(--body);max-width:780px}
-.legend-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:20px}
-.lpill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:550;border:1px solid transparent}
-.lpill i{width:8px;height:8px;border-radius:50%;display:inline-block}
-.lp-dsp{background:var(--dsp-t);border-color:rgba(27,106,122,.28);color:var(--dsp)}
-.lp-ml{background:var(--ml-t);border-color:rgba(91,63,154,.28);color:var(--ml)}
-.lp-llm{background:var(--llm-t);border:1px dashed rgba(154,84,16,.55);color:var(--llm)}
-.lp-hum{background:var(--hum-t);border-color:rgba(31,122,77,.28);color:var(--hum)}
-.lp-red{background:var(--red-t);border-color:rgba(194,55,47,.32);color:var(--red)}
-.lp-tier{background:var(--pill);color:var(--pill-tx);font-family:var(--mono);font-size:11px}
+/* BAND 2: HERO FLOW MAP + SINGLE FOCUSED STEP STAGE */
+.hero-flow{margin-bottom:38px}
 
-/* 4-card empirical headline metrics strip */
-.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.kpi{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:13px 15px;box-shadow:0 1px 2px rgba(31,42,54,.04)}
-.kpi-lab{font-size:10.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
-.kpi-val{font:700 20px/1.2 var(--mono);color:var(--ink);letter-spacing:-.3px}
-.kpi-val.ok{color:var(--hum)}
-.kpi-val.dsp{color:var(--dsp)}
-.kpi-sub{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.35}
+/* Desktop Flow Map SVG (zero clutter, generous breathing room) */
+#flow-map-wrap{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:12px 14px 8px;
+  box-shadow:0 1px 4px rgba(31,42,54,.04);margin-bottom:16px}
+#flow-map-svg{display:block;width:100%;height:auto;user-select:none}
+#flow-map-svg text{font-family:var(--sans)}
+#flow-map-svg .fm-num{fill:#FFFFFF;font-size:9.5px;font-weight:700}
+#flow-map-svg .fm-num-sm{fill:#FFFFFF;font-size:8.5px;font-weight:700}
+#flow-map-svg .fm-num-dk{fill:#1F2A36;font-size:9.5px;font-weight:700}
+#flow-map-svg .fm-lbl{fill:#1F2A36;font-size:10.5px;font-weight:700}
+#flow-map-svg .fm-sub{fill:#5B6470;font-size:9px;font-family:var(--mono)}
+#flow-map-svg .fm-sub-dsp{fill:#1B6A7A;font-size:9px;font-family:var(--mono)}
+#flow-map-svg .fm-sub-ml{fill:#5B3F9A;font-size:9px;font-family:var(--mono)}
+#flow-map-svg .fm-sub-hum{fill:#1F7A4D;font-size:9px;font-family:var(--mono)}
+#flow-map-svg .fm-sub-llm{fill:#9A5410;font-size:9px;font-family:var(--mono)}
+#flow-map-svg .fm-ch-t{fill:#FFFFFF;font-size:10.5px;font-weight:700}
+#flow-map-svg .fm-ch-s{fill:#D3DAE2;font-size:9px;font-family:var(--mono)}
+#flow-map-svg .fm-veto-t{fill:#C2372F;font-size:9.5px;font-weight:700}
+#flow-map-svg .fm-fb-t{fill:#1F7A4D;font-size:9px;font-weight:600;font-family:var(--mono)}
+#flow-map-svg .fm-fus-t{fill:#1F2A36;font-size:8.5px;font-weight:700;font-family:var(--mono)}
+.fm-node{cursor:pointer;transition:opacity .18s}
+.fm-node .fm-box{transition:stroke-width .15s,fill .15s,stroke .15s,filter .15s}
+.fm-node:hover .fm-box{filter:drop-shadow(0 3px 8px rgba(31,42,54,.14))}
+.fm-node.downstream{opacity:.68}
+.fm-node.downstream[data-idx="8"]{opacity:.88}
+.fm-node.downstream:hover{opacity:.95}
+.fm-node.active{opacity:1}
+.fm-node.active .fm-box{stroke-width:2.3px;filter:drop-shadow(0 4px 12px rgba(31,42,54,.16))}
+.fm-wire{transition:stroke .18s,stroke-width .18s,opacity .18s}
+.fm-wire.lit{stroke:var(--ink);stroke-width:3px;opacity:1}
+.fm-wire.dim{stroke:#C9C4BA;stroke-width:1.8px;opacity:.65}
+.fm-wire-red{transition:opacity .18s}
 
-/* Sections */
-.sec{margin-bottom:44px;scroll-margin-top:70px}
-.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
-.sec-tag{font:700 11.5px/1.2 var(--sans);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink)}
-.sec-note{font-size:12px;color:var(--muted)}
+/* Mobile Compact Flow Stepper (replaces wide SVG map cleanly on <=720px) */
+#mob-stepper{display:none;margin-bottom:14px}
+.ms-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ms-pill{appearance:none;border:1px solid var(--rule);background:#fff;color:var(--body);border-radius:10px;
+  padding:7px 8px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:40px;transition:all .14s}
+.ms-pill .ms-n{width:20px;height:20px;border-radius:50%;background:var(--pill);color:var(--ink);
+  font:700 10.5px/1 var(--mono);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ms-pill .ms-t{font-size:11px;font-weight:600;line-height:1.2;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.ms-pill.past .ms-n{background:#3A4856;color:#fff}
+.ms-pill.active{border-color:var(--ink);background:var(--ink);color:#fff;box-shadow:0 4px 12px rgba(31,42,54,.18)}
+.ms-pill.active .ms-n{background:#fff;color:var(--ink)}
+.ms-pill.active .ms-t{color:#fff}
 
-/* 5 Empirical Failure Modes grid */
-.fail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-top:18px}
-.fail-card{background:#fff;border:1px solid var(--rule);border-left:3px solid var(--red);border-radius:10px;padding:12px 14px;
-  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s,transform .15s}
-.fail-card:hover{border-color:var(--ink);box-shadow:0 6px 18px rgba(31,42,54,.08);transform:translateY(-1px)}
-.fail-card h3{margin:0 0 3px;font-size:13px;font-weight:650;color:var(--ink)}
-.fail-card p{margin:0;font:11.5px/1.45 var(--mono);color:var(--muted)}
-.jump-badge{flex:none;font:700 11px/1 var(--mono);padding:5px 8px;border-radius:999px;background:var(--ink);color:#fff;white-space:nowrap;align-self:center}
+/* SINGLE ACTIVE STEP STAGE (ONE stage visible at a time — never 10 stacked cards!) */
+#step-stage{background:#fff;border:1px solid var(--rule);border-radius:16px;overflow:hidden;
+  box-shadow:0 4px 20px rgba(31,42,54,.055)}
+.st-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 12px;
+  border-bottom:1px solid var(--hair);background:#FCFBF9;flex-wrap:wrap}
+.st-nav-btn{appearance:none;border:1px solid var(--rule);background:#fff;color:var(--ink);font:600 12px/1 var(--sans);
+  padding:8px 13px;border-radius:9px;cursor:pointer;white-space:nowrap;min-height:34px;transition:all .14s}
+.st-nav-btn:hover:not(:disabled){border-color:var(--ink);background:#FAF8F4}
+.st-nav-btn:disabled{opacity:.36;cursor:default}
+.st-nav-btn.next{background:var(--ink);color:#fff;border-color:var(--ink)}
+.st-nav-btn.next:hover:not(:disabled){background:#2D3C4C}
 
-/* Vertical Pipeline Spine (Steps 1 -> 8) */
-.pipeline{position:relative;display:flex;flex-direction:column;gap:20px;padding-left:28px}
-.pipeline::before{content:"";position:absolute;left:11px;top:18px;bottom:28px;width:3px;border-radius:2px;background:var(--ink);opacity:.85}
+.st-title-wrap{flex:1;min-width:220px;text-align:center}
+.st-kicker{font:700 10.5px/1.2 var(--mono);letter-spacing:.75px;text-transform:uppercase;color:var(--dsp);margin-bottom:4px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;row-gap:4px}
+.st-kicker .st-badge{padding:2.5px 7px;border-radius:999px;background:var(--pill);color:var(--pill-tx);white-space:nowrap;flex:none}
+.st-title{margin:0;font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.2px}
 
-.step-card{position:relative;background:#fff;border:1px solid var(--rule);border-radius:14px;overflow:visible;
-  box-shadow:0 2px 10px rgba(31,42,54,.045);transition:opacity .22s,border-color .18s;scroll-margin-top:70px}
-.step-card > .iw-wrap:last-child,.step-card > .champ-body{border-radius:0 0 13px 13px;overflow:hidden}
-.step-card > .step-hdr{border-radius:11px 11px 0 0}
-.step-card.f-dim{opacity:.20;filter:grayscale(.45)}
-.step-card[data-cat="dsp"]{border-top:3px solid var(--dsp)}
-.step-card[data-cat="ml"]{border-top:3px solid var(--ml)}
-.step-card[data-cat="llm"]{border-top:3px dashed var(--llm)}
-.step-card[data-cat="human"]{border-top:3px solid var(--hum)}
-.step-card[data-cat="output"]{background:var(--ink);color:#F3F5F8;border:1px solid #2A3847;border-top:3px solid #F2C14E}
+/* Step narrative bar (1-2 crisp sentences + muted mono I/O spec) */
+.st-narrative{padding:12px 20px;border-bottom:1px solid var(--hair);display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.st-desc{margin:0;font-size:13.5px;color:var(--body);max-width:740px}
+.st-io{font:500 11px/1.4 var(--mono);color:var(--muted)}
 
-/* Spine step node circle sitting on the vertical line */
-.step-node{position:absolute;left:-28px;top:16px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;
-  font:700 11px/1 var(--sans);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px var(--paper);z-index:2}
-.step-card[data-cat="output"] .step-node{background:#F2C14E;color:var(--ink)}
+/* Sub-toggle only for Step 3a (L2a ERB Masking vs L2b Isolated-Stem Alignment) */
+#st-subtoggle{display:none;padding:8px 20px;background:#FAF8F4;border-bottom:1px solid var(--hair);gap:6px;flex-wrap:wrap}
+#st-subtoggle.show{display:flex}
+.subpill{appearance:none;border:1px solid var(--rule);background:#fff;color:var(--muted);font:600 12px/1.2 var(--sans);
+  padding:6px 12px;border-radius:999px;cursor:pointer;transition:all .14s}
+.subpill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 
-.step-hdr{padding:15px 18px 12px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--hair)}
-.step-hdr-main{min-width:0;flex:1}
-.step-title{margin:0 0 3px;font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.step-desc{margin:0;font-size:13px;color:var(--body);line-height:1.48;max-width:780px}
-.step-tags{display:flex;align-items:center;gap:6px;flex:none}
-.stag{font:700 10.5px/1 var(--mono);padding:4px 8px;border-radius:999px;background:var(--pill);color:var(--pill-tx)}
-.stag-dsp{background:var(--dsp-t);color:var(--dsp)}
-.stag-ml{background:var(--ml-t);color:var(--ml)}
-.stag-llm{background:var(--llm-t);color:var(--llm)}
-.stag-hum{background:var(--hum-t);color:var(--hum)}
-
-/* Parallel branch indicator for 3a || 3b */
-.parallel-note{font:600 11px/1.3 var(--mono);color:var(--muted);background:#F3EFE8;border:1px solid var(--rule);
-  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;margin:-6px 0 -6px 0;align-self:flex-start}
-
-/* L2a / L2b tab switcher inside Step 3a */
-.subtabs{display:flex;gap:6px;padding:10px 18px 0;background:#FAF8F4;border-bottom:1px solid var(--hair);flex-wrap:wrap}
-.subtab{appearance:none;border:1px solid var(--rule);border-bottom:none;background:#EFECE6;color:var(--muted);font:600 12px/1.2 var(--sans);
-  padding:8px 13px;border-radius:9px 9px 0 0;cursor:pointer;transition:all .14s;position:relative;top:1px}
-.subtab:hover{color:var(--ink)}
-.subtab.on{background:#fff;color:var(--ink);border-color:var(--rule);border-bottom:1px solid #fff}
-
-/* Inline Interactive Figure Widget (archival light theme!) */
-.iw-wrap{background:#fff}
-.iw-ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:#F6F3EC;border-bottom:1px solid var(--hair)}
-.iw-ctrl .ic-grp{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.iw-ctrl .ic-lab{font:700 10px/1 var(--sans);letter-spacing:.9px;text-transform:uppercase;color:var(--muted);margin-right:2px;white-space:nowrap}
-.iw-ctrl .ic-btn{appearance:none;border:1px solid #D4CEC2;background:#fff;color:var(--ink);font:550 11.5px/1.2 var(--sans);
+/* Live Control Strip + Inline Active SVG */
+#st-ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 20px;background:#F6F3EC;border-bottom:1px solid var(--hair)}
+#st-ctrl:empty{display:none}
+#st-ctrl .ic-grp,#proof-ci-ctrl .ic-grp{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#st-ctrl .ic-lab,#proof-ci-ctrl .ic-lab{font:700 10px/1 var(--sans);letter-spacing:.9px;text-transform:uppercase;color:var(--muted);margin-right:2px;white-space:nowrap}
+#st-ctrl .ic-btn,#proof-ci-ctrl .ic-btn{appearance:none;border:1px solid #D4CEC2;background:#fff;color:var(--ink);font:550 11.5px/1.2 var(--sans);
   padding:5.5px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:all .14s}
-.iw-ctrl .ic-btn:hover{border-color:var(--ink);background:#FAF8F4}
-.iw-ctrl .ic-btn.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:650}
-.iw-ctrl .ic-slider{display:inline-flex;align-items:center;gap:7px}
-.iw-ctrl .ic-slider input[type=range]{width:124px;accent-color:var(--dsp);cursor:pointer}
-.iw-ctrl .ic-val{font:700 11px/1 var(--mono);color:var(--dsp);min-width:44px}
-.iw-ctrl .ic-stat{margin-left:auto;font:500 11px/1.35 var(--mono);color:var(--body);background:#fff;border:1px solid var(--rule);
-  padding:4.5px 9px;border-radius:8px;max-width:560px;white-space:normal}
+#st-ctrl .ic-btn:hover,#proof-ci-ctrl .ic-btn:hover{border-color:var(--ink);background:#FAF8F4}
+#st-ctrl .ic-btn.on,#proof-ci-ctrl .ic-btn.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:650}
+#st-ctrl .ic-slider{display:inline-flex;align-items:center;gap:7px}
+#st-ctrl .ic-slider input[type=range]{width:124px;accent-color:var(--dsp);cursor:pointer}
+#st-ctrl .ic-val{font:700 11px/1 var(--mono);color:var(--dsp);min-width:44px}
+#st-ctrl .ic-stat,#proof-ci-ctrl .ic-stat{margin-left:auto;font:500 11px/1.35 var(--mono);color:var(--body);background:#fff;border:1px solid var(--rule);
+  padding:4.5px 9px;border-radius:8px;max-width:520px;white-space:normal}
 
-/* Inline SVG Viewport with optional crisp pan/zoom toggle on mobile */
-.iw-stage{position:relative;padding:12px 14px 10px;background:#FAF8F4;overflow-x:auto;-webkit-overflow-scrolling:touch}
-.iw-svg-box{width:100%;max-width:980px;margin:0 auto;border-radius:8px;overflow:hidden;border:1px solid var(--hair);background:#FAF8F4}
-.iw-svg-box svg{display:block;width:100%;height:auto;shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
-.iw-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 16px;background:#fff;border-top:1px solid var(--hair);flex-wrap:wrap}
-.iw-hover{font:11.5px/1.35 var(--mono);color:var(--muted);min-height:16px}
-.iw-hover strong{color:var(--ink)}
-.iw-zbtns{display:inline-flex;align-items:center;gap:4px;flex:none}
-.iw-zbtn{appearance:none;border:1px solid var(--rule);background:#FAF8F4;color:var(--body);font:600 11px/1 var(--mono);
+#st-canvas{padding:14px 18px 12px;background:#FAF8F4;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#st-svg-box{width:100%;max-width:960px;margin:0 auto;border-radius:10px;overflow:hidden;border:1px solid var(--hair);background:#FAF8F4}
+#st-svg-box svg{display:block;width:100%;height:auto;shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
+
+.st-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 20px;border-top:1px solid var(--hair);background:#fff;flex-wrap:wrap}
+#st-hover{font:11.5px/1.35 var(--mono);color:var(--muted)}
+#st-hover strong{color:var(--ink)}
+.zbtns{display:inline-flex;align-items:center;gap:4px}
+.zbtn{appearance:none;border:1px solid var(--rule);background:#FAF8F4;color:var(--body);font:600 11px/1 var(--mono);
   padding:4.5px 8px;border-radius:7px;cursor:pointer}
-.iw-zbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.zbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 
-/* Step 8 Dark Champion Card */
-.champ-body{padding:18px 20px 20px}
-.champ-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.champ-title{margin:0;font-size:17px;font-weight:750;letter-spacing:.2px;color:#fff}
-.champ-lead{margin:0 0 14px;font-size:13.5px;color:#D5DCE4;max-width:820px}
-.champ-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.cm{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:10px;padding:10px 12px}
-.cm-l{font:700 10px/1.2 var(--sans);letter-spacing:.8px;text-transform:uppercase;color:#9EA9B7;margin-bottom:4px}
-.cm-v{font:700 15px/1.2 var(--mono);color:#F2C14E}
-.cm-s{font:11px/1.35 var(--mono);color:#C4CDD7;margin-top:3px}
+/* Step 8 Champion View inside Stage */
+.champ-stage{background:var(--ink);color:#F2F5F8;padding:28px 26px;border-radius:10px;max-width:960px;margin:0 auto}
+.champ-stage h3{margin:0 0 8px;font-size:20px;color:#fff;letter-spacing:-.2px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.champ-stage .ch-pill{font:700 11px/1 var(--mono);padding:4px 9px;border-radius:999px;background:rgba(242,193,78,.18);color:#F2C14E}
+.champ-stage p{margin:0 0 20px;color:#CBD4DF;font-size:13.5px;max-width:740px}
+.ch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ch-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);border-radius:10px;padding:13px 14px}
+.ch-l{font:700 10px/1.2 var(--sans);letter-spacing:.8px;text-transform:uppercase;color:#9BA6B4;margin-bottom:5px}
+.ch-v{font:700 17px/1.2 var(--mono);color:#F2C14E}
+.ch-s{font:11px/1.4 var(--mono);color:#C4CDD7;margin-top:4px}
 
-/* Section C Verified CI Summary Banner */
-.ci-banner{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
-.cib{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between}
-.cib-name{font-size:12.5px;font-weight:650;color:var(--ink)}
-.cib-sub{font:11px/1.3 var(--mono);color:var(--muted)}
-.cib-score{font:700 18px/1 var(--mono)}
-.cib-score.fail{color:var(--red)}
-.cib-score.mid{color:var(--llm)}
-.cib-score.pass{color:var(--hum)}
+/* BAND 3: COMPACT TABBED EMPIRICAL PROOF (ONLY 1 TAB VISIBLE AT A TIME) */
+.proof-sec{margin-top:36px;scroll-margin-top:64px}
+.proof-hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.proof-hdr h2{margin:0;font:700 12px/1 var(--sans);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink)}
+.ptabs{display:inline-flex;gap:4px;padding:3px;border-radius:11px;background:rgba(31,42,54,.06);border:1px solid var(--rule);flex-wrap:wrap}
+.ptab{appearance:none;border:0;background:transparent;color:var(--muted);font:600 12px/1.2 var(--sans);
+  padding:7px 13px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:all .14s}
+.ptab:hover{color:var(--ink)}
+.ptab.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.09)}
 
-.page-foot{margin-top:44px;padding-top:16px;border-top:1px solid var(--rule);font:11.5px/1.5 var(--mono);color:var(--muted);
+.proof-panel{display:none;background:#fff;border:1px solid var(--rule);border-radius:16px;overflow:hidden;
+  box-shadow:0 2px 12px rgba(31,42,54,.04)}
+.proof-panel.on{display:block}
+.pp-pad{padding:20px 22px}
+.pp-sub{margin:0 0 18px;font-size:13px;color:var(--muted);max-width:780px}
+
+/* Ablation horizontal bar chart */
+.abl-rows{display:flex;flex-direction:column;gap:12px}
+.abl-row{display:grid;grid-template-columns:196px 1fr 164px;align-items:center;gap:14px}
+.abl-name{font-size:13px;font-weight:650;color:var(--ink)}
+.abl-name small{display:block;font:11px/1.3 var(--mono);color:var(--muted);font-weight:500}
+.abl-track{position:relative;height:26px;background:#F3EFE8;border-radius:7px;overflow:hidden}
+.abl-bar{height:100%;border-radius:7px;display:flex;align-items:center;padding:0 10px;font:700 11.5px/1 var(--mono);color:#fff;white-space:nowrap}
+.abl-bar.full{background:var(--hum)}
+.abl-bar.pass{background:var(--dsp)}
+.abl-bar.warn{background:var(--llm)}
+.abl-bar.veto{background:var(--red)}
+.abl-delta{font:600 11.5px/1.3 var(--mono);text-align:right}
+.abl-delta.neg{color:var(--red)}
+.abl-delta.pos{color:var(--hum)}
+.abl-delta small{display:block;font-size:10.5px;color:var(--muted);font-weight:500}
+
+/* Tab 3: 52-iter Heartbeat Lift table */
+.lift-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.lift-kpi{background:#FAF8F4;border:1px solid var(--hair);border-radius:10px;padding:12px 14px}
+.lift-kpi .lk-l{font:700 10px/1.2 var(--sans);letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.lift-kpi .lk-v{font:700 18px/1.2 var(--mono);color:var(--ink)}
+.lift-kpi .lk-v.ok{color:var(--hum)}
+.lift-kpi .lk-s{font:11px/1.35 var(--mono);color:var(--muted);margin-top:3px}
+.cmp-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.cmp-table th{text-align:left;font:700 10.5px/1.2 var(--sans);letter-spacing:.7px;text-transform:uppercase;color:var(--muted);
+  padding:8px 10px;border-bottom:1px solid var(--rule)}
+.cmp-table td{padding:9px 10px;border-bottom:1px solid var(--hair);font-family:var(--mono);font-size:12px}
+.cmp-table td:first-child{font-family:var(--sans);font-weight:600;color:var(--ink)}
+.cmp-table .good{color:var(--hum);font-weight:700}
+
+.page-foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--rule);font:11.5px/1.5 var(--mono);color:var(--muted);
   display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
-/* ================================================================ POSTER CANVAS VIEW (SECONDARY MODE) */
-#poster-view{display:none;position:fixed;inset:0;top:54px;background:radial-gradient(ellipse 70% 60% at 50% 46%,#1D232C 0%,#12161C 55%,#0B0D11 100%)}
+/* ================================================================ SECONDARY VIEW: FULL 1800x1180 POSTER CANVAS */
+#poster-view{display:none;position:fixed;inset:0;top:52px;background:radial-gradient(ellipse 70% 60% at 50% 46%,#1D232C 0%,#12161C 55%,#0B0D11 100%)}
 body.poster-mode #poster-view{display:block}
 #stage{position:absolute;inset:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 #stage.drag{cursor:grabbing}
-#poster{position:absolute;left:0;top:0;
-  box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06),0 0 0 10px #15191F,0 0 0 11px rgba(255,255,255,.07)}
+#poster{position:absolute;left:0;top:0;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06),0 0 0 10px #15191F}
 #poster svg{display:block;shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
 #poster-dock{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;
   display:none;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--dark-glass);
-  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--dark-line);color:var(--dark-tx);font-size:11.5px}
+  backdrop-filter:blur(12px);border:1px solid var(--dark-line);color:var(--dark-tx);font-size:11.5px}
 body.poster-mode #poster-dock{display:flex}
 #zoomv{font:600 11px/1 var(--mono);color:var(--dark-mu);min-width:38px;text-align:center}
-.dbtn{appearance:none;border:1px solid var(--dark-line);background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:11.5px;
-  padding:4px 9px;border-radius:999px;cursor:pointer}
-.dbtn:hover{background:rgba(255,255,255,.15)}
-
-/* Poster SVG interaction states */
-#poster .fz{transition:opacity .2s}
+.dbtn{appearance:none;border:1px solid var(--dark-line);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:11.5px;padding:4px 10px;border-radius:999px;cursor:pointer}
+.dbtn:hover{background:rgba(255,255,255,.16)}
 #poster .fz.clickable{cursor:pointer}
-#poster .fz.dim{opacity:.1}
-#poster .fz.half{opacity:.32}
-#poster .hov > rect:first-of-type{stroke:#1F2A36 !important;stroke-opacity:.92 !important;stroke-width:1.6px !important;filter:drop-shadow(0 4px 12px rgba(31,42,54,.16))}
-#poster .spine{transition:opacity .2s;cursor:pointer}
+#poster .hov > rect:first-of-type{stroke:#1F2A36 !important;stroke-opacity:.92 !important;stroke-width:1.6px !important}
+#poster .spine{transition:opacity .2s}
 #poster .spine.muted{opacity:.18}
 #poster .spine.flow{stroke-dasharray:12 7;animation:flow .65s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-19}}
-#poster .cell{cursor:pointer}
-#poster .cell:hover rect{stroke:#1F2A36;stroke-width:1.6px;stroke-opacity:1}
-#zoom-badge{pointer-events:none;transition:opacity .12s}
 
-/* Desktop hover tooltip (Poster Canvas mode only) */
-#tip{position:fixed;z-index:36;pointer-events:none;max-width:390px;padding:12px 14px;border-radius:12px;
+#tip{position:fixed;z-index:36;pointer-events:none;max-width:380px;padding:11px 13px;border-radius:12px;
   background:rgba(16,19,25,.95);border:1px solid rgba(255,255,255,.13);box-shadow:0 18px 40px rgba(0,0,0,.5);
-  color:#E6E9EE;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
-#tip.show{opacity:1;transform:none}
-#tip .t{font-weight:650;font-size:13.5px;margin-bottom:4px;display:flex;gap:8px;align-items:center}
-#tip .n{width:18px;height:18px;border-radius:50%;background:#E6E9EE;color:#11151B;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
-#tip .p{color:#D3D8DF;font-size:12.5px}
-#tip .f{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.09);font:11.5px/1.5 var(--mono);color:#B7C0CC;white-space:pre-wrap}
-#tip .tags{margin-top:8px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
-#tip .tag{font-size:10.5px;padding:2px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.14);color:#C9D0D9}
-#tip .zoom-cta{margin-left:auto;font-size:10.5px;font-weight:600;color:#7FD3E2}
+  color:#E6E9EE;opacity:0;transition:opacity .12s}
+#tip.show{opacity:1}
+#tip .t{font-weight:650;font-size:13px;margin-bottom:3px}
+#tip .p{color:#D3D8DF;font-size:12px}
+#tip .f{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.09);font:11px/1.45 var(--mono);color:#B7C0CC;white-space:pre-wrap}
 
-/* Poster-mode modal lightbox */
-#modal-backdrop{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:22px;
-  background:rgba(7,9,13,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  opacity:0;pointer-events:none;transition:opacity .15s ease}
-#modal-backdrop.open{opacity:1;pointer-events:auto}
-#modal{width:min(1080px,96vw);max-height:94dvh;display:flex;flex-direction:column;border-radius:16px;background:#151921;color:#E6E9EE;
-  border:1px solid rgba(255,255,255,.12);box-shadow:0 36px 96px rgba(0,0,0,.72);overflow:hidden}
-#modal-hdr{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02)}
-#modal-idx{font:600 11px/1 var(--mono);color:#7FD3E2;background:rgba(63,167,184,.14);border:1px solid rgba(63,167,184,.35);padding:4px 8px;border-radius:999px;white-space:nowrap}
-#modal-title{font-size:13.5px;font-weight:650;color:#F2F5F8;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#modal-nav{display:flex;align-items:center;gap:5px;flex:none}
-.mbtn{appearance:none;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#E6E9EE;font:inherit;font-size:11.5px;padding:5px 9px;border-radius:8px;cursor:pointer;white-space:nowrap}
-.mbtn:hover{background:rgba(255,255,255,.13)}
-.mbtn.on{background:#E6E9EE;color:#11151B;border-color:#E6E9EE;font-weight:600}
-#modal-ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:rgba(255,255,255,.035);border-bottom:1px solid rgba(255,255,255,.08)}
-#modal-ctrl .ic-grp{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-#modal-ctrl .ic-lab{font-size:10px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:#8E99A8;margin-right:3px}
-#modal-ctrl .ic-btn{appearance:none;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#DCE2EA;font:inherit;font-size:11.5px;padding:4px 9px;border-radius:999px;cursor:pointer}
-#modal-ctrl .ic-btn.on{background:#7FD3E2;color:#0E151B;border-color:#7FD3E2;font-weight:650}
-#modal-ctrl .ic-slider{display:inline-flex;align-items:center;gap:6px}
-#modal-ctrl .ic-slider input[type=range]{width:118px;accent-color:#7FD3E2}
-#modal-ctrl .ic-val{font:600 11px/1 var(--mono);color:#7FD3E2;min-width:44px}
-#modal-ctrl .ic-stat{margin-left:auto;font:500 11px/1.35 var(--mono);color:#C2CBD6;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);padding:4px 9px;border-radius:8px;max-width:600px;white-space:normal}
-#modal-body{flex:1;min-height:0;overflow:auto;padding:16px;display:flex;align-items:center;justify-content:center;background:#141820}
-#modal-body.zoomed{align-items:flex-start;justify-content:flex-start}
-#modal-svg-wrap{border-radius:10px;overflow:hidden;background:#FAF8F4;flex:none;box-shadow:0 20px 55px rgba(0,0,0,.5)}
-#modal-svg-wrap svg{display:block;shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
-#modal-foot{display:flex;align-items:center;gap:6px;padding:9px 14px;border-top:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.26);overflow-x:auto}
-.mpill{appearance:none;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.04);color:#9AA3AF;font:inherit;font-size:11px;padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;flex:none}
-.mpill.on{background:#E6E9EE;color:#11151B;border-color:#E6E9EE;font-weight:600}
-
-/* ================================================================ RESPONSIVE MOBILE (<= 780px) */
-@media (max-width:960px){
-  .nav-links{display:none}
-  .kpi-grid,.champ-metrics{grid-template-columns:repeat(2,1fr)}
+/* ================================================================ MOBILE (<= 720px) */
+@media (max-width:780px){
+  .ch-grid,.lift-grid{grid-template-columns:repeat(2,1fr)}
+  .abl-row{grid-template-columns:1fr;gap:5px}
+  .abl-delta{text-align:left}
 }
 @media (max-width:720px){
-  #nav{padding:0 max(10px,env(safe-area-inset-left))}
-  #nav-inner{min-height:50px;gap:6px}
-  .brand span,#nav-filters,#navExport,.mode-seg{display:none}
-  #navFilterBtn{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:6px 10px}
-  #guide{padding:18px max(12px,env(safe-area-inset-left)) 56px max(12px,env(safe-area-inset-right))}
-  .hero{margin-bottom:24px;padding-bottom:18px}
-  .kpi-grid,.fail-grid,.ci-banner,.champ-metrics{grid-template-columns:1fr}
-  .kpi-grid{grid-template-columns:repeat(2,1fr);gap:8px}
-  .kpi{padding:10px 11px}
-  .kpi-val{font-size:16.5px}
-  .pipeline{padding-left:0;gap:16px}
-  .pipeline::before{display:none}
-  .step-hdr{padding:12px 13px 10px;gap:6px;flex-direction:column;align-items:stretch}
-  .step-hdr-main{width:100%}
-  .step-tags{order:-1;margin-bottom:2px}
-  .step-title{font-size:15px}
-  .step-desc{font-size:12.5px}
-  .step-node{position:static;display:inline-flex;width:22px;height:22px;font-size:11px;box-shadow:none;margin:10px 0 0 13px}
-  .subtabs{padding:8px 12px 0;gap:5px}
-  .subtab{padding:8px 10px;font-size:11.5px;min-height:36px}
-  .iw-ctrl{padding:9px 12px;gap:7px}
-  .iw-ctrl .ic-btn{min-height:36px;padding:6px 11px;font-size:12px}
-  .iw-ctrl .ic-slider{width:100%;justify-content:space-between;min-height:36px}
-  .iw-ctrl .ic-slider input[type=range]{flex:1;height:28px}
-  .iw-ctrl .ic-stat{margin-left:0;width:100%;max-width:none;font-size:11px;padding:6px 8px}
-  .iw-stage{padding:8px}
-  .iw-foot{padding:7px 12px}
-  .iw-zbtn{min-height:32px;padding:5px 9px}
-  .champ-body{padding:14px}
+  #nav{padding:0 max(12px,env(safe-area-inset-left))}
+  #nav-inner{height:48px;gap:6px}
+  .brand{font-size:13px}
+  .mseg{padding:5px 8px;font-size:11px}
+  #navExport{display:none}
+  #flow-page{padding:12px max(12px,env(safe-area-inset-left)) 48px max(12px,env(safe-area-inset-right))}
+  .band-hdr{margin-bottom:10px}
+  .band-hdr h1{font-size:20px;margin-bottom:4px}
+  .band-hdr p{font-size:12.5px;line-height:1.45}
+  .key-row{gap:7px 10px;font-size:10.5px;margin-top:6px}
+  #flow-map-wrap{display:none}
+  #mob-stepper{display:block;margin-bottom:10px}
+  .ms-grid{gap:5px}
+  .ms-pill{min-height:36px;padding:5px 7px}
+  .st-top{padding:8px 12px;gap:6px}
+  .st-title-wrap{order:-1;flex:1 0 100%;text-align:left}
+  .st-kicker{justify-content:flex-start;font-size:10px;margin-bottom:3px}
+  .st-title{font-size:15px}
+  .st-nav-btn{flex:1;min-height:36px;text-align:center}
+  .st-narrative{padding:8px 12px;gap:4px}
+  .st-desc{font-size:12px;line-height:1.45}
+  #st-subtoggle{padding:7px 12px}
+  .subpill{min-height:36px;font-size:11.5px}
+  #st-ctrl,#proof-ci-ctrl{padding:8px 12px;gap:6px}
+  #st-ctrl .ic-btn,#proof-ci-ctrl .ic-btn{min-height:34px;padding:5px 9px;font-size:11px}
+  #st-ctrl .ic-slider{width:100%;justify-content:space-between;min-height:36px}
+  #st-ctrl .ic-slider input[type=range]{flex:1;height:28px}
+  #st-ctrl .ic-stat,#proof-ci-ctrl .ic-stat{margin-left:0;width:100%;max-width:none;font-size:10.5px}
+  #st-canvas{padding:8px}
+  .st-foot{padding:7px 12px}
+  .zbtn{min-height:32px;padding:5px 9px}
+  .champ-stage{padding:16px 14px}
+  .ch-grid,.lift-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .pp-pad{padding:14px}
+  .ptabs{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:3px}
+  .ptab{min-height:36px;padding:6px 5px;font-size:11px;line-height:1.2;white-space:normal;text-align:center}
+  .cmp-table{font-size:11px}
+  .cmp-table th,.cmp-table td{padding:7px 6px}
 }
 @media (hover:none){#tip{display:none !important}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#poster .spine.flow{animation:none}}
 </style>
 </head>
 <body>
 
-<!-- ================================================================ STICKY TOP NAV -->
+<!-- ================================================================ MINIMALIST TOP NAV -->
 <header id="nav">
   <div id="nav-inner">
-    <a class="brand" href="#top"><span class="brand-dot"></span>Mix Rating v2 <span>· Interactive Guide</span></a>
-    <nav class="nav-links" aria-label="Sections">
-      <a class="nav-a" href="#sec-why">Why Judges Fail</a>
-      <a class="nav-a" href="#sec-pipe">Pipeline ①–⑧</a>
-      <a class="nav-a" href="#sec-proof">Proof &amp; CI</a>
-    </nav>
+    <a class="brand" href="#top"><span class="brand-dot"></span>Mix Rating System</a>
     <div class="nav-sp"></div>
-    <div id="nav-filters" role="group" aria-label="Paradigm filter">
-      <button class="fchip on" data-par="all">All</button>
-      <button class="fchip" data-par="dsp"><i style="background:var(--dsp)"></i>DSP</button>
-      <button class="fchip" data-par="ml"><i style="background:var(--ml)"></i>ML</button>
-      <button class="fchip" data-par="llm"><i style="background:var(--llm)"></i>Audio-LLM</button>
-      <button class="fchip" data-par="human"><i style="background:var(--hum)"></i>Human</button>
-    </div>
-    <div class="mode-seg" role="tablist" aria-label="Display mode">
-      <button class="mseg on" id="btnGuide" role="tab" aria-selected="true">Interactive Guide</button>
+    <div class="mode-seg" role="tablist" aria-label="View mode">
+      <button class="mseg on" id="btnFlow" role="tab" aria-selected="true">Guided Flow</button>
       <button class="mseg" id="btnPoster" role="tab" aria-selected="false">Poster Canvas</button>
     </div>
-    <button class="nbtn" id="navFilterBtn" aria-expanded="false" aria-controls="filter-drawer">Menu &amp; Filters ▾</button>
     <button class="nbtn pri" id="navExport" title="Download standalone 1800×1180 NeurIPS publication SVG">Export SVG</button>
   </div>
 </header>
 
-<!-- Compact Mobile Menu & Filter Drawer -->
-<div id="filter-drawer" role="region" aria-label="Mobile menu and filters">
-  <span class="fd-lab">Jump to section</span>
-  <div class="fd-chips">
-    <a class="fchip" href="#sec-why" style="text-decoration:none">A · Why Judges Fail</a>
-    <a class="fchip" href="#sec-pipe" style="text-decoration:none">B · Pipeline ①–⑧</a>
-    <a class="fchip" href="#sec-proof" style="text-decoration:none">C · Proof &amp; CI</a>
-  </div>
-  <span class="fd-lab">Highlight paradigm</span>
-  <div class="fd-chips" id="mob-filters">
-    <button class="fchip on" data-par="all">All Layers</button>
-    <button class="fchip" data-par="dsp"><i style="background:var(--dsp)"></i>Pure Math / DSP</button>
-    <button class="fchip" data-par="ml"><i style="background:var(--ml)"></i>Learned ML</button>
-    <button class="fchip" data-par="llm"><i style="background:var(--llm)"></i>Audio-LLM</button>
-    <button class="fchip" data-par="human"><i style="background:var(--hum)"></i>Human Ears</button>
-  </div>
-  <div class="fd-foot">
-    <button class="nbtn" id="mobPosterToggle">Switch to Poster Canvas</button>
-    <button class="nbtn pri" id="mobExport">Export SVG</button>
-  </div>
-</div>
+<!-- ================================================================ GUIDED FLOW PAGE (DEFAULT) -->
+<main id="flow-page">
 
-<!-- ================================================================ DEFAULT VIEW: DISTILL-STYLE SCROLLING WEBPAGE -->
-<main id="guide">
-  <section class="hero" id="top">
-    <div class="kicker">NeurIPS-Grade Technical Architecture · Automated Mixing &amp; Mastering Evaluation</div>
-    <h1>Stem-Aware, Perturbation-Robust Mix Evaluation</h1>
-    <p class="lede">A five-layer evaluation pipeline that evaluates 16 isolated REAPER stems at full 48 kHz stereo bandwidth, blocks reward hacking via deterministic physical gates and cross-family consensus, and calibrates to human preference in 15 blind A/B comparisons.</p>
-    <div class="legend-row">
-      <span class="lpill lp-dsp"><i style="background:var(--dsp)"></i>Pure Math / DSP</span>
-      <span class="lpill lp-ml"><i style="background:var(--ml)"></i>Learned ML</span>
-      <span class="lpill lp-llm"><i style="background:var(--llm)"></i>Audio-LLM</span>
-      <span class="lpill lp-hum"><i style="background:var(--hum)"></i>Human Ears</span>
-      <span class="lpill lp-red"><i style="background:var(--red)"></i>Veto · Fail · Blind Zone</span>
-      <span class="lpill lp-tier">T1 Fast ~1.5 s</span>
-      <span class="lpill lp-tier">T2 +ML/LLM ~$0.01</span>
-      <span class="lpill lp-tier">T3 +15 A/B pairs</span>
+  <!-- BAND 1: AIRY MINIMAL HEADER -->
+  <section class="band-hdr" id="top">
+    <div class="hdr-row">
+      <div>
+        <h1>Stem-Aware, Perturbation-Robust Mix Evaluation</h1>
+        <p>Five-layer full-bandwidth stem evaluator: deterministic hygiene gates, stem-aware psychoacoustics, orthogonal neural ensemble, and 15-pair Bayesian human calibration.</p>
+      </div>
     </div>
-    <div class="kpi-grid">
-      <div class="kpi">
-        <div class="kpi-lab">Perturbation CI</div>
-        <div class="kpi-val ok">15 / 15</div>
-        <div class="kpi-sub">vs. Old scorer.py 4/15 · Old bt_v6 10/15</div>
+    <div class="key-row" aria-label="Layer paradigm key">
+      <span class="key-it"><i style="background:var(--dsp)"></i>Pure Math / DSP</span>
+      <span class="key-it"><i style="background:var(--ml)"></i>Learned ML</span>
+      <span class="key-it dash"><i></i>Audio-LLM</span>
+      <span class="key-it"><i style="background:var(--hum)"></i>Human Ears</span>
+      <span class="key-it"><i style="background:var(--red)"></i>Veto / Blind Zone</span>
+    </div>
+  </section>
+
+  <!-- BAND 2: HERO INTERACTIVE FLOW MAP + SINGLE FOCUSED STEP STAGE -->
+  <section class="hero-flow" aria-label="Interactive pipeline flow">
+
+    <!-- Desktop Ultra-Clean Master Flow Map SVG -->
+    <div id="flow-map-wrap">
+      <svg id="flow-map-svg" viewBox="0 0 1080 176" role="img" aria-label="Interactive 9-step mix rating pipeline flow map">
+        <defs>
+          <marker id="fm-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#1F2A36"/></marker>
+          <marker id="fm-ah-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#C9C4BA"/></marker>
+          <marker id="fm-ah-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#C2372F"/></marker>
+          <marker id="fm-ah-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#1F7A4D"/></marker>
+        </defs>
+
+        <!-- Signal wires (illuminated dynamically up to active step) -->
+        <path class="fm-wire" data-to="1" d="M112,86 H134" fill="none" stroke-linecap="round"/>
+        <path class="fm-wire" data-to="2" d="M236,86 H258" fill="none" stroke-linecap="round"/>
+        <!-- L1 Veto branch -->
+        <path class="fm-wire-red" d="M310,112 V136" fill="none" stroke="#C2372F" stroke-width="1.6" stroke-dasharray="3 2.5" marker-end="url(#fm-ah-r)"/>
+        <rect x="268" y="138" width="84" height="24" rx="12" fill="#FBEAE8" stroke="#C2372F" stroke-width="0.9"/>
+        <text class="fm-veto-t" x="310" y="153.5" text-anchor="middle">✕ VETO (−∞)</text>
+
+        <!-- Split L1 -> parallel 3a (L2) and 3b (L3) -->
+        <path class="fm-wire" data-to="3" d="M362,86 H379 C388,86 388,48 399,48" fill="none" stroke-linecap="round"/>
+        <path class="fm-wire" data-to="4" d="M379,86 C388,86 388,124 399,124" fill="none" stroke-linecap="round"/>
+
+        <!-- Merge 3a & 3b -> ④ ⊕ -->
+        <path class="fm-wire" data-to="5" d="M518,48 C532,48 532,80 544,82" fill="none" stroke-linecap="round"/>
+        <path class="fm-wire" data-to="5" d="M518,124 C532,124 532,92 544,90" fill="none" stroke-linecap="round"/>
+
+        <!-- ④ ⊕ -> ⑤ Song Arc -> ⑥ L5 -> ⑦ L4 -> ⑧ Champion -->
+        <path class="fm-wire" data-to="5" d="M578,86 H598" fill="none" stroke-linecap="round"/>
+        <path class="fm-wire" data-to="6" d="M704,86 H724" fill="none" stroke-linecap="round"/>
+        <path class="fm-wire" data-to="7" d="M830,86 H850" fill="none" stroke-linecap="round"/>
+        <path class="fm-wire" data-to="8" d="M956,86 H974" fill="none" stroke-linecap="round"/>
+
+        <!-- Feedback loop: ⑥ Human Calibration -> ③b L3 Ensemble -->
+        <path d="M777,112 V156 H459 V151" fill="none" stroke="#1F7A4D" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.72" marker-end="url(#fm-ah-h)"/>
+        <text class="fm-fb-t" x="618" y="169" text-anchor="middle">Δw feedback (generalizes to unseen renders)</text>
+
+        <!-- Node 0: Why Old Fail -->
+        <g class="fm-node" data-idx="0">
+          <rect class="fm-box" x="10" y="60" width="102" height="52" rx="10" fill="#FBEAE8" stroke="#C2372F" stroke-width="1.1"/>
+          <circle cx="26" cy="76" r="8.5" fill="#C2372F"/>
+          <text class="fm-num" x="26" y="79.5" text-anchor="middle">0</text>
+          <text class="fm-lbl" x="40" y="79.5">Why Fail</text>
+          <text class="fm-sub" x="20" y="99">8 kHz · mono</text>
+        </g>
+
+        <!-- Node 1: Inputs -->
+        <g class="fm-node" data-idx="1">
+          <rect class="fm-box" x="136" y="60" width="100" height="52" rx="10" fill="#FFFFFF" stroke="#8C97A4" stroke-width="1.1"/>
+          <circle cx="152" cy="76" r="8.5" fill="#1F2A36"/>
+          <text class="fm-num" x="152" y="79.5" text-anchor="middle">1</text>
+          <text class="fm-lbl" x="166" y="79.5">Inputs</text>
+          <text class="fm-sub" x="146" y="99">3 sec · 16 stm</text>
+        </g>
+
+        <!-- Node 2: L1 Gates -->
+        <g class="fm-node" data-idx="2">
+          <rect class="fm-box" x="260" y="60" width="102" height="52" rx="10" fill="#E9F2F3" stroke="#1B6A7A" stroke-width="1.1"/>
+          <circle cx="276" cy="76" r="8.5" fill="#1B6A7A"/>
+          <text class="fm-num" x="276" y="79.5" text-anchor="middle">2</text>
+          <text class="fm-lbl" x="290" y="79.5">L1 Gates</text>
+          <text class="fm-sub-dsp" x="270" y="99">pass / veto</text>
+        </g>
+
+        <!-- Node 3: 3a L2 Stems (top parallel branch) -->
+        <g class="fm-node" data-idx="3">
+          <rect class="fm-box" x="401" y="22" width="117" height="52" rx="10" fill="#E9F2F3" stroke="#1B6A7A" stroke-width="1.1"/>
+          <circle cx="418" cy="38" r="8.5" fill="#1B6A7A"/>
+          <text class="fm-num-sm" x="418" y="41.5" text-anchor="middle">3a</text>
+          <text class="fm-lbl" x="432" y="41.5">L2 Stems</text>
+          <text class="fm-sub-dsp" x="411" y="61">ERB · stem cos</text>
+        </g>
+
+        <!-- Node 4: 3b L3 Ensemble (bottom parallel branch) -->
+        <g class="fm-node" data-idx="4">
+          <rect class="fm-box" x="401" y="98" width="117" height="52" rx="10" fill="#F0ECF7" stroke="#5B3F9A" stroke-width="1.1"/>
+          <circle cx="418" cy="114" r="8.5" fill="#5B3F9A"/>
+          <text class="fm-num-sm" x="418" y="117.5" text-anchor="middle">3b</text>
+          <text class="fm-lbl" x="432" y="117.5">L3 Models</text>
+          <text class="fm-sub-ml" x="411" y="137">4 enc · LCB</text>
+        </g>
+
+        <!-- ④ ⊕ Fusion circle (clicking opens Step 4-5 Song Arc) -->
+        <g class="fm-node" data-idx="5">
+          <circle class="fm-box" cx="561" cy="86" r="17" fill="#1F2A36" stroke="#1F2A36" stroke-width="1"/>
+          <path d="M554,86 H568 M561,79 V93" stroke="#fff" stroke-width="2.2"/>
+          <text class="fm-fus-t" x="561" y="115" text-anchor="middle">④ J(s)</text>
+        </g>
+
+        <!-- Node 5: ⑤ Song Arc -->
+        <g class="fm-node" data-idx="5">
+          <rect class="fm-box" x="600" y="60" width="104" height="52" rx="10" fill="#E9F2F3" stroke="#1B6A7A" stroke-width="1.1"/>
+          <circle cx="616" cy="76" r="8.5" fill="#1B6A7A"/>
+          <text class="fm-num" x="616" y="79.5" text-anchor="middle">5</text>
+          <text class="fm-lbl" x="630" y="79.5">Song Arc</text>
+          <text class="fm-sub-dsp" x="610" y="99">0.35·min floor</text>
+        </g>
+
+        <!-- Node 6: L5 Human Calibration -->
+        <g class="fm-node" data-idx="6">
+          <rect class="fm-box" x="726" y="60" width="104" height="52" rx="10" fill="#E7F3EC" stroke="#1F7A4D" stroke-width="1.1"/>
+          <circle cx="742" cy="76" r="8.5" fill="#1F7A4D"/>
+          <text class="fm-num" x="742" y="79.5" text-anchor="middle">6</text>
+          <text class="fm-lbl" x="756" y="79.5">L5 Human</text>
+          <text class="fm-sub-hum" x="736" y="99">15 A/B pairs</text>
+        </g>
+
+        <!-- Node 7: L4 Audio-LLM -->
+        <g class="fm-node" data-idx="7">
+          <rect class="fm-box" x="852" y="60" width="104" height="52" rx="10" fill="#FBF2E4" stroke="#9A5410" stroke-width="1.1" stroke-dasharray="4 2.5"/>
+          <circle cx="868" cy="76" r="8.5" fill="#9A5410"/>
+          <text class="fm-num" x="868" y="79.5" text-anchor="middle">7</text>
+          <text class="fm-lbl" x="882" y="79.5">L4 LLM</text>
+          <text class="fm-sub-llm" x="862" y="99">AB+BA swap</text>
+        </g>
+
+        <!-- Node 8: Champion Output (ONLY dark ink block) -->
+        <g class="fm-node" data-idx="8">
+          <rect class="fm-box" x="976" y="56" width="96" height="60" rx="10" fill="#1F2A36" stroke="#1F2A36" stroke-width="1.2"/>
+          <circle cx="992" cy="74" r="8.5" fill="#F2C14E"/>
+          <text class="fm-num-dk" x="992" y="77.5" text-anchor="middle">8</text>
+          <text class="fm-ch-t" x="1006" y="77.5">Champion</text>
+          <text class="fm-ch-s" x="986" y="99">promote + fix</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Mobile Clean 3x3 Metro Stepper (<=720px) -->
+    <div id="mob-stepper" aria-label="Pipeline steps">
+      <div class="ms-grid" id="ms-grid"></div>
+    </div>
+
+    <!-- SINGLE FOCUSED ACTIVE STEP STAGE -->
+    <div id="step-stage" aria-live="polite">
+      <div class="st-top">
+        <button class="st-nav-btn" id="stPrev" title="Previous step (←)">← Previous</button>
+        <div class="st-title-wrap">
+          <div class="st-kicker" id="stKicker">STEP 2 OF 8</div>
+          <h2 class="st-title" id="stTitle">Hard Physical &amp; Hygiene Gates</h2>
+        </div>
+        <button class="st-nav-btn next" id="stNext" title="Next step (→)">Next →</button>
       </div>
-      <div class="kpi">
-        <div class="kpi-lab">Feature Conditioning</div>
-        <div class="kpi-val dsp">κ = 9.93</div>
-        <div class="kpi-sub">Pruned 54-d → 22-d (was 1.27×10¹³)</div>
+
+      <div class="st-narrative">
+        <p class="st-desc" id="stDesc"></p>
+        <span class="st-io" id="stIO"></span>
       </div>
-      <div class="kpi">
-        <div class="kpi-lab">Multi-Section J_song</div>
-        <div class="kpi-val ok">51.1 → 69.3</div>
-        <div class="kpi-sub">+18.3 pts lift on v51 vs. v23 (Arc 91.6)</div>
+
+      <div id="st-subtoggle" role="tablist" aria-label="Layer 2 subviews">
+        <button class="subpill on" data-l2="erb-solo-masking">ERB Masking &amp; Solo Clarity (DSP)</button>
+        <button class="subpill" data-l2="each-stem-vs-pro">Isolated-Stem Style Alignment (ML)</button>
       </div>
-      <div class="kpi">
-        <div class="kpi-lab">Solo #260 Cut-Through</div>
-        <div class="kpi-val dsp">+5.6 → +8.6 dB</div>
-        <div class="kpi-sub">Rescued buried lead above +7.0 dB target</div>
+
+      <div id="st-ctrl"></div>
+      <div id="st-canvas"><div id="st-svg-box"></div></div>
+
+      <div class="st-foot" id="stFoot">
+        <div id="st-hover">Use the controls above or click any node in the flow map to trace the pipeline.</div>
+        <div class="zbtns" aria-label="Diagram zoom">
+          <button class="zbtn on" data-sz="fit">Fit</button>
+          <button class="zbtn" data-sz="1.4">140%</button>
+          <button class="zbtn" data-sz="2">200%</button>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- SECTION A: WHY EXISTING AUTOMATIC JUDGES FAIL -->
-  <section class="sec" id="sec-why">
-    <div class="sec-head">
-      <span class="sec-tag">A · Why Existing Automatic Judges Fail</span>
-      <span class="sec-note">Interactive 20 Hz–24 kHz scrubber + five empirical failure modes from the 16-stem audit</span>
-    </div>
-
-    <div class="step-card" data-cat="dsp" data-par="dsp" style="border-top:3px solid var(--red)">
-      <div class="step-hdr">
-        <div class="step-hdr-main">
-          <h2 class="step-title">Bandwidth &amp; Stereo Ceiling (16 kHz Mono vs. 48 kHz Stereo)</h2>
-          <p class="step-desc">Most general audio foundation models downsample to 16 kHz mono, creating a hard 8 kHz Nyquist ceiling that erases cymbal air, aliasing grit, and stereo phase width. Scrub the spectrum below to see what lives above 8 kHz.</p>
-        </div>
-        <div class="step-tags"><span class="stag stag-dsp">48 kHz · 16 stems</span></div>
-      </div>
-      <div class="iw-wrap" data-sub-mount="nyquist-wall"></div>
-    </div>
-
-    <div class="fail-grid">
-      <a class="fail-card" href="#step-2">
-        <div><h3>1. Score Saturation on Harsh Mixes</h3><p>scorer.py: harsh iter_006 (Rough 0.888) and clean iter_011 both scored 100/100</p></div>
-        <span class="jump-badge">Fixed at ② →</span>
-      </a>
-      <a class="fail-card" href="#step-3b">
-        <div><h3>2. Catastrophic Feature Collinearity</h3><p>bt_v6 54-d matrix: κ = 1.27×10¹³ · eff. rank 13.6/54 · flipped gradient signs</p></div>
-        <span class="jump-badge">Fixed at ③b →</span>
-      </a>
-      <a class="fail-card" href="#step-2">
-        <div><h3>3. Time-Reversal &amp; Exploit Blindness</h3><p>Playing champion mix backwards beat forward mix on bt_v6 (+0.429)</p></div>
-        <span class="jump-badge">Fixed at ② →</span>
-      </a>
-      <a class="fail-card" href="#step-4-5">
-        <div><h3>4. Single-Window Climax Bias</h3><p>Quiet verse (03:30) dropped bt_v6 by −0.733 vs. loud climax (10:30)</p></div>
-        <span class="jump-badge">Fixed at ⑤ →</span>
-      </a>
-      <a class="fail-card" href="#step-6" style="grid-column:1 / -1">
-        <div><h3>5. Zero Human Calibration on Close Comparisons</h3><p>Blind rank concordance on close mix pairs collapsed (Spearman ρ = 0.000, 4/10)</p></div>
-        <span class="jump-badge">Fixed at ⑥ →</span>
-      </a>
-    </div>
-  </section>
-
-  <!-- SECTION B: PIPELINE ① → ⑧ -->
-  <section class="sec" id="sec-pipe">
-    <div class="sec-head">
-      <span class="sec-tag">B · How a Mix Becomes One Ranked Score (Pipeline ① → ⑧)</span>
-      <span class="sec-note">Every stage below embeds live controls directly inline — no separate modals needed</span>
-    </div>
-
-    <div class="pipeline">
-      <!-- STEP 1 -->
-      <article class="step-card" id="step-1" data-cat="dsp" data-par="input">
-        <div class="step-node">1</div>
-        <div class="step-hdr">
-          <div class="step-hdr-main">
-            <h2 class="step-title">Multi-Section &amp; Stem Inputs</h2>
-            <p class="step-desc">Every candidate render supplies three contrasting song sections (Quiet, Mid, Climax) plus all 16 zero-bleed REAPER isolated stems at 48 kHz / 24-bit stereo.</p>
-          </div>
-          <div class="step-tags"><span class="stag">T1</span><span class="stag stag-dsp">REAPER Pack</span></div>
-        </div>
-        <div class="iw-wrap" data-sub-mount="step1-inputs"></div>
-      </article>
-
-      <!-- STEP 2 -->
-      <article class="step-card" id="step-2" data-cat="dsp" data-par="dsp">
-        <div class="step-node">2</div>
-        <div class="step-hdr">
-          <div class="step-hdr-main">
-            <h2 class="step-title">Hard Physical &amp; Hygiene Gates</h2>
-            <p class="step-desc">Physical hygiene is binary pass/fail rather than an artistic score. Any violation triggers a deterministic VETO (−∞) in under 1.5 s. Inject an exploit below to inspect which gate fires.</p>
-          </div>
-          <div class="step-tags"><span class="stag">L1</span><span class="stag">T1</span><span class="stag stag-dsp">Pure Math / DSP</span></div>
-        </div>
-        <div class="iw-wrap" data-sub-mount="step2-gates"></div>
-      </article>
-
-      <div class="parallel-note">∥ Steps 3a (Stem-Aware Metrics) and 3b (Frozen Neural Ensemble) execute in parallel on mixes passing L1</div>
-
-      <!-- STEP 3a (L2a + L2b tabs) -->
-      <article class="step-card" id="step-3a" data-cat="dsp" data-par="dsp">
-        <div class="step-node">3a</div>
-        <div class="step-hdr">
-          <div class="step-hdr-main">
-            <h2 class="step-title">Stem-Aware Psychoacoustics &amp; Isolated-Stem Alignment</h2>
-            <p class="step-desc">Exploits REAPER's 16 isolated stems for 32-band STFT-ERB cross-stem masking, ISO 532-1 / ECMA-418-2 cochlear fatigue (mosqito), kick–bass phase lock, and direct per-stem neural matching.</p>
-          </div>
-          <div class="step-tags"><span class="stag">L2</span><span class="stag">T1 + T2</span><span class="stag stag-dsp">DSP</span><span class="stag stag-ml">ML</span></div>
-        </div>
-        <div class="subtabs" role="tablist" aria-label="Layer 2 subviews">
-          <button class="subtab on" data-l2tab="erb" role="tab" aria-selected="true">3a-i · Cross-Stem ERB Masking &amp; Fatigue (DSP)</button>
-          <button class="subtab" data-l2tab="stem" role="tab" aria-selected="false">3a-ii · Isolated-Stem Style Alignment (ML)</button>
-        </div>
-        <div class="iw-wrap" id="l2-pane-erb" data-sub-mount="erb-solo-masking"></div>
-        <div class="iw-wrap" id="l2-pane-stem" data-sub-mount="each-stem-vs-pro" style="display:none"></div>
-      </article>
-
-      <!-- STEP 3b (L3 Ensemble) -->
-      <article class="step-card" id="step-3b" data-cat="ml" data-par="ml">
-        <div class="step-node">3b</div>
-        <div class="step-hdr">
-          <div class="step-hdr-main">
-            <h2 class="step-title">Frozen Audio-Model Ensemble (bt_verifier_v7)</h2>
-            <p class="step-desc">Four frozen encoders (AFx-Rep, Fx-Encoder++, DAC-44.1k, AudioBox+CLAP) pruned from 54-d to ~20-d orthogonal features (κ &lt; 50), combined via Smooth Chebyshev, Mahalanobis OOD guard, and Cross-Family LCB. Drag the sliders to simulate a fooled encoder.</p>
-          </div>
-          <div class="step-tags"><span class="stag">L3</span><span class="stag">T2</span><span class="stag stag-ml">Learned ML</span></div>
-        </div>
-        <div class="iw-wrap" data-sub-mount="step3-ensemble"></div>
-      </article>
-
-      <!-- STEP 4-5 (Section Fusion + Song-Arc) -->
-      <article class="step-card" id="step-4-5" data-cat="dsp" data-par="dsp">
-        <div class="step-node">4–5</div>
-        <div class="step-hdr">
-          <div class="step-hdr-main">
-            <h2 class="step-title">Section Fusion J(s) &amp; Multi-Section Song-Arc Aggregation</h2>
-            <p class="step-desc">Fuses L1-gated L2 and L3 signals per section, then aggregates across S1 Quiet, S2 Mid, and S3 Climax using a 35% worst-section floor so climax-only tuning cannot mask a damaged verse or outro.</p>
-          </div>
-          <div class="step-tags"><span class="stag">⊕ J(s)</span><span class="stag">T1</span><span class="stag stag-dsp">Pure Math / DSP</span></div>
-        </div>
-        <div class="iw-wrap" data-sub-mount="song-arc"></div>
-      </article>
-
-      <!-- STEP 6 (L5 HITL) -->
-      <article class="step-card" id="step-6" data-cat="human" data-par="human">
-        <div class="step-node">6</div>
-        <div class="step-hdr">
-          <div class="step-hdr-main">
-            <h2 class="step-title">Bayesian Preference Calibration — 15 Blind A/B Pairs</h2>
-            <p class="step-desc">BALD active pair selection gathers 15 loudness-matched blind A/B comparisons in ~3 minutes, solving a prior-anchored Davidson–Bradley–Terry posterior in browser JS (&lt;2 ms) that generalizes to unseen renders.</p>
-          </div>
-          <div class="step-tags"><span class="stag">L5</span><span class="stag">T3</span><span class="stag stag-hum">Human Ears</span></div>
-        </div>
-        <div class="iw-wrap" data-sub-mount="step6-hitl"></div>
-      </article>
-
-      <!-- STEP 7 (L4 Audio-LLM) -->
-      <article class="step-card" id="step-7" data-cat="llm" data-par="llm">
-        <div class="step-node">7</div>
-        <div class="step-hdr">
-          <div class="step-hdr-main">
-            <h2 class="step-title">Debiased Pairwise Audio-LLM Milestone Judge</h2>
-            <p class="step-desc">Invoked every 3–5 rounds or on close tie-breaks (~$0.01/pair). Locks loudness at −14 LUFS, attaches isolated Side clips + spectral PNG cards, and runs mandatory AB + BA order-swapped calls to cancel 24–29.4% raw slot bias.</p>
-          </div>
-          <div class="step-tags"><span class="stag">L4</span><span class="stag">T2</span><span class="stag stag-llm">Audio-LLM</span></div>
-        </div>
-        <div class="iw-wrap" data-sub-mount="step7-llm"></div>
-      </article>
-
-      <!-- STEP 8 (CHAMPION) -->
-      <article class="step-card" id="step-8" data-cat="output" data-par="output">
-        <div class="step-node">8</div>
-        <div class="champ-body">
-          <div class="champ-top">
-            <h2 class="champ-title">Champion Promotion &amp; Actionable REAPER Stem Directives</h2>
-            <span class="stag" style="background:rgba(242,193,78,.18);color:#F2C14E">Verified Stage-3 Result (v51 vs. v23)</span>
-          </div>
-          <p class="champ-lead">A candidate is promoted only when every L1 physical gate passes, all 15 CI perturbation tests remain green, multi-section J_song advances, and close ties clear debiased judging — outputting targeted REAPER stem moves for the next pass.</p>
-          <div class="champ-metrics">
-            <div class="cm">
-              <div class="cm-l">Rating v2 · Climax</div>
-              <div class="cm-v">73.82 PASS</div>
-              <div class="cm-s">peak 74.40 (v49) vs. v23 65.89</div>
-            </div>
-            <div class="cm">
-              <div class="cm-l">Multi-Section J_song</div>
-              <div class="cm-v">69.34 (+18.3)</div>
-              <div class="cm-s">5/5 sections PASS · Arc 91.63</div>
-            </div>
-            <div class="cm">
-              <div class="cm-l">Solo &amp; Drum Unlock</div>
-              <div class="cm-v">+8.57 dB / 0.628</div>
-              <div class="cm-s">Solo #260 wSNR · #76 DrumFx</div>
-            </div>
-            <div class="cm">
-              <div class="cm-l">Physical Hygiene</div>
-              <div class="cm-v">0 clips · −0.09 ms</div>
-              <div class="cm-s">Master −1.20 dBTP · Bass aligned</div>
-            </div>
-          </div>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <!-- SECTION C: PROOF & 15-TEST PERTURBATION CI -->
-  <section class="sec" id="sec-proof">
-    <div class="sec-head">
-      <span class="sec-tag">C · Empirical Validation &amp; 15-Test Perturbation Suite</span>
-      <span class="sec-note">Live pytest benchmark on champion iter_023 (monotonicity_ci_results.json)</span>
-    </div>
-
-    <div class="ci-banner">
-      <div class="cib">
-        <div><div class="cib-name">Old scorer.py</div><div class="cib-sub">Deterministic DSP baseline</div></div>
-        <div class="cib-score fail">4 / 15</div>
-      </div>
-      <div class="cib">
-        <div><div class="cib-name">Old ml_scorer.py (bt_v6)</div><div class="cib-sub">Stereo-only 54-d MLP ensemble</div></div>
-        <div class="cib-score mid">10 / 15</div>
-      </div>
-      <div class="cib" style="border-color:rgba(31,122,77,.42);background:var(--hum-t)">
-        <div><div class="cib-name" style="color:var(--hum)">Rating System v2 (L1–L5)</div><div class="cib-sub" style="color:#1F5136">Verified pytest release gate</div></div>
-        <div class="cib-score pass">15 / 15</div>
+  <!-- BAND 3: COMPACT TABBED EMPIRICAL PROOF (1 TAB VISIBLE AT A TIME) -->
+  <section class="proof-sec" id="sec-proof">
+    <div class="proof-hdr">
+      <h2>Empirical Proof &amp; Ablation Results</h2>
+      <div class="ptabs" role="tablist" aria-label="Empirical proof tabs">
+        <button class="ptab on" data-ptab="abl" role="tab" aria-selected="true">5-Arm Ablation Proof</button>
+        <button class="ptab" data-ptab="ci" role="tab" aria-selected="false">15-Test Perturbation Suite</button>
+        <button class="ptab" data-ptab="lift" role="tab" aria-selected="false">52-Iter Heartbeat Lift</button>
       </div>
     </div>
 
-    <div class="step-card" data-cat="dsp" data-par="dsp">
-      <div class="step-hdr">
-        <div class="step-hdr-main">
-          <h2 class="step-title">15-Test Perturbation &amp; Invariance Suite</h2>
-          <p class="step-desc">Filter by catching layer below to inspect how physical gates (L1), stem psychoacoustics (L2), and OOD/codec embeddings (L3) partition defense against reward hacking.</p>
+    <!-- Tab 1: 5-Arm Leave-One-Out Ablation Proof (verified from ablation_summary.json) -->
+    <div class="proof-panel on" id="pp-abl">
+      <div class="pp-pad">
+        <p class="pp-sub">Controlled leave-one-out ablation (Stage 4): each arm hillclimbed 5 real 17-stem REAPER iterations from the identical <code>iter_023</code> seed under an ablated scorer, then was audited by the full ground-truth Rating v2 evaluator. Removing any single layer degrades true mix quality or causes an L1 veto.</p>
+        <div class="abl-rows">
+          <div class="abl-row">
+            <div class="abl-name">Full Rating v2 (v51)<small>all layers active · 5/5 sections PASS</small></div>
+            <div class="abl-track"><div class="abl-bar full" style="width:100%">73.82 PASS · J_song 69.34</div></div>
+            <div class="abl-delta pos">Reference<small>Arc 91.6 · 0 clips</small></div>
+          </div>
+          <div class="abl-row">
+            <div class="abl-name">No Anti-Hack Guardrails<small>β = 0 naive mean · no OOD · single era</small></div>
+            <div class="abl-track"><div class="abl-bar pass" style="width:91.8%">67.79 PASS (ablated 83.15)</div></div>
+            <div class="abl-delta neg">−6.03 vs. v51<small>illusion +15.4 · σ = 14.4</small></div>
+          </div>
+          <div class="abl-row">
+            <div class="abl-name">No L3 Neural Ensemble<small>pure math/DSP + stems only</small></div>
+            <div class="abl-track"><div class="abl-bar pass" style="width:87.1%">64.31 PASS (ablated 85.65)</div></div>
+            <div class="abl-delta neg">−9.51 vs. v51<small>illusion +21.3 · DrumFx 0.381</small></div>
+          </div>
+          <div class="abl-row">
+            <div class="abl-name">Single-Slice Only<small>no 0.35·min multi-section floor</small></div>
+            <div class="abl-track"><div class="abl-bar warn" style="width:64.4%">J_song 44.67 (climax 71.65)</div></div>
+            <div class="abl-delta neg">−24.67 J_song<small>Arc 42.8 · outro/quiet wrecked</small></div>
+          </div>
+          <div class="abl-row">
+            <div class="abl-name">No L2 16-Stem Metrics<small>master-only stereo evaluation</small></div>
+            <div class="abl-track"><div class="abl-bar veto" style="width:63.4%">46.84 VETO (ablated 70.34)</div></div>
+            <div class="abl-delta neg">−26.98 VETO<small>Solo #260 buried · 12 stem clips</small></div>
+          </div>
+          <div class="abl-row">
+            <div class="abl-name">No L1 Hygiene Gates<small>physical veto gates disabled</small></div>
+            <div class="abl-track"><div class="abl-bar veto" style="width:18%">8.42 VETO</div></div>
+            <div class="abl-delta neg">−65.40 VETO<small>+0.88 dBTP · 4,587 stem clips</small></div>
+          </div>
         </div>
-        <div class="step-tags"><span class="stag">pytest CI</span><span class="stag stag-dsp">15/15 PASS</span></div>
       </div>
-      <div class="iw-wrap" data-sub-mount="ci-15-hacks"></div>
+    </div>
+
+    <!-- Tab 2: 15-Test Perturbation Suite (interactive filterable ci-15-hacks widget) -->
+    <div class="proof-panel" id="pp-ci">
+      <div id="proof-ci-ctrl" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 20px;background:#F6F3EC;border-bottom:1px solid var(--hair)"></div>
+      <div style="padding:14px 18px;background:#FAF8F4;overflow-x:auto">
+        <div id="proof-ci-box" style="width:100%;max-width:960px;margin:0 auto;border-radius:10px;overflow:hidden;border:1px solid var(--hair);background:#FAF8F4"></div>
+      </div>
+    </div>
+
+    <!-- Tab 3: 52-Iter Heartbeat Lift (v1_old vs v2_new verified from meta_experiment_v1_vs_v2.json) -->
+    <div class="proof-panel" id="pp-lift">
+      <div class="pp-pad">
+        <p class="pp-sub">Controlled meta-experiment across 52 real 17-stem REAPER iterations of <em>Heartbeat</em> (14:02): Stage 1 hillclimbed under the legacy <code>v1_old</code> stack (champion <code>v23</code>); Stage 3 hillclimbed under <code>Rating System v2</code> (champion <code>v51</code>).</p>
+        <div class="lift-grid">
+          <div class="lift-kpi"><div class="lk-l">Arm L1 Pass Rate</div><div class="lk-v ok">44.4% → 81.8%</div><div class="lk-s">v1_old (4/9) vs. v2_new (18/22)</div></div>
+          <div class="lift-kpi"><div class="lk-l">Multi-Section J_song</div><div class="lk-v ok">51.05 → 69.34</div><div class="lk-s">+18.29 pts · Arc 45.97 → 91.63</div></div>
+          <div class="lift-kpi"><div class="lk-l">Peak Climax v2</div><div class="lk-v ok">65.89 → 74.40</div><div class="lk-s">v51 final 73.82 · peak v49 74.40</div></div>
+          <div class="lift-kpi"><div class="lk-l">Feature Conditioning</div><div class="lk-v">κ = 9.93</div><div class="lk-s">down from 1.27×10¹³ (54-d → 22-d)</div></div>
+        </div>
+        <table class="cmp-table">
+          <thead><tr><th>Metric (Heartbeat 14:02)</th><th>Old Scorer Champ (v23)</th><th>Rating v2 Champ (v51)</th><th>Delta</th></tr></thead>
+          <tbody>
+            <tr><td>Rating v2 Climax Score</td><td>65.89 PASS</td><td class="good">73.82 PASS</td><td class="good">+7.93</td></tr>
+            <tr><td>Multi-Section Song Score (J_song)</td><td>51.05 (Arc 45.97)</td><td class="good">69.34 (Arc 91.63)</td><td class="good">+18.29</td></tr>
+            <tr><td>Cross-Family Disagreement (σ_fam)</td><td>13.86</td><td class="good">9.71</td><td class="good">−4.15 (tighter)</td></tr>
+            <tr><td>Solo #260 Cut-Through (wSNR)</td><td>+5.60 dB (buried)</td><td class="good">+8.57 dB (rescued)</td><td class="good">+2.97 dB</td></tr>
+            <tr><td>#76 Drum Bus Fx-Encoder++ Cosine</td><td>0.377 (iter_011)</td><td class="good">0.628</td><td class="good">+0.251</td></tr>
+            <tr><td>Bass DI↔Amp &lt;250 Hz Phase Lag</td><td>+2.00 ms (advisory)</td><td class="good">−0.09 ms (locked)</td><td class="good">phase-aligned</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
   <footer class="page-foot">
-    <span>Sources: RATING_SYSTEM_RESEARCH.md · research_audit.md · monotonicity_ci_results.json · meta_experiment_v1_vs_v2.json</span>
+    <span>Data: RATING_SYSTEM_RESEARCH.md · monotonicity_ci_results.json · ablation_summary.json · meta_experiment_v1_vs_v2.json</span>
     <span>Switch to <strong>Poster Canvas</strong> in the top bar for the single-sheet 1800×1180 NeurIPS publication figure.</span>
   </footer>
 </main>
@@ -1570,37 +1522,15 @@ text{font-family:Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;fill:#364
 <text x="48" y="1168" class="s">Sources: RATING_SYSTEM_RESEARCH.md · research_audit.md · iterations/heartbeat_mix_loop/mix_summary.json. Next-gen row shows the designed release gate, not a measured run.</text>
 </svg></div></div>
   <div id="poster-dock">
-    <button class="dbtn" id="zOut" title="Zoom out (−)">−</button>
+    <button class="dbtn" id="zOut">−</button>
     <span id="zoomv">100%</span>
-    <button class="dbtn" id="zIn" title="Zoom in (+)">+</button>
-    <button class="dbtn" id="zFit" title="Fit (0)">Fit</button>
-    <button class="dbtn" id="dockGuide">← Back to Guide</button>
+    <button class="dbtn" id="zIn">+</button>
+    <button class="dbtn" id="zFit">Fit</button>
+    <button class="dbtn" id="dockGuide">← Guided Flow</button>
   </div>
 </div>
 
 <div id="tip"></div>
-
-<!-- Poster Canvas Modal Lightbox -->
-<div id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-  <div id="modal">
-    <div id="modal-hdr">
-      <span id="modal-idx">1 / 10</span>
-      <h2 id="modal-title">Inner diagram</h2>
-      <div id="modal-nav">
-        <button class="mbtn on" data-mz="1">100%</button>
-        <button class="mbtn" data-mz="1.5">150%</button>
-        <button class="mbtn" data-mz="2">200%</button>
-        <button class="mbtn" id="mPrev">←</button>
-        <button class="mbtn" id="mNext">→</button>
-        <button class="mbtn" id="mExp">Export Sub-SVG</button>
-        <button class="mbtn" id="mClose">✕</button>
-      </div>
-    </div>
-    <div id="modal-ctrl"></div>
-    <div id="modal-body"><div id="modal-svg-wrap"></div></div>
-    <div id="modal-foot"></div>
-  </div>
-</div>
 
 <script>
 const NODES = {"nyq": {"title": "Bandwidth & Stereo Ceiling", "plain": "Standard audio models resample to 16 kHz and sum to mono, removing frequencies above 8 kHz (cymbal air, high-frequency distortion) and stereo width. Our pipeline operates at 48 kHz in stereo across 16 isolated stems.", "formula": "f_Nyquist = f_s / 2  →  16 kHz SR ⇒ 8 kHz ceiling\nAFx-Rep 48 kHz Mid/Side · Fx-Encoder++ 48 kHz stereo · mosqito + 32-band ERB on 16 stems"}, "fail": {"title": "Empirical Failure Modes (Baseline Stack)", "plain": "Five failure modes measured across 14 mix iterations of a 16-stem REAPER session. Each badge on the right indicates the pipeline layer that resolves it.", "formula": "① saturation: iter_006 (Rough 0.888) and iter_011 both 100/100\n② collinearity: 1,696×54 matrix, κ = 1.27×10¹³, eff. rank 13.6/54\n③ hackable: time_reversed BT_v6 −5.282 vs −5.711 (+0.429)\n④ climax-only: quiet verse 03:30 drops BT_v6 −0.733\n⑤ no humans: heartbeat_r3_dual ρ = 0.000 (4/10)"}, "input": {"title": "Multi-Section & Stem Inputs", "plain": "Each candidate mix is rendered from REAPER as three contrasting song sections plus 16 isolated stems for the climax, ensuring quiet passages and individual instruments are evaluated.", "formula": "S1 quiet  01:10 or 03:30  (−19 … −14 LUFS)\nS2 mid    06:45 or 08:30  (−14 … −11.5 LUFS)\nS3 climax 10:30–11:00     (−12 … −9.5 LUFS) + 16 stems\n48 kHz · 24-bit stereo · real stems (0 Demucs bleed)"}, "l1": {"title": "Layer 1 · Hard Physical & Hygiene Gates", "plain": "Physical hygiene is enforced as binary pass/fail gates rather than a continuous aesthetic score. Any failed gate vetoes the candidate outright (reversed audio, mono collapse, hidden stem clipping, bass phase lag).", "formula": "G1 Master TP ≤ −1.0 dBTP · every stem TP ≤ −0.5 dBTP · flat-top ≥ 3 samples\nG2 corr<150 Hz ≥ 0.95 (kick, bass) · corr_full ∈ [0.25, 0.93]\n   ms_ratio ∈ [−12, −3.5] dB · |DI↔Amp lag| ≤ 0.5 ms (<250 Hz)\nG3 p95(Δ+)/p95(Δ−) of 5 ms envelope > 1.10\nG4 1/12-oct peak ≤ +6.5 dB over ±½-oct median · 1–6 Hz env. mod < ref p95"}, "l2": {"title": "Layer 2 · Stem-Aware Psychoacoustic Metrics", "plain": "Evaluates isolated stems for ERB solo masking, snare separation, kick–bass phase lock, and ISO 532-1/ECMA-418-2 cochlear fatigue.", "formula": "32-band STFT-ERB masking (wSNR, M₀) · lead active-phrase SNR 0.8–5 kHz\nmosqito ISO 532-1 / ECMA-418-2: sharpness (acum), roughness (asper), fluctuation (vacil)\nkick–bass 40–120 Hz onset-gated phase & duck · Fenton–Lee punch"}, "l2a": {"title": "Cross-Stem Masking & Solo Clarity", "plain": "Each cell represents a time × ERB frequency bin in the solo presence band. Teal indicates audible cut-through; grey indicates masking. Across iter_000 → iter_013, masked bins rose from 55.7% to 67.8%.", "formula": "wSNR = Σ w·SNR,  w = E_target / ΣE_target\nSolo #260 vs full bed (0.6–5 kHz): +7.71 → +4.97 dB\ntarget wSNR ≥ +7.0 dB, M₀ ≤ 55%"}, "l2b": {"title": "Isolated-Stem Style Alignment", "plain": "Compares each isolated REAPER bus (drums, guitars, bass) against reference-catalog stem centroids via Fx-Encoder++. The drum bus shows the largest gap to reference.", "formula": "cos(Fx-Encoder++(stem), ref-stem centroid), stems LUFS-normalised to −14\nAFxSide weight = 0 if ms_ratio < −35 dB (mono bass guard)\nreplaces the retired zero-Demucs TextQ feature (r = 0.975 with global fx_cos)"}, "l3": {"title": "Layer 3 · Frozen Audio-Model Ensemble", "plain": "Four frozen pretrained audio encoders evaluate mix fidelity after VIF collinearity pruning, off-manifold Mahalanobis regularization, and cross-family lower-confidence-bound aggregation.", "formula": "bt_verifier_v7 · 54-d → ~20-d orthogonal features (κ 1.27×10¹³ → < 50)"}, "l3a": {"title": "Four Independent Encoders (VIF-Pruned)", "plain": "Complementary frozen representations: production style and Mid/Side balance (AFx-Rep), mix style (Fx-Encoder++), codec artifacts (DAC), and loudness-normalized aesthetics (AudioBox + CLAP).", "formula": "drop rel_120_300 (r = 0.995), p10_1s_crest (r = 0.981), glare, TextQ\nAudioBox ΔPQ / ΔCE at −14 LUFS so quiet sections aren’t penalised"}, "l3b": {"title": "Multi-Era Reference Manifold", "plain": "Smooth Chebyshev distance rewards proximity to the nearest of three reference eras (Pneuma, Vicarious, The Patient), paired with a Ledoit-Wolf Mahalanobis penalty for off-manifold outliers.", "formula": "J_Cheb(x) = −(1/η) log Σ_m exp(η w_m (z*_m − f_m(x)))\nP_OOD(z) = λ · max(0, D_M(z; μ_ref, Σ̂_LW) − τ₉₅)²\nΣ̂_LW = Ledoit–Wolf shrinkage covariance; τ₉₅ = 95th-pct radius of real masters"}, "l3c": {"title": "Cross-Family Lower Confidence Bound", "plain": "Four independent scoring families (stem metrics, fx encoders, codec artifacts, preference model) are aggregated via R_LCB = μ_fam − β·σ_fam, penalizing single-family perturbations.", "formula": "R_LCB = μ_fam − β · σ_fam,   β ∈ [0.75, 1.25]\nfamilies: stem (L2) · fx (AFx-Rep, Fx++) · codec (DAC, AudioBox) · personal (L5)\n● teal stem  ● purple fx  ● lilac codec  ● green personal   ▲ = score kept"}, "fuse": {"title": "Section Score J(s)", "plain": "For each song section passing Layer 1 gates, produces a calibrated score fusing Layer 2 stem-aware metrics with the Layer 3 neural ensemble.", "formula": "J(s) = calibrated composite of L2 ⊕ L3, only if L1 passes\n(weights are calibrated, not hand-set; none are invented here)"}, "agg": {"title": "Song-Arc Aggregation", "plain": "Combines mean section quality with a 0.35 worst-section floor to prevent climax-only overfitting, plus a 0.10 macro dynamic-arc term preserving verse-to-climax contrast.", "formula": "J_song = 0.55·mean_s J(s) + 0.35·min_s J(s) + 0.10·R_arc\nR_arc: ΔLUFS(S3 − S1) ∈ [3, 9] LU · EBU LRA 5.5–10.5 LU\n       sharpness & roughness stay below reference p90"}, "l5": {"title": "Layer 5 · Bayesian Preference Calibration", "plain": "Fifteen blind, loudness-matched A/B comparisons update a prior-anchored Davidson-BT model over z-scored features, generalizing directly to unseen REAPER renders.", "formula": "u(i,s) = (w₀ + Δw)ᵀ φ_{i,s},  Δw ~ N(0, σ₀² I),  σ₀ ≈ 0.35–0.5\nDavidson–Bradley–Terry with ties (ν = 0.5) · 6-step Newton MAP · Σ = H⁻¹\nBALD active pair picker · 2 hidden repeats + 1 degraded anchor\nJ_pers = (w₀ + Δw)ᵀφ − β√(φᵀΣφ)"}, "l4": {"title": "Layer 4 · Debiased Pairwise Audio-LLM Judge", "plain": "Invoked on milestone candidates and close ties. Symmetric AB + BA order swapping cancels the 24–29% raw position bias of pairwise Audio-LLM evaluation.", "formula": "Gemini 2.5 Flash/Pro · both clips at −14.0 ± 0.1 LUFS\nCall 1 (A, B) + Call 2 (B, A): A ≻ B only if both agree, else tie\nMid + isolated Side clips + DSP card PNG · 6-axis critique-first JSON\nhealth probes: A vs A must tie; degraded control must lose"}, "champ": {"title": "Champion Promotion & REAPER Action List", "plain": "A candidate is promoted only after passing all Layer 1 gates, all 15 perturbation/invariance tests, and any close tie-break, emitting concrete REAPER stem adjustments.", "formula": "example champion iter_011: 0 clips · −11.46 LUFS · −1.13 dBTP · S7 RMSE 0.94 dB"}, "run": {"title": "Metric Saturation vs. Multi-Era Quality & Solo Clarity", "plain": "Across 14 mix iterations, the baseline DSP score saturated at ≥ 89.5 from iter_003 onward while multi-era quality varied from 40 to 66 and both lead solos were masked by −2.7 to −3.7 dB.", "formula": "DSP: 68 81 84 93.8 97.2 99.2 100 93 89.5 90.5 95.4 100 98.5 99.1\nBreed3Era: 25.95 … 66.41 (iter_011) · iter_009 had 181 hidden stem clips\nSolo #260 wSNR +7.71 → +4.97 dB · #266 +10.65 → +6.91 dB"}, "ci": {"title": "15-Test Perturbation & Invariance Suite", "plain": "Release-gate pytest suite executed on champion iter_011 before any scorer enters the mix loop. Hover a cell for the perturbation, assertion, and catching layer.", "formula": "pytest reaper_tools/tests/test_rating_monotonicity.py\n+ graded 5-step sweeps on #6–#9 with Spearman ρ ≤ −0.95"}};
@@ -2175,137 +2105,252 @@ return function mount(key, svg, ctrlBar, tipFn) {
 
 (() => {
 const SUB_BY_KEY = Object.fromEntries(SUBS.map(s => [s.key, s]));
-const isMobile = () => matchMedia('(max-width:720px)').matches;
+const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
-/* ================================================================ 1. INLINE INTERACTIVE WIDGETS (DEFAULT GUIDE VIEW) */
-document.querySelectorAll('[data-sub-mount]').forEach(host => {
-  const key = host.dataset.subMount;
+/* ================================================================ 1. GUIDED FLOW STEP DEFINITIONS */
+const STEPS = [
+  {
+    n: '0', short: 'Why Fail', kicker: 'MOTIVATION · BANDWIDTH & FAILURE MODES', badge: 'Baseline Audit',
+    title: 'Why Existing Automatic Mix Judges Fail',
+    desc: 'Standard audio foundation models resample to 16 kHz mono, creating a hard 8 kHz Nyquist ceiling that removes cymbal air, clipping distortion, and stereo width — while legacy DSP saturates at 100/100 and scores backwards audio higher.',
+    io: 'Problem: 16 kHz mono · κ=1.27×10¹³ · ρ=0.000  →  Leads into Step ①',
+    subKey: 'nyquist-wall'
+  },
+  {
+    n: '1', short: 'Inputs', kicker: 'STEP ① OF ⑧ · MULTI-SECTION & 16 STEMS', badge: 'T1 · 48 kHz',
+    title: 'Multi-Section & Isolated-Stem Render Pack',
+    desc: 'Each REAPER candidate exports three contrasting song sections (Quiet, Mid, Climax) plus 16 zero-bleed isolated stems at 48 kHz / 24-bit stereo, preventing climax-only overfitting and source-separation crosstalk.',
+    io: 'In: REAPER session  →  Out: 3 section masters + 16 isolated stems',
+    subKey: 'step1-inputs'
+  },
+  {
+    n: '2', short: 'L1 Gates', kicker: 'STEP ② OF ⑧ · LAYER 1 HARD HYGIENE', badge: 'L1 · T1 · DSP',
+    title: 'Hard Physical & Hygiene Gates',
+    desc: 'Physical integrity is enforced as binary pass/fail rather than an artistic score. Any clip, mono collapse, bass phase lag, reversed envelope, whistle, or bus pumping triggers an immediate VETO (−∞) in under 1.5 s.',
+    io: 'In: 17 WAVs  →  PASS enters L2 ∥ L3  |  FAIL → VETO (−∞)',
+    subKey: 'step2-gates'
+  },
+  {
+    n: '3a', short: 'L2 Stems', kicker: 'STEP ③a OF ⑧ · LAYER 2 (PARALLEL WITH ③b)', badge: 'L2 · T1+T2',
+    title: 'Stem-Aware Psychoacoustics & Isolated-Stem Alignment',
+    desc: 'Operates directly on REAPER stems to measure 32-band STFT-ERB solo cut-through, ISO 532-1 / ECMA-418-2 cochlear fatigue (mosqito), kick–bass onset lock, and per-stem Fx-Encoder++ similarity against pro references.',
+    io: 'In: L1-passed 16 stems  →  Out: R_stem + real-stem cosines → ④ ⊕',
+    subKey: 'erb-solo-masking',
+    altKey: 'each-stem-vs-pro'
+  },
+  {
+    n: '3b', short: 'L3 Models', kicker: 'STEP ③b OF ⑧ · LAYER 3 (PARALLEL WITH ③a)', badge: 'L3 · T2 · ML',
+    title: 'Frozen Audio-Model Ensemble (bt_verifier_v7)',
+    desc: 'Four complementary frozen encoders (AFx-Rep, Fx-Encoder++, DAC-44.1k, AudioBox+CLAP) pruned from 54-d to 22-d orthogonal features (κ = 9.93), combined via Smooth Chebyshev, Mahalanobis OOD guard, and Cross-Family LCB.',
+    io: 'In: −14 LUFS full-SR audio  →  Out: R_LCB − P_OOD → ④ ⊕',
+    subKey: 'step3-ensemble'
+  },
+  {
+    n: '4–5', short: 'Song Arc', kicker: 'STEPS ④–⑤ OF ⑧ · FUSION & SONG AGGREGATION', badge: '⊕ J(s) · T1',
+    title: 'Section Fusion J(s) & Multi-Section Song-Arc Aggregation',
+    desc: 'Fuses L1-gated L2 and L3 scores per section into J(s), then aggregates S1 Quiet, S2 Mid, and S3 Climax with a 35% worst-section floor so climax-only optimization cannot sacrifice quiet verses or outros.',
+    io: 'In: J(S1), J(S2), J(S3)  →  Out: J_song = 0.55·mean + 0.35·min + 0.10·R_arc',
+    subKey: 'song-arc'
+  },
+  {
+    n: '6', short: 'L5 Human', kicker: 'STEP ⑥ OF ⑧ · LAYER 5 PREFERENCE CALIBRATION', badge: 'L5 · T3 · Human',
+    title: 'Bayesian Preference Calibration (15 Blind A/B Pairs)',
+    desc: 'BALD active pair selection collects 15 loudness-matched blind A/B comparisons (~3 min) and solves a regularized Davidson–Bradley–Terry posterior in browser JS (<2 ms), updating feature weights w₀ + Δw that generalize to future renders.',
+    io: 'In: 15 blind pairs  →  Out: (Δw, Σ) fed back to L3 & J_pers',
+    subKey: 'step6-hitl'
+  },
+  {
+    n: '7', short: 'L4 LLM', kicker: 'STEP ⑦ OF ⑧ · LAYER 4 MILESTONE TIE-BREAKER', badge: 'L4 · T2 · LLM',
+    title: 'Debiased Pairwise Audio-LLM Judge',
+    desc: 'Invoked every 3–5 iterations or on close tie-breaks (~$0.01/pair). Locks loudness at −14 LUFS, attaches Mid + isolated Side WAVs and an ERB card, and executes symmetric AB + BA order-swapped calls to cancel 24–29.4% raw slot bias.',
+    io: 'In: Top-2 close candidates  →  Out: Order-consistent tie-break verdict',
+    subKey: 'step7-llm'
+  },
+  {
+    n: '8', short: 'Champion', kicker: 'STEP ⑧ OF ⑧ · CLOSED-LOOP PROMOTION', badge: 'Verified v51',
+    title: 'Champion Promotion & Actionable REAPER Directives',
+    desc: 'Promotes a new mix champion only when every L1 gate passes, all 15 CI perturbation tests remain green, and full-song J_song advances — generating targeted per-stem REAPER adjustments for the next iteration.',
+    io: 'Verified Stage-3 lift (Heartbeat): v23 → v51 (+18.3 J_song, 0 clips)',
+    subKey: null
+  }
+];
+
+/* Build Mobile 3x3 Metro Stepper buttons */
+const msGrid = document.getElementById('ms-grid');
+const msBtns = STEPS.map((st, idx) => {
+  const b = document.createElement('button');
+  b.className = 'ms-pill';
+  b.innerHTML = `<span class="ms-n">${esc(st.n)}</span><span class="ms-t">${esc(st.short)}</span>`;
+  b.onclick = () => selectStep(idx);
+  msGrid.appendChild(b);
+  return b;
+});
+
+/* Wire Desktop Flow Map nodes */
+const fmNodes = [...document.querySelectorAll('#flow-map-svg .fm-node')];
+const fmWires = [...document.querySelectorAll('#flow-map-svg .fm-wire')];
+fmNodes.forEach(n => n.addEventListener('click', () => selectStep(+n.dataset.idx)));
+
+const stPrev = document.getElementById('stPrev'), stNext = document.getElementById('stNext');
+const stKicker = document.getElementById('stKicker'), stTitle = document.getElementById('stTitle');
+const stDesc = document.getElementById('stDesc'), stIO = document.getElementById('stIO');
+const stSubToggle = document.getElementById('st-subtoggle');
+const stCtrl = document.getElementById('st-ctrl'), stSvgBox = document.getElementById('st-svg-box');
+const stHover = document.getElementById('st-hover'), stFoot = document.getElementById('stFoot');
+const stZBtns = [...document.querySelectorAll('#stFoot .zbtn')];
+
+let curStep = 2; // Open directly on Step 2 (L1 Gates) or Step 1 so the user immediately sees the active pipeline flow!
+let curL2Key = 'erb-solo-masking';
+
+function mountDiagramInto(key, box, ctrl, hoverEl) {
   const sub = SUB_BY_KEY[key];
+  ctrl.innerHTML = '';
   if (!sub) return;
-  host.innerHTML =
-    `<div class="iw-ctrl"></div>
-     <div class="iw-stage"><div class="iw-svg-box">${sub.svg}</div></div>
-     <div class="iw-foot">
-       <div class="iw-hover">Hover or interact with controls above to explore this stage.</div>
-       <div class="iw-zbtns" aria-label="Diagram width">
-         <button class="iw-zbtn on" data-wz="fit">Fit</button>
-         <button class="iw-zbtn" data-wz="1.4">140%</button>
-         <button class="iw-zbtn" data-wz="2">200%</button>
-       </div>
-     </div>`;
-  const ctrl = host.querySelector('.iw-ctrl');
-  const box = host.querySelector('.iw-svg-box');
+  box.style.width = '100%'; box.style.maxWidth = '960px';
+  box.innerHTML = sub.svg;
   const svg = box.querySelector('svg');
-  const hbar = host.querySelector('.iw-hover');
   if (svg) {
     if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', '0 0 920 480');
     svg.removeAttribute('width'); svg.removeAttribute('height');
     if (typeof SUB_INTERACT === 'function') {
       SUB_INTERACT(key, svg, ctrl, (title, subtxt) => {
-        if (!title) { hbar.textContent = 'Hover any sub-panel or use the controls above to explore live.'; return; }
-        hbar.innerHTML = `<strong>${esc(title)}</strong>${subtxt ? ' — ' + esc(subtxt) : ''}`;
+        if (!hoverEl) return;
+        if (!title) { hoverEl.textContent = 'Hover any sub-panel or adjust controls above to inspect live behavior.'; return; }
+        hoverEl.innerHTML = `<strong>${esc(title)}</strong>${subtxt ? ' — ' + esc(subtxt) : ''}`;
       });
     }
   }
-  const zbtns = [...host.querySelectorAll('.iw-zbtn')];
-  zbtns.forEach(b => {
-    b.onclick = () => {
-      zbtns.forEach(x => x.classList.toggle('on', x === b));
-      const v = b.dataset.wz;
-      if (v === 'fit') {
-        box.style.width = '100%'; box.style.maxWidth = '980px';
-      } else {
-        const w = Math.round(Math.max(580, host.querySelector('.iw-stage').clientWidth - 20) * parseFloat(v));
-        box.style.maxWidth = 'none'; box.style.width = w + 'px';
-      }
-    };
-  });
-});
+}
 
-/* Step 3a L2a / L2b tab switcher */
-const l2Tabs = [...document.querySelectorAll('[data-l2tab]')];
-l2Tabs.forEach(btn => {
-  btn.onclick = () => {
-    const k = btn.dataset.l2tab;
-    l2Tabs.forEach(b => { const on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
-    document.getElementById('l2-pane-erb').style.display = k === 'erb' ? '' : 'none';
-    document.getElementById('l2-pane-stem').style.display = k === 'stem' ? '' : 'none';
+function selectStep(idx) {
+  curStep = Math.max(0, Math.min(STEPS.length - 1, idx));
+  const st = STEPS[curStep];
+
+  // 1) Update desktop flow map active-path illumination
+  fmNodes.forEach(n => {
+    const ni = +n.dataset.idx;
+    n.classList.toggle('active', ni === curStep);
+    n.classList.toggle('downstream', ni > curStep);
+  });
+  fmWires.forEach(w => {
+    const to = +w.dataset.to;
+    const lit = to <= curStep;
+    w.classList.toggle('lit', lit);
+    w.classList.toggle('dim', !lit);
+    w.setAttribute('marker-end', lit ? 'url(#fm-ah)' : 'url(#fm-ah-d)');
+  });
+
+  // 2) Update mobile metro stepper
+  msBtns.forEach((b, i) => {
+    b.classList.toggle('active', i === curStep);
+    b.classList.toggle('past', i < curStep);
+  });
+
+  // 3) Update focused stage header & narrative
+  stPrev.disabled = curStep === 0;
+  stNext.disabled = curStep === STEPS.length - 1;
+  stNext.textContent = curStep === STEPS.length - 1 ? 'End of Pipeline' : `Next: ${STEPS[curStep + 1].short} →`;
+  stKicker.innerHTML = `${esc(st.kicker)} <span class="st-badge">${esc(st.badge)}</span>`;
+  stTitle.textContent = st.title;
+  stDesc.textContent = st.desc;
+  stIO.textContent = st.io;
+
+  // 4) Show L2a/L2b sub-toggle ONLY on Step 3a
+  const isL2 = !!st.altKey;
+  stSubToggle.classList.toggle('show', isL2);
+  stZBtns.forEach(b => b.classList.toggle('on', b.dataset.sz === 'fit'));
+
+  if (st.subKey) {
+    stFoot.style.display = 'flex';
+    const activeKey = isL2 ? curL2Key : st.subKey;
+    mountDiagramInto(activeKey, stSvgBox, stCtrl, stHover);
+    stHover.textContent = 'Hover any sub-panel or use the live controls above. Click any node in the flow map to jump.';
+  } else {
+    // Step 8: Clean dark Champion Promotion summary
+    stCtrl.innerHTML = '';
+    stFoot.style.display = 'none';
+    stSvgBox.style.width = '100%'; stSvgBox.style.maxWidth = '960px';
+    stSvgBox.innerHTML = `<div class="champ-stage">
+      <h3>Champion Promoted: Heartbeat v51 <span class="ch-pill">Stage-3 Verified Lift vs. Old Scorer v23</span></h3>
+      <p>Promotion requires passing all L1 physical hygiene gates, maintaining 15/15 on the perturbation CI suite, improving full-song J_song across all 5 sections, and clearing any close milestone tie-break — returning concrete REAPER stem adjustments for the next mix cycle.</p>
+      <div class="ch-grid">
+        <div class="ch-box"><div class="ch-l">Multi-Section J_song</div><div class="ch-v">51.1 → 69.3</div><div class="ch-s">+18.3 pts · 5/5 sections PASS · Arc 91.6</div></div>
+        <div class="ch-box"><div class="ch-l">Solo #260 wSNR</div><div class="ch-v">+5.6 → +8.6 dB</div><div class="ch-s">Rescued buried lead above +7.0 dB target</div></div>
+        <div class="ch-box"><div class="ch-l">Bass DI↔Amp Lag</div><div class="ch-v">+2.00 → −0.09 ms</div><div class="ch-s">&lt;250 Hz sub-bass phase aligned · +0.960 mono</div></div>
+        <div class="ch-box"><div class="ch-l">Physical Hygiene</div><div class="ch-v">0 clips · −1.20 dBTP</div><div class="ch-s">Master &amp; all 16 stems clean · 15/15 CI</div></div>
+      </div>
+    </div>`;
+  }
+}
+
+stPrev.onclick = () => selectStep(curStep - 1);
+stNext.onclick = () => selectStep(curStep + 1);
+document.querySelectorAll('#st-subtoggle .subpill').forEach(b => {
+  b.onclick = () => {
+    curL2Key = b.dataset.l2;
+    document.querySelectorAll('#st-subtoggle .subpill').forEach(x => x.classList.toggle('on', x === b));
+    mountDiagramInto(curL2Key, stSvgBox, stCtrl, stHover);
   };
 });
-window.__selectL2Tab = k => { const b = document.querySelector(`[data-l2tab="${k}"]`); if (b) b.click(); };
+stZBtns.forEach(b => {
+  b.onclick = () => {
+    stZBtns.forEach(x => x.classList.toggle('on', x === b));
+    if (b.dataset.sz === 'fit') { stSvgBox.style.width = '100%'; stSvgBox.style.maxWidth = '960px'; }
+    else {
+      const w = Math.round(Math.max(600, document.getElementById('st-canvas').clientWidth - 24) * parseFloat(b.dataset.sz));
+      stSvgBox.style.maxWidth = 'none'; stSvgBox.style.width = w + 'px';
+    }
+  };
+});
 
-/* ================================================================ 2. MODE SWITCHING (GUIDE vs POSTER CANVAS) */
-const posterView = document.getElementById('poster-view');
-const btnGuide = document.getElementById('btnGuide'), btnPoster = document.getElementById('btnPoster');
-const mobPosterToggle = document.getElementById('mobPosterToggle');
-let mode = 'guide';
+window.__selectStep = selectStep;
+window.__selectL2 = key => {
+  curL2Key = key;
+  document.querySelectorAll('#st-subtoggle .subpill').forEach(x => x.classList.toggle('on', x.dataset.l2 === key));
+  selectStep(3);
+};
 
+/* Default initial step: Step 2 (L1 Hard Gates) — immediately shows the illuminated path 0 → ① → ② + live Exploit Injector! */
+selectStep(2);
+
+/* ================================================================ 2. BAND 3 TABBED EMPIRICAL PROOF */
+let ciMounted = false;
+const ptabs = [...document.querySelectorAll('.ptab')];
+function selectProofTab(key) {
+  ptabs.forEach(b => { const on = b.dataset.ptab === key; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+  document.querySelectorAll('.proof-panel').forEach(p => p.classList.toggle('on', p.id === 'pp-' + key));
+  if (key === 'ci' && !ciMounted) {
+    ciMounted = true;
+    mountDiagramInto('ci-15-hacks', document.getElementById('proof-ci-box'), document.getElementById('proof-ci-ctrl'), null);
+  }
+}
+ptabs.forEach(b => b.onclick = () => selectProofTab(b.dataset.ptab));
+window.__selectProofTab = selectProofTab;
+
+/* ================================================================ 3. MODE SWITCHING (GUIDED FLOW vs POSTER CANVAS) */
+const posterView = document.getElementById('poster-view'), btnFlow = document.getElementById('btnFlow'), btnPoster = document.getElementById('btnPoster');
+let mode = 'flow';
 function setMode(next) {
   mode = next;
   const isP = mode === 'poster';
   document.body.classList.toggle('poster-mode', isP);
   posterView.setAttribute('aria-hidden', String(!isP));
-  btnGuide.classList.toggle('on', !isP); btnGuide.setAttribute('aria-selected', String(!isP));
+  btnFlow.classList.toggle('on', !isP); btnFlow.setAttribute('aria-selected', String(!isP));
   btnPoster.classList.toggle('on', isP); btnPoster.setAttribute('aria-selected', String(isP));
-  mobPosterToggle.textContent = isP ? '← Back to Interactive Guide' : 'Switch to Poster Canvas';
-  toggleDrawer(false);
   hideTip();
   if (isP) requestAnimationFrame(() => fit(false));
 }
-btnGuide.onclick = () => setMode('guide');
+btnFlow.onclick = () => setMode('flow');
 btnPoster.onclick = () => setMode('poster');
-document.getElementById('dockGuide').onclick = () => setMode('guide');
-mobPosterToggle.onclick = () => setMode(mode === 'poster' ? 'guide' : 'poster');
+document.getElementById('dockGuide').onclick = () => setMode('flow');
 window.__setMode = setMode;
 
-/* Mobile drawer */
-const drawer = document.getElementById('filter-drawer'), navFilterBtn = document.getElementById('navFilterBtn');
-function toggleDrawer(force) {
-  const open = force !== undefined ? force : !drawer.classList.contains('open');
-  drawer.classList.toggle('open', open);
-  navFilterBtn.setAttribute('aria-expanded', String(open));
-}
-navFilterBtn.onclick = e => { e.stopPropagation(); toggleDrawer(); };
-drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => toggleDrawer(false)));
-document.addEventListener('click', e => {
-  if (drawer.classList.contains('open') && !drawer.contains(e.target) && e.target !== navFilterBtn) toggleDrawer(false);
-});
-window.__toggleDrawer = toggleDrawer;
-
-/* ================================================================ 3. SHARED PARADIGM FILTER (GUIDE + POSTER) */
-let parFilter = 'all';
+/* ================================================================ 4. POSTER CANVAS TRUE VECTOR PAN/ZOOM */
 const poster = document.getElementById('poster'), stage = document.getElementById('stage');
 const pSvg = poster.querySelector('svg'), tip = document.getElementById('tip'), zoomv = document.getElementById('zoomv');
-const zones = [...pSvg.querySelectorAll('.fz')];
-
-function applyParFilter(par) {
-  parFilter = par;
-  document.querySelectorAll('.fchip[data-par]').forEach(b => b.classList.toggle('on', b.dataset.par === par));
-  navFilterBtn.classList.toggle('has-active', par !== 'all');
-  navFilterBtn.textContent = par === 'all' ? 'Menu & Filters ▾' : `Filter: ${par.toUpperCase()} ▾`;
-
-  // Filter guide step cards
-  document.querySelectorAll('#guide .step-card[data-par]').forEach(card => {
-    const p = card.dataset.par;
-    const isL2Combo = card.id === 'step-3a' && (par === 'dsp' || par === 'ml');
-    const match = par === 'all' || p === par || isL2Combo;
-    card.classList.toggle('f-dim', !match);
-  });
-  // Filter poster canvas zones
-  zones.forEach(z => {
-    z.classList.remove('dim', 'half');
-    if (par === 'all') return;
-    const p = z.dataset.paradigm;
-    if (p === par) return;
-    z.classList.add((!p || p === 'input' || p === 'output') ? 'half' : 'dim');
-  });
-}
-document.querySelectorAll('.fchip[data-par]').forEach(b => b.addEventListener('click', () => applyParFilter(b.dataset.par)));
-
-/* ================================================================ 4. POSTER CANVAS TRUE VECTOR PAN/ZOOM + MODAL */
 const VW = +pSvg.getAttribute('width') || 1800, VH = +pSvg.getAttribute('height') || 1180;
 if (!pSvg.getAttribute('viewBox')) pSvg.setAttribute('viewBox', `0 0 ${VW} ${VH}`);
-let s = 1, fitS = 1, tx = 0, ty = 0, animRaf = 0, userZoomed = false;
+let s = 1, fitS = 1, tx = 0, ty = 0, animRaf = 0;
 
 function applyPoster() {
   const pw = Math.max(180, Math.round(VW * s)), ph = Math.max(118, Math.round(VH * s));
@@ -2320,121 +2365,44 @@ function animateTo(ns, ntx, nty, dur = 200) {
   const step = now => {
     const u = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - u, 3);
     s = s0 + (ns - s0) * e; tx = x0 + (ntx - x0) * e; ty = y0 + (nty - y0) * e;
-    applyPoster();
-    if (u < 1) animRaf = requestAnimationFrame(step);
+    applyPoster(); if (u < 1) animRaf = requestAnimationFrame(step);
   };
   animRaf = requestAnimationFrame(step);
 }
 function fit(anim = true) {
-  userZoomed = false;
   const aw = Math.max(220, stage.clientWidth - 40), ah = Math.max(180, stage.clientHeight - 72);
-  const ns = Math.min(aw / VW, ah / VH);
-  fitS = ns;
+  const ns = Math.min(aw / VW, ah / VH); fitS = ns;
   const ntx = (stage.clientWidth - VW * ns) / 2, nty = 12 + (ah - VH * ns) / 2;
   if (anim) animateTo(ns, ntx, nty); else { s = ns; tx = ntx; ty = nty; applyPoster(); }
 }
 function zoomAt(k, cx, cy, anim = false) {
-  userZoomed = true;
   const ns = Math.min(6, Math.max(Math.min(0.2, fitS * 0.85), s * k)), rk = ns / s;
   const ntx = cx - (cx - tx) * rk, nty = cy - (cy - ty) * rk;
   if (anim) animateTo(ns, ntx, nty); else { s = ns; tx = ntx; ty = nty; applyPoster(); }
 }
-window.__setZoom = (ns, fx = 0.5, fy = 0.5) => {
-  setMode('poster'); userZoomed = true; cancelAnimationFrame(animRaf);
-  s = Math.min(6, Math.max(0.2, ns));
-  tx = stage.clientWidth / 2 - VW * fx * s; ty = stage.clientHeight / 2 - VH * fy * s;
-  applyPoster();
-};
-
-const ZONE_TO_SUB = {};
-SUBS.forEach((sub, idx) => (sub.targets || []).forEach(gid => { ZONE_TO_SUB[gid] = idx; }));
-zones.forEach(z => { if (ZONE_TO_SUB[z.id] !== undefined) z.classList.add('clickable'); });
-
-const NS = 'http://www.w3.org/2000/svg';
-const zBadge = document.createElementNS(NS, 'g');
-zBadge.setAttribute('id', 'zoom-badge'); zBadge.setAttribute('opacity', '0');
-zBadge.innerHTML = '<rect x="-11" y="-11" width="22" height="22" rx="11" fill="#1F2A36" stroke="#FAF8F4" stroke-width="1.4"/>' +
-  '<text x="0" y="4" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700" font-family="Inter,sans-serif">↗</text>';
-pSvg.appendChild(zBadge);
-function placeZoomBadge(z) {
-  if (!z || ZONE_TO_SUB[z.id] === undefined) { zBadge.setAttribute('opacity', '0'); return; }
-  const r = z.querySelector(':scope > rect') || z.querySelector(':scope > circle');
-  if (!r) { zBadge.setAttribute('opacity', '0'); return; }
-  const bx = r.tagName === 'rect' ? +r.getAttribute('x') + +r.getAttribute('width') - 14 : +r.getAttribute('cx') + +r.getAttribute('r') + 4;
-  const by = r.tagName === 'rect' ? +r.getAttribute('y') + +r.getAttribute('height') - 14 : +r.getAttribute('cy') - +r.getAttribute('r') + 4;
-  zBadge.setAttribute('transform', `translate(${bx},${by})`); zBadge.setAttribute('opacity', '0.92');
-}
-
-/* Modal lightbox for Poster Canvas mode */
-const backdrop = document.getElementById('modal-backdrop');
-const mIdx = document.getElementById('modal-idx'), mTitle = document.getElementById('modal-title');
-const mCtrl = document.getElementById('modal-ctrl'), mBody = document.getElementById('modal-body');
-const mWrap = document.getElementById('modal-svg-wrap'), mFoot = document.getElementById('modal-foot');
-let modalCur = -1, modalZoom = 1;
-SUBS.forEach((sub, idx) => {
-  const b = document.createElement('button'); b.className = 'mpill'; b.textContent = sub.short || sub.key;
-  b.onclick = () => openSub(idx); mFoot.appendChild(b);
-});
-function applyModalZoom(z) {
-  modalZoom = Math.min(2.5, Math.max(1, z));
-  const msvg = mWrap.querySelector('svg'); if (!msvg) return;
-  const baseW = Math.min(960, Math.max(280, mBody.clientWidth - 36));
-  const w = Math.round(baseW * modalZoom), h = Math.round(w * 480 / 920);
-  msvg.setAttribute('width', String(w)); msvg.setAttribute('height', String(h));
-  mWrap.style.width = w + 'px'; mWrap.style.height = h + 'px';
-  mBody.classList.toggle('zoomed', modalZoom > 1.01);
-  document.querySelectorAll('#modal-nav [data-mz]').forEach(b => b.classList.toggle('on', Math.abs(+b.dataset.mz - modalZoom) < 0.05));
-}
-document.querySelectorAll('#modal-nav [data-mz]').forEach(b => b.onclick = () => applyModalZoom(+b.dataset.mz));
-function openSub(idx) {
-  modalCur = ((idx % SUBS.length) + SUBS.length) % SUBS.length;
-  const sub = SUBS[modalCur];
-  mIdx.textContent = `${modalCur + 1} / ${SUBS.length}`; mTitle.textContent = sub.title;
-  mWrap.innerHTML = sub.svg;
-  const msvg = mWrap.querySelector('svg');
-  if (msvg && !msvg.getAttribute('viewBox')) msvg.setAttribute('viewBox', '0 0 920 480');
-  if (typeof SUB_INTERACT === 'function' && msvg) SUB_INTERACT(sub.key, msvg, mCtrl, () => {});
-  mFoot.querySelectorAll('.mpill').forEach((p, i) => p.classList.toggle('on', i === modalCur));
-  hideTip(); backdrop.classList.add('open'); applyModalZoom(1);
-}
-function closeSub() { backdrop.classList.remove('open'); modalCur = -1; }
-window.__openSub = k => { const i = typeof k === 'number' ? k : SUBS.findIndex(x => x.key === k); if (i >= 0) openSub(i); };
-document.getElementById('mClose').onclick = closeSub;
-document.getElementById('mPrev').onclick = () => openSub(modalCur - 1);
-document.getElementById('mNext').onclick = () => openSub(modalCur + 1);
-backdrop.addEventListener('click', e => { if (e.target === backdrop) closeSub(); });
-document.getElementById('mExp').onclick = () => {
-  if (modalCur < 0) return;
-  const sub = SUBS[modalCur];
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + sub.svg], { type: 'image/svg+xml' }));
-  a.download = `neurips_v2_${sub.key}.svg`; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-};
-
-/* Multi-pointer touch pinch + pan on Poster Canvas */
 stage.addEventListener('wheel', e => {
   e.preventDefault(); cancelAnimationFrame(animRaf);
   const r = stage.getBoundingClientRect();
   zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), e.clientX - r.left, e.clientY - r.top, false);
 }, { passive: false });
+
+const ZONE_TO_STEP = { nyq: 0, fail: 0, input: 1, l1: 2, l2: 3, l2a: 3, l2b: 3, l3: 4, l3a: 4, l3b: 4, l3c: 4, fuse: 5, agg: 5, l5: 6, l4: 7, champ: 8 };
+pSvg.querySelectorAll('.fz').forEach(z => { if (ZONE_TO_STEP[z.id] !== undefined) z.classList.add('clickable'); });
+
 const ptrs = new Map(); let panStart = null, pinchStart = null;
 const pinchInfo = () => { const [a, b] = [...ptrs.values()]; return { dist: Math.hypot(b.x - a.x, b.y - a.y) || 1, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; };
 stage.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   cancelAnimationFrame(animRaf); stage.setPointerCapture(e.pointerId);
-  const r = stage.getBoundingClientRect();
-  ptrs.set(e.pointerId, { x: e.clientX - r.left, y: e.clientY - r.top });
+  const r = stage.getBoundingClientRect(); ptrs.set(e.pointerId, { x: e.clientX - r.left, y: e.clientY - r.top });
   if (ptrs.size === 1) { panStart = { x: e.clientX, y: e.clientY, tx, ty, moved: false, target: e.target }; pinchStart = null; stage.classList.add('drag'); }
   else if (ptrs.size === 2) { if (panStart) panStart.moved = true; const p = pinchInfo(); pinchStart = { ...p, s, tx, ty }; hideTip(); }
 });
 stage.addEventListener('pointermove', e => {
   if (!ptrs.has(e.pointerId)) return;
-  const r = stage.getBoundingClientRect();
-  ptrs.set(e.pointerId, { x: e.clientX - r.left, y: e.clientY - r.top });
+  const r = stage.getBoundingClientRect(); ptrs.set(e.pointerId, { x: e.clientX - r.left, y: e.clientY - r.top });
   if (ptrs.size >= 2 && pinchStart) {
-    userZoomed = true; const p = pinchInfo();
-    const ns = Math.min(6, Math.max(Math.min(0.2, fitS * 0.85), pinchStart.s * (p.dist / pinchStart.dist))), rk = ns / pinchStart.s;
+    const p = pinchInfo(), ns = Math.min(6, Math.max(Math.min(0.2, fitS * 0.85), pinchStart.s * (p.dist / pinchStart.dist))), rk = ns / pinchStart.s;
     s = ns; tx = p.cx - (pinchStart.cx - pinchStart.tx) * rk; ty = p.cy - (pinchStart.cy - pinchStart.ty) * rk; applyPoster(); return;
   }
   if (ptrs.size === 1 && panStart) {
@@ -2449,54 +2417,70 @@ function relPtr(e) {
   const wasTap = ptrs.size === 1 && panStart && !panStart.moved && !pinchStart, hit = panStart ? panStart.target : null;
   ptrs.delete(e.pointerId);
   if (ptrs.size === 0) { panStart = null; pinchStart = null; stage.classList.remove('drag'); }
-  if (wasTap && hit && hit.closest) { const z = hit.closest('.fz'); if (z && ZONE_TO_SUB[z.id] !== undefined) openSub(ZONE_TO_SUB[z.id]); }
+  if (wasTap && hit && hit.closest) {
+    const z = hit.closest('.fz');
+    if (z && ZONE_TO_STEP[z.id] !== undefined) {
+      if (z.id === 'l2b') curL2Key = 'each-stem-vs-pro';
+      else if (z.id === 'l2' || z.id === 'l2a') curL2Key = 'erb-solo-masking';
+      setMode('flow'); selectStep(ZONE_TO_STEP[z.id]);
+    }
+  }
 }
 stage.addEventListener('pointerup', relPtr); stage.addEventListener('pointercancel', relPtr);
 document.getElementById('zIn').onclick = () => zoomAt(1.35, stage.clientWidth / 2, stage.clientHeight / 2, true);
 document.getElementById('zOut').onclick = () => zoomAt(1 / 1.35, stage.clientWidth / 2, stage.clientHeight / 2, true);
 document.getElementById('zFit').onclick = () => fit(true);
 
-/* Poster hover tooltip (mouse only) */
-const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-const PAR = { dsp: 'Pure Math / DSP', ml: 'Learned ML', llm: 'Audio-LLM', human: 'Human Ears', input: 'Input', output: 'Output' };
-const spines = [...pSvg.querySelectorAll('.spine')];
 function showTip(html, e) { tip.innerHTML = html; tip.classList.add('show'); const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 16, y = e.clientY + 16; if (x + w > innerWidth - 10) x = e.clientX - w - 16; if (y + h > innerHeight - 10) y = Math.max(10, e.clientY - h - 16); tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
 function hideTip() { tip.classList.remove('show'); }
+const spines = [...pSvg.querySelectorAll('.spine')];
 function flow(step) { spines.forEach(p => { const to = +p.dataset.to; p.classList.toggle('flow', step > 0 && to <= step); p.classList.toggle('muted', step > 0 && to > step); }); }
-let cur = null;
-function setHover(z) { if (cur) cur.classList.remove('hov'); cur = z; if (z) { z.classList.add('hov'); flow(+z.dataset.step || 0); placeZoomBadge(z); } else { flow(0); placeZoomBadge(null); } }
+let curHov = null;
 pSvg.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' || (panStart && panStart.moved)) return;
   const z = e.target.closest('.fz'); const info = z && NODES[z.id];
-  if (!info) { hideTip(); setHover(null); return; }
-  if (cur !== z) setHover(z);
-  const step = z.dataset.step, hasSub = ZONE_TO_SUB[z.id] !== undefined;
-  showTip(`<div class="t">${step ? `<span class="n">${step}</span>` : ''}${esc(info.title)}</div><div class="p">${esc(info.plain)}</div>${info.formula ? `<div class="f">${esc(info.formula)}</div>` : ''}<div class="tags">${z.dataset.tier ? `<span class="tag">${esc(z.dataset.tier)}</span>` : ''}${z.dataset.paradigm ? `<span class="tag">${esc(PAR[z.dataset.paradigm] || z.dataset.paradigm)}</span>` : ''}${hasSub ? '<span class="zoom-cta">Click for interactive diagram ↗</span>' : ''}</div>`, e);
+  if (!info) { hideTip(); if (curHov) curHov.classList.remove('hov'); curHov = null; flow(0); return; }
+  if (curHov !== z) { if (curHov) curHov.classList.remove('hov'); curHov = z; z.classList.add('hov'); flow(+z.dataset.step || 0); }
+  showTip(`<div class="t">${esc(info.title)}</div><div class="p">${esc(info.plain)}</div>${info.formula ? `<div class="f">${esc(info.formula)}</div>` : ''}`, e);
 });
-pSvg.addEventListener('pointerleave', () => { hideTip(); setHover(null); });
+pSvg.addEventListener('pointerleave', () => { hideTip(); if (curHov) curHov.classList.remove('hov'); curHov = null; flow(0); });
 
 /* Export standalone 1800x1180 NeurIPS publication SVG */
-function doExportSvg() {
+document.getElementById('navExport').onclick = () => {
   const c = pSvg.cloneNode(true);
   c.setAttribute('width', String(VW)); c.setAttribute('height', String(VH));
-  const zb = c.querySelector('#zoom-badge'); if (zb) zb.remove();
-  c.querySelectorAll('.dim,.half,.hov,.flow,.muted,.clickable').forEach(n => n.classList.remove('dim', 'half', 'hov', 'flow', 'muted', 'clickable'));
+  c.querySelectorAll('.hov,.flow,.muted,.clickable').forEach(n => n.classList.remove('hov', 'flow', 'muted', 'clickable'));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(c)], { type: 'image/svg+xml' }));
   a.download = 'neurips_rating_figure_v2.svg'; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-}
-document.getElementById('navExport').onclick = doExportSvg;
-document.getElementById('mobExport').onclick = () => { doExportSvg(); toggleDrawer(false); };
+};
 
+/* Keyboard navigation: Left/Right steps through Guided Flow */
 addEventListener('keydown', e => {
-  if (backdrop.classList.contains('open')) {
-    if (e.key === 'Escape') closeSub(); else if (e.key === 'ArrowLeft') openSub(modalCur - 1); else if (e.key === 'ArrowRight') openSub(modalCur + 1);
-  } else if (mode === 'poster') {
-    if (e.key === '0') fit(true); else if (e.key === '+' || e.key === '=') zoomAt(1.35, stage.clientWidth / 2, stage.clientHeight / 2, true); else if (e.key === '-') zoomAt(1 / 1.35, stage.clientWidth / 2, stage.clientHeight / 2, true);
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (mode === 'flow') {
+    if (e.key === 'ArrowLeft') selectStep(curStep - 1);
+    else if (e.key === 'ArrowRight') selectStep(curStep + 1);
+  } else {
+    if (e.key === '0') fit(true);
+    else if (e.key === '+' || e.key === '=') zoomAt(1.35, stage.clientWidth / 2, stage.clientHeight / 2, true);
+    else if (e.key === '-') zoomAt(1 / 1.35, stage.clientWidth / 2, stage.clientHeight / 2, true);
   }
 });
-addEventListener('resize', () => { if (mode === 'poster' && !userZoomed) fit(false); if (backdrop.classList.contains('open')) applyModalZoom(modalZoom); });
+addEventListener('resize', () => { if (mode === 'poster') fit(false); });
+
+/* Optional hash deep-linking: #step=0..8, #l2=each-stem-vs-pro, #proof=abl|ci|lift, #poster */
+const h = location.hash.slice(1);
+if (h === 'poster') setMode('poster');
+else if (h.startsWith('step=')) selectStep(parseInt(h.slice(5), 10) || 0);
+else if (h === 'l2=stems') window.__selectL2('each-stem-vs-pro');
+else if (h.startsWith('proof=')) {
+  const k = h.slice(6);
+  if (['abl', 'ci', 'lift'].includes(k)) selectProofTab(k);
+  const sec = document.getElementById('sec-proof');
+  if (sec) requestAnimationFrame(() => sec.scrollIntoView({ behavior: 'instant' }));
+}
 })();
 </script>
 </body>
