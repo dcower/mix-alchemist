@@ -358,10 +358,42 @@
     "bt_v6_lcb": -5.944,
     "bt_v6_fx_only": -4.764,
     "bt_v5_lcb": -6.381,
+    "breed_score": 61.7,
     "fx_all_tool": 0.5587,
     "fx_pneuma": 0.533,
     "afx_tool_mid": 0.6515,
     "afx_tool_side": 0.3927,
     "textq_avg": 0.604
+  },
+  "breed_score": 61.7,
+  "era_affinity": {
+    "closest_spectral_era": "pneuma",
+    "closest_dsp_era": "pneuma",
+    "closest_overall_era": "pneuma",
+    "era_dsp_scores": {
+      "pneuma": 99.1,
+      "vicarious": 88.3,
+      "patient": 90.7
+    },
+    "era_spec9_rmse_db": {
+      "pneuma": 2.22,
+      "vicarious": 3.21,
+      "patient": 5.24
+    },
+    "era_combined_dist": {
+      "pneuma": 4.04,
+      "vicarious": 5.43,
+      "patient": 6.61
+    }
+  },
+  "era_dsp_scores": {
+    "pneuma": 99.1,
+    "vicarious": 88.3,
+    "patient": 90.7
+  },
+  "era_spec9_rmse": {
+    "pneuma": 2.22,
+    "vicarious": 3.21,
+    "patient": 5.24
   }
 }

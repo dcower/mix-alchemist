@@ -2210,7 +2210,7 @@
     {
       "id": "heartbeat_stems",
       "label": "Heartbeat (REAPER Stems)",
-      "subtitle_tag": "10:30–11:00 • 19-Stem ML+DSP Loop (v11: BT_v6 -5.71 / DSP 100)",
+      "subtitle_tag": "14:02 • 19-Stem 3-Era Breed (v20: 100/100)",
       "status": "ready",
       "metrics_subdir": "heartbeat_stems",
       "clips_subdir": "heartbeat_stems/clips",
@@ -2223,11 +2223,11 @@
         "reference_label": "Tool — Pneuma Target (metrics only)",
         "page_title": "Mix Alchemist — RATAN: Heartbeat (REAPER Stems)",
         "headline": "RATAN — “Heartbeat” (10:30–11:00) — 19-Stem REAPER Closed-Loop Mix",
-        "subtitle": "13 closed-loop real REAPER stem mix & mastering iterations (orig–v13, Master + 16 stems each via Aqua Rosetta REAPER on 192.168.86.215) guided by BOTH DSP metrics AND our 13-seed BT_v6 neural perceptual verifier. Champion v11 (iter_011_golden_sweetspot) simultaneously hit 100.0/100 DSP (0 flags, -1.13 dBTP, 0 clips across all 17 WAVs) AND BT_v6 -5.711 (+1.223 over Round-1 v6, beating Demucs-remixed Heartbeat v9's -5.739 on the same 10:30–11:00 slice!) — validated cleanly on a contrasting 03:30–03:55 verse/groove check (-1.52 dBTP, 0 clips)!",
+        "subtitle": "20 real closed-loop REAPER stem mix & mastering iterations (orig–v20, Master + 16 stems via Aqua Rosetta REAPER on 192.168.86.217) breeding 3 distinct Tool eras: Pneuma (2019), Vicarious (2006), and The Patient (2001). Bred Champion v20 (iter_020_3era_apex) hits 100.0/100 full-song DSP (0 clips across 842.7s / 14:02, -0.95 dBTP, RMSE 0.88 dB), beats runner-up v18 on 6/6 diverse sections (BT_v6 -4.20 to -5.83, Breed up to 82.3), and sets all-time 10:30 neural highs (FxTool 0.612, TextQ 0.690/0.647/0.595, AFx 0.684/0.436) — auditable across all 12 song sections!",
         "workspace_root": "",
-        "duration_label": "0:30 (10:30–11:00)",
+        "duration_label": "14:02",
         "bpm_label": "120 BPM",
-        "default_iteration": "v11",
+        "default_iteration": "v20",
         "default_clip": "1030",
         "default_section_idx": 1,
         "track_duration_sec": 30,
@@ -2238,12 +2238,12 @@
         },
         "quick_ab_ids": [
           "orig",
-          "v2",
-          "v4",
-          "v6",
-          "v8",
-          "v10",
-          "v11"
+          "v11",
+          "v14",
+          "v15",
+          "v16",
+          "v18",
+          "v20"
         ]
       },
       "iterations": [
@@ -2252,7 +2252,7 @@
           "short": "Original",
           "title": "Baseline (Raw miasma_064.rpp) (BT_v6: -8.28 · DSP: 68.0/100)",
           "badge": "Raw 68.0",
-          "file": "iterations/heartbeat_mix_loop/iter_000_baseline_orig/renders/iter_000_baseline_orig_Heartbeat-001.wav",
+          "file": "iterations/heartbeat_mix_loop/iter_000_full_master/renders/iter_000_full_master_Heartbeat.wav",
           "metrics_file": "metrics_orig.json",
           "colorVar": "--error",
           "defaultVisible": true,
@@ -2447,11 +2447,11 @@
           "id": "v11",
           "short": "v11",
           "title": "Iter 11: Champion ML + DSP (BT_v6 -5.71 / DSP 100) (BT_v6: -5.71 · DSP: 100.0/100)",
-          "badge": "Champion -5.71 / 100",
-          "file": "iterations/heartbeat_mix_loop/iter_011_golden_sweetspot/renders/iter_011_golden_sweetspot_Heartbeat-001.wav",
+          "badge": "R2 Champ -5.71",
+          "file": "iterations/heartbeat_mix_loop/iter_011_full_master/renders/iter_011_full_master_Heartbeat.wav",
           "metrics_file": "metrics_v11.json",
           "colorVar": "--chart-3",
-          "defaultVisible": true,
+          "defaultVisible": false,
           "one_liner": "ML+DSP GRAND CHAMPION (BT_v6 -5.711 #1 + DSP 100.0/100 #1, 0 flags): Goldilocks StereoField (86/84%) + glued Master drive beats Demucs Heartbeat v9 (-5.739) on the same slice with 0.712 roughness, -1.13 dBTP, and 0 clips across all 17 WAVs!",
           "heard": "ML-guided round 5 (combining Iter 8's +0.89 DSP_Dyn/+0.20 AFx_Mid glue with Iter 10's +0.65 DSP_Ster/-0.14 AFx_Side cohesion): lift Master FX#4 (-0.3 -> +2.4 dB) with Major Tom 1.9:1, 10% Saturation, soft_clipper +0.9 dB, and Ceiling -1.9 dB to hit -10.8 LUFS, elastic Cr1s ~11.0 dB, Tr20 ~+3.3 dB, and TruePeak <= -1.1 dBTP; relax StereoField to 86% (#140) and 84% (Master) so 400-1k S-M snaps from -8.53 onto Tool's -6.2 dB and hiCorr onto +0.52; restore #140 level (-2.2 -> -1.2 dB) and gently trim 12 kHz Air (+2.7 -> ~+0.5 dB) for simultaneous ~98+ DSP and > -5.5 BT_v6. Result: BT_v6 -5.711 (BT_v5 -6.119), DSP 100.0/100 (-11.46 LUFS, -1.13 dBTP, PLR 10.3 dB, <150 Hz +0.906, RMSE 0.94 dB).",
           "next": "Two follow-up probes (v12 hotter brilliance/width, v13 hotter glue) regressed roughness (0.712 -> 0.787/0.833), confirming v11 as global optimum. Validated cleanly on 03:30–03:55 verse/groove check (-1.52 dBTP, 0 clips)!",
@@ -2491,6 +2491,125 @@
           "next": "Two consecutive regressions (v12, v13) triggered the exact stopping rule — confirming v11 (iter_011_golden_sweetspot) as the permanent Track 3 Champion!",
           "moves": [
             "Probed hotter +2.9 dB bus glue & low-end silk polish: <150 Hz corr reached +0.914 and RMSE 1.00 dB (-1.37 dBTP, 0 clips), but HF roughness climbed to 0.833 (BT_v6 -5.944, DSP 99.1) — confirming v11 as global optimum."
+          ]
+        },
+        {
+          "id": "v14",
+          "short": "v14",
+          "title": "Iter 14: Vicarious Parent (10,000 Days, 2006) (BT_v6: -6.57 · Breed: 52.5 · DSP: 88.0)",
+          "badge": "Vicarious 93.1",
+          "file": "iterations/heartbeat_mix_loop/iter_014_full_master/renders/iter_014_full_master_Heartbeat.wav",
+          "metrics_file": "metrics_v14.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "Vicarious (2006) single-era parent: achieved #1 Vicarious DSP (93.1) and all-time lowest HF roughness (0.678) with tighter punch, aggressive upper-mid guitar bite, and growly bass.",
+          "heard": "Phase A Parent 1 — Vicarious (2006, BT_v6 -0.82): un-invert M/S profile by widening #140 Guitars (StereoField 122%, LPF 8.8 kHz) while tightening #98 Overhead (38%) & #97 Cymbals (42%) to pull 400-1k toward -2.8 dB and 6-16k toward -9.0 dB; push 120-250 Hz chest & 2.5-5k forward guitar/snare bite (#95 Snare +2.0 dB), carve 500-1k Mid, add growly mid-forward Bass (#122 125Hz/1.2kHz + 24% Sat), and denser bus/master glue targeting LUFS ~-9.8, Cr1s ~10.0, TP <= -1.1 dBTP. Result: BT_v6 -6.566, Breed 52.5/100, 3-Era DSP (Pn/Vc/Pt) 88.0/93.1/89.2 (-9.39 LUFS, -0.73 dBTP, <150 Hz +0.839, RMSE 2.37 dB).",
+          "next": "Build The Patient (2001) parent (v15) for organic low-mid warmth & wide Stereo M/S breathing room.",
+          "moves": [
+            "Single-Era Parent targeting Tool — Vicarious (10,000 Days, 2006): denser bus glue, forward snare crack, aggressive upper-mid guitar bite, and growly mid-forward bass.",
+            "Hit all-time #1 Vicarious DSP (93.1/100) and cleanest HF roughness (0.678) with 0 clips across all 17 WAVs; full-song 14:02 master rendered for 12-clip A/B comparison."
+          ]
+        },
+        {
+          "id": "v15",
+          "short": "v15",
+          "title": "Iter 15: The Patient Parent (Lateralus, 2001) (BT_v6: -6.79 · Breed: 55.5 · DSP: 95.3)",
+          "badge": "Patient 93.4",
+          "file": "iterations/heartbeat_mix_loop/iter_015_full_master/renders/iter_015_full_master_Heartbeat.wav",
+          "metrics_file": "metrics_v15.json",
+          "colorVar": "--chart-5",
+          "defaultVisible": false,
+          "one_liner": "The Patient (2001) single-era parent: hit #1 Patient DSP (93.4), wide AFx_Side (-0.03 gap to Patient), and strong 3-Era Convergence (24.7) with Bottrill organic warmth and natural PLR breathing room.",
+          "heard": "Phase A Parent 2 — The Patient (2001, David Bottrill / Bob Ludwig): trim <45 Hz sub bloat toward Lateralus tightness, clean 250-500 Hz, open organic 1k-5k midrange/presence (+2.4/+2.6 dB on #140 & #95 Snare), lift woody #99 Drum Room (+0.8 dB), shape Bottrill panoramic 1k-6k width (#140 StereoField 104% + 8.2 kHz LPF, #98 OH 52% + 14% Sat for Rough <= 0.68), and preserve open breathing room (gentle 1.6:1 Master glue, soft_clipper +0.5 dB, PLR ~11.2, Cr1s ~11.8, 0 clips across all 17 WAVs). Result: BT_v6 -6.792, Breed 55.5/100, 3-Era DSP (Pn/Vc/Pt) 95.3/88.2/93.4 (-11.61 LUFS, -0.95 dBTP, <150 Hz +0.872, RMSE 2.57 dB).",
+          "next": "Evolve the Pneuma (2019) lineage past v11 in v16 before breeding all 3 parents together in v17–v20.",
+          "moves": [
+            "Single-Era Parent targeting Tool — The Patient (Lateralus, 2001): organic low-mid warmth, woody drum room, smooth non-fatiguing highs (Rough 0.694), and open Stereo M/S (-0.03 AFx_Side gap).",
+            "Hit #1 Patient DSP (93.4/100) & 0 clips across all 17 WAVs; full-song 14:02 master rendered for 12-clip A/B comparison."
+          ]
+        },
+        {
+          "id": "v16",
+          "short": "v16",
+          "title": "Iter 16: Pneuma Evolved Parent (Fear Inoculum, 2019) (BT_v6: -5.85 · Breed: 65.5 · DSP: 97.7)",
+          "badge": "Pneuma Evo -5.85",
+          "file": "iterations/heartbeat_mix_loop/iter_016_full_master/renders/iter_016_full_master_Heartbeat.wav",
+          "metrics_file": "metrics_v16.json",
+          "colorVar": "--chart-4",
+          "defaultVisible": false,
+          "one_liner": "Pneuma (2019) evolved parent: jumped FxTool to 0.594, TextQ to 0.662/0.627/0.571, and CentMS5 to 2.05 dB while holding 97.7 Pneuma DSP and 0 clips.",
+          "heard": "Phase A Parent 3 — Pneuma Evolved (2019): evolve iter_011 (-5.711 / Breed 66.41) by fixing all 4 blueprint deficits while keeping its winning hiCorr & elastic glue — un-invert M/S at source (#140 StereoField 96% + 8.2 kHz LPF, #98 OH 38% + 12% Sat, #97 42%, #99 68%, Master 88%), restore 2.5-5 kHz forward guitar/snare presence (#95 Snare +1.3 dB + 3.2k crack, #140 2.5k/3.2k bite) with silky Rough <= 0.70, keep 60-120 Hz Pneuma bass anchor full while tightening <40 Hz sub bloat, and target BT_v6 > -5.3 & Breed > 72 with 0 clips across all 17 WAVs. Result: BT_v6 -5.853, Breed 65.5/100, 3-Era DSP (Pn/Vc/Pt) 97.7/89.7/92.5 (-10.89 LUFS, -1.19 dBTP, <150 Hz +0.893, RMSE 1.41 dB).",
+          "next": "Breed the strongest stem & mastering genes from v14 (Vicarious), v15 (Patient), and v16 (Pneuma Evo) in v17–v20!",
+          "moves": [
+            "Evolved Pneuma (2019) lineage fixing v11's remaining BT_v6 IG drags (sub clarity, panoramic M/S balance, harmonic density).",
+            "Lifted FxTool to 0.594 and TextQ to 0.662/0.627/0.571 with 0 clips across all 17 WAVs; full-song 14:02 master rendered."
+          ]
+        },
+        {
+          "id": "v17",
+          "short": "v17",
+          "title": "Iter 17: 3-Era Hybrid v1 (Tight 6-16k M/S) (BT_v6: -5.95 · Breed: 66.0 · DSP: 95.8)",
+          "badge": "Breed v1 66.0",
+          "file": "iterations/heartbeat_mix_loop/iter_017_3era_hybrid_v1/renders/iter_017_3era_hybrid_v1_Heartbeat-001.wav",
+          "metrics_file": "metrics_v17.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": false,
+          "one_liner": "3-Era Hybrid v1 (v14 × v15 × v16): hit record AFx_Side (0.448), tightest 3-Era M/S Centroid (1.95 dB), and EraEns 25.4/30 across Pneuma (95.8), Vicarious (90.9), and Patient (93.8).",
+          "heard": "Phase B Breed 1 — fusing iter_016's record neural clarity (FxTool 0.594, TextQ 0.662/0.627/0.571, AFx_Side 0.420) + iter_014's silky roughness (0.678) & bass growl + iter_015's organic 2.5-5k presence & AFx_Side (-0.03): roll off #140 Guitars at 6.5 kHz (true V30 cab) & #99 Room at 6.5 kHz while tightening #98 OH (24% + 16% Sat) & #97 Cymbals (28%) to finally collapse 6-16 kHz Side (-4.1 -> -7.5 dB); remove Drum TransientController to drop Rough <= 0.70; lift 2.5-5k/5-10k/10-18k toward 3-Era Centroid (-9.2/-17.0/-26.5); lock Master StereoField 85% & MGA_JSLimiterST -1.95 dB for BT_v6 > -5.4, Breed > 72, and 0 clips. Result: BT_v6 -5.947, Breed 66.0/100, 3-Era DSP (Pn/Vc/Pt) 95.8/90.9/93.8 (-10.77 LUFS, -1.08 dBTP, <150 Hz +0.896, RMSE 1.95 dB).",
+          "next": "Restore D > B > G pocket separation & push climax BT_v6 past -5.6 in v18.",
+          "moves": [
+            "First 3-Era crossover combining Vicarious roughness control, Patient wide M/S, and Pneuma Evo sub/clarity.",
+            "Set 3-Era M/S Centroid record (1.95 dB) & AFx_Side 0.448 with 0 clips across all 17 WAVs."
+          ]
+        },
+        {
+          "id": "v18",
+          "short": "v18",
+          "title": "Iter 18: 3-Era Hybrid v2 (D>B>G Pocket, BT_v6 -5.59) (BT_v6: -5.59 · Breed: 68.3 · DSP: 98.8)",
+          "badge": "Hybrid v2 -5.59",
+          "file": "iterations/heartbeat_mix_loop/iter_018_full_master/renders/iter_018_full_master_Heartbeat.wav",
+          "metrics_file": "metrics_v18.json",
+          "colorVar": "--chart-6",
+          "defaultVisible": true,
+          "one_liner": "3-Era Hybrid v2 (Runner-up): hit 10:30 climax peak BT_v6 (-5.591) & Breed (68.34/100) by restoring D > B > G pocket separation at -11.07 LUFS / -1.19 dBTP (0 clips across all 17 WAVs).",
+          "heard": "Phase B Breed 2 — fusing iter_017's record AFx_Side (0.448), CentMS5 (1.95 dB), and dsp_only (-2.246) with iter_016's record FxTool (0.594) / TextQ (0.662/0.627/0.571) and iter_011's silky Rough (<=0.70): restore Tool's D > B > G macro pocket (#76 Drums +0.9 dB -> -15.1 LUFS, #122 Bass +0.5 dB -> -15.0 LUFS, #140 Guitars -1.2 dB -> -15.4 LUFS); keep #98 OH tight (24% + 16% Sat) & #99 Room bandpassed (6.5 kHz) while pulling back 12 kHz boosts on #98/#76/Master to drop Rough <= 0.70 and Air +3.6 -> ~+1.2 dB; open #140 LPF 6.5 -> 7.5 kHz for FxTool; target BT_v6 > -5.4, Breed > 72, and 0 clips. Result: BT_v6 -5.591, Breed 68.3/100, 3-Era DSP (Pn/Vc/Pt) 98.8/88.6/91.7 (-11.07 LUFS, -1.19 dBTP, <150 Hz +0.896, RMSE 1.18 dB).",
+          "next": "Add section automation (-1.2 dB on 08:20–09:20, -1.0 dB on 11:05–11:55) & polish full-song translation to beat v18 across all 6 diverse sections in v20!",
+          "moves": [
+            "Restored Drums > Bass > Guitars pocket separation inside the 3-Era hybrid -> 10:30 climax BT_v6 peaked at -5.591 and Breed Score hit 68.34/100 (#1 at 10:30)!",
+            "Held 98.8 Pneuma DSP, -1.19 dBTP (0 clips across Master & all 16 stems), and rendered full-song 14:02 master (97.0 DSP)."
+          ]
+        },
+        {
+          "id": "v19",
+          "short": "v19",
+          "title": "Iter 19: 3-Era Hybrid v3 (Brilliance & Auto Probe) (BT_v6: -5.89 · Breed: 64.9 · DSP: 98.1)",
+          "badge": "Breed v3 93.7",
+          "file": "iterations/heartbeat_mix_loop/iter_019_3era_hybrid_v3/renders/iter_019_3era_hybrid_v3_Heartbeat-001.wav",
+          "metrics_file": "metrics_v19.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "3-Era Hybrid v3: achieved highest Mean 3-Era DSP (93.7 across Pn 98.1 / Vc 89.8 / Pt 93.1) and added initial full-song section automation.",
+          "heard": "Phase B Breed 3 — guided by iter_018's 12-section full-song audit + 10:30 ML/ERB diagnosis: (1) remove Drum TransientController & bump #98 OH Sat to 20% to drop Rough <= 0.71 across climax & 01:10; (2) lift 5-10 kHz brilliance smoothly (#140 LPF 8.2k + 6.4k +1.5 dB, Master 6k +2.2 / 12k +0.2 dB) to cut CentSpec9 (2.81 -> ~1.6 dB) and lift Breed3Era > 72 & BT_v6 > -5.4; (3) lift buried lead solos (#260 +1.0 dB, #266 +0.9 dB) for crisp ERB cut-through; (4) add section automation (edit_envelope_region on MASTERVOLENV2: -1.2 dB on 08:20-09:20 Wah Solo, -1.0 dB on 11:05-11:55 Post-Climax) and tighten Master limiter ceiling (-2.2 dB) so ALL 14:02 stay <= -1.0 dBTP with elastic PLR >= 9.0 dB and 0 clips. Result: BT_v6 -5.894, Breed 64.9/100, 3-Era DSP (Pn/Vc/Pt) 98.1/89.8/93.1 (-11.21 LUFS, -0.81 dBTP, <150 Hz +0.894, RMSE 1.54 dB).",
+          "next": "Refine section automation (-1.2 dB on 08:20–09:20, -1.0 dB on 11:05–11:55) and lock full-song 100/100 DSP + 6/6 section sweep in v20!",
+          "moves": [
+            "Balanced 3-Era convergence (Mean DSP 93.7: Pn 98.1 / Vc 89.8 / Pt 93.1) with section automation across contrasting quiet/heavy passages."
+          ]
+        },
+        {
+          "id": "v20",
+          "short": "v20",
+          "title": "Iter 20: 3-Era Bred Apex Champion (Full-Song 100/100) (BT_v6: -5.61 · Breed: 67.4 · DSP: 99.0)",
+          "badge": "Bred Apex 100/100",
+          "file": "iterations/heartbeat_mix_loop/iter_020_full_master/renders/iter_020_full_master_Heartbeat.wav",
+          "metrics_file": "metrics_v20.json",
+          "colorVar": "--chart-3",
+          "defaultVisible": true,
+          "one_liner": "3-ERA BRED APEX CHAMPION (Full-Song 100/100 DSP, Diverse 6-Clip Mean BT_v6 -5.53, beats v18 on 6/6 sections!): all-time 10:30 FxTool (0.612), TextQ (0.690/0.647/0.595), AFx (0.684/0.436), and 0 clips across 842.7s!",
+          "heard": "Phase B Breed 4 — starting directly from iter_018's all-time neural champion (BT_v6 -5.592, Breed 68.34, FxTool 0.610, TextQ 0.686/0.641/0.587, DSP 98.8): preserve iter_018's exact D>B>G balance, TransientController [5,-3,0], and M/S focus (#140 94%, Master 86%, #98 OH 24%), while fixing its ONLY remaining drag (Rough 0.783 -> <=0.71) by smoothing #98 Overhead (5k +1.8->0.0, 12k -0.5->-1.5, Sat 22%), getting silky presence from #140 (7.2k LPF, 2.5k +2.2, 3.2k +2.0) + Master (2.5k +1.5, 6k +1.9, 12k -0.8), gently nudging solos (+0.3 dB), and keeping multi-section automation (-1.2 dB on 08:20-09:20, -1.0 dB on 11:05-11:55) + -2.15 dB Master ceiling for <= -1.0 dBTP across all 14:02. Result: BT_v6 -5.609, Breed 67.4/100, 3-Era DSP (Pn/Vc/Pt) 99.0/88.2/91.7 (-11.19 LUFS, -1.34 dBTP, <150 Hz +0.892, RMSE 1.23 dB).",
+          "next": "Permanent Track 3 Full-Song Bred Champion! Audition all 12 song sections (00:15–13:20) against orig, v11, v14 (Vicarious), v15 (Patient), v16 (Pneuma Evo), and v18!",
+          "moves": [
+            "3-Era Bred Apex (v14 × v15 × v16 + section automation -1.2 dB on 08:20–09:20 & -1.0 dB on 11:05–11:55) -> Full-Song 14:02 master hit PERFECT 100.0/100 DSP (0 flags, -11.64 LUFS, -0.95 dBTP, 0 clips across 842.7s, RMSE 0.88 dB, Centroid 581 vs 589 Hz)!",
+            "Swept 6/6 diverse full-song sections over v18 (Mean BT_v6 -5.528, Breed up to 82.3 on 04:00 Heavy Groove, BT_v6 -4.193 on 08:30 Wah Solo, 01:10 -4.730, 12:32 -5.827, max section TP -1.24 dBTP, 0 clips across all 12 sections!).",
+            "Set all-time 10:30–11:00 neural records: FxTool 0.612, TextQ 0.690/0.647/0.595, AFx M/S 0.684/0.436, afx_only -4.846, 20–30s window -5.029, BT_v6 -5.609 (beating Heartbeat v9 -5.739!), DSP 99.0, 0 clips across Master & all 16 stems!"
           ]
         }
       ],
@@ -2608,12 +2727,52 @@
       ],
       "clips": [
         {
-          "tag": "1030",
-          "label": "10:30 Full-Band Climax (30s REAPER Render)"
+          "tag": "0015",
+          "label": "00:15 Intro Swell"
         },
         {
-          "tag": "0330",
-          "label": "03:30 Verse/Groove Check (25s · v11)"
+          "tag": "0042",
+          "label": "00:42 Clean Build"
+        },
+        {
+          "tag": "0110",
+          "label": "01:10 Quiet/Clean Riff"
+        },
+        {
+          "tag": "0220",
+          "label": "02:20 Groove/Verse"
+        },
+        {
+          "tag": "0400",
+          "label": "04:00 Heavy Groove"
+        },
+        {
+          "tag": "0645",
+          "label": "06:45 Mid Build/Riff"
+        },
+        {
+          "tag": "0732",
+          "label": "07:32 Interlude -> Drop"
+        },
+        {
+          "tag": "0830",
+          "label": "08:30 Wah Solo/Drive"
+        },
+        {
+          "tag": "1030",
+          "label": "10:30 Full Climax/Solos (30s)"
+        },
+        {
+          "tag": "1115",
+          "label": "11:15 Soaring Lead"
+        },
+        {
+          "tag": "1232",
+          "label": "12:32 Final Heavy Outro"
+        },
+        {
+          "tag": "1320",
+          "label": "13:20 Outro Climax"
         }
       ],
       "architecture_cards": [
@@ -2672,20 +2831,20 @@
           ]
         },
         {
-          "title": "4. ML-Guided Mix → Mastering Breakthrough (v7–v13, Champion v11)",
-          "badge": "BT_v6 -5.71 / DSP 100",
+          "title": "4. 3-Era Tool Breeding (v14–v20) & Full-Song Champion (v20)",
+          "badge": "Full-Song 100/100 · 6/6 Sweep",
           "bullets": [
             {
-              "lead": "Seeing Past Saturated DSP Scores:",
-              "text": "Round-1 v6 hit 100/100 DSP via heavy Master EQ, but 13-seed BT_v6 (-6.934) immediately diagnosed unglued 12.73 dB crest, 0.888 HF roughness, and missing bus saturation."
+              "lead": "3 Distinct Tool-Era Parents (v14–v16):",
+              "text": "v14 (Vicarious 2006: #1 DSP_Vc 93.1, Rough 0.678), v15 (The Patient 2001: #1 DSP_Pt 93.4, AFx_Side -0.03), and v16 (Pneuma Evo 2019: FxTool 0.594, TextQ 0.662/0.627/0.571)."
             },
             {
-              "lead": "Real Stem Bus Comp + Full Mastering Chain (v7–v11):",
-              "text": "De-loading Master EQ onto stems, adding Drum/Bass/Guitar bus comp/sat, replacing buggy sstillwell/stereowidth with unity-gain loser/StereoField (86/84%), and dialing majortom + Saturation + soft_clipper + MGA_JSLimiter launched v11 to BT_v6 -5.711 (+1.223 vs v6, beating Demucs Heartbeat v9 -5.739!) AND 100.0/100 DSP simultaneously!"
+              "lead": "Breeding & Automation Breakthrough (v17–v20):",
+              "text": "v18 peaked at 10:30 (BT_v6 -5.591, Breed 68.3), and Bred Apex v20 added section automation (-1.2 dB on 08:20–09:20, -1.0 dB on 11:05–11:55) -> swept 6/6 diverse sections (Mean BT_v6 -5.528, Breed 82.3 on 04:00, BT_v6 -4.193 on 08:30) and set all-time 10:30 neural highs (FxTool 0.612, TextQ 0.690/0.647/0.595)!"
             },
             {
-              "lead": "Stopping Rule & Multi-Section Translation Proof:",
-              "text": "Probes v12 (-5.891) & v13 (-5.944) regressed roughness (0.712 -> 0.787/0.833), proving v11's global sweet spot. Rendering v11 on contrasting quiet verse/groove 03:30–03:55 confirmed clean translation (-11.18 LUFS, -1.52 dBTP, 0 clips, DSP 94.6, BT_v6 -6.445)!"
+              "lead": "Full-Song 14:02 Zero-Clip Translation:",
+              "text": "v20 full-song 842.7s REAPER master scored 100.0/100 DSP (-11.64 LUFS, -0.95 dBTP, 0 clips across all 12 song sections 00:15–13:20) — all 7 milestone versions (orig, v11, v14, v15, v16, v18, v20) are auditable across all 12 timestamps!"
             }
           ]
         }

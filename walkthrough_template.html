@@ -1871,9 +1871,20 @@
           const sVal = k.reaperScore;
           const isBestDsp = sVal != null && maxScore != null && sVal >= maxScore - 1e-6;
           const sCls = cur.id === baselineIter.id ? "is-bad" : (isBestDsp ? "is-ok" : "");
+          const ed = k.eraDsp || {};
+          const eraStr = (ed.pneuma != null && ed.vicarious != null && ed.patient != null)
+            ? `Pn ${Math.round(ed.pneuma)} · Vc ${Math.round(ed.vicarious)} · Pt ${Math.round(ed.patient)}`
+            : "";
           const rmsePart = k.specRmse != null ? `RMSE ${k.specRmse.toFixed(2)} dB` : "";
           const clipVal = k.clipsCount != null ? k.clipsCount : 0;
-          const dspSub = [rmsePart, `${clipVal} clips`].filter(Boolean).join(" · ");
+          const dspSub = eraStr || [rmsePart, `${clipVal} clips`].filter(Boolean).join(" · ");
+
+          const allBreed = ITERATIONS.map(it => it.kpis && it.kpis.breedScore).filter(v => v != null);
+          const maxBreed = allBreed.length ? Math.max(...allBreed) : null;
+          const brVal = k.breedScore;
+          const isBestBr = brVal != null && maxBreed != null && brVal >= maxBreed - 0.05;
+          const brCls = cur.id === baselineIter.id ? "is-bad" : (isBestBr ? "is-ok" : "");
+          const brSub = [rmsePart, `${clipVal} clips`].filter(Boolean).join(" · ") || "3-Era Ensemble";
 
           const lufsStr = k.lufs != null ? `${k.lufs.toFixed(2)} LUFS` : "—";
           const tpPart = k.tp != null ? `TP ${k.tp >= 0 ? "+" : ""}${k.tp.toFixed(2)}` : "";
@@ -1886,22 +1897,12 @@
           const monoPart = monoVal != null ? `Mono ${monoVal.toFixed(2)} dB` : "";
           const sterSub = [subPart, monoPart].filter(Boolean).join(" · ") || "Phase & mono";
 
-          const rghStr = k.rough != null ? k.rough.toFixed(3) : (k.punch != null ? `${k.punch.toFixed(2)} dB` : "—");
-          const allRough = ITERATIONS.map(it => it.kpis && it.kpis.rough).filter(v => v != null);
-          const minRough = allRough.length ? Math.min(...allRough) : null;
-          const rghCls = k.rough != null && minRough != null && k.rough <= minRough + 0.005 ? "is-ok" : "";
-          const afxPart = (ns.afx_tool_mid != null && ns.afx_tool_side != null)
-            ? `AFx ${ns.afx_tool_mid.toFixed(2)}/${ns.afx_tool_side.toFixed(2)}`
-            : "";
-          const fxPart = ns.fx_all_tool != null ? `Fx ${ns.fx_all_tool.toFixed(2)}` : "";
-          const texSub = [fxPart, afxPart].filter(Boolean).join(" · ") || (k.punch != null ? `Punch ${k.punch.toFixed(2)} dB` : "Perceptual texture");
-
           const cards = [
             { label: "BT_v6 ML Score", val: mlVal != null ? `${mlVal.toFixed(2)} LCB` : "—", cls: mlCls, sub: mlSub, rawSub: true },
-            { label: "REAPER DSP", val: sVal != null ? `${sVal.toFixed(1)} / 100` : "—", cls: sCls, sub: dspSub, rawSub: false },
+            { label: "3-Era Breed", val: brVal != null ? `${brVal.toFixed(1)} / 100` : "—", cls: brCls, sub: brSub, rawSub: false },
+            { label: "3-Era DSP (Pn/Vc/Pt)", val: sVal != null ? `${sVal.toFixed(1)} / 100` : "—", cls: sCls, sub: dspSub, rawSub: false },
             { label: "Loudness / Crest", val: lufsStr, cls: "", sub: lufsSub, rawSub: false },
-            { label: "Stereo / Sub", val: corrStr, cls: "", sub: sterSub, rawSub: false },
-            { label: "HF Roughness", val: rghStr, cls: rghCls, sub: texSub, rawSub: false }
+            { label: "Stereo / Sub", val: corrStr, cls: "", sub: sterSub, rawSub: false }
           ];
           document.getElementById("metrics-strip").innerHTML = cards.map(c => `
             <div class="metric-card">
@@ -3095,7 +3096,7 @@
             const mv = k.monoDrop != null ? k.monoDrop : (it.translation_audit && it.translation_audit.mono_sum_drop_db);
             return num(mv);
           }
-          case "fx": return reaperMode ? num(k.subCorr) : num(ns.fx_all_tool != null ? ns.fx_all_tool : ns.fx_pneuma);
+          case "fx": return reaperMode ? num(k.breedScore) : num(ns.fx_all_tool != null ? ns.fx_all_tool : ns.fx_pneuma);
           case "pq": return reaperMode ? num(k.rough) : num(ns.audiobox_pq);
           default: return idx;
         }
@@ -3104,7 +3105,7 @@
       function renderComparisonTable() {
         const reaperMode = isReaperStemTrack();
         const colLabels = reaperMode
-          ? { version: "Version", blind: "DSP", elo: "BT_v6", bt: "RMSE", lufs: "LUFS", crest: "Crest", lra: "True Peak", corr: "Corr", mono: "Mono", fx: "<150Hz", pq: "Rough" }
+          ? { version: "Version", blind: "DSP (Pn/Vc/Pt)", elo: "BT_v6", bt: "RMSE", lufs: "LUFS", crest: "Crest", lra: "True Peak", corr: "Corr", mono: "Mono", fx: "Breed", pq: "Rough" }
           : { version: "Version", blind: "Blind", elo: "Global Elo", bt: "BT v6 / v5", lufs: "LUFS", crest: "Crest", lra: "LRA", corr: "Corr", mono: "Mono", fx: "Fx Tool", pq: "Audiobox PQ" };
 
         const headers = document.querySelectorAll("#cmp-table thead th[data-sort]");
@@ -3163,6 +3164,10 @@
           if (reaperMode) {
             const sc = k.reaperScore;
             const scCls = isOrig ? "val-bad" : (sc != null && maxBlind != null && sc >= maxBlind - 1e-6 ? "val-best" : (sc != null && sc < 90 ? "val-warn" : "val-mid"));
+            const ed = k.eraDsp || {};
+            const eraStr = (ed.pneuma != null && ed.vicarious != null && ed.patient != null)
+              ? `${Math.round(ed.pneuma)}/${Math.round(ed.vicarious)}/${Math.round(ed.patient)}`
+              : (sc != null ? sc.toFixed(1) : "—");
             const ml = ns.bt_v6_lcb;
             const mlCls = isOrig ? "val-bad" : (ml != null && maxElo != null && ml >= maxElo - 1e-6 ? "val-best" : (ml != null && ml < -7.0 ? "val-warn" : "val-mid"));
             const rm = k.specRmse;
@@ -3172,15 +3177,15 @@
             const tpCls = tp != null && tp > 0 ? "val-bad" : (tp != null && tp > -1.0 ? "val-warn" : (tp != null && tp <= -1.0 && !isOrig ? "val-mid" : ""));
             const monoVal = k.monoDrop != null ? k.monoDrop : (it.translation_audit && it.translation_audit.mono_sum_drop_db);
             const monoCls = monoVal != null ? (monoVal <= -1.6 ? "val-bad" : (monoVal <= -1.1 ? "val-warn" : "")) : "";
-            const subC = k.subCorr;
-            const subCls = isOrig ? "val-bad" : (subC != null && maxFx != null && subC >= maxFx - 1e-6 ? "val-best" : "");
+            const br = k.breedScore;
+            const brCls = isOrig ? "val-bad" : (br != null && maxFx != null && br >= maxFx - 0.05 ? "val-best" : "val-mid");
             const rgh = k.rough;
             const rghCls = rgh != null && minRough != null && rgh <= minRough + 0.005 ? "val-best" : (rgh != null && rgh >= 0.83 ? "val-warn" : "");
             const roleNote = it.badge || (it.id === finalIter.id ? "Champion" : "");
             return `
               <tr data-iter="${escHtml(it.id)}" data-active="${String(it.id === activeIter)}">
                 <td>${escHtml(it.short)}<span class="tbl-sub">${escHtml(roleNote)}</span></td>
-                <td class="${scCls}">${sc != null ? sc.toFixed(1) : "—"}</td>
+                <td class="${scCls}">${escHtml(eraStr)}</td>
                 <td class="${mlCls}">${ml != null ? ml.toFixed(2) : "—"}</td>
                 <td class="${rmCls}">${rm != null ? rm.toFixed(2) : "—"}</td>
                 <td>${k.lufs != null ? k.lufs.toFixed(2) : "—"}</td>
@@ -3188,7 +3193,7 @@
                 <td class="${tpCls}">${tp != null ? (tp >= 0 ? "+" : "") + tp.toFixed(2) : "—"}</td>
                 <td>${k.corr != null ? k.corr.toFixed(3) : "—"}</td>
                 <td class="${monoCls}">${monoVal != null ? monoVal.toFixed(2) : "—"}</td>
-                <td class="${subCls}">${subC != null ? "+" + subC.toFixed(3) : "—"}</td>
+                <td class="${brCls}">${br != null ? br.toFixed(1) : "—"}</td>
                 <td class="${rghCls}">${rgh != null ? rgh.toFixed(3) : "—"}</td>
               </tr>
             `;

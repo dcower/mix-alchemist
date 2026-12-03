@@ -196,6 +196,10 @@ def extract_kpis(m: dict[str, Any]) -> dict[str, Any]:
         "centroid": m.get("centroid_hz"),
         "clipsCount": m.get("clipped_samples"),
         "opsCount": m.get("reaper_ops_count"),
+        "breedScore": m.get("breed_score"),
+        "eraAffinity": m.get("era_affinity"),
+        "eraDsp": m.get("era_dsp_scores"),
+        "eraRmse": m.get("era_spec9_rmse"),
     }
 
 
