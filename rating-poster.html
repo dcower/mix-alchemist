@@ -2,61 +2,87 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stem-Aware, Anti-Hack Mix Rating System · v2 poster</title>
 <style>
-:root{--bg:#0B0D11;--glass:rgba(22,26,33,.82);--line:rgba(255,255,255,.09);--tx:#E6E9EE;--mu:#9AA3AF;
+:root{--bg:#0B0D11;--glass:rgba(22,26,33,.86);--line:rgba(255,255,255,.10);--tx:#E6E9EE;--mu:#9AA3AF;
   --dsp:#3FA7B8;--ml:#9C84D9;--llm:#E0A35A;--hum:#4FB984;--red:#E0625A}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px/1.4 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden}
-#stage{position:fixed;inset:0;cursor:grab;
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;height:100dvh;background:var(--bg);color:var(--tx);
+  font:13px/1.4 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden;overscroll-behavior:none}
+#stage{position:fixed;inset:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
   background:radial-gradient(ellipse 70% 60% at 50% 46%,#1D232C 0%,#12161C 55%,#0B0D11 100%)}
 #stage.drag{cursor:grabbing}
 #stage::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(ellipse 40% 8% at 50% 100%,rgba(255,255,255,.035),transparent 70%)}
-/* TRUE VECTOR ZOOM: NEVER use will-change:transform or CSS scale() on SVG!
-   Instead, resize #poster & #poster svg width/height directly so browser re-rasterizes sharp vectors at any zoom. */
+/* TRUE VECTOR ZOOM: never use will-change:transform or CSS scale() on SVG. */
 #poster{position:absolute;left:0;top:0;
   box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06),0 0 0 10px #15191F,0 0 0 11px rgba(255,255,255,.07)}
 #poster svg{display:block;shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
 /* toolbar */
-#bar{position:fixed;left:14px;right:14px;top:12px;z-index:5;display:flex;align-items:center;gap:7px;flex-wrap:nowrap;overflow-x:auto;
+#bar{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));
+  top:max(10px,env(safe-area-inset-top));z-index:12;display:flex;align-items:center;gap:7px;flex-wrap:nowrap;
   padding:7px 11px;border-radius:14px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35)}
-#bar h1{font-size:12px;font-weight:650;margin:0 2px;letter-spacing:.1px;white-space:nowrap}
+#bar h1{font-size:12px;font-weight:650;margin:0 2px;letter-spacing:.1px;white-space:nowrap;flex:none}
 #bar h1 span{color:var(--mu);font-weight:500}
+#bar-filters{display:flex;align-items:center;gap:7px;flex:none}
 .grp{display:flex;align-items:center;gap:3px;flex:none}
 .grp b{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--mu);margin-right:2px;font-weight:650}
-.chip{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--tx);font:inherit;font-size:11px;
+.chip{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--tx);font:inherit;font-size:11px;
   padding:4px 7.5px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;transition:background .15s,border-color .15s}
-.chip:hover{background:rgba(255,255,255,.08)}
-.chip.on{background:#E6E9EE;color:#11151B;border-color:#E6E9EE}
+.chip:hover{background:rgba(255,255,255,.09)}
+.chip.on{background:#E6E9EE;color:#11151B;border-color:#E6E9EE;font-weight:600}
 .chip i{width:7px;height:7px;border-radius:50%;display:inline-block}
-.cta-chip{border:1px solid rgba(63,167,184,.42);background:rgba(63,167,184,.14);color:#BEE8F0;font-size:11px;flex:none;
-  padding:4px 8.5px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
-.cta-chip:hover{background:rgba(63,167,184,.24);border-color:rgba(63,167,184,.7)}
-.sp{flex:1;min-width:6px}
+.cta-chip{border:1px solid rgba(63,167,184,.44);background:rgba(63,167,184,.16);color:#C4EEF6;font-size:11px;flex:none;
+  padding:4.5px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.cta-chip:hover{background:rgba(63,167,184,.26);border-color:rgba(63,167,184,.72)}
+.sp{flex:1;min-width:4px}
 .btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);font:inherit;font-size:11.5px;
   padding:5px 9px;border-radius:9px;cursor:pointer;white-space:nowrap;flex:none}
-.btn:hover{background:rgba(255,255,255,.1)}
+.btn:hover{background:rgba(255,255,255,.11)}
 .btn.pri{background:#E6E9EE;color:#11151B;border-color:#E6E9EE;font-weight:600}
-#zoomv{font-variant-numeric:tabular-nums;color:var(--mu);font-size:11px;min-width:40px;text-align:right;flex:none}
-#hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;color:var(--mu);font-size:11px;
-  padding:6px 14px;border-radius:999px;background:rgba(18,22,28,.78);border:1px solid var(--line);white-space:nowrap}
-/* tooltip */
+#zoomv{font-variant-numeric:tabular-nums;color:var(--mu);font-size:11px;min-width:38px;text-align:right;flex:none}
+#mFilterBtn{display:none}
+#mFilterBtn.has-active{border-color:rgba(127,211,226,.6);color:#8CE0EE;background:rgba(63,167,184,.18)}
+/* Mobile filter popover (hidden on desktop) */
+#filter-pop{display:none;position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));
+  top:calc(max(10px,env(safe-area-inset-top)) + 54px);z-index:14;padding:12px;border-radius:14px;
+  background:rgba(18,22,29,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 50px rgba(0,0,0,.6);flex-direction:column;gap:10px}
+#filter-pop.open{display:flex}
+#filter-pop .fp-row{display:flex;flex-direction:column;gap:6px}
+#filter-pop .fp-lab{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mu)}
+#filter-pop .fp-chips{display:flex;flex-wrap:wrap;gap:6px}
+#filter-pop .chip{min-height:36px;padding:6px 12px;font-size:12px}
+#filter-pop .fp-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
+#filter-pop .btn{min-height:36px;padding:6px 12px;font-size:12px}
+/* Bottom hint pill */
+#hint{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;
+  color:var(--mu);font-size:11px;padding:6px 14px;border-radius:999px;background:rgba(18,22,28,.82);
+  border:1px solid var(--line);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+/* Desktop hover tooltip */
 #tip{position:fixed;z-index:10;pointer-events:none;max-width:400px;padding:12px 14px;border-radius:12px;
   background:rgba(16,19,25,.95);border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 40px rgba(0,0,0,.5);
   opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
 #tip.show{opacity:1;transform:none}
-#tip .t{font-weight:650;font-size:13.5px;margin-bottom:4px;display:flex;gap:8px;align-items:center}
-#tip .n{width:18px;height:18px;border-radius:50%;background:#E6E9EE;color:#11151B;font-size:11px;font-weight:700;
+#tip .t,#sheet .t{font-weight:650;font-size:13.5px;margin-bottom:4px;display:flex;gap:8px;align-items:center}
+#tip .n,#sheet .n{width:18px;height:18px;border-radius:50%;background:#E6E9EE;color:#11151B;font-size:11px;font-weight:700;
   display:inline-flex;align-items:center;justify-content:center;flex:none}
-#tip .p{color:#D3D8DF;font-size:12.5px}
-#tip .f{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.09);
+#tip .p,#sheet .p{color:#D3D8DF;font-size:12.5px}
+#tip .f,#sheet .f{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.09);
   font:11.5px/1.5 "JetBrains Mono","SF Mono",Menlo,monospace;color:#B7C0CC;white-space:pre-wrap}
-#tip .tags{margin-top:8px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
-#tip .tag{font-size:10.5px;padding:2px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.14);color:#C9D0D9}
+#tip .tags,#sheet .tags{margin-top:8px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+#tip .tag,#sheet .tag{font-size:10.5px;padding:2px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.14);color:#C9D0D9}
 #tip .zoom-cta{margin-left:auto;font-size:10.5px;font-weight:600;color:#7FD3E2}
+/* Touch dismissible bottom info sheet (for non-modal poster cards on phones) */
+#sheet{display:none;position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));
+  bottom:max(12px,env(safe-area-inset-bottom));z-index:15;padding:13px 14px;border-radius:14px;
+  background:rgba(16,19,25,.97);border:1px solid rgba(255,255,255,.15);box-shadow:0 20px 50px rgba(0,0,0,.65);
+  max-height:46dvh;overflow:auto}
+#sheet.open{display:block}
+#sheet .sh-close{margin-left:auto;appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.08);
+  color:var(--tx);border-radius:8px;min-width:32px;min-height:32px;font-size:13px;font-weight:700;cursor:pointer;flex:none}
 /* svg interaction states */
 #poster .fz{transition:opacity .2s}
 #poster .fz.clickable{cursor:pointer}
@@ -77,22 +103,22 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px/1.
   background:rgba(7,9,13,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   opacity:0;pointer-events:none;transition:opacity .15s ease}
 #modal-backdrop.open{opacity:1;pointer-events:auto}
-#modal{width:min(1100px,96vw);max-height:94vh;display:flex;flex-direction:column;border-radius:16px;
+#modal{width:min(1100px,96vw);max-height:94dvh;display:flex;flex-direction:column;border-radius:16px;
   background:#151921;border:1px solid rgba(255,255,255,.12);
   box-shadow:0 36px 96px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.04);overflow:hidden}
 #modal-hdr{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08);
   background:rgba(255,255,255,.02)}
 #modal-idx{font:600 11px/1 "JetBrains Mono","SF Mono",monospace;color:#7FD3E2;
-  background:rgba(63,167,184,.14);border:1px solid rgba(63,167,184,.35);padding:4px 8px;border-radius:999px;white-space:nowrap}
-#modal-title{font-size:13.5px;font-weight:650;color:#F2F5F8;margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#modal-nav{display:flex;align-items:center;gap:5px}
+  background:rgba(63,167,184,.14);border:1px solid rgba(63,167,184,.35);padding:4px 8px;border-radius:999px;white-space:nowrap;flex:none}
+#modal-title{font-size:13.5px;font-weight:650;color:#F2F5F8;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modal-nav{display:flex;align-items:center;gap:5px;flex:none}
 .mbtn{appearance:none;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#E6E9EE;
-  font:inherit;font-size:11.5px;padding:4px 9px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  font:inherit;font-size:11.5px;padding:5px 9px;border-radius:8px;cursor:pointer;white-space:nowrap}
 .mbtn:hover{background:rgba(255,255,255,.12)}
 .mbtn.on{background:#E6E9EE;color:#11151B;border-color:#E6E9EE;font-weight:600}
-.mbtn.close{font-weight:700;padding:4px 9px}
+.mbtn.close{font-weight:700;padding:5px 9px}
 /* Interactive Control Strip directly beneath modal header */
-#modal-ctrl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 14px;
+#modal-ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;
   background:rgba(255,255,255,.035);border-bottom:1px solid rgba(255,255,255,.08);min-height:42px}
 .ic-grp{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .ic-lab{font-size:10px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:#8E99A8;margin-right:3px;white-space:nowrap}
@@ -104,25 +130,58 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px/1.
 .ic-slider input[type=range]{width:118px;accent-color:#7FD3E2;cursor:pointer}
 .ic-val{font:600 11px/1 "JetBrains Mono","SF Mono",monospace;color:#7FD3E2;min-width:44px}
 .ic-stat{margin-left:auto;font:500 11px/1.35 "JetBrains Mono","SF Mono",monospace;color:#C2CBD6;
-  background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);padding:4px 9px;border-radius:8px;max-width:640px;
-  white-space:normal}
-/* Modal SVG canvas with true vector zoom */
-#modal-body{flex:1;overflow:auto;padding:16px;display:flex;align-items:center;justify-content:center;position:relative;
+  background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);padding:4px 9px;border-radius:8px;max-width:640px;white-space:normal}
+/* Modal SVG canvas with true vector zoom + smooth mobile scroll */
+#modal-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px;display:flex;align-items:center;justify-content:center;position:relative;
   background:radial-gradient(ellipse 80% 70% at 50% 45%,#1E242E 0%,#12161D 100%)}
 #modal-body.zoomed{align-items:flex-start;justify-content:flex-start}
 #modal-svg-wrap{border-radius:10px;overflow:hidden;background:#FAF8F4;flex:none;
   box-shadow:0 20px 55px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08)}
 #modal-svg-wrap svg{display:block;shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
-#modal-hover-bar{position:absolute;left:16px;bottom:10px;pointer-events:none;font-size:11px;color:#DCE3EC;
-  background:rgba(14,18,24,.90);border:1px solid rgba(255,255,255,.12);padding:4px 10px;border-radius:8px;
-  opacity:0;transition:opacity .12s;max-width:calc(100% - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modal-hover-bar{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);pointer-events:none;font-size:11px;color:#DCE3EC;
+  background:rgba(14,18,24,.92);border:1px solid rgba(255,255,255,.14);padding:5px 11px;border-radius:8px;z-index:25;
+  opacity:0;transition:opacity .12s;max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #modal-hover-bar.show{opacity:1}
 #modal-foot{display:flex;align-items:center;gap:6px;padding:9px 14px;border-top:1px solid rgba(255,255,255,.08);
-  background:rgba(0,0,0,.24);overflow-x:auto}
+  background:rgba(0,0,0,.26);overflow-x:auto;-webkit-overflow-scrolling:touch}
 .mpill{appearance:none;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.03);color:var(--mu);
-  font:inherit;font-size:11px;padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:all .15s}
+  font:inherit;font-size:11px;padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;flex:none;transition:all .15s}
 .mpill:hover{background:rgba(255,255,255,.09);color:var(--tx)}
 .mpill.on{background:#E6E9EE;color:#11151B;border-color:#E6E9EE;font-weight:600}
+
+/* ================================================================ MOBILE (<= 720px) */
+@media (max-width:720px){
+  #bar{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));
+    padding:5px 7px;gap:4px;border-radius:12px}
+  #bar h1{font-size:11.5px;margin:0 1px}
+  #bar h1 span{display:none}
+  #bar-filters,#zoomv,#exp{display:none}
+  #mFilterBtn{display:inline-flex;align-items:center;gap:3px;padding:4px 7px;font-size:11px}
+  .cta-chip{font-size:11px;padding:5px 7px;min-height:34px}
+  #bar .btn{min-height:34px;min-width:28px;padding:4px 6px;font-size:11.5px}
+  #poster{box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08)}
+  #tip{display:none !important}
+  /* Full-screen mobile modal with safe-area padding & >=36px touch targets */
+  #modal-backdrop{padding:0}
+  #modal{width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:none;
+    padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  #modal-hdr{flex-wrap:wrap;gap:6px;padding:8px 10px}
+  #modal-title{font-size:12px;flex:1 1 calc(100% - 70px)}
+  #modal-nav{width:100%;justify-content:space-between;gap:4px}
+  .mbtn{min-height:36px;padding:5px 8px;font-size:11.5px}
+  #mExp{display:none}
+  #modal-ctrl{padding:7px 10px;gap:6px;max-height:28dvh;overflow-y:auto}
+  .ic-grp{gap:4px}
+  .ic-btn{min-height:36px;padding:5px 9px;font-size:11.5px}
+  .ic-slider{width:100%;justify-content:space-between;min-height:36px}
+  .ic-slider input[type=range]{flex:1;height:28px}
+  .ic-stat{margin-left:0;width:100%;max-width:none;font-size:10.5px;padding:5px 8px}
+  #modal-body{padding:10px;align-items:flex-start;justify-content:flex-start}
+  #modal-svg-wrap{border-radius:8px}
+  #modal-foot{padding:7px 10px;gap:5px}
+  .mpill{min-height:36px;padding:5px 10px;font-size:11.5px}
+}
+@media (hover:none){#tip{display:none !important}}
 @media (prefers-reduced-motion:reduce){#poster .spine.flow{animation:none}#modal-backdrop{transition:none}}
 </style>
 </head>
@@ -1055,29 +1114,61 @@ text{font-family:Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;fill:#364
 
 <div id="bar">
   <h1>Mix Rating <span>· v2</span></h1>
-  <div class="grp" id="gTier"><b>Tier</b>
-    <button class="chip on" data-v="all">All</button>
-    <button class="chip" data-v="T1">T1 DSP</button>
-    <button class="chip" data-v="T2">T2 ML+LLM</button>
-    <button class="chip" data-v="T3">T3 Human</button>
+  <div id="bar-filters">
+    <div class="grp" id="gTier"><b>Tier</b>
+      <button class="chip on" data-v="all">All</button>
+      <button class="chip" data-v="T1">T1 DSP</button>
+      <button class="chip" data-v="T2">T2 ML+LLM</button>
+      <button class="chip" data-v="T3">T3 Human</button>
+    </div>
+    <div class="grp" id="gPar"><b>Paradigm</b>
+      <button class="chip on" data-v="all">All</button>
+      <button class="chip" data-v="dsp"><i style="background:var(--dsp)"></i>Math/DSP</button>
+      <button class="chip" data-v="ml"><i style="background:var(--ml)"></i>ML</button>
+      <button class="chip" data-v="llm"><i style="background:var(--llm)"></i>Audio-LLM</button>
+      <button class="chip" data-v="human"><i style="background:var(--hum)"></i>Human</button>
+    </div>
   </div>
-  <div class="grp" id="gPar"><b>Paradigm</b>
-    <button class="chip on" data-v="all">All</button>
-    <button class="chip" data-v="dsp"><i style="background:var(--dsp)"></i>Math/DSP</button>
-    <button class="chip" data-v="ml"><i style="background:var(--ml)"></i>ML</button>
-    <button class="chip" data-v="llm"><i style="background:var(--llm)"></i>Audio-LLM</button>
-    <button class="chip" data-v="human"><i style="background:var(--hum)"></i>Human</button>
-  </div>
-  <button class="cta-chip" id="openBrowse" title="Click any panel on the poster — or click here — to explore all 10 interactive inner diagrams">↗ Interactive inner diagrams (10)</button>
+  <button class="cta-chip" id="openBrowse" title="Browse all 10 interactive inner diagrams">↗ Inner (10)</button>
   <div class="sp"></div>
   <span id="zoomv">100%</span>
   <button class="btn" id="zOut" title="Zoom out (−)">−</button>
-  <button class="btn" id="zIn" title="Zoom in (+)">+</button>
   <button class="btn" id="zFit" title="Fit (0)">Fit</button>
+  <button class="btn" id="zIn" title="Zoom in (+)">+</button>
+  <button class="btn" id="mFilterBtn" aria-expanded="false" aria-controls="filter-pop">Filters ▾</button>
   <button class="btn pri" id="exp" title="Download the standalone publication SVG">Export SVG</button>
 </div>
+
+<!-- Compact mobile Filters popover (mirrors desktop Tier + Paradigm + Export SVG) -->
+<div id="filter-pop" role="region" aria-label="Filters">
+  <div class="fp-row">
+    <span class="fp-lab">Tier</span>
+    <div class="fp-chips" id="mTier">
+      <button class="chip on" data-v="all">All</button>
+      <button class="chip" data-v="T1">T1 DSP</button>
+      <button class="chip" data-v="T2">T2 ML+LLM</button>
+      <button class="chip" data-v="T3">T3 Human</button>
+    </div>
+  </div>
+  <div class="fp-row">
+    <span class="fp-lab">Paradigm</span>
+    <div class="fp-chips" id="mPar">
+      <button class="chip on" data-v="all">All</button>
+      <button class="chip" data-v="dsp"><i style="background:var(--dsp)"></i>Math/DSP</button>
+      <button class="chip" data-v="ml"><i style="background:var(--ml)"></i>ML</button>
+      <button class="chip" data-v="llm"><i style="background:var(--llm)"></i>Audio-LLM</button>
+      <button class="chip" data-v="human"><i style="background:var(--hum)"></i>Human</button>
+    </div>
+  </div>
+  <div class="fp-foot">
+    <button class="btn" id="mResetF">Reset filters</button>
+    <button class="btn pri" id="mExpSvg">Export SVG</button>
+  </div>
+</div>
+
 <div id="hint">Click any panel to explore live controls · razor-sharp vector zoom · drag to pan · press 0 to fit</div>
 <div id="tip"></div>
+<div id="sheet" role="status"></div>
 
 <div id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div id="modal">
@@ -1088,9 +1179,9 @@ text{font-family:Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;fill:#364
         <button class="mbtn on" data-mz="1" id="mz100" title="100% crisp vector zoom">100%</button>
         <button class="mbtn" data-mz="1.5" id="mz150" title="150% crisp vector zoom">150%</button>
         <button class="mbtn" data-mz="2" id="mz200" title="200% crisp vector zoom">200%</button>
-        <button class="mbtn" id="mPrev" title="Previous inner diagram (←)">← Prev</button>
-        <button class="mbtn" id="mNext" title="Next inner diagram (→)">Next →</button>
-        <button class="mbtn" id="mExp" title="Download this sub-diagram as standalone SVG">Export Sub-SVG</button>
+        <button class="mbtn" id="mPrev" title="Previous inner diagram (←)">←</button>
+        <button class="mbtn" id="mNext" title="Next inner diagram (→)">→</button>
+        <button class="mbtn" id="mExp" title="Download this sub-diagram as standalone SVG">Export SVG</button>
         <button class="mbtn close" id="mClose" title="Close (Esc)">✕</button>
       </div>
     </div>
@@ -1679,11 +1770,21 @@ return function mount(key, svg, ctrlBar, tipFn) {
 
 (() => {
 const stage = document.getElementById('stage'), poster = document.getElementById('poster');
-const svg = poster.querySelector('svg'), tip = document.getElementById('tip'), zoomv = document.getElementById('zoomv');
+const svg = poster.querySelector('svg'), tip = document.getElementById('tip'), sheet = document.getElementById('sheet');
+const zoomv = document.getElementById('zoomv'), hint = document.getElementById('hint');
 const VW = +svg.getAttribute('width') || 1800, VH = +svg.getAttribute('height') || 1180;
 if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', `0 0 ${VW} ${VH}`);
 
-let s = 1, tx = 0, ty = 0, animRaf = 0;
+const isMobile = () => matchMedia('(max-width:720px)').matches;
+const isTouchDevice = () => matchMedia('(hover:none)').matches || 'ontouchstart' in window;
+function updateHint() {
+  hint.textContent = (isMobile() || isTouchDevice())
+    ? 'Pinch to zoom · Drag to pan · Tap any panel'
+    : 'Click any panel to explore live controls · razor-sharp vector zoom · drag to pan · press 0 to fit';
+}
+updateHint();
+
+let s = 1, fitS = 1, tx = 0, ty = 0, animRaf = 0, userZoomed = false;
 
 /* TRUE VECTOR APPLY: resize SVG width/height directly + integer left/top (ZERO CSS scale!) */
 function apply() {
@@ -1698,7 +1799,7 @@ function apply() {
   zoomv.textContent = Math.round(s * 100) + '%';
 }
 
-function animateTo(ns, ntx, nty, dur = 220) {
+function animateTo(ns, ntx, nty, dur = 200) {
   cancelAnimationFrame(animRaf);
   const s0 = s, x0 = tx, y0 = ty, t0 = performance.now();
   const step = now => {
@@ -1714,27 +1815,31 @@ function animateTo(ns, ntx, nty, dur = 220) {
 }
 
 function fit(anim = true) {
-  const top = document.getElementById('bar').getBoundingClientRect().bottom + 20, pad = 32;
-  const aw = innerWidth - 2 * pad, ah = innerHeight - top - 44;
+  userZoomed = false;
+  const barRect = document.getElementById('bar').getBoundingClientRect();
+  const top = barRect.bottom + (isMobile() ? 10 : 18);
+  const pad = isMobile() ? 10 : 30;
+  const botPad = isMobile() ? 46 : 44;
+  const aw = Math.max(200, innerWidth - 2 * pad), ah = Math.max(180, innerHeight - top - botPad);
   const ns = Math.min(aw / VW, ah / VH);
+  fitS = ns;
   const ntx = (innerWidth - VW * ns) / 2, nty = top + (ah - VH * ns) / 2;
   if (anim) animateTo(ns, ntx, nty); else { s = ns; tx = ntx; ty = nty; apply(); }
 }
 
 function zoomAt(k, cx, cy, anim = false) {
   userZoomed = true;
-  const ns = Math.min(6, Math.max(0.25, s * k));
+  const minS = Math.min(0.2, fitS * 0.85);
+  const ns = Math.min(6, Math.max(minS, s * k));
   const rk = ns / s;
   const ntx = cx - (cx - tx) * rk, nty = cy - (cy - ty) * rk;
   if (anim) animateTo(ns, ntx, nty); else { s = ns; tx = ntx; ty = nty; apply(); }
 }
 
-/* Expose direct zoom helper for verification / automation */
-let userZoomed = false;
 window.__setZoom = (ns, focusX = 0.5, focusY = 0.5) => {
   userZoomed = true;
   cancelAnimationFrame(animRaf);
-  s = Math.min(6, Math.max(0.25, ns));
+  s = Math.min(6, Math.max(0.18, ns));
   tx = innerWidth / 2 - VW * focusX * s;
   ty = innerHeight / 2 - VH * focusY * s;
   apply();
@@ -1770,6 +1875,36 @@ function placeZoomBadge(z) {
   zBadge.setAttribute('opacity', '0.92');
 }
 
+/* Mobile Filters Popover */
+const filterPop = document.getElementById('filter-pop');
+const mFilterBtn = document.getElementById('mFilterBtn');
+function toggleFilterPop(force) {
+  const open = force !== undefined ? force : !filterPop.classList.contains('open');
+  filterPop.classList.toggle('open', open);
+  mFilterBtn.setAttribute('aria-expanded', String(open));
+  if (open) closeSheet();
+}
+mFilterBtn.onclick = e => { e.stopPropagation(); toggleFilterPop(); };
+window.__toggleFilters = force => toggleFilterPop(force);
+
+/* Touch Bottom Sheet (for non-modal cards like Five Failures / Run Chart / Champion on phones) */
+const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const PAR = { dsp: 'Pure Math / DSP', ml: 'Learned ML', llm: 'Audio-LLM', human: 'Human Ears', input: 'Input', output: 'Output' };
+function openSheet(z) {
+  const info = z && NODES[z.id];
+  if (!info) return;
+  const step = z.dataset.step;
+  const tags = [];
+  if (z.dataset.tier) tags.push(z.dataset.tier);
+  if (z.dataset.paradigm) tags.push(PAR[z.dataset.paradigm] || z.dataset.paradigm);
+  sheet.innerHTML = `<div class="t">${step ? `<span class="n">${step}</span>` : ''}<span>${esc(info.title)}</span><button class="sh-close" aria-label="Dismiss">✕</button></div>
+    <div class="p">${esc(info.plain)}</div>${info.formula ? `<div class="f">${esc(info.formula)}</div>` : ''}
+    ${tags.length ? `<div class="tags">${tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}`;
+  sheet.querySelector('.sh-close').onclick = closeSheet;
+  sheet.classList.add('open');
+}
+function closeSheet() { sheet.classList.remove('open'); }
+
 /* modal state + crisp vector zoom inside modal */
 const backdrop = document.getElementById('modal-backdrop');
 const mIdx = document.getElementById('modal-idx'), mTitle = document.getElementById('modal-title');
@@ -1782,7 +1917,9 @@ function applyModalZoom(z) {
   modalZoom = Math.min(2.5, Math.max(1, z));
   const msvg = mWrap.querySelector('svg');
   if (!msvg) return;
-  const baseW = Math.min(960, mBody.clientWidth - 36);
+  // On phones, 100% fits the full 920px width cleanly inside the screen; 150%/200% expands smoothly with horizontal swipe!
+  const availW = Math.max(280, mBody.clientWidth - (isMobile() ? 20 : 36));
+  const baseW = isMobile() ? availW : Math.min(960, availW);
   const w = Math.round(baseW * modalZoom);
   const h = Math.round(w * 480 / 920);
   msvg.setAttribute('width', String(w));
@@ -1813,13 +1950,15 @@ SUBS.forEach((sub, idx) => {
 });
 
 function setModalHover(title, sub) {
-  if (!title) { mHover.classList.remove('show'); return; }
+  if (!title || isTouchDevice()) { mHover.classList.remove('show'); return; }
   mHover.textContent = sub ? `${title} — ${sub}` : title;
   mHover.classList.add('show');
 }
 
 function openSub(idx) {
   if (!SUBS.length) return;
+  toggleFilterPop(false);
+  closeSheet();
   modalCur = ((idx % SUBS.length) + SUBS.length) % SUBS.length;
   const sub = SUBS[modalCur];
   mIdx.textContent = `${modalCur + 1} / ${SUBS.length}`;
@@ -1837,6 +1976,7 @@ function openSub(idx) {
   });
   hideTip();
   backdrop.classList.add('open');
+  mBody.scrollLeft = 0; mBody.scrollTop = 0;
   applyModalZoom(1);
 }
 function closeSub() { backdrop.classList.remove('open'); modalCur = -1; setModalHover(null); }
@@ -1861,42 +2001,118 @@ document.getElementById('mExp').onclick = () => {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 };
 
-/* pan/zoom + click detection */
+/* ================================================================ MULTI-POINTER TOUCH PINCH + PAN + DOUBLE-TAP */
 stage.addEventListener('wheel', e => {
   e.preventDefault();
   cancelAnimationFrame(animRaf);
   zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), e.clientX, e.clientY, false);
 }, { passive: false });
-let drag = null;
+
+const ptrs = new Map();
+let panStart = null, pinchStart = null, lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+function pinchInfo() {
+  const [a, b] = [...ptrs.values()];
+  return {
+    dist: Math.hypot(b.x - a.x, b.y - a.y) || 1,
+    cx: (a.x + b.x) / 2,
+    cy: (a.y + b.y) / 2
+  };
+}
+
 stage.addEventListener('pointerdown', e => {
-  if (e.button !== 0) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  toggleFilterPop(false);
   cancelAnimationFrame(animRaf);
-  drag = { x: e.clientX, y: e.clientY, tx, ty, moved: false, target: e.target };
-  stage.classList.add('drag');
   stage.setPointerCapture(e.pointerId);
-});
-stage.addEventListener('pointermove', e => {
-  if (!drag) return;
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (Math.hypot(dx, dy) > 5) drag.moved = true;
-  if (!drag.moved) return;
-  tx = drag.tx + dx; ty = drag.ty + dy; apply(); hideTip();
-});
-const endDrag = () => {
-  if (!drag) return;
-  const wasClick = !drag.moved;
-  const hit = drag.target;
-  drag = null; stage.classList.remove('drag');
-  if (wasClick && hit && hit.closest) {
-    const z = hit.closest('.fz');
-    if (z && ZONE_TO_SUB[z.id] !== undefined) openSub(ZONE_TO_SUB[z.id]);
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (ptrs.size === 1) {
+    panStart = { x: e.clientX, y: e.clientY, tx, ty, moved: false, target: e.target, ptype: e.pointerType };
+    pinchStart = null;
+    stage.classList.add('drag');
+  } else if (ptrs.size === 2) {
+    // Enter two-finger pinch mode anchored to the two-finger midpoint
+    if (panStart) panStart.moved = true;
+    const p = pinchInfo();
+    pinchStart = { dist: p.dist, cx: p.cx, cy: p.cy, s, tx, ty };
+    hideTip(); closeSheet();
   }
-};
-stage.addEventListener('pointerup', endDrag);
-stage.addEventListener('pointercancel', () => { drag = null; stage.classList.remove('drag'); });
+});
+
+stage.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (ptrs.size >= 2 && pinchStart) {
+    userZoomed = true;
+    const p = pinchInfo();
+    const minS = Math.min(0.2, fitS * 0.85);
+    const ns = Math.min(6, Math.max(minS, pinchStart.s * (p.dist / pinchStart.dist)));
+    const rk = ns / pinchStart.s;
+    // Keep the initial midpoint locked under the moving two-finger midpoint
+    s = ns;
+    tx = p.cx - (pinchStart.cx - pinchStart.tx) * rk;
+    ty = p.cy - (pinchStart.cy - pinchStart.ty) * rk;
+    apply();
+    return;
+  }
+  if (ptrs.size === 1 && panStart) {
+    const dx = e.clientX - panStart.x, dy = e.clientY - panStart.y;
+    if (Math.hypot(dx, dy) > 6) panStart.moved = true;
+    if (!panStart.moved) return;
+    tx = panStart.tx + dx; ty = panStart.ty + dy;
+    apply(); hideTip();
+  }
+});
+
+function releasePointer(e) {
+  if (!ptrs.has(e.pointerId)) return;
+  const wasSingleTap = ptrs.size === 1 && panStart && !panStart.moved && !pinchStart;
+  const tapTarget = panStart ? panStart.target : null;
+  const tapType = panStart ? panStart.ptype : e.pointerType;
+  ptrs.delete(e.pointerId);
+
+  if (ptrs.size === 1) {
+    // Smooth handoff from 2-finger pinch back to 1-finger pan without jump
+    const [rem] = [...ptrs.values()];
+    panStart = { x: rem.x, y: rem.y, tx, ty, moved: true, target: null, ptype: e.pointerType };
+    pinchStart = null;
+    return;
+  }
+  if (ptrs.size === 0) {
+    panStart = null; pinchStart = null;
+    stage.classList.remove('drag');
+  }
+
+  if (wasSingleTap) {
+    const z = tapTarget && tapTarget.closest ? tapTarget.closest('.fz') : null;
+    if (z && ZONE_TO_SUB[z.id] !== undefined) {
+      openSub(ZONE_TO_SUB[z.id]);
+      return;
+    }
+    // Double-tap on background or non-modal zone toggles 2.2x zoom / Fit (touch UX)
+    const now = performance.now();
+    if (tapType !== 'mouse' && (now - lastTapTime) < 320 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 36) {
+      lastTapTime = 0;
+      closeSheet();
+      if (s > fitS * 1.25) fit(true);
+      else zoomAt(2.4, e.clientX, e.clientY, true);
+      return;
+    }
+    lastTapTime = now; lastTapX = e.clientX; lastTapY = e.clientY;
+    if (tapType !== 'mouse') {
+      if (z && NODES[z.id]) openSheet(z);
+      else closeSheet();
+    }
+  }
+}
+stage.addEventListener('pointerup', releasePointer);
+stage.addEventListener('pointercancel', releasePointer);
+
 stage.addEventListener('dblclick', e => {
   if (e.target.closest && e.target.closest('.fz.clickable')) return;
-  zoomAt(1.8, e.clientX, e.clientY, true);
+  if (s > fitS * 1.6) fit(true); else zoomAt(1.8, e.clientX, e.clientY, true);
 });
 document.getElementById('zIn').onclick = () => zoomAt(1.35, innerWidth / 2, innerHeight / 2, true);
 document.getElementById('zOut').onclick = () => zoomAt(1 / 1.35, innerWidth / 2, innerHeight / 2, true);
@@ -1908,15 +2124,29 @@ addEventListener('keydown', e => {
     else if (e.key === 'ArrowRight') openSub(modalCur + 1);
     return;
   }
-  if (e.key === '0') fit(true);
+  if (e.key === 'Escape') { toggleFilterPop(false); closeSheet(); }
+  else if (e.key === '0') fit(true);
   else if (e.key === '+' || e.key === '=') zoomAt(1.35, innerWidth / 2, innerHeight / 2, true);
   else if (e.key === '-') zoomAt(1 / 1.35, innerWidth / 2, innerHeight / 2, true);
 });
-addEventListener('resize', () => { if (!userZoomed) fit(false); if (backdrop.classList.contains('open')) applyModalZoom(modalZoom); });
+addEventListener('resize', () => {
+  updateHint();
+  if (!userZoomed) fit(false);
+  if (backdrop.classList.contains('open')) applyModalZoom(modalZoom);
+});
 
-/* filters */
+/* synchronized desktop + mobile filters */
 const state = { tier: 'all', par: 'all' };
+function syncFilterUI() {
+  for (const [id, key] of [['gTier', 'tier'], ['mTier', 'tier'], ['gPar', 'par'], ['mPar', 'par']]) {
+    document.getElementById(id).querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.v === state[key]));
+  }
+  const activeCount = (state.tier !== 'all' ? 1 : 0) + (state.par !== 'all' ? 1 : 0);
+  mFilterBtn.classList.toggle('has-active', activeCount > 0);
+  mFilterBtn.textContent = activeCount > 0 ? `Filters (${activeCount}) ▾` : 'Filters ▾';
+}
 function filter() {
+  syncFilterUI();
   const active = state.tier !== 'all' || state.par !== 'all';
   zones.forEach(z => {
     z.classList.remove('dim', 'half');
@@ -1930,18 +2160,16 @@ function filter() {
     z.classList.add(neutralP && okT ? 'half' : 'dim');
   });
 }
-for (const [gid, key] of [['gTier', 'tier'], ['gPar', 'par']]) {
-  const g = document.getElementById(gid);
-  g.addEventListener('click', e => {
+for (const [gid, key] of [['gTier', 'tier'], ['mTier', 'tier'], ['gPar', 'par'], ['mPar', 'par']]) {
+  document.getElementById(gid).addEventListener('click', e => {
     const b = e.target.closest('.chip'); if (!b) return;
-    g.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
     state[key] = b.dataset.v; filter();
   });
 }
+document.getElementById('mResetF').onclick = () => { state.tier = 'all'; state.par = 'all'; filter(); };
 
-/* hover: signal flow + tooltip + spine hover pulse */
+/* desktop mouse hover: signal flow + tooltip + spine hover pulse (strictly disabled for touch) */
 const spines = [...svg.querySelectorAll('.spine')];
-const PAR = { dsp: 'Pure Math / DSP', ml: 'Learned ML', llm: 'Audio-LLM', human: 'Human Ears', input: 'Input', output: 'Output' };
 function showTip(html, e) { tip.innerHTML = html; tip.classList.add('show'); moveTip(e); }
 function moveTip(e) {
   const w = tip.offsetWidth, h = tip.offsetHeight;
@@ -1951,7 +2179,6 @@ function moveTip(e) {
   tip.style.left = x + 'px'; tip.style.top = y + 'px';
 }
 function hideTip() { tip.classList.remove('show'); }
-const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 function flow(step) {
   spines.forEach(p => {
     const to = +p.dataset.to;
@@ -1960,12 +2187,12 @@ function flow(step) {
   });
 }
 let cur = null;
-svg.addEventListener('mousemove', e => {
-  if (drag && drag.moved) return;
+svg.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  if (panStart && panStart.moved) return;
   const sp = e.target.closest('.spine');
   if (sp) {
-    setHover(null);
-    flow(8);
+    setHover(null); flow(8);
     showTip(`<div class="t">Main Signal Spine (① → ⑧)</div>
       <div class="p">Follows audio from the 3-section + 16-stem REAPER pack through L1 gates, parallel L2/L3 scoring, ⊕ section fusion, song-arc aggregation, human tuning, and LLM tie-breaking to Champion Promotion.</div>`, e);
     return;
@@ -1994,7 +2221,7 @@ svg.addEventListener('mousemove', e => {
     <div class="p">${esc(info.plain)}</div>${info.formula ? `<div class="f">${esc(info.formula)}</div>` : ''}
     ${(tags.length || hasSub) ? `<div class="tags">${tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}${hasSub ? '<span class="zoom-cta">Click for interactive diagram ↗</span>' : ''}</div>` : ''}`, e);
 });
-svg.addEventListener('mouseleave', () => { hideTip(); setHover(null); });
+svg.addEventListener('pointerleave', () => { hideTip(); setHover(null); });
 function setHover(z) {
   if (cur) cur.classList.remove('hov');
   cur = z;
@@ -2002,8 +2229,8 @@ function setHover(z) {
   else { flow(0); placeZoomBadge(null); }
 }
 
-/* export standalone main poster SVG (restore native 1800x1180 + strip interactive badge) */
-document.getElementById('exp').onclick = () => {
+/* export standalone main poster SVG */
+function doExportSvg() {
   const c = svg.cloneNode(true);
   c.setAttribute('width', String(VW));
   c.setAttribute('height', String(VH));
@@ -2014,7 +2241,10 @@ document.getElementById('exp').onclick = () => {
   a.href = URL.createObjectURL(new Blob([src], { type: 'image/svg+xml' }));
   a.download = 'neurips_rating_figure_v2.svg'; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-};
+}
+document.getElementById('exp').onclick = doExportSvg;
+document.getElementById('mExpSvg').onclick = () => { doExportSvg(); toggleFilterPop(false); };
+
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (!userZoomed) fit(false); });
 fit(false);
 })();
