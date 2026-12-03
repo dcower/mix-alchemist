@@ -330,8 +330,8 @@
       "sm_db": -0.98
     }
   },
-  "median_1s_crest_db": 15.37,
-  "crest_1s_db": 15.37,
+  "median_1s_crest_db": 15.55,
+  "crest_1s_db": 15.55,
   "max_st_lufs": -25.27,
   "p90_st_lufs": -25.43,
   "lra_lu": 10.61,
@@ -344,5 +344,33 @@
     "1030": -25.48,
     "1040": -32.82,
     "1050": -26.07
+  },
+  "neural": {
+    "bt_v6_heavy_lcb": -8.276,
+    "bt_v6_heavy_mu": -7.607,
+    "bt_v6_heavy_sd": 0.669,
+    "bt_v6_heavy_fx_only": -5.837,
+    "bt_v5_heavy_lcb": -9.277,
+    "fx_tool": 0.2948,
+    "fx_pneuma": 0.3289,
+    "fx_fear_inoculum": 0.3384,
+    "afx_tool_mid": 0.4303,
+    "afx_tool_side": 0.2615,
+    "textq_drums": 0.4512,
+    "textq_bass": 0.4296,
+    "textq_other": 0.4086,
+    "cymbal_sizzle_db": -19.57,
+    "hf_sustain_rough": 0.81,
+    "trans_crest_hack": 4.65
+  },
+  "neural_scores": {
+    "bt_v6_lcb": -8.276,
+    "bt_v6_fx_only": -5.837,
+    "bt_v5_lcb": -9.277,
+    "fx_all_tool": 0.2948,
+    "fx_pneuma": 0.3289,
+    "afx_tool_mid": 0.4303,
+    "afx_tool_side": 0.2615,
+    "textq_avg": 0.43
   }
 }
