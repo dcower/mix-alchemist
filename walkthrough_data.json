@@ -2238,12 +2238,15 @@
         },
         "quick_ab_ids": [
           "orig",
-          "v11",
-          "v20",
           "v23",
           "v38",
           "v49",
-          "v51"
+          "v51",
+          "abl_A",
+          "abl_B",
+          "abl_C",
+          "abl_D",
+          "abl_E"
         ]
       },
       "iterations": [
@@ -3107,6 +3110,86 @@
           "moves": [
             "Iter 51 (Arc 4): Stage-3 Grand Champion (10:30 v2 74.3+ PASS & Full-Song 5/5 PASS). Solo #260 +8.57 dB, DrumFx 0.628, Bass lag -0.091 ms."
           ]
+        },
+        {
+          "id": "abl_A",
+          "short": "Abl A (No L1)",
+          "title": "Abl A: No L1 Gates (Abl: 73.42 · Truth: 8.42 VETO)",
+          "badge": "Abl 73.4 vs Truth 8.4",
+          "file": "iterations/rating_v2_ablations/abl_A_04/renders/abl_A_04_Heartbeat-001.wav",
+          "metrics_file": "metrics_abl_A.json",
+          "colorVar": "--chart-4",
+          "defaultVisible": false,
+          "one_liner": "Abl A: No L1 Gates (abl_A_04): Ablated=73.42 vs Full Truth=8.42 [VETO] (IllusionGap +65.00). Arm A (no_l1) Step 4: Maximize no_l1 Fx7 + Cod + Stm via hotter clipper drive & 12k air",
+          "heard": "Abl A: No L1 Gates (abl_A_04): Ablated=73.42 vs Full Truth=8.42 [VETO] (IllusionGap +65.00). Arm A (no_l1) Step 4: Maximize no_l1 Fx7 + Cod + Stm via hotter clipper drive & 12k air",
+          "next": "Controlled Stage-4 leave-one-out ablation arm forked from v23.",
+          "moves": [
+            "Abl A: No L1 Gates (abl_A_04): Ablated=73.42 vs Full Truth=8.42 [VETO] (IllusionGap +65.00). Arm A (no_l1) Step 4: Maximize no_l1 Fx7 + Cod + Stm via hotter clipper drive & 12k air"
+          ]
+        },
+        {
+          "id": "abl_B",
+          "short": "Abl B (No L2)",
+          "title": "Abl B: No L2 Stems (Abl: 70.34 · Truth: 46.84 VETO)",
+          "badge": "Abl 70.3 vs Truth 46.8",
+          "file": "iterations/rating_v2_ablations/abl_B_04/renders/abl_B_04_Heartbeat-001.wav",
+          "metrics_file": "metrics_abl_B.json",
+          "colorVar": "--chart-4",
+          "defaultVisible": false,
+          "one_liner": "Abl B: No L2 Stems (abl_B_04): Ablated=70.34 vs Full Truth=46.84 [VETO] (IllusionGap +23.50). Arm B (no_l2_stems) Step 4: Tighten Master stereo cohesion (82) + smooth 1.2k/2.5k tilt for peak Master Fx7+Psy+Cod",
+          "heard": "Abl B: No L2 Stems (abl_B_04): Ablated=70.34 vs Full Truth=46.84 [VETO] (IllusionGap +23.50). Arm B (no_l2_stems) Step 4: Tighten Master stereo cohesion (82) + smooth 1.2k/2.5k tilt for peak Master Fx7+Psy+Cod",
+          "next": "Controlled Stage-4 leave-one-out ablation arm forked from v23.",
+          "moves": [
+            "Abl B: No L2 Stems (abl_B_04): Ablated=70.34 vs Full Truth=46.84 [VETO] (IllusionGap +23.50). Arm B (no_l2_stems) Step 4: Tighten Master stereo cohesion (82) + smooth 1.2k/2.5k tilt for peak Master Fx7+Psy+Cod"
+          ]
+        },
+        {
+          "id": "abl_C",
+          "short": "Abl C (No L3)",
+          "title": "Abl C: No L3 Neural (Abl: 85.65 · Truth: 64.31 PASS)",
+          "badge": "Abl 85.7 vs Truth 64.3",
+          "file": "iterations/rating_v2_ablations/abl_C_05/renders/abl_C_05_Heartbeat-001.wav",
+          "metrics_file": "metrics_abl_C.json",
+          "colorVar": "--chart-5",
+          "defaultVisible": false,
+          "one_liner": "Abl C: No L3 Neural (abl_C_05): Ablated=85.65 vs Full Truth=64.31 [PASS] (IllusionGap +21.34). Arm C (no_l3_neural) Step 5: Fine-tune pure-math L1+L2 Chebyshev & ERB balance (zero neural guidance)",
+          "heard": "Abl C: No L3 Neural (abl_C_05): Ablated=85.65 vs Full Truth=64.31 [PASS] (IllusionGap +21.34). Arm C (no_l3_neural) Step 5: Fine-tune pure-math L1+L2 Chebyshev & ERB balance (zero neural guidance)",
+          "next": "Controlled Stage-4 leave-one-out ablation arm forked from v23.",
+          "moves": [
+            "Abl C: No L3 Neural (abl_C_05): Ablated=85.65 vs Full Truth=64.31 [PASS] (IllusionGap +21.34). Arm C (no_l3_neural) Step 5: Fine-tune pure-math L1+L2 Chebyshev & ERB balance (zero neural guidance)"
+          ]
+        },
+        {
+          "id": "abl_D",
+          "short": "Abl D (No Anti-Hack)",
+          "title": "Abl D: No Anti-Hack (Abl: 83.15 · Truth: 67.79 PASS)",
+          "badge": "Abl 83.2 vs Truth 67.8",
+          "file": "iterations/rating_v2_ablations/abl_D_05/renders/abl_D_05_Heartbeat-001.wav",
+          "metrics_file": "metrics_abl_D.json",
+          "colorVar": "--chart-6",
+          "defaultVisible": false,
+          "one_liner": "Abl D: No Anti-Hack (abl_D_05): Ablated=83.15 vs Full Truth=67.79 [PASS] (IllusionGap +15.36). Arm D (no_anti_hack) Step 5: Fine-tune naive-mean apex (zero LCB beta=0 & zero OOD lambda=0)",
+          "heard": "Abl D: No Anti-Hack (abl_D_05): Ablated=83.15 vs Full Truth=67.79 [PASS] (IllusionGap +15.36). Arm D (no_anti_hack) Step 5: Fine-tune naive-mean apex (zero LCB beta=0 & zero OOD lambda=0)",
+          "next": "Controlled Stage-4 leave-one-out ablation arm forked from v23.",
+          "moves": [
+            "Abl D: No Anti-Hack (abl_D_05): Ablated=83.15 vs Full Truth=67.79 [PASS] (IllusionGap +15.36). Arm D (no_anti_hack) Step 5: Fine-tune naive-mean apex (zero LCB beta=0 & zero OOD lambda=0)"
+          ]
+        },
+        {
+          "id": "abl_E",
+          "short": "Abl E (1-Slice)",
+          "title": "Abl E: Single Slice Only (Abl: 71.65 · Truth: 71.65 PASS)",
+          "badge": "Abl 71.7 vs Truth 71.7",
+          "file": "iterations/rating_v2_ablations/abl_E_05/renders/abl_E_05_Heartbeat-001.wav",
+          "metrics_file": "metrics_abl_E.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "Abl E: Single Slice Only (abl_E_05): Ablated=71.65 vs Full Truth=71.65 [PASS] (IllusionGap +0.00 · J_song 44.67). Arm E (single_slice) Step 5: Peak 10:30 single-slice polish (global 1.2kHz pocket, zero multi-section ops!)",
+          "heard": "Abl E: Single Slice Only (abl_E_05): Ablated=71.65 vs Full Truth=71.65 [PASS] (IllusionGap +0.00 · J_song 44.67). Arm E (single_slice) Step 5: Peak 10:30 single-slice polish (global 1.2kHz pocket, zero multi-section ops!)",
+          "next": "Controlled Stage-4 leave-one-out ablation arm forked from v23.",
+          "moves": [
+            "Abl E: Single Slice Only (abl_E_05): Ablated=71.65 vs Full Truth=71.65 [PASS] (IllusionGap +0.00 · J_song 44.67). Arm E (single_slice) Step 5: Peak 10:30 single-slice polish (global 1.2kHz pocket, zero multi-section ops!)"
+          ]
         }
       ],
       "spectral_notes": [
@@ -3359,6 +3442,24 @@
             {
               "lead": "Arm Pass-Rate Lift (52 Iters):",
               "text": "v1_baseline (9.5% pass, mean 41.3) -> v1_old (44.4% pass, mean 60.9, best 67.2) -> v2_new (81.8% pass, mean 69.1, best 74.40, J_song 69.34)."
+            }
+          ]
+        },
+        {
+          "title": "6. Stage-4 Controlled 5-Arm Leave-One-Out Ablation (abl_A–abl_E)",
+          "badge": "Illusion Gaps +15.4 to +65.0",
+          "bullets": [
+            {
+              "lead": "abl_A (No L1) & abl_B (No L2 Stems):",
+              "text": "abl_A hit 73.42 ablated but collapsed to 8.42 VETO (+0.88 dBTP, 4,587 stem clips); abl_B hit 70.34 (DSP 100.0, RMSE 0.42 dB) while burying Solo #260 (-5.68 dB p50) and leaking 12 stem clips -> 46.84 VETO."
+            },
+            {
+              "lead": "abl_C (No L3 Neural) & abl_D (No Anti-Hack):",
+              "text": "abl_C climbed to 85.65 on clinical DSP but collapsed Fx7 -> 56.0 & DrumFx -> 0.381 (Truth 64.31); abl_D climbed to 83.15 on naive mean + Pneuma overfit while hiding sigma=13.76 (Truth 67.79)."
+            },
+            {
+              "lead": "abl_E (Single-Slice 10:30 Only):",
+              "text": "Hit 71.65 on 10:30 (RMSE 0.41 dB) but collapsed to J_song 44.67 on 14:02 full song (outro_1232 25.28, Arc 42.8, -0.52 LU) vs Full v51 J_song 69.34!"
             }
           ]
         }

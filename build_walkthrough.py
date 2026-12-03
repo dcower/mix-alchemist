@@ -29,7 +29,7 @@ INDEX_OUT = REPO_DIR / "index.html"
 
 DATA_PLACEHOLDER = "/*__DATA__*/{}"
 THEME_PLACEHOLDER = "<!--__STANDALONE_THEME__-->"
-SAFE_CLIP_RE = re.compile(r"^(orig|v\d+)_[0-9a-zA-Z_-]+\.mp3$")
+SAFE_CLIP_RE = re.compile(r"^(orig|v\d+|abl_[A-E]|lu_\d+)_[0-9a-zA-Z_-]+\.mp3$")
 
 STANDALONE_THEME_CSS = """  <style>
     :root {
