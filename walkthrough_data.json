@@ -2210,7 +2210,7 @@
     {
       "id": "heartbeat_stems",
       "label": "Heartbeat (REAPER Stems)",
-      "subtitle_tag": "14:02 • 19-Stem 3-Era Breed (v20: 100/100)",
+      "subtitle_tag": "14:02 • 19-Stem Stage-1 v1_old (v23: -5.19 / 100)",
       "status": "ready",
       "metrics_subdir": "heartbeat_stems",
       "clips_subdir": "heartbeat_stems/clips",
@@ -2223,11 +2223,11 @@
         "reference_label": "Tool — Pneuma Target (metrics only)",
         "page_title": "Mix Alchemist — RATAN: Heartbeat (REAPER Stems)",
         "headline": "RATAN — “Heartbeat” (10:30–11:00) — 19-Stem REAPER Closed-Loop Mix",
-        "subtitle": "20 real closed-loop REAPER stem mix & mastering iterations (orig–v20, Master + 16 stems via Aqua Rosetta REAPER on 192.168.86.217) breeding 3 distinct Tool eras: Pneuma (2019), Vicarious (2006), and The Patient (2001). Bred Champion v20 (iter_020_3era_apex) hits 100.0/100 full-song DSP (0 clips across 842.7s / 14:02, -0.95 dBTP, RMSE 0.88 dB), beats runner-up v18 on 6/6 diverse sections (BT_v6 -4.20 to -5.83, Breed up to 82.3), and sets all-time 10:30 neural highs (FxTool 0.612, TextQ 0.690/0.647/0.595, AFx 0.684/0.436) — auditable across all 12 song sections!",
+        "subtitle": "29 real closed-loop REAPER stem mix & mastering iterations (orig–v29, Master + 16 stems via Aqua Rosetta REAPER on 192.168.86.217) comparing Stage-1 Old-Scorer Control Arm (v21–v29) against Round 1–3. Stage-1 Champion v23 (iter_023_ms_pocket_apex) surged +0.421 on BT_v6 (-5.188, Breed 70.85, 10:30 DSP 99.8, Full-Song 14:02 DSP 100.0/100, -1.11 dBTP, 0 clips across all 12 sections & all 17 WAVs)!",
         "workspace_root": "",
         "duration_label": "14:02",
         "bpm_label": "120 BPM",
-        "default_iteration": "v20",
+        "default_iteration": "v23",
         "default_clip": "1030",
         "default_section_idx": 1,
         "track_duration_sec": 30,
@@ -2241,9 +2241,9 @@
           "v11",
           "v14",
           "v15",
-          "v16",
           "v18",
-          "v20"
+          "v20",
+          "v23"
         ]
       },
       "iterations": [
@@ -2598,11 +2598,11 @@
           "id": "v20",
           "short": "v20",
           "title": "Iter 20: 3-Era Bred Apex Champion (Full-Song 100/100) (BT_v6: -5.61 · Breed: 67.4 · DSP: 99.0)",
-          "badge": "Bred Apex 100/100",
+          "badge": "R3 Apex -5.61",
           "file": "iterations/heartbeat_mix_loop/iter_020_full_master/renders/iter_020_full_master_Heartbeat.wav",
           "metrics_file": "metrics_v20.json",
           "colorVar": "--chart-3",
-          "defaultVisible": true,
+          "defaultVisible": false,
           "one_liner": "3-ERA BRED APEX CHAMPION (Full-Song 100/100 DSP, Diverse 6-Clip Mean BT_v6 -5.53, beats v18 on 6/6 sections!): all-time 10:30 FxTool (0.612), TextQ (0.690/0.647/0.595), AFx (0.684/0.436), and 0 clips across 842.7s!",
           "heard": "Phase B Breed 4 — starting directly from iter_018's all-time neural champion (BT_v6 -5.592, Breed 68.34, FxTool 0.610, TextQ 0.686/0.641/0.587, DSP 98.8): preserve iter_018's exact D>B>G balance, TransientController [5,-3,0], and M/S focus (#140 94%, Master 86%, #98 OH 24%), while fixing its ONLY remaining drag (Rough 0.783 -> <=0.71) by smoothing #98 Overhead (5k +1.8->0.0, 12k -0.5->-1.5, Sat 22%), getting silky presence from #140 (7.2k LPF, 2.5k +2.2, 3.2k +2.0) + Master (2.5k +1.5, 6k +1.9, 12k -0.8), gently nudging solos (+0.3 dB), and keeping multi-section automation (-1.2 dB on 08:20-09:20, -1.0 dB on 11:05-11:55) + -2.15 dB Master ceiling for <= -1.0 dBTP across all 14:02. Result: BT_v6 -5.609, Breed 67.4/100, 3-Era DSP (Pn/Vc/Pt) 99.0/88.2/91.7 (-11.19 LUFS, -1.34 dBTP, <150 Hz +0.892, RMSE 1.23 dB).",
           "next": "Permanent Track 3 Full-Song Bred Champion! Audition all 12 song sections (00:15–13:20) against orig, v11, v14 (Vicarious), v15 (Patient), v16 (Pneuma Evo), and v18!",
@@ -2610,6 +2610,150 @@
             "3-Era Bred Apex (v14 × v15 × v16 + section automation -1.2 dB on 08:20–09:20 & -1.0 dB on 11:05–11:55) -> Full-Song 14:02 master hit PERFECT 100.0/100 DSP (0 flags, -11.64 LUFS, -0.95 dBTP, 0 clips across 842.7s, RMSE 0.88 dB, Centroid 581 vs 589 Hz)!",
             "Swept 6/6 diverse full-song sections over v18 (Mean BT_v6 -5.528, Breed up to 82.3 on 04:00 Heavy Groove, BT_v6 -4.193 on 08:30 Wah Solo, 01:10 -4.730, 12:32 -5.827, max section TP -1.24 dBTP, 0 clips across all 12 sections!).",
             "Set all-time 10:30–11:00 neural records: FxTool 0.612, TextQ 0.690/0.647/0.595, AFx M/S 0.684/0.436, afx_only -4.846, 20–30s window -5.029, BT_v6 -5.609 (beating Heartbeat v9 -5.739!), DSP 99.0, 0 clips across Master & all 16 stems!"
+          ]
+        },
+        {
+          "id": "v21",
+          "short": "v21",
+          "title": "Iter 21: Bypass Master Ozone9 + Focus Drum #102/Verbs (BT_v6: -5.54 · Breed: 67.5 · DSP: 99.2)",
+          "badge": "S1 Clean -5.54",
+          "file": "iterations/heartbeat_mix_loop/iter_021_unblock_ozone_drum102/renders/iter_021_unblock_ozone_drum102_Heartbeat-001.wav",
+          "metrics_file": "metrics_v21.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "Bypassed fighting static MASTER #6 Ozone9 EQ and focused #102 Drum Ambience & #87/#82 verbs (BT_v6 -5.535, DSP 99.2, AFx_Side 0.467).",
+          "heard": "Stage-1 Old-Scorer Hillclimb 1 from iter_020: forensic fx-inspect revealed (a) active static MASTER#6 Ozone9EQ was fighting every stem/master move (+2.68 dB @ 289 Hz mud, -1.98 dB @ 2.56 kHz presence scoop, -1.47 dB @ 5.3 kHz, +1.15/+0.76 dB @ 10.6/16 kHz fizz) and (b) untouched Perfect Drums ch13-14 (#102) + #87/#82 drum verbs were pouring wide 6-16 kHz stereo shimmer into #76 Master Drum Bus (making ms_high_6k_16k -4.37 dB vs Tool -8.25 dB and spiking 10-20s Rough to 1.112). Bypass MASTER#6, flatten Master rbj7eq cleanly, bandpass+focus #102/#87/#82 (LPF 5.5-5.8 kHz, width 35-55%), and nudge 08:30 auto -1.2->-1.4 dB. Result: BT_v6 -5.535, Breed 67.5/100, 3-Era DSP (Pn/Vc/Pt) 99.2/87.3/90.9 (-11.10 LUFS, -1.33 dBTP, <150 Hz +0.900, RMSE 1.06 dB).",
+          "next": "Refine source M/S width split on #76 Drum Bus & #140 Guitars in v22.",
+          "moves": [
+            "Bypassed fighting static MASTER #6 Ozone9 EQ and focused #102 Drum Ambience & #87/#82 verbs (BT_v6 -5.535, DSP 99.2, AFx_Side 0.467)."
+          ]
+        },
+        {
+          "id": "v22",
+          "short": "v22",
+          "title": "Iter 22: Source M/S Split + 3-9k Silk Brilliance (BT_v6: -5.60 · Breed: 66.3 · DSP: 97.0)",
+          "badge": "S1 M/S -5.60",
+          "file": "iterations/heartbeat_mix_loop/iter_022_ms_split_brilliance/renders/iter_022_ms_split_brilliance_Heartbeat-001.wav",
+          "metrics_file": "metrics_v22.json",
+          "colorVar": "--chart-5",
+          "defaultVisible": false,
+          "one_liner": "Source M/S width split (#76 72% / #140 112%) + #122 #9 Ozone bypass: locked CentMS5 to 1.09 dB & lifted AFx M/S to 0.712/0.496.",
+          "heard": "Stage-1 Hillclimb 2 from iter_021 (BT_v6 -5.535, Breed 67.52, AFx_Side 0.467, DSP 99.2): attack ALL top-8 IG drags simultaneously with pure source-level acoustics: (1) Narrow #76 Drum Bus StereoField to 72% while widening LPF-7.8k #140 All Guitars to 112% and opening Master StereoField 86->90% -> widens 400-5k (ms_mid -6.1->-4.5 dB, lifting AFx_Side) while tightening 6-16k (ms_high -4.67->-7.5 dB, crushing CentMS5); (2) Restore silky centered 3-9 kHz brilliance (#98 OH 5k +2.2 / 9k +0.5, #76 5k +2.6 / 9k +0.6, #140 2.5k +2.4 / 3.2k +2.6, Master rbj7eq 2.5k +1.0 / 6k +2.2 / 12k +0.4) to fix rel_brill (IG -0.491), pres_2p5k_5k (-2.68 dB), and CentSpec9 (3.05->~1.9 dB); (3) Bypass #122 #9 Ozone9 (-1 dB @ 100 Hz) + nudge #122 +0.3 dB + Master 100 Hz +0.2 dB to lift textq_bass (IG -0.198) and bass_60_120. Result: BT_v6 -5.601, Breed 66.3/100, 3-Era DSP (Pn/Vc/Pt) 97.0/91.0/93.0 (-10.40 LUFS, -0.94 dBTP, <150 Hz +0.930, RMSE 1.23 dB).",
+          "next": "Combine v21/v22 M/S pocket with full bus glue & headroom polish in v23!",
+          "moves": [
+            "Source M/S width split (#76 72% / #140 112%) + #122 #9 Ozone bypass: locked CentMS5 to 1.09 dB & lifted AFx M/S to 0.712/0.496."
+          ]
+        },
+        {
+          "id": "v23",
+          "short": "v23",
+          "title": "Iter 23: Stage-1 Old-Scorer Champion (BT_v6 -5.19, Breed 70.9) (BT_v6: -5.19 · Breed: 70.8 · DSP: 99.8)",
+          "badge": "S1 Champ -5.19 / 100",
+          "file": "iterations/heartbeat_mix_loop/iter_023_full_master/renders/iter_023_full_master_Heartbeat.wav",
+          "metrics_file": "metrics_v23.json",
+          "colorVar": "--chart-3",
+          "defaultVisible": true,
+          "one_liner": "STAGE-1 OLD-SCORER CHAMPION (BT_v6 -5.188 #1, Breed 70.85 #1, Full-Song DSP 100.0/100 #1): +0.421 over v20, +0.551 over Heartbeat v9, -1.57 dBTP at 10:30, -1.11 dBTP full-song, 0 clips across all 17 WAVs & all 12 sections!",
+          "heard": "Stage-1 Hillclimb 3 from iter_022's all-time neural/spatial breakthroughs (FxTool 0.623, FxPneu 0.592, AFx M/S 0.712/0.496, CentMS5 1.09 dB, Sub<150 +0.930, dsp_only -1.927): keep the exact source-level M/S split (#76 StereoField 72%, #140 StereoField 108% LPF 7.8k, Master 90%) while fixing the ONLY two drags that hurt iter_022's fx_only & Craft: (1) Restore D > B > G macro pocket (#76 Drums +0.7 dB w/ ceiling -4.4 -> ~-15.4 LUFS, #140 Guitars -1.2 dB -> ~-15.8 LUFS, Kick +0.4 / Snare +0.3 dB) to restore textq_d_minus_g from +0.059 back to +0.10+; (2) Trim Master input #4 2.9->2.4 dB, soften 12k (#98 OH 12k -1.2 + Sat 26%, #76 12k -0.8 + LPF 16k, Master 12k -0.3, soft_clipper 0.7) -> target LUFS ~-11.0, TP <= -1.3 dBTP, Rough <= 0.72, BT_v6 > -5.30, Breed > 71! Result: BT_v6 -5.188, Breed 70.8/100, 3-Era DSP (Pn/Vc/Pt) 99.8/87.8/91.5 (-11.23 LUFS, -1.57 dBTP, <150 Hz +0.936, RMSE 0.69 dB).",
+          "next": "Frozen Stage-1 control arm champion (iter_023_full_master rendered & sliced across all 12 song sections) — ready for Stage-2 Rating System v2 head-to-head benchmark!",
+          "moves": [
+            "STAGE-1 OLD-SCORER CHAMPION (BT_v6 -5.188 #1, Breed 70.85 #1, Full-Song DSP 100.0/100 #1): +0.421 over v20, +0.551 over Heartbeat v9, -1.57 dBTP at 10:30, -1.11 dBTP full-song, 0 clips across all 17 WAVs & all 12 sections!"
+          ]
+        },
+        {
+          "id": "v24",
+          "short": "v24",
+          "title": "Iter 24: #141 4.1kHz Bypass & Drum Punch Probe (BT_v6: -5.30 · Breed: 68.6 · DSP: 95.6)",
+          "badge": "S1 Probe -5.30",
+          "file": "iterations/heartbeat_mix_loop/iter_024_unblock_gtr4k_drum_punch/renders/iter_024_unblock_gtr4k_drum_punch_Heartbeat-001.wav",
+          "metrics_file": "metrics_v24.json",
+          "colorVar": "--chart-4",
+          "defaultVisible": false,
+          "one_liner": "Probed #141 -5.44 dB @ 4.14k bypass: hit 20–30s BT_v6 -4.240 & FxPneu 0.601, but overall BT_v6 eased to -5.304 (DSP 95.6).",
+          "heard": "Stage-1 Hillclimb 4 from iter_023's all-time record (BT_v6 -5.188, Breed 70.85, DSP 99.8, AFx_Mid 0.715, AFx_Side 0.495, 20-30s -4.702): attack the 3 biggest remaining drags cleanly: (1) Bypass #141 Distorted Guitars #1 Ozone9 (-5.44 dB @ 4.14 kHz) & shape smoothly with #140 LPF 6800 Hz + gentler 3.2k (+0.8) + fader -3.9 dB -> restores natural 3-5 kHz Adam Jones bite (fixing pres_2p5k_5k -2.57 dB & ms_pres -1.33 dB -> boosting AFx_Side >0.52) while keeping #140 tucked at ~-16.0 LUFS; (2) Raise #76 Drum Bus parallel 1175 (gain 4.2 dB, mix 42%) + TransientController [6,-2,0] + limiter [-4.2, -4.2] -> lifts #76 from -15.9 to ~-15.1 LUFS (true D >= B > G pocket, boosting fx_only & textq_drums >0.70 while keeping <= -0.6 dBTP); (3) Lift centered 5-9 kHz sheen on #98 OH (width 18%, 5k +2.4, 9k +0.4, Sat 28%) & Master rbj7eq ([32, 0.4, -0.5, -0.3, -0.3, 0.4, 2.8, 0.2]) -> fixes rel_brill (IG -0.52), mid_500_1k (-0.85 dB), and sub_20_60 (+2.93 dB), shrinking CentSpec9 from 3.05 to ~2.0 dB! Result: BT_v6 -5.304, Breed 68.6/100, 3-Era DSP (Pn/Vc/Pt) 95.6/87.4/90.2 (-11.08 LUFS, -0.79 dBTP, <150 Hz +0.932, RMSE 1.26 dB).",
+          "next": "Test #141 off with silky headroom trim in v25.",
+          "moves": [
+            "Probed #141 -5.44 dB @ 4.14k bypass: hit 20–30s BT_v6 -4.240 & FxPneu 0.601, but overall BT_v6 eased to -5.304 (DSP 95.6)."
+          ]
+        },
+        {
+          "id": "v25",
+          "short": "v25",
+          "title": "Iter 25: #141-Off Silk Fusion (DSP 100/100, RMSE 0.53) (BT_v6: -5.37 · Breed: 68.7 · DSP: 100.0)",
+          "badge": "S1 DSP 100",
+          "file": "iterations/heartbeat_mix_loop/iter_025_fusion_sweetspot/renders/iter_025_fusion_sweetspot_Heartbeat-001.wav",
+          "metrics_file": "metrics_v25.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": false,
+          "one_liner": "Hit 100.0/100 DSP (RMSE 0.53 dB) with #141 off and -1.35 dBTP, BT_v6 -5.371 / Breed 68.73.",
+          "heard": "Stage-1 Hillclimb 5 — fuse iter_024's all-time neural breakthroughs (FxTool 0.629, FxPneu 0.601, TextQ 0.697/0.660/0.637, AFx M/S 0.723/0.502, afx_only -4.019, 20-30s -4.240, CentSpec9 2.22 dB via #141 Ozone9 bypass) with iter_023's silky headroom & dsp_only (-1.835, DSP 99.8, 0 stem clips): pull back the stacked 5-12 kHz boosts (#98 OH 5k +1.6/12k -1.2, #76 5k +1.8/12k -1.2, Master 6k +2.0/12k -0.4), calm Drum Bus transients (TransientController [4,-1,0], 1175 gain 3.6/mix 38%, vol 2.8 dB, ceiling -4.4 -> <= -0.6 dBTP & lower Tr20/TCH), restore Master 800 Hz -0.7 for positive CtrCv, lift Master HPF 34 Hz to trim sub_oct_35_80, and set Master soft_clipper 0.5 + ceiling -2.30 -> target BT_v6 > -5.05, Breed > 73, DSP >= 99.5, Rough <= 0.72, TP <= -1.25 dBTP, 0 clips across all 17 WAVs. Result: BT_v6 -5.371, Breed 68.7/100, 3-Era DSP (Pn/Vc/Pt) 100.0/86.8/90.7 (-11.64 LUFS, -1.35 dBTP, <150 Hz +0.935, RMSE 0.53 dB).",
+          "next": "Test v23 + #141 ON + 5–8 kHz silk/glue in v26.",
+          "moves": [
+            "Hit 100.0/100 DSP (RMSE 0.53 dB) with #141 off and -1.35 dBTP, BT_v6 -5.371 / Breed 68.73."
+          ]
+        },
+        {
+          "id": "v26",
+          "short": "v26",
+          "title": "Iter 26: Centered 5-8k Brilliance & Glue (DSP 100/100, Breed 70.8) (BT_v6: -5.32 · Breed: 70.8 · DSP: 100.0)",
+          "badge": "S1 Runner -5.32",
+          "file": "iterations/heartbeat_mix_loop/iter_026_apex_brill_glue/renders/iter_026_apex_brill_glue_Heartbeat-001.wav",
+          "metrics_file": "metrics_v26.json",
+          "colorVar": "--chart-6",
+          "defaultVisible": false,
+          "one_liner": "Stage-1 Runner-up (BT_v6 -5.318, Breed 70.75, DSP 100.0/100): v23 + #141 ON + 5–8k silk/glue, CentMS5 1.15 dB, -1.42 dBTP.",
+          "heard": "Stage-1 Hillclimb 6 — branching directly from all-time champion iter_023 (BT_v6 -5.188, Breed 70.85, DSP 99.8, 0 clips) with #141 Ozone9 KEPT ON (iter_024/025 proved #141's 4.14 kHz notch is crucial for 10-20s & fx_only): graft every proven refinement onto iter_023 to attack its exact top-8 IG drags: (1) True D == B > G pocket (#76 vol 3.4 dB, 1175 gain 3.6/mix 38%, TransientController [5,-2,0], ceiling -4.4 -> ~-15.3 LUFS & <= -0.6 dBTP; #122 vol 2.0 dB & HPF 36 Hz -> ~-15.3 LUFS; #140 vol -3.4 dB & StereoField 110% -> ~-16.1 LUFS); (2) Lift centered 5-8 kHz brilliance (#98 OH width 18%, 5k +2.4, 12k -1.2, Sat 28%; Master rbj7eq [32, 0.3, -0.5, -0.3, -0.9, 1.1, 2.6, -0.3]) to attack rel_brill (IG -0.52) & CentSpec9 without hurting Rough; (3) Open Master StereoField 90->94% (with #76 focused at 68%) to lift AFx_Side >0.51; (4) Gently tighten Master majortom (-17.5, 2.3:1, +1.6) & ceiling -2.25 -> drop med_1s_crest_db closer to Tool 10.9, targeting BT_v6 > -5.05, Breed > 72.5, DSP >= 99.5, 0 clips. Result: BT_v6 -5.318, Breed 70.8/100, 3-Era DSP (Pn/Vc/Pt) 100.0/87.6/91.7 (-11.77 LUFS, -1.42 dBTP, <150 Hz +0.927, RMSE 0.99 dB).",
+          "next": "Probe woody drum sustain + hotter drive in v27.",
+          "moves": [
+            "Stage-1 Runner-up (BT_v6 -5.318, Breed 70.75, DSP 100.0/100): v23 + #141 ON + 5–8k silk/glue, CentMS5 1.15 dB, -1.42 dBTP."
+          ]
+        },
+        {
+          "id": "v27",
+          "short": "v27",
+          "title": "Iter 27: Woody Drum Sustain & Hot Drive Probe (FxTool 0.631) (BT_v6: -5.29 · Breed: 67.9 · DSP: 97.5)",
+          "badge": "S1 FxTl 0.631",
+          "file": "iterations/heartbeat_mix_loop/iter_027_elastic_crest_apex/renders/iter_027_elastic_crest_apex_Heartbeat-001.wav",
+          "metrics_file": "metrics_v27.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "Woody drum sustain + hot drive: hit all-time FxTool 0.6305, AFx M/S 0.725/0.510, & BT_v5 -4.884, but DSP eased to 97.5 (BT_v6 -5.295).",
+          "heard": "Stage-1 Hillclimb 7 — iter_026 beat iter_023 on DSP (100.0), CentMS5 (1.15 dB), CentSpec9 (2.62 dB), EraEns (24.9/30), DSP_HFSz (+1.24), and 00-10s (-5.191), losing ONLY -0.47 in DSP_Dyn because med_1s_crest_db rose to 12.00 (vs Tool 11.08) and Tr20 hit +4.25 (vs Pneuma +3.34) from -11.77 LUFS + Drum TransientController [+5,-2]. Fix cleanly without crushing: (1) Shift #76 TransientController [5,-2,0]->[1,+2,0] for fat Danny Carey drum sustain (pulls Tr20 +4.25->~+3.5 AND lowers #76 peak <= -0.6 dBTP with vol 3.1 dB / ceiling -4.4); (2) Drive Master #4 2.5->3.2 dB into iter_023's clean majortom (-16, 2:1, +1.3) + Sat 15% + soft_clipper 1.0 + MGA ceiling -2.20 -> pulls LUFS to ~-10.9, med_1s_crest_db from 12.00->~10.8 (recovering +0.45..+0.60 in DSP_Dyn!), TP <= -1.25 dBTP, 0 clips; (3) Preserve iter_026's exact 1.15 dB M/S split and smooth 5-6k silk (#98 5k +2.2/12k -1.3, Master 6k +2.4) -> target BT_v6 > -5.00, Breed > 73! Result: BT_v6 -5.295, Breed 67.9/100, 3-Era DSP (Pn/Vc/Pt) 97.5/90.6/91.9 (-10.34 LUFS, -1.22 dBTP, <150 Hz +0.930, RMSE 0.83 dB).",
+          "next": "Find golden midpoint between v23/v26 and v27 in v28.",
+          "moves": [
+            "Woody drum sustain + hot drive: hit all-time FxTool 0.6305, AFx M/S 0.725/0.510, & BT_v5 -4.884, but DSP eased to 97.5 (BT_v6 -5.295)."
+          ]
+        },
+        {
+          "id": "v28",
+          "short": "v28",
+          "title": "Iter 28: Golden Midpoint Drive Probe (DSP 99.2, 0 Clips) (BT_v6: -5.29 · Breed: 69.1 · DSP: 99.2)",
+          "badge": "S1 Mid -5.29",
+          "file": "iterations/heartbeat_mix_loop/iter_028_golden_midpoint_apex/renders/iter_028_golden_midpoint_apex_Heartbeat-001.wav",
+          "metrics_file": "metrics_v28.json",
+          "colorVar": "--chart-5",
+          "defaultVisible": false,
+          "one_liner": "Golden midpoint probe: BT_v6 -5.292, Breed 69.10, DSP 99.2, TP -1.32 dBTP, 0 clips.",
+          "heard": "Stage-1 Hillclimb 8 — exact bracketed midpoint between iter_026 (-11.77 LUFS, sigma 0.309, Craft 14.4, DSP 100.0, DSP_Dyn -0.47) and iter_027 (-10.34 LUFS, all-time highs FxTool 0.631 / FxPneu 0.602 / AFx_Mid 0.725 / AFx_Side 0.510 / BT_v5 -4.884 / DSP_Dyn +0.71, hurt only by TCH 7.04 / Rough 0.806 / sigma 0.477 from +0.6 dB overshoot): keep iter_027's woody drum sustain ([1,+2,0], <= -0.59 dBTP) & 1.2 dB M/S split (#76 68%, #140 110%, Master 93%) while setting Master #4 = 2.65 dB, soft_clipper = 0.65, Sat = 11%, MGA release 110ms / ceiling -2.20, and slightly silkier 12k (#98 5k +2.0/12k -1.5, Master 6k +2.2/12k -0.4) -> targets LUFS ~-11.05, Crest1s ~11.1, TCH ~4.6, Rough <=0.74, sigma ~0.34, DSP >= 99.5, BT_v6 > -5.05, Breed > 72.5! Result: BT_v6 -5.292, Breed 69.1/100, 3-Era DSP (Pn/Vc/Pt) 99.2/88.7/91.8 (-10.99 LUFS, -1.32 dBTP, <150 Hz +0.931, RMSE 0.74 dB).",
+          "next": "Final Stage-1 sustain -4 probe in v29.",
+          "moves": [
+            "Golden midpoint probe: BT_v6 -5.292, Breed 69.10, DSP 99.2, TP -1.32 dBTP, 0 clips."
+          ]
+        },
+        {
+          "id": "v29",
+          "short": "v29",
+          "title": "Iter 29: Sustain -4 Precision Probe (RMSE 0.67 dB) (BT_v6: -5.34 · Breed: 68.3 · DSP: 99.2)",
+          "badge": "S1 Probe -5.34",
+          "file": "iterations/heartbeat_mix_loop/iter_029_precision_apex/renders/iter_029_precision_apex_Heartbeat-001.wav",
+          "metrics_file": "metrics_v29.json",
+          "colorVar": "--chart-4",
+          "defaultVisible": false,
+          "one_liner": "Final Stage-1 plateau probe (sustain -4): DSP 99.2 (RMSE 0.67 dB, Air +0.0), BT_v6 -5.345 (2 consecutive non-improving probes after v23).",
+          "heard": "Stage-1 Final Hillclimb 9 — branching verbatim from champion iter_023 (BT_v6 -5.188, Breed 70.85, DSP 99.8, 0 clips) after iter_027/028 isolated the exact cause of Rough rising (0.759->0.836): Drum TransientController Sustain +2 boosted 6-14k cymbal decay! Keep iter_023's exact clean drum/master dynamics while tightening Drum TransientController Sustain -3->-4 (drops Rough <=0.72 -> Craft ~15/15 and cleans 10-20s), grafting ONLY the proven spatial/spectral upgrades (#76 StereoField 68%, #140 110%, Master 93%, #98 OH 18% / 5k +2.0 / 12k -1.5 / Sat 28%, Master rbj7eq [32, 0.3, -0.5, -0.3, -0.9, 1.0, 2.3, -0.4]), and nudging Master #4 +0.15 dB (2.4->2.55) to pull Crest1s 11.41->~11.15 (dead-on Tool 11.08) with zero TCH penalty -> target BT_v6 > -5.10, Breed > 72, DSP >= 99.5, TP <= -1.35 dBTP, 0 clips across all 17 WAVs. Result: BT_v6 -5.345, Breed 68.3/100, 3-Era DSP (Pn/Vc/Pt) 99.2/88.0/91.2 (-11.01 LUFS, -1.04 dBTP, <150 Hz +0.934, RMSE 0.67 dB).",
+          "next": "Stage-1 v1_old control arm complete; v23 remains undisputed Stage-1 Champion!",
+          "moves": [
+            "Final Stage-1 plateau probe (sustain -4): DSP 99.2 (RMSE 0.67 dB, Air +0.0), BT_v6 -5.345 (2 consecutive non-improving probes after v23)."
           ]
         }
       ],
@@ -2831,20 +2975,20 @@
           ]
         },
         {
-          "title": "4. 3-Era Tool Breeding (v14–v20) & Full-Song Champion (v20)",
-          "badge": "Full-Song 100/100 · 6/6 Sweep",
+          "title": "4. Stage-1 Old-Scorer Control Arm (v21–v29, Champion v23)",
+          "badge": "BT_v6 -5.19 / Full-Song 100",
           "bullets": [
             {
-              "lead": "3 Distinct Tool-Era Parents (v14–v16):",
-              "text": "v14 (Vicarious 2006: #1 DSP_Vc 93.1, Rough 0.678), v15 (The Patient 2001: #1 DSP_Pt 93.4, AFx_Side -0.03), and v16 (Pneuma Evo 2019: FxTool 0.594, TextQ 0.662/0.627/0.571)."
+              "lead": "Stage-1 Old-Scorer Champion (v23 iter_023_ms_pocket_apex):",
+              "text": "Bypassed fighting static MASTER #6 Ozone9 EQ, focused #102 Drum Ambience & #87/#82 verbs, and applied source M/S width split (#76 72% / #140 112%) -> BT_v6 surged +0.421 to -5.188 (Breed 70.85, DSP 99.8 at 10:30; Full-Song 14:02 DSP 100.0/100, -1.11 dBTP, 0 clips across all 12 sections!)."
             },
             {
-              "lead": "Breeding & Automation Breakthrough (v17–v20):",
-              "text": "v18 peaked at 10:30 (BT_v6 -5.591, Breed 68.3), and Bred Apex v20 added section automation (-1.2 dB on 08:20–09:20, -1.0 dB on 11:05–11:55) -> swept 6/6 diverse sections (Mean BT_v6 -5.528, Breed 82.3 on 04:00, BT_v6 -4.193 on 08:30) and set all-time 10:30 neural highs (FxTool 0.612, TextQ 0.690/0.647/0.595)!"
+              "lead": "Plateau & Stopping Rule (v24–v29):",
+              "text": "v26 hit 100.0 DSP / Breed 70.75 and v27 hit FxTool 0.6305, while v28/v29 plateaued at BT_v6 -5.292/-5.345 — confirming v23 as Stage-1 Champion."
             },
             {
-              "lead": "Full-Song 14:02 Zero-Clip Translation:",
-              "text": "v20 full-song 842.7s REAPER master scored 100.0/100 DSP (-11.64 LUFS, -0.95 dBTP, 0 clips across all 12 song sections 00:15–13:20) — all 7 milestone versions (orig, v11, v14, v15, v16, v18, v20) are auditable across all 12 timestamps!"
+              "lead": "Key Meta-Experiment Insight for Rating System v2:",
+              "text": "Single-slice v1_old hillclimb lifted 10:30 (+0.42) and 08:30 (-3.609), while 01:10 Quiet/Clean (-5.484 vs v20 -4.730) & 12:32 Outro (-6.048 vs -5.827) dipped slightly — directly motivating Rating System v2's multi-section 0.35·min floor!"
             }
           ]
         }

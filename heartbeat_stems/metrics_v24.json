@@ -1,0 +1,410 @@
+{
+  "track": "Heartbeat (REAPER Stems)",
+  "version": "v24",
+  "iteration_name": "iter_024_unblock_gtr4k_drum_punch",
+  "label": "Iter 24: #141 4.1kHz Bypass & Drum Punch Probe",
+  "scorer_arm": "v1_old",
+  "duration_s": 30.0,
+  "bpm_est": 120.0,
+  "integrated_lufs": -11.08,
+  "clip_lufs": -11.08,
+  "clip_monitor_lift_db": 0.0,
+  "true_peak_dbtp": -0.79,
+  "sample_peak_dbfs": -2.15,
+  "clipped_samples": 0,
+  "plr_db": 10.29,
+  "transient_punch_db": 3.08,
+  "correlation": 0.786,
+  "correlation_sub_150hz": 0.932,
+  "ms_ratio_db": -9.21,
+  "tilt_db_per_oct": -2.35,
+  "centroid_hz": 737.1,
+  "spec_rmse_40_12k_db": 1.26,
+  "stereo_rmse_400_6k_db": 2.6,
+  "reaper_score": 95.6,
+  "reaper_subscores": {
+    "headroom": 17.0,
+    "loudness": 19.4,
+    "dynamics": 20.0,
+    "stereo_mono": 20.0,
+    "spectral": 19.2
+  },
+  "reaper_ops_count": 67,
+  "reaper_flags": [
+    "Hot true peak: -0.79 dBTP (recommend <= -0.8 dBTP)"
+  ],
+  "breed_score": 68.63,
+  "era_affinity": {
+    "closest_spectral_era": "pneuma",
+    "closest_dsp_era": "pneuma",
+    "closest_overall_era": "pneuma",
+    "era_dsp_scores": {
+      "pneuma": 95.6,
+      "vicarious": 87.4,
+      "patient": 90.2
+    },
+    "era_spec9_rmse_db": {
+      "pneuma": 1.52,
+      "vicarious": 2.53,
+      "patient": 4.45
+    },
+    "era_combined_dist": {
+      "pneuma": 2.8,
+      "vicarious": 4.3,
+      "patient": 5.57
+    }
+  },
+  "era_dsp_scores": {
+    "pneuma": 95.6,
+    "vicarious": 87.4,
+    "patient": 90.2
+  },
+  "era_spec9_rmse": {
+    "pneuma": 1.52,
+    "vicarious": 2.53,
+    "patient": 4.45
+  },
+  "band_deltas_db": {
+    "Sub": -0.64,
+    "Bass": -0.36,
+    "LowMid": 0.2,
+    "Mid": 0.55,
+    "HiMid": 0.92,
+    "Presence": 1.77,
+    "Air": 2.49
+  },
+  "key_stems": {
+    "76_Master_Drum_Bus": {
+      "lufs": -14.82,
+      "dbtp": 0.23,
+      "sample_peak_dbfs": -0.9,
+      "clips": 0,
+      "corr_sub_150hz": 0.866,
+      "ms_ratio_db": -9.14
+    },
+    "94_Kick": {
+      "lufs": -19.86,
+      "dbtp": -4.62,
+      "sample_peak_dbfs": -4.68,
+      "clips": 0,
+      "corr_sub_150hz": 1.0,
+      "ms_ratio_db": -155.92
+    },
+    "95_Snare": {
+      "lufs": -22.1,
+      "dbtp": -0.84,
+      "sample_peak_dbfs": -1.2,
+      "clips": 0,
+      "corr_sub_150hz": 1.0,
+      "ms_ratio_db": -147.56
+    },
+    "96_Toms": {
+      "lufs": -24.47,
+      "dbtp": -1.69,
+      "sample_peak_dbfs": -1.69,
+      "clips": 0,
+      "corr_sub_150hz": 0.874,
+      "ms_ratio_db": -6.24
+    },
+    "122_All_Bass": {
+      "lufs": -15.15,
+      "dbtp": -0.92,
+      "sample_peak_dbfs": -1.0,
+      "clips": 0,
+      "corr_sub_150hz": 1.0,
+      "ms_ratio_db": -114.93
+    },
+    "127_Bass_Amp": {
+      "lufs": -13.18,
+      "dbtp": -1.32,
+      "sample_peak_dbfs": -1.34,
+      "clips": 0,
+      "corr_sub_150hz": 1.0,
+      "ms_ratio_db": -114.41
+    },
+    "140_All_Guitars": {
+      "lufs": -16.69,
+      "dbtp": -5.24,
+      "sample_peak_dbfs": -5.4,
+      "clips": 0,
+      "corr_sub_150hz": 0.109,
+      "ms_ratio_db": -0.23
+    },
+    "163_Guitar": {
+      "lufs": -15.45,
+      "dbtp": -0.9,
+      "sample_peak_dbfs": -0.9,
+      "clips": 0,
+      "corr_sub_150hz": 0.133,
+      "ms_ratio_db": -0.76
+    },
+    "260_Heartbeat_end_solo": {
+      "lufs": -14.94,
+      "dbtp": -7.15,
+      "sample_peak_dbfs": -7.19,
+      "clips": 0,
+      "corr_sub_150hz": 0.06,
+      "ms_ratio_db": -0.22
+    },
+    "266_flangey_solo": {
+      "lufs": -15.3,
+      "dbtp": -7.33,
+      "sample_peak_dbfs": -7.34,
+      "clips": 0,
+      "corr_sub_150hz": 0.125,
+      "ms_ratio_db": -4.27
+    }
+  },
+  "freqs": [
+    25.0,
+    30.9,
+    38.2,
+    47.3,
+    58.4,
+    72.2,
+    89.3,
+    110.4,
+    136.6,
+    168.8,
+    208.8,
+    258.1,
+    319.2,
+    394.6,
+    487.9,
+    603.3,
+    745.9,
+    922.3,
+    1140.3,
+    1410.0,
+    1743.3,
+    2155.5,
+    2665.2,
+    3295.3,
+    4074.4,
+    5037.8,
+    6228.9,
+    7701.7,
+    9522.6,
+    11774.1,
+    14558.0,
+    18000.0
+  ],
+  "cur_tot": [
+    -45.97,
+    -37.64,
+    -22.25,
+    -11.93,
+    -12.89,
+    -10.85,
+    -8.6,
+    -8.41,
+    -10.83,
+    -16.51,
+    -12.86,
+    -18.69,
+    -18.83,
+    -21.93,
+    -20.02,
+    -20.01,
+    -16.67,
+    -17.78,
+    -13.8,
+    -15.01,
+    -14.55,
+    -14.42,
+    -15.44,
+    -14.3,
+    -15.9,
+    -17.79,
+    -21.5,
+    -24.44,
+    -28.2,
+    -30.81,
+    -33.69,
+    -41.97
+  ],
+  "cur_sm": [
+    -11.83,
+    -18.26,
+    -18.47,
+    -17.92,
+    -23.42,
+    -16.84,
+    -13.1,
+    -13.12,
+    -14.41,
+    -11.49,
+    -7.08,
+    -9.25,
+    -6.27,
+    -7.4,
+    -7.91,
+    -7.07,
+    -6.55,
+    -5.44,
+    -5.53,
+    -5.46,
+    -3.89,
+    -3.83,
+    -5.22,
+    -5.04,
+    -6.76,
+    -5.99,
+    -5.9,
+    -6.63,
+    -5.74,
+    -5.51,
+    -5.19,
+    -5.72
+  ],
+  "ref_tot": [
+    -35.36,
+    -29.07,
+    -23.91,
+    -18.73,
+    -8.38,
+    -8.63,
+    -9.88,
+    -9.1,
+    -10.52,
+    -15.99,
+    -14.76,
+    -19.08,
+    -16.23,
+    -19.44,
+    -19.35,
+    -15.54,
+    -17.19,
+    -17.58,
+    -16.83,
+    -17.14,
+    -16.37,
+    -14.71,
+    -14.92,
+    -14.88,
+    -16.64,
+    -19.64,
+    -23.48,
+    -26.81,
+    -30.48,
+    -35.25,
+    -41.84,
+    -50.18
+  ],
+  "ref_sm": [
+    -15.21,
+    -17.13,
+    -18.82,
+    -21.77,
+    -21.85,
+    -18.12,
+    -15.16,
+    -11.66,
+    -7.58,
+    -9.98,
+    -9.21,
+    -7.6,
+    -4.9,
+    -4.98,
+    -4.1,
+    -2.46,
+    -1.64,
+    -3.54,
+    -3.68,
+    -5.02,
+    -4.99,
+    -2.9,
+    -3.95,
+    -2.72,
+    -4.96,
+    -4.8,
+    -9.56,
+    -10.44,
+    -9.19,
+    -8.44,
+    -8.03,
+    -9.3
+  ],
+  "heavy_9band": {
+    "Sub(25-60)": {
+      "rel_db": -10.24,
+      "sm_db": -18.63
+    },
+    "Bass(60-120)": {
+      "rel_db": -4.12,
+      "sm_db": -14.02
+    },
+    "UpBass(120-250)": {
+      "rel_db": -7.69,
+      "sm_db": -10.56
+    },
+    "LowMid(250-500)": {
+      "rel_db": -15.05,
+      "sm_db": -7.19
+    },
+    "Mid(500-1k)": {
+      "rel_db": -13.07,
+      "sm_db": -6.26
+    },
+    "HiMid(1k-2.5k)": {
+      "rel_db": -8.22,
+      "sm_db": -4.62
+    },
+    "Pres(2.5k-5k)": {
+      "rel_db": -10.26,
+      "sm_db": -5.69
+    },
+    "Bril(5k-10k)": {
+      "rel_db": -16.81,
+      "sm_db": -6.07
+    },
+    "Air(10k-18k)": {
+      "rel_db": -27.86,
+      "sm_db": -5.47
+    }
+  },
+  "neural": {
+    "bt_v6_heavy_lcb": -5.304,
+    "bt_v6_heavy_mu": -4.917,
+    "bt_v6_heavy_sd": 0.387,
+    "bt_v6_heavy_fx_only": -5.125,
+    "bt_v5_heavy_lcb": -5.493,
+    "fx_tool": 0.6293,
+    "fx_pneuma": 0.6011,
+    "fx_fear_inoculum": 0.6727,
+    "afx_tool_mid": 0.7229,
+    "afx_tool_side": 0.5024,
+    "textq_drums": 0.6974,
+    "textq_bass": 0.6604,
+    "textq_other": 0.6372,
+    "cymbal_sizzle_db": -15.18,
+    "hf_sustain_rough": 0.773,
+    "trans_crest_hack": 5.35
+  },
+  "neural_scores": {
+    "bt_v6_lcb": -5.304,
+    "bt_v6_fx_only": -5.125,
+    "bt_v5_lcb": -5.493,
+    "breed_score": 68.63,
+    "fx_all_tool": 0.6293,
+    "fx_pneuma": 0.6011,
+    "afx_tool_mid": 0.7229,
+    "afx_tool_side": 0.5024,
+    "textq_avg": 0.665
+  },
+  "median_1s_crest_db": 11.34,
+  "crest_1s_db": 11.34,
+  "max_st_lufs": -9.77,
+  "p90_st_lufs": -9.8,
+  "lra_lu": 6.78,
+  "mono_drop_db": -0.49,
+  "translation_audit": {
+    "mono_sum_drop_db": -0.49,
+    "small_speaker_300_3k_mono_drop_db": -1.12
+  },
+  "section_lufs": {
+    "1030": -10.23,
+    "1040": -15.12,
+    "1050": -9.85
+  }
+}
