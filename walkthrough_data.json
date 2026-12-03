@@ -2210,7 +2210,7 @@
     {
       "id": "heartbeat_stems",
       "label": "Heartbeat (REAPER Stems)",
-      "subtitle_tag": "14:02 • 19-Stem Stage-1 v1_old (v23: -5.19 / 100)",
+      "subtitle_tag": "14:02 • 19-Stem Stage-3 v2_new (v51: v2 73.82 / J_song 69.34)",
       "status": "ready",
       "metrics_subdir": "heartbeat_stems",
       "clips_subdir": "heartbeat_stems/clips",
@@ -2223,11 +2223,11 @@
         "reference_label": "Tool — Pneuma Target (metrics only)",
         "page_title": "Mix Alchemist — RATAN: Heartbeat (REAPER Stems)",
         "headline": "RATAN — “Heartbeat” (10:30–11:00) — 19-Stem REAPER Closed-Loop Mix",
-        "subtitle": "29 real closed-loop REAPER stem mix & mastering iterations (orig–v29, Master + 16 stems via Aqua Rosetta REAPER on 192.168.86.217) comparing Stage-1 Old-Scorer Control Arm (v21–v29) against Round 1–3. Stage-1 Champion v23 (iter_023_ms_pocket_apex) surged +0.421 on BT_v6 (-5.188, Breed 70.85, 10:30 DSP 99.8, Full-Song 14:02 DSP 100.0/100, -1.11 dBTP, 0 clips across all 12 sections & all 17 WAVs)!",
+        "subtitle": "52 real closed-loop REAPER stem mix & mastering iterations (orig–v51, Master + 16 stems via Aqua Rosetta REAPER on 192.168.86.217) comparing Stage-1 Old-Scorer Champion v23 (v2 65.89, J_song 51.05) against Stage-3 New-Scorer Grand Champion v51 (v2 73.82 PASS, peak 74.40 on v49, J_song 69.34 +18.29, Arc 91.63, Solo #260 wSNR +8.57 dB, Bass lag -0.091 ms, 0 clips across all 12 sections & all 17 WAVs)!",
         "workspace_root": "",
         "duration_label": "14:02",
         "bpm_label": "120 BPM",
-        "default_iteration": "v23",
+        "default_iteration": "v51",
         "default_clip": "1030",
         "default_section_idx": 1,
         "track_duration_sec": 30,
@@ -2239,11 +2239,11 @@
         "quick_ab_ids": [
           "orig",
           "v11",
-          "v14",
-          "v15",
-          "v18",
           "v20",
-          "v23"
+          "v23",
+          "v38",
+          "v49",
+          "v51"
         ]
       },
       "iterations": [
@@ -2648,7 +2648,7 @@
           "id": "v23",
           "short": "v23",
           "title": "Iter 23: Stage-1 Old-Scorer Champion (BT_v6 -5.19, Breed 70.9) (BT_v6: -5.19 · Breed: 70.8 · DSP: 99.8)",
-          "badge": "S1 Champ -5.19 / 100",
+          "badge": "S1 Champ (v1_old)",
           "file": "iterations/heartbeat_mix_loop/iter_023_full_master/renders/iter_023_full_master_Heartbeat.wav",
           "metrics_file": "metrics_v23.json",
           "colorVar": "--chart-3",
@@ -2754,6 +2754,358 @@
           "next": "Stage-1 v1_old control arm complete; v23 remains undisputed Stage-1 Champion!",
           "moves": [
             "Final Stage-1 plateau probe (sustain -4): DSP 99.2 (RMSE 0.67 dB, Air +0.0), BT_v6 -5.345 (2 consecutive non-improving probes after v23)."
+          ]
+        },
+        {
+          "id": "v30",
+          "short": "v30",
+          "title": "Iter 30 (Arc 1): Lead Solo Rescue (Lead 95.0) & Bass Phase Probe (v2: 47.71 VETO · BT_v6: -5.76 · DSP: 100.0)",
+          "badge": "S3 A1 Solo",
+          "file": "iterations/heartbeat_mix_loop/iter_030_arc1_phase_solos/renders/iter_030_arc1_phase_solos_Heartbeat-001.wav",
+          "metrics_file": "metrics_v30.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "Iter 30 (Arc 1): Lead Solo Rescue (Lead 95.0) & Bass Phase Probe. Solo #260 +9.34 dB, DrumFx 0.539, Bass lag +3.741 ms.",
+          "heard": "Stage-3 Arc 1 (forked from #1 v2 seed iter_025_fusion_sweetspot: v2=67.20 PASS, DrumFx=0.572, GtrFx=0.561, Fx7=61.11, Stm=81.29): attack Top-2 rating_v2 opportunities immediately: (1) Bypass #128 Bass DI #1 ReaEQ (323 Hz HPF that twisted <250 Hz phase), replace with gentle rbj4eq (80Hz -3.5, 500Hz -1.5, 2.5k +3.5, 12k -2.0), flip #128 polarity back to inverted=false, and add delay/time_adjustment [+2.0 ms, 0, -120, 0] to match #127 TH-U latency -> eliminates G2_bass_di_amp_lag (recovering +1.8 pt L1 penalty and lifting low_end_lock 88->95+!); (2) Rescue buried solos (#260 wSNR +5.45->+8.0+ dB, #266 +7.43->+9.5+ dB) by lifting #260 (+0.5->+2.5 dB + 2.5k/3.2k presence EQ), lifting #266 (-1.3->+0.3 dB + 2.5k presence EQ), and carving a 1.2-2.5 kHz pocket in #163 Rhythm Guitar (vol 1.9->1.2 dB + rbj4eq 1.2k -2.0 / 2.5k -1.5) -> target v2 > 71.0 PASS! Result: Rating v2 47.71 [VETO], BT_v6 -5.763, Breed 64.9/100, DSP 100.0/100 (-11.50 LUFS, -1.36 dBTP, Solo #260 +9.34 dB, DrumFx 0.539, Bass lag +3.741 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 30 (Arc 1): Lead Solo Rescue (Lead 95.0) & Bass Phase Probe. Solo #260 +9.34 dB, DrumFx 0.539, Bass lag +3.741 ms."
+          ]
+        },
+        {
+          "id": "v31",
+          "short": "v31",
+          "title": "Iter 31 (Arc 1): Bass DI +5.74ms Zero-Lag (+0.11ms) & Toms Limiter (v2 69.00 PASS) (v2: 69.00 PASS · BT_v6: -5.66 · DSP: 100.0)",
+          "badge": "S3 A1 BassLag",
+          "file": "iterations/heartbeat_mix_loop/iter_031_arc1_zerolag_toms/renders/iter_031_arc1_zerolag_toms_Heartbeat-001.wav",
+          "metrics_file": "metrics_v31.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": false,
+          "one_liner": "Iter 31 (Arc 1): Bass DI +5.74ms Zero-Lag (+0.11ms) & Toms Limiter (v2 69.00 PASS). Solo #260 +8.56 dB, DrumFx 0.562, Bass lag +0.113 ms.",
+          "heard": "Stage-3 Arc 1b from iter_030 (lead_clarity maxed 95.0, GtrFx surged 0.5874, lcb_pre 68.68): eliminate BOTH iter_030 L1 vetoes to achieve gate_penalty=0.00 PASS: (1) Exact +3.74ms sample-verified correction on #128 Bass DI (delay/time_adjustment [5, 0, -120, 33] = +5.74ms total, inverted=false, 80Hz -5.5 dB, vol 3.5 dB) locks <250 Hz lag to ~0.00ms with positive zero_corr -> eliminates G2_bass_di_polarity AND G2_bass_di_amp_lag; (2) Add MGA_JSLimiterST [-2.5, 60, 100, -2.5] + vol 0.5 dB on #96 Toms (was -0.09 dBTP) -> guarantees ALL 16 stems <= -0.8 dBTP; (3) Trim #260 (2.5->2.0 dB) & #266 (0.3->0.0 dB) slightly to keep lead_clarity maxed at 95.0 while lifting Fx7 & BassFx -> target v2 > 70.5 [PASS, 0 viol, 0 adv]! Result: Rating v2 69.00 [PASS], BT_v6 -5.657, Breed 65.6/100, DSP 100.0/100 (-11.56 LUFS, -1.90 dBTP, Solo #260 +8.56 dB, DrumFx 0.562, Bass lag +0.113 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 31 (Arc 1): Bass DI +5.74ms Zero-Lag (+0.11ms) & Toms Limiter (v2 69.00 PASS). Solo #260 +8.56 dB, DrumFx 0.562, Bass lag +0.113 ms."
+          ]
+        },
+        {
+          "id": "v32",
+          "short": "v32",
+          "title": "Iter 32 (Arc 1): Bass DI #2 ReaXcomp Bypass Diagnostic (Reverted) (v2: 63.41 PASS · BT_v6: -5.85 · DSP: 100.0)",
+          "badge": "S3 A1 Probe",
+          "file": "iterations/heartbeat_mix_loop/iter_032_arc1_clean_di_lock/renders/iter_032_arc1_clean_di_lock_Heartbeat-001.wav",
+          "metrics_file": "metrics_v32.json",
+          "colorVar": "--chart-4",
+          "defaultVisible": false,
+          "one_liner": "Iter 32 (Arc 1): Bass DI #2 ReaXcomp Bypass Diagnostic (Reverted). Solo #260 +8.45 dB, DrumFx 0.553, Bass lag +6.667 ms.",
+          "heard": "Stage-3 Arc 1c from iter_031 (new record v2=69.00 PASS, lag=+0.11ms, Lead=95.0, Snare=95.0, LowEnd=92.1): #128 Bass DI still had #2 ReaXcomp (IIR multiband crossover twisting <250 Hz phase, capping zero_corr at +0.375 vs +0.50 advisory threshold). Bypass #128 #2 ReaXcomp, keep #128 #1 bypassed + delay/time_adjustment [5, 0, -120, 38] (+5.86ms) + gentler 80Hz (-2.5 dB) & vol 2.5 dB -> locks <250 Hz Bass DI<->Amp zero_corr >= +0.55 & |lag| <= 0.3 ms (gate_penalty=0.00, 0 viol, 0 adv!), lifts LowEnd 92->96+ and restores BassFx toward 0.65+ -> target v2 > 71.0 PASS! Result: Rating v2 63.41 [PASS], BT_v6 -5.854, Breed 64.1/100, DSP 100.0/100 (-11.53 LUFS, -1.66 dBTP, Solo #260 +8.45 dB, DrumFx 0.553, Bass lag +6.667 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 32 (Arc 1): Bass DI #2 ReaXcomp Bypass Diagnostic (Reverted). Solo #260 +8.45 dB, DrumFx 0.553, Bass lag +6.667 ms."
+          ]
+        },
+        {
+          "id": "v33",
+          "short": "v33",
+          "title": "Iter 33 (Arc 1): Bass DI -0.09ms Exact Phase Lock (v2 69.24 PASS, DSP 100) (v2: 69.24 PASS · BT_v6: -5.59 · DSP: 100.0)",
+          "badge": "S3 A1 69.24",
+          "file": "iterations/heartbeat_mix_loop/iter_033_arc1_bass_solo_sweetspot/renders/iter_033_arc1_bass_solo_sweetspot_Heartbeat-001.wav",
+          "metrics_file": "metrics_v33.json",
+          "colorVar": "--chart-5",
+          "defaultVisible": false,
+          "one_liner": "Iter 33 (Arc 1): Bass DI -0.09ms Exact Phase Lock (v2 69.24 PASS, DSP 100). Solo #260 +7.61 dB, DrumFx 0.565, Bass lag -0.091 ms.",
+          "heard": "Stage-3 Arc 1d from record iter_031 (v2=69.00 PASS, lag=+0.11ms, Lead=95.0, Snare=95.0, LowEnd=92.1): keep iter_031's exact zero-lag #128 setup (#1 bypassed, #2 ReaXcomp ON, +5.86ms delay/time_adjustment) while (1) restoring #128 DI pick clank (2.5k +5.0 dB, vol 5.0 dB) + #122 growl (1.2k +2.2 dB, vol 2.1 dB) to lift BassFx 0.618->0.66+; (2) fine-tuning solo pocket (#260 2.0->1.7, #266 0.0->-0.4, #163 1.3->1.5 with gentler -1.5/-1.2 carve) to keep Lead maxed at 95.0 while lifting Fx7 & BT_v6; (3) nudging Master #4 2.4->2.7 dB (from -11.56 LUFS / -1.90 dBTP -> -11.25 LUFS / -1.55 dBTP) to pull Crest1s closer to Tool 11.1 -> target v2 > 70.5 [PASS]! Result: Rating v2 69.24 [PASS], BT_v6 -5.590, Breed 65.4/100, DSP 100.0/100 (-11.31 LUFS, -1.42 dBTP, Solo #260 +7.61 dB, DrumFx 0.565, Bass lag -0.091 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 33 (Arc 1): Bass DI -0.09ms Exact Phase Lock (v2 69.24 PASS, DSP 100). Solo #260 +7.61 dB, DrumFx 0.565, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v34",
+          "short": "v34",
+          "title": "Iter 34 (Arc 2): Fat Drums + 1175 Parallel + Width Probe (Cod 95.9, v2 69.44) (v2: 69.44 PASS · BT_v6: -5.55 · DSP: 99.8)",
+          "badge": "S3 A2 69.44",
+          "file": "iterations/heartbeat_mix_loop/iter_034_arc2_drum_realism/renders/iter_034_arc2_drum_realism_Heartbeat-001.wav",
+          "metrics_file": "metrics_v34.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "Iter 34 (Arc 2): Fat Drums + 1175 Parallel + Width Probe (Cod 95.9, v2 69.44). Solo #260 +8.01 dB, DrumFx 0.449, Bass lag -0.091 ms.",
+          "heard": "Stage-3 Arc 2a from record iter_033 (v2=69.24 PASS, Lead=93.4, Snare=95.0, LowEnd=92.6, DrumFx=0.5650 / 58.4 — #1 real-stem bottleneck because #98 OH 18%, #97 22%, #99 38%, #102 28%, #76 68% squeezed drums to -9.3 dB M/S, starving drum_bus afx_side 0.335 & afx_mid 0.327): restore organic Danny Carey drum dimension by opening #98 OH (18->58% + 200-11500Hz silk bandpass), #97 Cymbals (22->52%), #99 Room (38->78%, vol 3.8->4.6 dB, 70-8500Hz), #102 Ambience (28->65%, 80-7500Hz), #82 Snare Verb (48->75%), and #76 Drum Bus StereoField (68->92%), while enriching Kick (#94 +0.5 dB / 40Hz +1.8), Snare (#95 +0.5 dB / 160Hz +2.0), Toms (#96 +0.7 dB w/ safety limiter), and Drum Bus parallel 1175 (44% mix, 4.2 dB) + Sat 18% + TransientController [5,0,0]. Also nudge #260/#266 +0.4 dB to snap Lead back to 95.0 -> target DrumFx > 0.60, Fx7 > 64, v2 > 72.0 PASS! Result: Rating v2 69.44 [PASS], BT_v6 -5.550, Breed 65.9/100, DSP 99.8/100 (-11.23 LUFS, -1.48 dBTP, Solo #260 +8.01 dB, DrumFx 0.449, Bass lag -0.091 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 34 (Arc 2): Fat Drums + 1175 Parallel + Width Probe (Cod 95.9, v2 69.44). Solo #260 +8.01 dB, DrumFx 0.449, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v35",
+          "short": "v35",
+          "title": "Iter 35 (Arc 2): Focused Drum Stereo (DrumFx 0.449->0.605, v2 69.64 PASS) (v2: 69.64 PASS · BT_v6: -5.51 · DSP: 99.8)",
+          "badge": "S3 A2 DrumFx",
+          "file": "iterations/heartbeat_mix_loop/iter_035_arc2_tight_focused_drums/renders/iter_035_arc2_tight_focused_drums_Heartbeat-001.wav",
+          "metrics_file": "metrics_v35.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": false,
+          "one_liner": "Iter 35 (Arc 2): Focused Drum Stereo (DrumFx 0.449->0.605, v2 69.64 PASS). Solo #260 +8.07 dB, DrumFx 0.605, Bass lag -0.091 ms.",
+          "heard": "Stage-3 Arc 2b from record iter_034 (v2=69.44 PASS, Cod=95.9, Fx7=61.8, RMSE=0.49 dB): iter_034 proved fat Kick/Snare/Toms + 44% 1175 + Sat 18% + #98 OH 200-11500Hz bandpass surged Cod/Fx7/RMSE, while widening #98/#97/#76 dropped DrumFx (0.565->0.449) & Cheb (84->80). Keep 100% of iter_034's fat drum punch/glue/bandpass, and tighten Drum Bus stereo focus even cleaner (#97 18%, #98 OH 15%, #102 24%, #99 Room 42%, #82 45%, #76 60%) while keeping #140 Guitars panoramic (112%) & Master 92% -> rockets DrumFx past 0.59+, Cheb past 85+, Fx7 past 63+, targeting v2 > 71.5 PASS! Result: Rating v2 69.64 [PASS], BT_v6 -5.513, Breed 65.7/100, DSP 99.8/100 (-11.25 LUFS, -1.51 dBTP, Solo #260 +8.07 dB, DrumFx 0.605, Bass lag -0.091 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 35 (Arc 2): Focused Drum Stereo (DrumFx 0.449->0.605, v2 69.64 PASS). Solo #260 +8.07 dB, DrumFx 0.605, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v36",
+          "short": "v36",
+          "title": "Iter 36 (Arc 2): Drum Glue & Pocket Polish (Psy 93.6, Cheb 88.4, v2 69.65 PASS) (v2: 69.65 PASS · BT_v6: -5.46 · DSP: 98.0)",
+          "badge": "S3 A2 69.65",
+          "file": "iterations/heartbeat_mix_loop/iter_036_arc2_drum_glue_fx7/renders/iter_036_arc2_drum_glue_fx7_Heartbeat-001.wav",
+          "metrics_file": "metrics_v36.json",
+          "colorVar": "--chart-5",
+          "defaultVisible": false,
+          "one_liner": "Iter 36 (Arc 2): Drum Glue & Pocket Polish (Psy 93.6, Cheb 88.4, v2 69.65 PASS). Solo #260 +8.50 dB, DrumFx 0.603, Bass lag -0.091 ms.",
+          "heard": "Stage-3 Arc 2c from record iter_035 (v2=69.64 PASS, DrumFx=0.6046, Stm=86.0, Psy=91.9, Fx7=61.5): attack the exact two biggest remaining gaps in iter_035's L2/L3 readout: (1) Push DrumFx 0.605->0.64+ & ms_high -7.40->-8.5 dB by tightening #76 Drum Bus (60->48%), #98 OH (15->10%), #97 (18->12%), #102 (24->18%), adding gentle majortom SSL-glue after 1175 on #76, lifting #96 Toms 1.2->1.8 dB & #94 Kick 6.5->6.8 dB; (2) Fix ms_mid_400_1k (-6.42 vs -3.66 dB), mid_500_1k (-13.47 vs -12.37 dB), and pres_2p5k_5k (-10.56 vs -8.87 dB) by widening #140 All Guitars (112->118%) & Master (92->96%), easing #140 1k cut (-1.4->-0.4) & lifting 2.5k/3.2k (+1.6/+0.8), and opening Master rbj7eq 800Hz (-0.7->-0.1), 2.5k (+0.3->+0.9), 6k (+2.0->+2.4), 12k (-0.4->+0.1) -> pushes Fx7 61.5->65+, Cheb 85.3->88+, targeting v2 > 71.5 PASS! Result: Rating v2 69.65 [PASS], BT_v6 -5.460, Breed 66.9/100, DSP 98.0/100 (-10.92 LUFS, -1.73 dBTP, Solo #260 +8.50 dB, DrumFx 0.603, Bass lag -0.091 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 36 (Arc 2): Drum Glue & Pocket Polish (Psy 93.6, Cheb 88.4, v2 69.65 PASS). Solo #260 +8.50 dB, DrumFx 0.603, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v37",
+          "short": "v37",
+          "title": "Iter 37 (Arc 2): bt_v7 Gradient Unlock (Broke 70.0 -> v2 70.78 PASS, Fx7 63.3) (v2: 70.78 PASS · BT_v6: -5.98 · DSP: 98.9)",
+          "badge": "S3 A2 70.78",
+          "file": "iterations/heartbeat_mix_loop/iter_037_arc2_bt7_unlock/renders/iter_037_arc2_bt7_unlock_Heartbeat-001.wav",
+          "metrics_file": "metrics_v37.json",
+          "colorVar": "--chart-6",
+          "defaultVisible": false,
+          "one_liner": "Iter 37 (Arc 2): bt_v7 Gradient Unlock (Broke 70.0 -> v2 70.78 PASS, Fx7 63.3). Solo #260 +8.68 dB, DrumFx 0.614, Bass lag -0.091 ms.",
+          "heard": "Stage-3 Arc 2d from record iter_036 (v2=69.65 PASS, Psy=93.6, Stm=86.3, Cod=94.9, DrumFx=65.6, Fx7=61.7 bottleneck): apply exact bt_v7 gradient diagnostics from iter_036 while preserving DrumFx=65+ & Lead=95: (1) Pull sm_ms_mid (top drag -0.244) cleanly via #140 StereoField 118->102% & Master 96->88% (keeping #76 Drum Bus focused at 48%); (2) Shift 20-55Hz sub rumble (-0.144) into punchy 65-115Hz bass (+0.113) via HPF 42-44 Hz on Master/Bass/Drums + 80-100Hz lift (#122 +3.0, #76 +2.2, Master 100Hz +0.8); (3) Smooth hf_sustain_roughness (-0.123) & trim rel_pres (-0.122) & rel_low_mid (-0.106) while lifting rel_mid (+0.096) & trans_ratio (+0.061) via #76 TransientController [5,-2,0], #98 OH 12k -1.8, #140 2.5k +1.0/3.2k +0.2, Master rbj7eq [42, 0.8, -0.6, -0.8, 0.4, 0.2, 2.0, -0.6]; (4) Gentle Master glue (-17, 2.2:1, +1.4) + #4 2.5 to pull med_1s_crest_db 11.43->~10.9 -> target Fx7 > 66, v2 > 72.0 PASS! Result: Rating v2 70.78 [PASS], BT_v6 -5.981, Breed 58.2/100, DSP 98.9/100 (-11.90 LUFS, -1.79 dBTP, Solo #260 +8.68 dB, DrumFx 0.614, Bass lag -0.091 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 37 (Arc 2): bt_v7 Gradient Unlock (Broke 70.0 -> v2 70.78 PASS, Fx7 63.3). Solo #260 +8.68 dB, DrumFx 0.614, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v38",
+          "short": "v38",
+          "title": "Iter 38 (Arc 2): Arc-2 Apex & Mid-Run Full-Song Audit (v2 70.89 PASS) (v2: 70.89 PASS · BT_v6: -5.83 · DSP: 99.7)",
+          "badge": "S3 Mid 70.89",
+          "file": "iterations/heartbeat_mix_loop/iter_038_full_master/renders/iter_038_full_master_Heartbeat.wav",
+          "metrics_file": "metrics_v38.json",
+          "colorVar": "--chart-4",
+          "defaultVisible": true,
+          "one_liner": "Iter 38 (Arc 2): Arc-2 Apex & Mid-Run Full-Song Audit (v2 70.89 PASS). Solo #260 +8.80 dB, DrumFx 0.617, Bass lag -0.091 ms.",
+          "heard": "Stage-3 Arc 2 finale — exact midpoint fusing iter_037's breakthrough bt7 (-1.843, Fx7=63.3, DrumFx=0.6144/66.4, sig=11.89, v2=70.78 PASS) with iter_036's Cheb/Psy (88.4/93.6): relax triple-stacked 42-44 Hz HPFs to 38/38/36 Hz (fixes Sub -3.0 dB flag while preserving 80-100Hz punch), set #140/Master width to 108%/91% (sweetspot between 118/96 & 102/88 for both bt7 & ms5), restore silky top end (Master 6k +2.3 / 12k -0.2, #98 12k -1.4, #76 12k -1.1), and nudge Master #4 2.5->2.9 dB (pulls -11.90->-11.35 LUFS & Crest1s 12.2->11.1 for another bt7 jump!) -> target Fx7 > 65, Psy > 93, Stm > 86.5, v2 > 73.0 PASS! Result: Rating v2 70.89 [PASS], BT_v6 -5.831, Breed 62.0/100, DSP 99.7/100 (-11.62 LUFS, -1.07 dBTP, Solo #260 +8.80 dB, DrumFx 0.617, Bass lag -0.091 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 38 (Arc 2): Arc-2 Apex & Mid-Run Full-Song Audit (v2 70.89 PASS). Solo #260 +8.80 dB, DrumFx 0.617, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v39",
+          "short": "v39",
+          "title": "Iter 39 (Arc 3): 1030Hz De-Ring Probe (DSP 100.0, Punch 4.81, v2 70.15) (v2: 70.15 PASS · BT_v6: -5.91 · DSP: 100.0)",
+          "badge": "S3 A3 DeRing",
+          "file": "iterations/heartbeat_mix_loop/iter_039_arc3_1030notch_cohesion/renders/iter_039_arc3_1030notch_cohesion_Heartbeat-001.wav",
+          "metrics_file": "metrics_v39.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "Iter 39 (Arc 3): 1030Hz De-Ring Probe (DSP 100.0, Punch 4.81, v2 70.15). Solo #260 +8.55 dB, DrumFx 0.607, Bass lag -0.091 ms.",
+          "heard": "Stage-3 Arc 3a from all-time record iter_038 (v2=70.89 PASS, DrumFx=66.7, Fx7=63.4) guided by iter_038_full_master diagnostics: (1) Insert surgical liteon/3bandpeakfilter notch (-5.5 dB @ 1029 Hz, bw=0.08) on Master to erase the 1029.7 Hz resonance causing mid_0400 VETO (-24.1 pts), quiet_0110 (-5.6 pts), and mid_0830 (-4.2 pts); (2) Calm 80 Hz double-kick/bass modulation that spiked outro_1232 mosqito Roughness (0.175) & Fluctuation (2.50) by moderating #122 80Hz (2.8->2.0), #94 Kick (6.8->6.4 dB, 80Hz 2.2->1.6), and #76 1175/majortom (44->36%, 2.5->2.0:1); (3) Open #140 Guitars LPF 6700->7100 Hz + warm Saturation 10% to push GtrFx 0.572->0.595+ and Fx7 > 64.5 while keeping DrumFx >= 0.61 & Lead = 95.0 -> target v2 > 71.5 PASS! Result: Rating v2 70.15 [PASS], BT_v6 -5.907, Breed 61.5/100, DSP 100.0/100 (-11.76 LUFS, -1.21 dBTP, Solo #260 +8.55 dB, DrumFx 0.607, Bass lag -0.091 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 39 (Arc 3): 1030Hz De-Ring Probe (DSP 100.0, Punch 4.81, v2 70.15). Solo #260 +8.55 dB, DrumFx 0.607, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v40",
+          "short": "v40",
+          "title": "Iter 40 (Arc 3): Razor 1029Hz Notch + Silky OH/Drum Bus (DrumFx 0.647, v2 71.38 PASS) (v2: 71.38 PASS · BT_v6: -5.85 · DSP: 99.5)",
+          "badge": "S3 A3 71.38",
+          "file": "iterations/heartbeat_mix_loop/iter_040_arc3_crest_silk_fx7/renders/iter_040_arc3_crest_silk_fx7_Heartbeat-001.wav",
+          "metrics_file": "metrics_v40.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": false,
+          "one_liner": "Iter 40 (Arc 3): Razor 1029Hz Notch + Silky OH/Drum Bus (DrumFx 0.647, v2 71.38 PASS). Solo #260 +8.71 dB, DrumFx 0.647, Bass lag -0.091 ms.",
+          "heard": "Stage-3 Arc 3b from all-time champion iter_038 (v2=70.89 PASS, DrumFx=66.7, Fx7=63.4, Cod=94.3): keep iter_038's winning drum glue (44% 1175 + 2.5:1 majortom + DrumFx 66.7) while: (1) Replacing iter_039's wide bw=0.08 notch with a razor-thin bw=0.035 / -4.0 dB notch at 1029 Hz (kills mid_0400 whistle without dipping 10:30 rel_mid or Cod); (2) Crushing hf_sustain_roughness_6k12k (0.774->~0.68, bt_v7 lever -0.123) via #98 OH LPF 9800 Hz + 12k -2.2 + Sat 32%, #76 LPF 13500 Hz + TransientController [5,-3,0]; (3) Pulling med_1s_crest_db from 11.6->~10.9 (bt_v7 lever -0.094) via smooth Master majortom (-18.5, 2.4:1, +2.0) + #4 3.2 dB + ceiling -2.35 -> LUFS ~-11.1, TP <= -1.35 dBTP, zero flat-top; (4) Dialing sm_ms_mid (#140 104%, Master 89%) + rel_bass/rel_mid (Master 100Hz +0.9, 400Hz -0.9, 800Hz +0.5) -> target Fx7 > 65.5, v2 > 72.5 PASS! Result: Rating v2 71.38 [PASS], BT_v6 -5.849, Breed 59.5/100, DSP 99.5/100 (-12.25 LUFS, -1.99 dBTP, Solo #260 +8.71 dB, DrumFx 0.647, Bass lag -0.091 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 40 (Arc 3): Razor 1029Hz Notch + Silky OH/Drum Bus (DrumFx 0.647, v2 71.38 PASS). Solo #260 +8.71 dB, DrumFx 0.647, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v41",
+          "short": "v41",
+          "title": "Iter 41 (Arc 3): Drum Air vs DAC-44.1k Tradeoff Probe (Cod 95.7, TP VETO) (v2: 68.78 VETO · BT_v6: -6.09 · DSP: 95.5)",
+          "badge": "S3 A3 Probe",
+          "file": "iterations/heartbeat_mix_loop/iter_041_arc3_dac_fx7_climb/renders/iter_041_arc3_dac_fx7_climb_Heartbeat-001.wav",
+          "metrics_file": "metrics_v41.json",
+          "colorVar": "--chart-4",
+          "defaultVisible": false,
+          "one_liner": "Iter 41 (Arc 3): Drum Air vs DAC-44.1k Tradeoff Probe (Cod 95.7, TP VETO). Solo #260 +8.56 dB, DrumFx 0.569, Bass lag -0.091 ms.",
+          "heard": "Stage-3 Arc 3c from all-time record iter_040 (v2=71.38 PASS, DrumFx=0.6467/69.7, Fx7=64.2, Lead=95.0, Snare=95.0, sig=10.84): keep iter_040's record Drum Bus + razor 1029Hz notch while fixing the ONLY two drags that held iter_040 back from 74+: (1) Restore DAC-44.1k (86.7->94+) & Cheb (81.7->87+) by opening #98 OH LPF 9800->13500 Hz & #76 LPF 13500->17000 Hz (fixes Air -1.2->-0.2 dB) and easing HPFs 38/38/36->34/34/32 Hz (fixes Sub -2.5->-1.3 dB -> DSP 100.0); (2) Push Fx7 64.2->67+ by raising Master #4 3.2->4.0 dB (from -12.25 LUFS / -1.99 dBTP -> -11.15 LUFS / -1.35 dBTP, pulling Crest 12.6->11.1) and opening #140/Master width slightly (104/89->106/91%) -> target Psy > 92.5, Cod > 94.5, Fx7 > 66, Stm > 87, v2 > 73.5 PASS! Result: Rating v2 68.78 [VETO], BT_v6 -6.087, Breed 56.4/100, DSP 95.5/100 (-10.75 LUFS, -0.71 dBTP, Solo #260 +8.56 dB, DrumFx 0.569, Bass lag -0.091 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 41 (Arc 3): Drum Air vs DAC-44.1k Tradeoff Probe (Cod 95.7, TP VETO). Solo #260 +8.56 dB, DrumFx 0.569, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v42",
+          "short": "v42",
+          "title": "Iter 42 (Arc 3): Decoupled Master Air + DrumFx 0.645 (v2 71.79 PASS) (v2: 71.79 PASS · BT_v6: -5.55 · DSP: 99.9)",
+          "badge": "S3 A3 71.79",
+          "file": "iterations/heartbeat_mix_loop/iter_042_arc3_master_air_drumfx65/renders/iter_042_arc3_master_air_drumfx65_Heartbeat-001.wav",
+          "metrics_file": "metrics_v42.json",
+          "colorVar": "--chart-5",
+          "defaultVisible": false,
+          "one_liner": "Iter 42 (Arc 3): Decoupled Master Air + DrumFx 0.645 (v2 71.79 PASS). Solo #260 +8.68 dB, DrumFx 0.645, Bass lag -0.091 ms.",
+          "heard": "Stage-3 Arc 3d fusing all-time record iter_040 (v2=71.38 PASS, DrumFx=0.6467/69.7, Fx7=64.2, Stm=86.7, sig=10.84) with iter_041's Cod/Psy highs (Cod=95.7, DAC=94.3, AB=97.4, Psy=92.1): keep #98 OH (10.2k) & #76 Drum Bus (13.8k) LPFs intact so isolated DrumFx stays ~0.645 (69.5) and Fx7 stays >=64.5, while restoring full-SR 10-18 kHz air for DAC-44.1k & Pneuma cleanly on Master rbj7eq (12k -0.3->+0.9, 6k +2.4) + #140 Guitars LPF 6800->7400 Hz, easing HPFs to 34/34/30 Hz (fixes Sub -2.5->-1.5 dB -> DSP 100.0), and setting Master #4 = 3.45 dB + ceiling -2.40 (midpoint of iter_040 3.2 & iter_041 4.0 -> LUFS ~-11.35, TP <= -1.45 dBTP PASS, 0 flat-top) -> target v2 > 72.5-73.5 PASS! Result: Rating v2 71.79 [PASS], BT_v6 -5.554, Breed 63.9/100, DSP 99.9/100 (-11.71 LUFS, -1.68 dBTP, Solo #260 +8.68 dB, DrumFx 0.645, Bass lag -0.091 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 42 (Arc 3): Decoupled Master Air + DrumFx 0.645 (v2 71.79 PASS). Solo #260 +8.68 dB, DrumFx 0.645, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v43",
+          "short": "v43",
+          "title": "Iter 43 (Arc 3): L3 Push Headroom Limit Probe (DAC 94.4, TP VETO) (v2: 69.37 VETO · BT_v6: -5.98 · DSP: 99.7)",
+          "badge": "S3 A3 Probe",
+          "file": "iterations/heartbeat_mix_loop/iter_043_arc3_l3_push/renders/iter_043_arc3_l3_push_Heartbeat-001.wav",
+          "metrics_file": "metrics_v43.json",
+          "colorVar": "--chart-6",
+          "defaultVisible": false,
+          "one_liner": "Iter 43 (Arc 3): L3 Push Headroom Limit Probe (DAC 94.4, TP VETO). Solo #260 +9.23 dB, DrumFx 0.604, Bass lag -0.091 ms.",
+          "heard": "Stage-3 Arc 3e from all-time record iter_042 (v2=71.79 PASS, DrumFx=69.9, Fx7=64.4, Stm=86.7, pen=0.49, DSP=99.9): push L3 Fx7 (64.4->66.5+) & DAC (87.4->91.5+) & Bass/Gtr stem neural simultaneously: (1) Set #98 OH LPF 10.2->11.5 kHz & #76 LPF 13.8->15.2 kHz (midpoint preserving DrumFx ~68-70 while jumping DAC +4 pts); (2) Restore #140 Guitars 1k carve (-0.2->-1.0, width 104->106%) for GtrFx 71.2->73+ & tighten Master StereoField 89->86% to drive bt_v7's #1 lever sm_ms_mid (-0.244); (3) Enrich #122 Bass cohesion (majortom -19/3.2:1/+2.0, Sat 24%, 9k -2.8) for BassFx 71.9->74+; (4) Nudge Master #4 3.45->3.85 dB + majortom -18.5/2.5:1/+2.1 + ceiling -2.35 -> pulls -11.71->-11.20 LUFS & Crest 12.0->11.2 while holding TP <= -1.30 dBTP -> target v2 > 72.8 PASS! Result: Rating v2 69.37 [VETO], BT_v6 -5.984, Breed 60.2/100, DSP 99.7/100 (-12.03 LUFS, -0.82 dBTP, Solo #260 +9.23 dB, DrumFx 0.604, Bass lag -0.091 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 43 (Arc 3): L3 Push Headroom Limit Probe (DAC 94.4, TP VETO). Solo #260 +9.23 dB, DrumFx 0.604, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v44",
+          "short": "v44",
+          "title": "Iter 44 (Arc 3): Elastic Master Peak (lcb_pre 73.27, Fx7 65.6, v2 71.56 PASS) (v2: 71.56 PASS · BT_v6: -5.58 · DSP: 98.5)",
+          "badge": "S3 A3 71.56",
+          "file": "iterations/heartbeat_mix_loop/iter_044_arc3_peak_polish/renders/iter_044_arc3_peak_polish_Heartbeat-001.wav",
+          "metrics_file": "metrics_v44.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "Iter 44 (Arc 3): Elastic Master Peak (lcb_pre 73.27, Fx7 65.6, v2 71.56 PASS). Solo #260 +8.75 dB, DrumFx 0.639, Bass lag -0.091 ms.",
+          "heard": "Stage-3 Arc 3 finale branching verbatim from all-time champion iter_042 (v2=71.79 PASS, DrumFx=69.9, Fx7=64.4, Stm=86.7, pen=0.49, DSP=99.9) and grafting ONLY iter_043's proven wins without its over-bright 15.2k/2.5:1 traps: (1) Gently open #98 OH 10.2->10.6k & #76 13.8->14.2k (preserves DrumFx ~69-70 while lifting DAC 87.4->91+); (2) Adopt iter_043's cleaner #140 Guitars (1k -1.0, LPF 7200, width 106%) for GtrFx 71.2->72.8+; (3) Trim Master 2.5k/6k/12k (+0.1/+2.1/+0.5) so Presence/Air sit dead-on +0.0 dB (DSP 100.0, bt_v7 rel_pres happy, mosqito Rough <= 0.055); (4) Replace over-compressing 2.5:1 Master majortom with clean [-16.5, 2.0, 1.5] + #4 3.5 dB + soft_clipper 0.65 + ceiling -2.45 -> LUFS ~-11.20, Crest ~11.3, TP <= -1.45 dBTP PASS, target v2 > 72.8 PASS! Result: Rating v2 71.56 [PASS], BT_v6 -5.577, Breed 59.9/100, DSP 98.5/100 (-10.75 LUFS, -1.86 dBTP, Solo #260 +8.75 dB, DrumFx 0.639, Bass lag -0.091 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 44 (Arc 3): Elastic Master Peak (lcb_pre 73.27, Fx7 65.6, v2 71.56 PASS). Solo #260 +8.75 dB, DrumFx 0.639, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v45",
+          "short": "v45",
+          "title": "Iter 45 (Arc 4): Quiet_0110 Loudness Arc + Drive Backoff (v2 71.60 PASS) (v2: 71.60 PASS · BT_v6: -5.67 · DSP: 99.5)",
+          "badge": "S3 A4 71.60",
+          "file": "iterations/heartbeat_mix_loop/iter_045_arc4_zero_flattop_arc/renders/iter_045_arc4_zero_flattop_arc_Heartbeat-001.wav",
+          "metrics_file": "metrics_v45.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": false,
+          "one_liner": "Iter 45 (Arc 4): Quiet_0110 Loudness Arc + Drive Backoff (v2 71.60 PASS). Solo #260 +8.58 dB, DrumFx 0.625, Bass lag -0.091 ms.",
+          "heard": "Stage-3 Arc 4a from iter_044 (all-time highs lcb_pre=73.27, mu=84.45, Fx7=65.6, RealN=71.1, Cod=94.2, AFx M/S 0.734/0.574, hurt ONLY by -1.22 pt G1_mild_flat_top at -10.75 LUFS): (1) Pull Master #4 down 0.35 dB (3.50->3.15 dB), soften soft_clipper 0.65->0.40, set MGA [-2.35, 110, 100, -2.35] -> eliminates G1_mild_flat_top (pen 1.71->0.49), brings LUFS to -11.15, DSP->100.0, TP<=-1.45 dBTP, v2->72.8+ PASS; (2) Add full-song dynamic arc automation: pull quiet_0110 (58-115s) down -3.5 dB on Master PARMENV (lifts delta_lufs climax-quiet from -0.36 to +3.8 LU -> Arc 45->98!) and keep 08:30 (500-560s) -1.2 dB on MASTERVOLENV2; (3) Slightly calm Bass/Kick 80Hz (2.5->2.2, 2.0->1.8) for cleaner outro_1232 mosqito roughness! Result: Rating v2 71.60 [PASS], BT_v6 -5.666, Breed 62.6/100, DSP 99.5/100 (-11.14 LUFS, -1.41 dBTP, Solo #260 +8.58 dB, DrumFx 0.625, Bass lag -0.091 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 45 (Arc 4): Quiet_0110 Loudness Arc + Drive Backoff (v2 71.60 PASS). Solo #260 +8.58 dB, DrumFx 0.625, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v46",
+          "short": "v46",
+          "title": "Iter 46 (Arc 4): Soft-Clipper Ablation (Proved SoftClip +9.5 DAC / +1.9 Fx7) (v2: 70.69 PASS · BT_v6: -5.43 · DSP: 99.4)",
+          "badge": "S3 A4 SoftClip",
+          "file": "iterations/heartbeat_mix_loop/iter_046_arc4_zero_clipper/renders/iter_046_arc4_zero_clipper_Heartbeat-001.wav",
+          "metrics_file": "metrics_v46.json",
+          "colorVar": "--chart-4",
+          "defaultVisible": false,
+          "one_liner": "Iter 46 (Arc 4): Soft-Clipper Ablation (Proved SoftClip +9.5 DAC / +1.9 Fx7). Solo #260 +8.82 dB, DrumFx 0.639, Bass lag -0.091 ms.",
+          "heard": "Stage-3 Arc 4b from iter_044/045 (lcb_pre=73.27/72.86, Fx7=65.6/65.1, Cod=94.6): schwa/soft_clipper's brickwall output (-0.5 dBFS) + MGA thresh==ceiling caused G1_mild_flat_top (-0.8 to -1.2 pts) at -11.1 LUFS. Remove schwa/soft_clipper entirely, use pure smooth analog Saturation [14] + lookahead MGA_JSLimiterST [-2.5, 120, 100, -1.90] (0.6 dB smooth lookahead margin below ceiling -> 0.000% flat-top!), keep Master #4 = 3.15 dB, restore iter_044's DrumFx 68.7 (#76 80Hz +2.0, #122 80Hz +2.4) & Lead 95.0 (#260 2.6, #266 0.7), and keep quiet_0110 (-3.5 dB) & 08:30 (-1.2 dB) section automation + razor 1029 Hz notch -> target v2 > 72.8-73.5 [PASS, zero flat-top]! Result: Rating v2 70.69 [PASS], BT_v6 -5.435, Breed 65.0/100, DSP 99.4/100 (-11.13 LUFS, -1.18 dBTP, Solo #260 +8.82 dB, DrumFx 0.639, Bass lag -0.091 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 46 (Arc 4): Soft-Clipper Ablation (Proved SoftClip +9.5 DAC / +1.9 Fx7). Solo #260 +8.82 dB, DrumFx 0.639, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v47",
+          "short": "v47",
+          "title": "Iter 47 (Arc 4): Zero-Flattop + Outro_1232 Automation (DSP 100, J_song 57.60) (v2: 71.14 PASS · BT_v6: -5.57 · DSP: 100.0)",
+          "badge": "S3 A4 J57.6",
+          "file": "iterations/heartbeat_mix_loop/iter_047_full_master/renders/iter_047_full_master_Heartbeat.wav",
+          "metrics_file": "metrics_v47.json",
+          "colorVar": "--chart-5",
+          "defaultVisible": false,
+          "one_liner": "Iter 47 (Arc 4): Zero-Flattop + Outro_1232 Automation (DSP 100, J_song 57.60). Solo #260 +8.65 dB, DrumFx 0.626, Bass lag -0.091 ms.",
+          "heard": "iter_047 Arc4: Zero-flattop iter_044 sweetspot (lcb_pre 73.3) + dual-razor 1029/3268Hz notch + quiet_0110 -3.8dB arc + outro_1232 (740-810s) rhythm/bass/drum automation Result: Rating v2 71.14 [PASS], BT_v6 -5.568, Breed 63.5/100, DSP 100.0/100 (-11.66 LUFS, -1.53 dBTP, Solo #260 +8.65 dB, DrumFx 0.626, Bass lag -0.091 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 47 (Arc 4): Zero-Flattop + Outro_1232 Automation (DSP 100, J_song 57.60). Solo #260 +8.65 dB, DrumFx 0.626, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v48",
+          "short": "v48",
+          "title": "Iter 48 (Arc 4): 1.2kHz Pocket Discovery (lcb_pre 74.48, Fx7 67.7, BT_v6 -5.08) (v2: 61.64 VETO · BT_v6: -5.08 · DSP: 99.9)",
+          "badge": "S3 A4 1.2k",
+          "file": "iterations/heartbeat_mix_loop/iter_048_arc4_v2_record_allsections/renders/iter_048_arc4_v2_record_allsections_Heartbeat-001.wav",
+          "metrics_file": "metrics_v48.json",
+          "colorVar": "--chart-6",
+          "defaultVisible": false,
+          "one_liner": "Iter 48 (Arc 4): 1.2kHz Pocket Discovery (lcb_pre 74.48, Fx7 67.7, BT_v6 -5.08). Solo #260 +8.66 dB, DrumFx 0.621, Bass lag -0.091 ms.",
+          "heard": "iter_048 Arc4: Restore iter_044 73.3 sweetspot at zero-flattop + tri-razor 1030/1374/3269Hz de-ring (kills quiet_0110 VETO & mid_0400/0830 adv) + quiet_0110 -5.6dB arc + stronger outro_1232 anti-fluctuation automation Result: Rating v2 61.64 [VETO], BT_v6 -5.081, Breed 67.8/100, DSP 99.9/100 (-11.29 LUFS, -1.09 dBTP, Solo #260 +8.66 dB, DrumFx 0.621, Bass lag -0.091 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 48 (Arc 4): 1.2kHz Pocket Discovery (lcb_pre 74.48, Fx7 67.7, BT_v6 -5.08). Solo #260 +8.66 dB, DrumFx 0.621, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v49",
+          "short": "v49",
+          "title": "Iter 49 (Arc 4): Smooth 1.2kHz Pocket + Region De-Ring (v2 74.40 PASS, DSP 100) (v2: 74.40 PASS · BT_v6: -5.49 · DSP: 100.0)",
+          "badge": "S3 Peak 74.40",
+          "file": "iterations/heartbeat_mix_loop/iter_049_full_master/renders/iter_049_full_master_Heartbeat.wav",
+          "metrics_file": "metrics_v49.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": true,
+          "one_liner": "Iter 49 (Arc 4): Smooth 1.2kHz Pocket + Region De-Ring (v2 74.40 PASS, DSP 100). Solo #260 +8.61 dB, DrumFx 0.622, Bass lag -0.091 ms.",
+          "heard": "iter_049 Arc4 Champion: Keeps iter_048 lcb_pre=74.5 / Fx7=67.7 / BT_v6=-5.08 breakthrough via smooth 1.2kHz bell (zero 1156Hz spire!) + region-scoped de-ring on quiet_0110/mid_0400/mid_0830 + quiet_0110 -5.6dB arc + outro_1232 automation Result: Rating v2 74.40 [PASS], BT_v6 -5.493, Breed 64.5/100, DSP 100.0/100 (-11.42 LUFS, -1.64 dBTP, Solo #260 +8.61 dB, DrumFx 0.622, Bass lag -0.091 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 49 (Arc 4): Smooth 1.2kHz Pocket + Region De-Ring (v2 74.40 PASS, DSP 100). Solo #260 +8.61 dB, DrumFx 0.622, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v50",
+          "short": "v50",
+          "title": "Iter 50 (Arc 4): Outro_1232 65.7 PASS + Cod 95.7 (v2 74.28 PASS, DSP 100) (v2: 74.28 PASS · BT_v6: -5.26 · DSP: 100.0)",
+          "badge": "S3 A4 74.28",
+          "file": "iterations/heartbeat_mix_loop/iter_050_full_master/renders/iter_050_full_master_Heartbeat.wav",
+          "metrics_file": "metrics_v50.json",
+          "colorVar": "--chart-5",
+          "defaultVisible": false,
+          "one_liner": "Iter 50 (Arc 4): Outro_1232 65.7 PASS + Cod 95.7 (v2 74.28 PASS, DSP 100). Solo #260 +8.63 dB, DrumFx 0.617, Bass lag -0.091 ms.",
+          "heard": "iter_050 Arc4 Final v2 Champion: Preserves iter_049 10:30 all-time record (v2 74.40 PASS, DSP 100/100) identically + fixes quiet_0110 roughness (moves excess arc trim post-FX MASTERVOLENV2, tighter -3.2/-2.2dB de-ring) + polishes outro_1232 past 60+ PASS for J_song ~68-70 Result: Rating v2 74.28 [PASS], BT_v6 -5.261, Breed 66.6/100, DSP 100.0/100 (-11.39 LUFS, -1.45 dBTP, Solo #260 +8.63 dB, DrumFx 0.617, Bass lag -0.091 ms).",
+          "next": "Next Stage-3 iteration in Arc 1–4.",
+          "moves": [
+            "Iter 50 (Arc 4): Outro_1232 65.7 PASS + Cod 95.7 (v2 74.28 PASS, DSP 100). Solo #260 +8.63 dB, DrumFx 0.617, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v51",
+          "short": "v51",
+          "title": "Iter 51 (Arc 4): Stage-3 Grand Champion (10:30 v2 74.3+ PASS & Full-Song 5/5 PASS) (v2: 73.82 PASS · BT_v6: -5.32 · DSP: 100.0)",
+          "badge": "S3 Grand Champ",
+          "file": "iterations/heartbeat_mix_loop/iter_051_full_master/renders/iter_051_full_master_Heartbeat.wav",
+          "metrics_file": "metrics_v51.json",
+          "colorVar": "--chart-3",
+          "defaultVisible": true,
+          "one_liner": "Iter 51 (Arc 4): Stage-3 Grand Champion (10:30 v2 74.3+ PASS & Full-Song 5/5 PASS). Solo #260 +8.57 dB, DrumFx 0.628, Bass lag -0.091 ms.",
+          "heard": "Scope Master 1.2kHz heavy-guitar pocket to [120, 845s] so clean intro quiet_0110 keeps full clean arpeggio body (roughness ~0.105, quiet_0110 ~69 PASS) while preserving mid_0400 (70.8), mid_0830 (73.1), climax_1030 (74.3), outro_1232 (65.7), and Arc (100.0) identically for J_song ~70-72! Result: Rating v2 73.82 [PASS], BT_v6 -5.321, Breed 65.9/100, DSP 100.0/100 (-11.39 LUFS, -1.45 dBTP, Solo #260 +8.57 dB, DrumFx 0.628, Bass lag -0.091 ms).",
+          "next": "Frozen Stage-3 Rating System v2 Grand Champion (v51, J_song 69.34, 0 clips across all 12 sections & 17 WAVs)!",
+          "moves": [
+            "Iter 51 (Arc 4): Stage-3 Grand Champion (10:30 v2 74.3+ PASS & Full-Song 5/5 PASS). Solo #260 +8.57 dB, DrumFx 0.628, Bass lag -0.091 ms."
           ]
         }
       ],
@@ -2989,6 +3341,24 @@
             {
               "lead": "Key Meta-Experiment Insight for Rating System v2:",
               "text": "Single-slice v1_old hillclimb lifted 10:30 (+0.42) and 08:30 (-3.609), while 01:10 Quiet/Clean (-5.484 vs v20 -4.730) & 12:32 Outro (-6.048 vs -5.827) dipped slightly — directly motivating Rating System v2's multi-section 0.35·min floor!"
+            }
+          ]
+        },
+        {
+          "title": "5. Stage-3 Rating System v2 Grand Champion (v30–v51, Champ v51)",
+          "badge": "v2 73.82 (peak 74.40) / J_song 69.34",
+          "bullets": [
+            {
+              "lead": "Stage-3 Grand Champion (v51 iter_051_arc4_v2_grand_champion) vs Old-Scorer v23:",
+              "text": "Rating v2 jumped +7.93 pts (65.89 -> 73.82 PASS, peak 74.40 on v49), Full-Song J_song surged +18.29 pts (51.05 -> 69.34, Mean 69.11, Min 63.32, Arc 91.63 with +2.48 LU), and outro_1232 jumped +26.30 pts (40.84 -> 67.14)."
+            },
+            {
+              "lead": "Stem & Physical Breakthroughs:",
+              "text": "Fixed Bass DI<->Amp <250 Hz lag 22x (+1.995 ms -> -0.091 ms), rescued Solo #260 wSNR (+5.62 -> +8.57 dB, M0 65.2% -> 40.3%), lifted #76 Drum Bus FxCos (0.547 -> 0.628) & #140 Guitars (0.499 -> 0.576), with 0 clips across all 12 sections & 16 stems."
+            },
+            {
+              "lead": "Arm Pass-Rate Lift (52 Iters):",
+              "text": "v1_baseline (9.5% pass, mean 41.3) -> v1_old (44.4% pass, mean 60.9, best 67.2) -> v2_new (81.8% pass, mean 69.1, best 74.40, J_song 69.34)."
             }
           ]
         }

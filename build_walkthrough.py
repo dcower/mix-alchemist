@@ -169,6 +169,7 @@ def extract_kpis(m: dict[str, Any]) -> dict[str, Any]:
     ta = m.get("translation_audit") if isinstance(m.get("translation_audit"), dict) else {}
     sb = m.get("stem_balance_db") or m.get("stem_balance_heavy_db") or {}
     n = m.get("neural") if isinstance(m.get("neural"), dict) else {}
+    rv2 = m.get("rating_v2") if isinstance(m.get("rating_v2"), dict) else {}
     mono = ta.get("mono_sum_drop_db") if ta.get("mono_sum_drop_db") is not None else m.get("mono_drop_db")
     return {
         "lufs": m.get("integrated_lufs"),
@@ -200,6 +201,13 @@ def extract_kpis(m: dict[str, Any]) -> dict[str, Any]:
         "eraAffinity": m.get("era_affinity"),
         "eraDsp": m.get("era_dsp_scores"),
         "eraRmse": m.get("era_spec9_rmse"),
+        "v2Score": rv2.get("v2_score"),
+        "v2Gate": rv2.get("gate_status"),
+        "jSong": rv2.get("j_song"),
+        "arcScore": rv2.get("arc_score"),
+        "soloWsnr": rv2.get("solo_end_wsnr_db"),
+        "drumFx": rv2.get("drum_fx_cos"),
+        "bassLag": rv2.get("bass_lag_ms"),
     }
 
 

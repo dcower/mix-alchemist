@@ -405,5 +405,24 @@
     "afx_tool_mid": 0.6766,
     "afx_tool_side": 0.4186,
     "textq_avg": 0.609
+  },
+  "rating_v2": {
+    "v2_score": 56.09,
+    "gate_status": "VETO",
+    "lcb_mu": 80.22,
+    "lcb_sigma": 15.14,
+    "bt_v7_lcb": -2.7721,
+    "j_song": null,
+    "arc_score": null,
+    "solo_end_wsnr_db": 6.521,
+    "drum_fx_cos": 0.3707,
+    "gtr_fx_cos": 0.4756,
+    "bass_lag_ms": 1.995,
+    "families": {
+      "psycho_dsp": 88.65,
+      "fx_afx_btv7": 55.95,
+      "codec_audiobox": 96.26,
+      "stem_16": 80.03
+    }
   }
 }

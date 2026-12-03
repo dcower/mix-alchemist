@@ -1840,8 +1840,11 @@
         if (b && b.score != null) {
           roleEl.innerHTML = `${escHtml(b.rank || "Blind")} &middot; <strong>${b.score.toFixed(2)} / 10</strong>`;
         } else if (rk.reaperScore != null) {
+          const v2Txt = rk.v2Score != null
+            ? `Rating v2 <strong>${rk.v2Score.toFixed(2)} ${escHtml(rk.v2Gate || "")}</strong> &middot; `
+            : "";
           const mlTxt = rns.bt_v6_lcb != null ? `BT_v6 <strong>${rns.bt_v6_lcb.toFixed(2)}</strong> &middot; ` : "";
-          roleEl.innerHTML = `${mlTxt}DSP <strong>${rk.reaperScore.toFixed(1)}</strong>`;
+          roleEl.innerHTML = `${v2Txt}${mlTxt}DSP <strong>${rk.reaperScore.toFixed(1)}</strong>`;
         } else if (b && b.rank) {
           roleEl.innerHTML = `<strong>${escHtml(b.rank)}</strong>`;
         } else {
@@ -1926,7 +1929,25 @@
           const monoPart = monoVal != null ? `Mono ${monoVal.toFixed(2)} dB` : "";
           const sterSub = [subPart, monoPart].filter(Boolean).join(" · ") || "Phase & mono";
 
-          const cards = [
+          const hasV2 = ITERATIONS.some(it => it.kpis && it.kpis.v2Score != null);
+          const allV2 = ITERATIONS.map(it => it.kpis && it.kpis.v2Score).filter(v => v != null);
+          const maxV2 = allV2.length ? Math.max(...allV2) : null;
+          const v2Val = k.v2Score;
+          const isBestV2 = v2Val != null && maxV2 != null && v2Val >= maxV2 - 1e-6;
+          const v2Cls = (k.v2Gate === "VETO" || cur.id === baselineIter.id) ? "is-bad" : (isBestV2 ? "is-ok" : "");
+          const v2SubParts = [];
+          if (k.jSong != null) v2SubParts.push(`J_song ${k.jSong.toFixed(2)}`);
+          if (k.soloWsnr != null) v2SubParts.push(`Solo ${k.soloWsnr >= 0 ? "+" : ""}${k.soloWsnr.toFixed(1)} dB`);
+          if (k.drumFx != null) v2SubParts.push(`DrumFx ${k.drumFx.toFixed(3)}`);
+          const v2Sub = v2SubParts.join(" · ") || "L1–L3 Psycho+Neural";
+
+          const cards = hasV2 ? [
+            { label: "Rating v2 (L1–L3)", val: v2Val != null ? `${v2Val.toFixed(2)} ${k.v2Gate || ""}`.trim() : "—", cls: v2Cls, sub: v2Sub, rawSub: false },
+            { label: "BT_v6 / 3-Era Breed", val: mlVal != null ? `${mlVal.toFixed(2)} LCB` : "—", cls: mlCls, sub: `Breed ${brVal != null ? brVal.toFixed(1) : "—"} · ${mlSub}`, rawSub: true },
+            { label: "3-Era DSP (Pn/Vc/Pt)", val: sVal != null ? `${sVal.toFixed(1)} / 100` : "—", cls: sCls, sub: dspSub, rawSub: false },
+            { label: "Loudness / Crest", val: lufsStr, cls: "", sub: lufsSub, rawSub: false },
+            { label: "Stereo / Sub", val: corrStr, cls: "", sub: sterSub, rawSub: false }
+          ] : [
             { label: "BT_v6 ML Score", val: mlVal != null ? `${mlVal.toFixed(2)} LCB` : "—", cls: mlCls, sub: mlSub, rawSub: true },
             { label: "3-Era Breed", val: brVal != null ? `${brVal.toFixed(1)} / 100` : "—", cls: brCls, sub: brSub, rawSub: false },
             { label: "3-Era DSP (Pn/Vc/Pt)", val: sVal != null ? `${sVal.toFixed(1)} / 100` : "—", cls: sCls, sub: dspSub, rawSub: false },
@@ -3126,15 +3147,16 @@
             return num(mv);
           }
           case "fx": return reaperMode ? num(k.breedScore) : num(ns.fx_all_tool != null ? ns.fx_all_tool : ns.fx_pneuma);
-          case "pq": return reaperMode ? num(k.rough) : num(ns.audiobox_pq);
+          case "pq": return reaperMode ? (num(k.v2Score) !== null ? num(k.v2Score) : num(k.rough)) : num(ns.audiobox_pq);
           default: return idx;
         }
       }
 
       function renderComparisonTable() {
         const reaperMode = isReaperStemTrack();
+        const hasV2 = reaperMode && ITERATIONS.some(it => it.kpis && it.kpis.v2Score != null);
         const colLabels = reaperMode
-          ? { version: "Version", blind: "DSP (Pn/Vc/Pt)", elo: "BT_v6", bt: "RMSE", lufs: "LUFS", crest: "Crest", lra: "True Peak", corr: "Corr", mono: "Mono", fx: "Breed", pq: "Rough" }
+          ? { version: "Version", blind: "DSP (Pn/Vc/Pt)", elo: "BT_v6", bt: "RMSE", lufs: "LUFS", crest: "Crest", lra: "True Peak", corr: "Corr", mono: "Mono", fx: "Breed", pq: hasV2 ? "Rating v2" : "Rough" }
           : { version: "Version", blind: "Blind", elo: "Global Elo", bt: "BT v6 / v5", lufs: "LUFS", crest: "Crest", lra: "LRA", corr: "Corr", mono: "Mono", fx: "Fx Tool", pq: "Audiobox PQ" };
 
         const headers = document.querySelectorAll("#cmp-table thead th[data-sort]");
@@ -3208,8 +3230,15 @@
             const monoCls = monoVal != null ? (monoVal <= -1.6 ? "val-bad" : (monoVal <= -1.1 ? "val-warn" : "")) : "";
             const br = k.breedScore;
             const brCls = isOrig ? "val-bad" : (br != null && maxFx != null && br >= maxFx - 0.05 ? "val-best" : "val-mid");
+            const v2s = k.v2Score;
+            const v2g = k.v2Gate || "";
             const rgh = k.rough;
-            const rghCls = rgh != null && minRough != null && rgh <= minRough + 0.005 ? "val-best" : (rgh != null && rgh >= 0.83 ? "val-warn" : "");
+            const pqCell = hasV2
+              ? (v2s != null ? `${v2s.toFixed(2)} ${v2g}`.trim() : "—")
+              : (rgh != null ? rgh.toFixed(3) : "—");
+            const pqCls = hasV2
+              ? ((isOrig || v2g === "VETO") ? "val-bad" : (v2s != null && maxPq != null && v2s >= maxPq - 0.05 ? "val-best" : "val-mid"))
+              : (rgh != null && minRough != null && rgh <= minRough + 0.005 ? "val-best" : (rgh != null && rgh >= 0.83 ? "val-warn" : ""));
             const roleNote = it.badge || (it.id === finalIter.id ? "Champion" : "");
             return `
               <tr data-iter="${escHtml(it.id)}" data-active="${String(it.id === activeIter)}">
@@ -3223,7 +3252,7 @@
                 <td>${k.corr != null ? k.corr.toFixed(3) : "—"}</td>
                 <td class="${monoCls}">${monoVal != null ? monoVal.toFixed(2) : "—"}</td>
                 <td class="${brCls}">${br != null ? br.toFixed(1) : "—"}</td>
-                <td class="${rghCls}">${rgh != null ? rgh.toFixed(3) : "—"}</td>
+                <td class="${pqCls}">${escHtml(pqCell)}</td>
               </tr>
             `;
           }

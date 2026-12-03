@@ -397,5 +397,24 @@
     "pneuma": 1.89,
     "vicarious": 2.33,
     "patient": 4.49
+  },
+  "rating_v2": {
+    "v2_score": 54.6,
+    "gate_status": "VETO",
+    "lcb_mu": 78.97,
+    "lcb_sigma": 15.79,
+    "bt_v7_lcb": -2.9598,
+    "j_song": null,
+    "arc_score": null,
+    "solo_end_wsnr_db": 6.575,
+    "drum_fx_cos": 0.3587,
+    "gtr_fx_cos": 0.4779,
+    "bass_lag_ms": 1.995,
+    "families": {
+      "psycho_dsp": 88.41,
+      "fx_afx_btv7": 52.99,
+      "codec_audiobox": 94.19,
+      "stem_16": 80.3
+    }
   }
 }

@@ -404,5 +404,24 @@
     "1030": -10.08,
     "1040": -15.08,
     "1050": -9.92
+  },
+  "rating_v2": {
+    "v2_score": 51.91,
+    "gate_status": "VETO",
+    "lcb_mu": 81.8,
+    "lcb_sigma": 13.91,
+    "bt_v7_lcb": -2.4987,
+    "j_song": null,
+    "arc_score": null,
+    "solo_end_wsnr_db": 5.574,
+    "drum_fx_cos": 0.558,
+    "gtr_fx_cos": 0.4991,
+    "bass_lag_ms": 1.995,
+    "families": {
+      "psycho_dsp": 91.58,
+      "fx_afx_btv7": 59.59,
+      "codec_audiobox": 95.36,
+      "stem_16": 80.67
+    }
   }
 }
