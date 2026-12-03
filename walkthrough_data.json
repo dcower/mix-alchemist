@@ -3464,6 +3464,472 @@
           ]
         }
       ]
+    },
+    {
+      "id": "looking_up_stems",
+      "label": "Looking Up (REAPER Stems)",
+      "subtitle_tag": "24:17 • 20-Stem Stage-5 v2_new (lu_018: 24:17 / lu_016: v2 77.86)",
+      "status": "ready",
+      "metrics_subdir": "looking_up_stems",
+      "clips_subdir": "looking_up_stems/clips",
+      "meta": {
+        "kicker": "RATAN • STAGE 5 GENERALIZATION • 20-STEM REAPER + RATING V2",
+        "song_title": "Looking Up",
+        "reference_track": "Tool — \"Pneuma\" (2019, Fear Inoculum) (metrics only)",
+        "reference_id": "ref_target",
+        "reference_short": "Pneuma Ref",
+        "reference_label": "Tool — Pneuma Target (metrics only)",
+        "page_title": "Mix Alchemist — Looking Up (20-Stem REAPER + Rating v2)",
+        "headline": "Looking Up (24:17): Zero-Shot Rating v2 Generalization Across 139 Tracks",
+        "subtitle": "21 real closed-loop Aqua REAPER 20-stem mix & mastering iterations (orig–lu_020, Region R3 24:17.5, 139 active tracks) guided by Rating v2: lifted raw baseline from 0.00 VETO (15,939 stem clips, -26.15 LUFS) to 77.86 PASS (lu_016), BT_v6 -3.34 / Breed 94.3 (lu_019), DSP 99.3 (lu_020), and Full-Song 24:17 Champion lu_018 (J_song 21.47, Arc 100.0, 0 clips across all 12 sections)!",
+        "workspace_root": "",
+        "duration_label": "24:17.5",
+        "bpm_label": "120 BPM",
+        "default_iteration": "lu_018",
+        "default_clip": "1850",
+        "default_section_idx": 0,
+        "track_duration_sec": 1457.5,
+        "ref_targets": {
+          "lufs": -11.83,
+          "crest": 11.95,
+          "corr": 0.746
+        },
+        "quick_ab_ids": [
+          "orig",
+          "lu_003",
+          "lu_007",
+          "lu_010",
+          "lu_014",
+          "lu_016",
+          "lu_018",
+          "lu_019",
+          "lu_020"
+        ]
+      },
+      "iterations": [
+        {
+          "id": "orig",
+          "short": "orig",
+          "title": "LU 0: Raw Untouched Baseline (miasma_064.rpp R3) (v2: 0.00 VETO · BT_v6: -8.31 · Breed: 27.9)",
+          "badge": "Untouched",
+          "file": "iterations/looking_up_mix_loop/lu_000_full_master/renders/lu_000_full_master_Looking_Up.wav",
+          "metrics_file": "metrics_orig.json",
+          "colorVar": "--chart-4",
+          "defaultVisible": true,
+          "one_liner": "LU 0: Raw Untouched Baseline (miasma_064.rpp R3). Rating v2 0.00 [VETO], BT_v6 -8.306, Breed 27.9, DSP 68.4.",
+          "heard": "Untouched baseline of Looking Up (R3, 24:17.5) across primary 20-stem climax (18:50-19:20) and all 8 diverse sections. Result: Rating v2 0.00 [VETO], BT_v6 -8.306, Breed 27.9/100, DSP 68.4/100 (-26.15 LUFS, -10.98 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 0: Raw Untouched Baseline (miasma_064.rpp R3). Rating v2 0.00 [VETO], BT_v6 -8.306, Breed 27.9, DSP 68.4."
+          ]
+        },
+        {
+          "id": "lu_001",
+          "short": "lu1",
+          "title": "LU 1 (Arc 1): Hygiene, Bass DI +5.86ms Phase Lock, Stem Limiters, Guitar HPF, & Lead Rescue (v2: 37.68 VETO · BT_v6: -5.12 · Breed: 72.0)",
+          "badge": "LU 1",
+          "file": "iterations/looking_up_mix_loop/lu_001_arc1_hygiene_phase/renders/lu_001_arc1_hygiene_phase_Looking_Up-001.wav",
+          "metrics_file": "metrics_lu_001.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "LU 1 (Arc 1): Hygiene, Bass DI +5.86ms Phase Lock, Stem Limiters, Guitar HPF, & Lead Rescue. Rating v2 37.68 [VETO], BT_v6 -5.118, Breed 72.0, DSP 92.5.",
+          "heard": "LU 1 (Arc 1): Hygiene, Bass DI +5.86ms Phase Lock, Stem Limiters, Guitar HPF, & Lead Rescue Result: Rating v2 37.68 [VETO], BT_v6 -5.118, Breed 72.0/100, DSP 92.5/100 (-11.07 LUFS, -2.03 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 1 (Arc 1): Hygiene, Bass DI +5.86ms Phase Lock, Stem Limiters, Guitar HPF, & Lead Rescue. Rating v2 37.68 [VETO], BT_v6 -5.118, Breed 72.0, DSP 92.5."
+          ]
+        },
+        {
+          "id": "lu_002",
+          "short": "lu2",
+          "title": "LU 2 (Arc 1): Hotter Kick/Snare/Synths:Leads Foreground Lift & Balanced Master Gain (v2: 38.25 VETO · BT_v6: -5.29 · Breed: 69.4)",
+          "badge": "LU 2",
+          "file": "iterations/looking_up_mix_loop/lu_002_arc1_drum_lead_lift/renders/lu_002_arc1_drum_lead_lift_Looking_Up-001.wav",
+          "metrics_file": "metrics_lu_002.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "LU 2 (Arc 1): Hotter Kick/Snare/Synths:Leads Foreground Lift & Balanced Master Gain. Rating v2 38.25 [VETO], BT_v6 -5.292, Breed 69.4, DSP 88.5.",
+          "heard": "LU 2 (Arc 1): Hotter Kick/Snare/Synths:Leads Foreground Lift & Balanced Master Gain Result: Rating v2 38.25 [VETO], BT_v6 -5.292, Breed 69.4/100, DSP 88.5/100 (-9.87 LUFS, -1.48 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 2 (Arc 1): Hotter Kick/Snare/Synths:Leads Foreground Lift & Balanced Master Gain. Rating v2 38.25 [VETO], BT_v6 -5.292, Breed 69.4, DSP 88.5."
+          ]
+        },
+        {
+          "id": "lu_003",
+          "short": "lu3",
+          "title": "LU 3 (Arc 1): Pre-Limiter Gain Staging (0 Stem Clips) + 5.29ms Bass Lock (zc>0.50) + Sub/Bass Lift & Mid Carve (v2: 67.25 PASS · BT_v6: -4.62 · Breed: 77.4)",
+          "badge": "0 Clips + Lock",
+          "file": "iterations/looking_up_mix_loop/lu_003_arc1_zeroclip_basslock/renders/lu_003_arc1_zeroclip_basslock_Looking_Up-001.wav",
+          "metrics_file": "metrics_lu_003.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "LU 3 (Arc 1): Pre-Limiter Gain Staging (0 Stem Clips) + 5.29ms Bass Lock (zc>0.50) + Sub/Bass Lift & Mid Carve. Rating v2 67.25 [PASS], BT_v6 -4.615, Breed 77.4, DSP 94.8.",
+          "heard": "LU 3 (Arc 1): Pre-Limiter Gain Staging (0 Stem Clips) + 5.29ms Bass Lock (zc>0.50) + Sub/Bass Lift & Mid Carve Result: Rating v2 67.25 [PASS], BT_v6 -4.615, Breed 77.4/100, DSP 94.8/100 (-11.40 LUFS, -2.02 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 3 (Arc 1): Pre-Limiter Gain Staging (0 Stem Clips) + 5.29ms Bass Lock (zc>0.50) + Sub/Bass Lift & Mid Carve. Rating v2 67.25 [PASS], BT_v6 -4.615, Breed 77.4, DSP 94.8."
+          ]
+        },
+        {
+          "id": "lu_004",
+          "short": "lu4",
+          "title": "LU 4 (Arc 1): Max Lead Clarity + Smooth 1.2kHz Mid Pocket + Deep Bass/Kick Anchor (Targeting DSP 99+ & v2 70+) (v2: 42.81 PASS · BT_v6: -4.16 · Breed: 84.0)",
+          "badge": "LU 4",
+          "file": "iterations/looking_up_mix_loop/lu_004_arc1_lead_spectral_lock/renders/lu_004_arc1_lead_spectral_lock_Looking_Up-001.wav",
+          "metrics_file": "metrics_lu_004.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "LU 4 (Arc 1): Max Lead Clarity + Smooth 1.2kHz Mid Pocket + Deep Bass/Kick Anchor (Targeting DSP 99+ & v2 70+). Rating v2 42.81 [PASS], BT_v6 -4.160, Breed 84.0, DSP 96.0.",
+          "heard": "LU 4 (Arc 1): Max Lead Clarity + Smooth 1.2kHz Mid Pocket + Deep Bass/Kick Anchor (Targeting DSP 99+ & v2 70+) Result: Rating v2 42.81 [PASS], BT_v6 -4.160, Breed 84.0/100, DSP 96.0/100 (-11.48 LUFS, -1.57 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 4 (Arc 1): Max Lead Clarity + Smooth 1.2kHz Mid Pocket + Deep Bass/Kick Anchor (Targeting DSP 99+ & v2 70+). Rating v2 42.81 [PASS], BT_v6 -4.160, Breed 84.0, DSP 96.0."
+          ]
+        },
+        {
+          "id": "lu_005",
+          "short": "lu5",
+          "title": "LU 5 (Arc 1): Fine-Tune Low-End/Mid Spectral Balance & Master Drive for Arc-1 Apex (v2: 72.44 PASS · BT_v6: -3.93 · Breed: 87.3)",
+          "badge": "Arc 1 72.44",
+          "file": "iterations/looking_up_mix_loop/lu_005_arc1_apex_balance/renders/lu_005_arc1_apex_balance_Looking_Up-001.wav",
+          "metrics_file": "metrics_lu_005.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": false,
+          "one_liner": "LU 5 (Arc 1): Fine-Tune Low-End/Mid Spectral Balance & Master Drive for Arc-1 Apex. Rating v2 72.44 [PASS], BT_v6 -3.928, Breed 87.3, DSP 96.5.",
+          "heard": "LU 5 (Arc 1): Fine-Tune Low-End/Mid Spectral Balance & Master Drive for Arc-1 Apex Result: Rating v2 72.44 [PASS], BT_v6 -3.928, Breed 87.3/100, DSP 96.5/100 (-11.37 LUFS, -1.70 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 5 (Arc 1): Fine-Tune Low-End/Mid Spectral Balance & Master Drive for Arc-1 Apex. Rating v2 72.44 [PASS], BT_v6 -3.928, Breed 87.3, DSP 96.5."
+          ]
+        },
+        {
+          "id": "lu_006",
+          "short": "lu6",
+          "title": "LU 6 (Arc 2): Zero-Penalty Bass DI 80Hz Lock + 1030Hz Razor Notch + Lead 95.0 & LowMid/Mid Sculpt (v2: 57.82 VETO · BT_v6: -3.79 · Breed: 89.1)",
+          "badge": "LU 6",
+          "file": "iterations/looking_up_mix_loop/lu_006_arc2_zeropen_basslock/renders/lu_006_arc2_zeropen_basslock_Looking_Up-001.wav",
+          "metrics_file": "metrics_lu_006.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "LU 6 (Arc 2): Zero-Penalty Bass DI 80Hz Lock + 1030Hz Razor Notch + Lead 95.0 & LowMid/Mid Sculpt. Rating v2 57.82 [VETO], BT_v6 -3.789, Breed 89.1, DSP 98.0.",
+          "heard": "LU 6 (Arc 2): Zero-Penalty Bass DI 80Hz Lock + 1030Hz Razor Notch + Lead 95.0 & LowMid/Mid Sculpt Result: Rating v2 57.82 [VETO], BT_v6 -3.789, Breed 89.1/100, DSP 98.0/100 (-11.42 LUFS, -1.82 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 6 (Arc 2): Zero-Penalty Bass DI 80Hz Lock + 1030Hz Razor Notch + Lead 95.0 & LowMid/Mid Sculpt. Rating v2 57.82 [VETO], BT_v6 -3.789, Breed 89.1, DSP 98.0."
+          ]
+        },
+        {
+          "id": "lu_007",
+          "short": "lu7",
+          "title": "LU 7 (Arc 2): BassFx/GtrFx Neural Realism + 100/100 Spectral RMSE Sculpt (Sub/Bass Up, LowMid/Mid Clean) (v2: 77.70 PASS · BT_v6: -3.53 · Breed: 91.4)",
+          "badge": "Arc 2 77.70",
+          "file": "iterations/looking_up_mix_loop/lu_007_arc2_cheb_bassfx/renders/lu_007_arc2_cheb_bassfx_Looking_Up-001.wav",
+          "metrics_file": "metrics_lu_007.json",
+          "colorVar": "--chart-5",
+          "defaultVisible": false,
+          "one_liner": "LU 7 (Arc 2): BassFx/GtrFx Neural Realism + 100/100 Spectral RMSE Sculpt (Sub/Bass Up, LowMid/Mid Clean). Rating v2 77.70 [PASS], BT_v6 -3.526, Breed 91.4, DSP 97.9.",
+          "heard": "LU 7 (Arc 2): BassFx/GtrFx Neural Realism + 100/100 Spectral RMSE Sculpt (Sub/Bass Up, LowMid/Mid Clean) Result: Rating v2 77.70 [PASS], BT_v6 -3.526, Breed 91.4/100, DSP 97.9/100 (-11.04 LUFS, -1.70 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 7 (Arc 2): BassFx/GtrFx Neural Realism + 100/100 Spectral RMSE Sculpt (Sub/Bass Up, LowMid/Mid Clean). Rating v2 77.70 [PASS], BT_v6 -3.526, Breed 91.4, DSP 97.9."
+          ]
+        },
+        {
+          "id": "lu_008",
+          "short": "lu8",
+          "title": "LU 8 (Arc 2): Elastic Master Glue + Presence/Air Polish for Peak Fx7/Cod/Cheb Convergence (v2: 60.30 VETO · BT_v6: -3.96 · Breed: 86.2)",
+          "badge": "LU 8",
+          "file": "iterations/looking_up_mix_loop/lu_008_arc2_l3_fx7_climb/renders/lu_008_arc2_l3_fx7_climb_Looking_Up-001.wav",
+          "metrics_file": "metrics_lu_008.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "LU 8 (Arc 2): Elastic Master Glue + Presence/Air Polish for Peak Fx7/Cod/Cheb Convergence. Rating v2 60.30 [VETO], BT_v6 -3.964, Breed 86.2, DSP 97.0.",
+          "heard": "LU 8 (Arc 2): Elastic Master Glue + Presence/Air Polish for Peak Fx7/Cod/Cheb Convergence Result: Rating v2 60.30 [VETO], BT_v6 -3.964, Breed 86.2/100, DSP 97.0/100 (-10.65 LUFS, -1.74 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 8 (Arc 2): Elastic Master Glue + Presence/Air Polish for Peak Fx7/Cod/Cheb Convergence. Rating v2 60.30 [VETO], BT_v6 -3.964, Breed 86.2, DSP 97.0."
+          ]
+        },
+        {
+          "id": "lu_009",
+          "short": "lu9",
+          "title": "LU 9 (Arc 2): Carve 260Hz LowMid (+3.0->0 dB) + Sharp Drum Attack (G3 margin) + Lead 95.0 + DI Delay Probe (+7.6ms) (v2: 45.90 VETO · BT_v6: -4.97 · Breed: 78.2)",
+          "badge": "LU 9",
+          "file": "iterations/looking_up_mix_loop/lu_009_arc2_lowmid_260_clean/renders/lu_009_arc2_lowmid_260_clean_Looking_Up-001.wav",
+          "metrics_file": "metrics_lu_009.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "LU 9 (Arc 2): Carve 260Hz LowMid (+3.0->0 dB) + Sharp Drum Attack (G3 margin) + Lead 95.0 + DI Delay Probe (+7.6ms). Rating v2 45.90 [VETO], BT_v6 -4.967, Breed 78.2, DSP 96.6.",
+          "heard": "LU 9 (Arc 2): Carve 260Hz LowMid (+3.0->0 dB) + Sharp Drum Attack (G3 margin) + Lead 95.0 + DI Delay Probe (+7.6ms) Result: Rating v2 45.90 [VETO], BT_v6 -4.967, Breed 78.2/100, DSP 96.6/100 (-12.10 LUFS, -1.60 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 9 (Arc 2): Carve 260Hz LowMid (+3.0->0 dB) + Sharp Drum Attack (G3 margin) + Lead 95.0 + DI Delay Probe (+7.6ms). Rating v2 45.90 [VETO], BT_v6 -4.967, Breed 78.2, DSP 96.6."
+          ]
+        },
+        {
+          "id": "lu_010",
+          "short": "lu10",
+          "title": "LU 10 (Arc 2): Mid-Run Apex (-4.0dB @ 260Hz, Transient +9/-4, DI 2.8ms Probe, Lead 95.0) + 24:17 Full-Song Checkpoint (v2: 50.94 VETO · BT_v6: -5.12 · Breed: 76.2)",
+          "badge": "Mid 24:17",
+          "file": "iterations/looking_up_mix_loop/lu_010_full_master/renders/lu_010_full_master_Looking_Up.wav",
+          "metrics_file": "metrics_lu_010.json",
+          "colorVar": "--chart-4",
+          "defaultVisible": true,
+          "one_liner": "LU 10 (Arc 2): Mid-Run Apex (-4.0dB @ 260Hz, Transient +9/-4, DI 2.8ms Probe, Lead 95.0) + 24:17 Full-Song Checkpoint. Rating v2 50.94 [VETO], BT_v6 -5.122, Breed 76.2, DSP 96.8.",
+          "heard": "LU 10 (Arc 2): Mid-Run Apex (-4.0dB @ 260Hz, Transient +9/-4, DI 2.8ms Probe, Lead 95.0) + 24:17 Full-Song Checkpoint Result: Rating v2 50.94 [VETO], BT_v6 -5.122, Breed 76.2/100, DSP 96.8/100 (-12.06 LUFS, -1.50 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 10 (Arc 2): Mid-Run Apex (-4.0dB @ 260Hz, Transient +9/-4, DI 2.8ms Probe, Lead 95.0) + 24:17 Full-Song Checkpoint. Rating v2 50.94 [VETO], BT_v6 -5.122, Breed 76.2, DSP 96.8."
+          ]
+        },
+        {
+          "id": "lu_011",
+          "short": "lu11",
+          "title": "LU 11 (Arc 3): Inverted +7.6ms Bass DI Exact Zero-Lag (zc+0.63, pen->0!) + Full-Song Stereo Width Fix & #31 Phase Fix (v2: 70.75 PASS · BT_v6: -4.72 · Breed: 81.8)",
+          "badge": "LU 11",
+          "file": "iterations/looking_up_mix_loop/lu_011_arc3_zeropen_stereo_fix/renders/lu_011_arc3_zeropen_stereo_fix_Looking_Up-001.wav",
+          "metrics_file": "metrics_lu_011.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "LU 11 (Arc 3): Inverted +7.6ms Bass DI Exact Zero-Lag (zc+0.63, pen->0!) + Full-Song Stereo Width Fix & #31 Phase Fix. Rating v2 70.75 [PASS], BT_v6 -4.719, Breed 81.8, DSP 94.7.",
+          "heard": "LU 11 (Arc 3): Inverted +7.6ms Bass DI Exact Zero-Lag (zc+0.63, pen->0!) + Full-Song Stereo Width Fix & #31 Phase Fix Result: Rating v2 70.75 [PASS], BT_v6 -4.719, Breed 81.8/100, DSP 94.7/100 (-11.66 LUFS, -1.88 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 11 (Arc 3): Inverted +7.6ms Bass DI Exact Zero-Lag (zc+0.63, pen->0!) + Full-Song Stereo Width Fix & #31 Phase Fix. Rating v2 70.75 [PASS], BT_v6 -4.719, Breed 81.8, DSP 94.7."
+          ]
+        },
+        {
+          "id": "lu_012",
+          "short": "lu12",
+          "title": "LU 12 (Arc 3): Climax_1850 Balanced Sculpt + Lead 95.0 MAX + Bass/Guitar Stereo Wall (v2: 68.41 PASS · BT_v6: -4.58 · Breed: 83.8)",
+          "badge": "LU 12",
+          "file": "iterations/looking_up_mix_loop/lu_012_arc3_climax_balance/renders/lu_012_arc3_climax_balance_Looking_Up-001.wav",
+          "metrics_file": "metrics_lu_012.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "LU 12 (Arc 3): Climax_1850 Balanced Sculpt + Lead 95.0 MAX + Bass/Guitar Stereo Wall. Rating v2 68.41 [PASS], BT_v6 -4.582, Breed 83.8, DSP 95.5.",
+          "heard": "LU 12 (Arc 3): Climax_1850 Balanced Sculpt + Lead 95.0 MAX + Bass/Guitar Stereo Wall Result: Rating v2 68.41 [PASS], BT_v6 -4.582, Breed 83.8/100, DSP 95.5/100 (-11.67 LUFS, -1.63 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 12 (Arc 3): Climax_1850 Balanced Sculpt + Lead 95.0 MAX + Bass/Guitar Stereo Wall. Rating v2 68.41 [PASS], BT_v6 -4.582, Breed 83.8, DSP 95.5."
+          ]
+        },
+        {
+          "id": "lu_013",
+          "short": "lu13",
+          "title": "LU 13 (Arc 3): Push Fx7 + Cod + Cheb Convergence at Zero Gate Penalty (Targeting v2 80+ PASS) (v2: 70.00 PASS · BT_v6: -4.60 · Breed: 83.5)",
+          "badge": "LU 13",
+          "file": "iterations/looking_up_mix_loop/lu_013_arc3_fx7_cod_apex/renders/lu_013_arc3_fx7_cod_apex_Looking_Up-001.wav",
+          "metrics_file": "metrics_lu_013.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "LU 13 (Arc 3): Push Fx7 + Cod + Cheb Convergence at Zero Gate Penalty (Targeting v2 80+ PASS). Rating v2 70.00 [PASS], BT_v6 -4.597, Breed 83.5, DSP 95.8.",
+          "heard": "LU 13 (Arc 3): Push Fx7 + Cod + Cheb Convergence at Zero Gate Penalty (Targeting v2 80+ PASS) Result: Rating v2 70.00 [PASS], BT_v6 -4.597, Breed 83.5/100, DSP 95.8/100 (-11.72 LUFS, -1.63 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 13 (Arc 3): Push Fx7 + Cod + Cheb Convergence at Zero Gate Penalty (Targeting v2 80+ PASS). Rating v2 70.00 [PASS], BT_v6 -4.597, Breed 83.5, DSP 95.8."
+          ]
+        },
+        {
+          "id": "lu_014",
+          "short": "lu14",
+          "title": "LU 14 (Arc 3): Fork lu_007 (77.70 PASS) + Exact Inverted +7.8ms Bass Lock (pen->0!) + Lead 95.0 + Gentle 260Hz -1.4dB (v2: 74.96 PASS · BT_v6: -3.37 · Breed: 94.2)",
+          "badge": "Zero-Lag 75.0",
+          "file": "iterations/looking_up_mix_loop/lu_014_arc3_zeropen_champ/renders/lu_014_arc3_zeropen_champ_Looking_Up-001.wav",
+          "metrics_file": "metrics_lu_014.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "LU 14 (Arc 3): Fork lu_007 (77.70 PASS) + Exact Inverted +7.8ms Bass Lock (pen->0!) + Lead 95.0 + Gentle 260Hz -1.4dB. Rating v2 74.96 [PASS], BT_v6 -3.367, Breed 94.2, DSP 98.9.",
+          "heard": "LU 14 (Arc 3): Fork lu_007 (77.70 PASS) + Exact Inverted +7.8ms Bass Lock (pen->0!) + Lead 95.0 + Gentle 260Hz -1.4dB Result: Rating v2 74.96 [PASS], BT_v6 -3.367, Breed 94.2/100, DSP 98.9/100 (-11.24 LUFS, -1.67 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 14 (Arc 3): Fork lu_007 (77.70 PASS) + Exact Inverted +7.8ms Bass Lock (pen->0!) + Lead 95.0 + Gentle 260Hz -1.4dB. Rating v2 74.96 [PASS], BT_v6 -3.367, Breed 94.2, DSP 98.9."
+          ]
+        },
+        {
+          "id": "lu_015",
+          "short": "lu15",
+          "title": "LU 15 (Arc 3): Fine-Tune Climax_1850 Apex (260Hz -1.8dB, Lead +11.2, Balanced Stereo) Targeting v2 80+ PASS (v2: 71.95 PASS · BT_v6: -3.93 · Breed: 90.8)",
+          "badge": "LU 15",
+          "file": "iterations/looking_up_mix_loop/lu_015_arc3_80plus_apex/renders/lu_015_arc3_80plus_apex_Looking_Up-001.wav",
+          "metrics_file": "metrics_lu_015.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "LU 15 (Arc 3): Fine-Tune Climax_1850 Apex (260Hz -1.8dB, Lead +11.2, Balanced Stereo) Targeting v2 80+ PASS. Rating v2 71.95 [PASS], BT_v6 -3.932, Breed 90.8, DSP 98.6.",
+          "heard": "LU 15 (Arc 3): Fine-Tune Climax_1850 Apex (260Hz -1.8dB, Lead +11.2, Balanced Stereo) Targeting v2 80+ PASS Result: Rating v2 71.95 [PASS], BT_v6 -3.932, Breed 90.8/100, DSP 98.6/100 (-11.38 LUFS, -1.61 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 15 (Arc 3): Fine-Tune Climax_1850 Apex (260Hz -1.8dB, Lead +11.2, Balanced Stereo) Targeting v2 80+ PASS. Rating v2 71.95 [PASS], BT_v6 -3.932, Breed 90.8, DSP 98.6."
+          ]
+        },
+        {
+          "id": "lu_016",
+          "short": "lu16",
+          "title": "LU 16 (Arc 4): Fuse lu_014 (lcb_pre 79.5, BT_v6 -3.37) + lu_007 low-penalty 5.29ms Bass Lock + Lead +11.4 (v2: 77.86 PASS · BT_v6: -3.55 · Breed: 93.7)",
+          "badge": "18:50 Peak 77.86",
+          "file": "iterations/looking_up_mix_loop/lu_016_arc4_lowpen_climax/renders/lu_016_arc4_lowpen_climax_Looking_Up-001.wav",
+          "metrics_file": "metrics_lu_016.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": true,
+          "one_liner": "LU 16 (Arc 4): Fuse lu_014 (lcb_pre 79.5, BT_v6 -3.37) + lu_007 low-penalty 5.29ms Bass Lock + Lead +11.4. Rating v2 77.86 [PASS], BT_v6 -3.547, Breed 93.7, DSP 98.5.",
+          "heard": "LU 16 (Arc 4): Fuse lu_014 (lcb_pre 79.5, BT_v6 -3.37) + lu_007 low-penalty 5.29ms Bass Lock + Lead +11.4 Result: Rating v2 77.86 [PASS], BT_v6 -3.547, Breed 93.7/100, DSP 98.5/100 (-11.24 LUFS, -1.92 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 16 (Arc 4): Fuse lu_014 (lcb_pre 79.5, BT_v6 -3.37) + lu_007 low-penalty 5.29ms Bass Lock + Lead +11.4. Rating v2 77.86 [PASS], BT_v6 -3.547, Breed 93.7, DSP 98.5."
+          ]
+        },
+        {
+          "id": "lu_017",
+          "short": "lu17",
+          "title": "LU 17 (Arc 4): Test Neutral 80Hz DI at +7.8ms Inverted to Suppress 9.86ms Side-Lobe (Targeting pen=0.00, v2 80+) (v2: 73.61 PASS · BT_v6: -3.64 · Breed: 92.7)",
+          "badge": "LU 17",
+          "file": "iterations/looking_up_mix_loop/lu_017_arc4_di_exact_zero/renders/lu_017_arc4_di_exact_zero_Looking_Up-001.wav",
+          "metrics_file": "metrics_lu_017.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "one_liner": "LU 17 (Arc 4): Test Neutral 80Hz DI at +7.8ms Inverted to Suppress 9.86ms Side-Lobe (Targeting pen=0.00, v2 80+). Rating v2 73.61 [PASS], BT_v6 -3.639, Breed 92.7, DSP 98.9.",
+          "heard": "LU 17 (Arc 4): Test Neutral 80Hz DI at +7.8ms Inverted to Suppress 9.86ms Side-Lobe (Targeting pen=0.00, v2 80+) Result: Rating v2 73.61 [PASS], BT_v6 -3.639, Breed 92.7/100, DSP 98.9/100 (-11.26 LUFS, -1.89 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 17 (Arc 4): Test Neutral 80Hz DI at +7.8ms Inverted to Suppress 9.86ms Side-Lobe (Targeting pen=0.00, v2 80+). Rating v2 73.61 [PASS], BT_v6 -3.639, Breed 92.7, DSP 98.9."
+          ]
+        },
+        {
+          "id": "lu_018",
+          "short": "lu18",
+          "title": "LU 18 (Arc 4): Full-Song 8-Section Architecture (All 7 Non-1850 Surgical wet_range Fixes + 24:17 Multi-Section Check) (v2: 60.78 PASS · BT_v6: -3.38 · Breed: 93.5)",
+          "badge": "24:17 Champ",
+          "file": "iterations/looking_up_mix_loop/lu_018_full_master/renders/lu_018_full_master_Looking_Up.wav",
+          "metrics_file": "metrics_lu_018.json",
+          "colorVar": "--chart-3",
+          "defaultVisible": true,
+          "one_liner": "LU 18 (Arc 4): Full-Song 8-Section Architecture (All 7 Non-1850 Surgical wet_range Fixes + 24:17 Multi-Section Check). Rating v2 60.78 [PASS], BT_v6 -3.382, Breed 93.5, DSP 98.4.",
+          "heard": "LU 18 (Arc 4): Full-Song 8-Section Architecture (All 7 Non-1850 Surgical wet_range Fixes + 24:17 Multi-Section Check) Result: Rating v2 60.78 [PASS], BT_v6 -3.382, Breed 93.5/100, DSP 98.4/100 (-11.21 LUFS, -1.89 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 18 (Arc 4): Full-Song 8-Section Architecture (All 7 Non-1850 Surgical wet_range Fixes + 24:17 Multi-Section Check). Rating v2 60.78 [PASS], BT_v6 -3.382, Breed 93.5, DSP 98.4."
+          ]
+        },
+        {
+          "id": "lu_019",
+          "short": "lu19",
+          "title": "LU 19 (Arc 4): Climax_1850 Polish on lu_016 (77.86 PASS) with Lead +11.8 & Air/Presence Balance (v2: 76.78 PASS · BT_v6: -3.34 · Breed: 94.3)",
+          "badge": "BT_v6 -3.34",
+          "file": "iterations/looking_up_mix_loop/lu_019_arc4_climax_apex_79/renders/lu_019_arc4_climax_apex_79_Looking_Up-001.wav",
+          "metrics_file": "metrics_lu_019.json",
+          "colorVar": "--chart-5",
+          "defaultVisible": false,
+          "one_liner": "LU 19 (Arc 4): Climax_1850 Polish on lu_016 (77.86 PASS) with Lead +11.8 & Air/Presence Balance. Rating v2 76.78 [PASS], BT_v6 -3.342, Breed 94.3, DSP 98.4.",
+          "heard": "LU 19 (Arc 4): Climax_1850 Polish on lu_016 (77.86 PASS) with Lead +11.8 & Air/Presence Balance Result: Rating v2 76.78 [PASS], BT_v6 -3.342, Breed 94.3/100, DSP 98.4/100 (-11.21 LUFS, -1.52 dBTP).",
+          "next": "Next Stage-5 Looking Up iteration.",
+          "moves": [
+            "LU 19 (Arc 4): Climax_1850 Polish on lu_016 (77.86 PASS) with Lead +11.8 & Air/Presence Balance. Rating v2 76.78 [PASS], BT_v6 -3.342, Breed 94.3, DSP 98.4."
+          ]
+        },
+        {
+          "id": "lu_020",
+          "short": "lu20",
+          "title": "LU 20 (Arc 4): Stage-5 Looking Up Final Champion (Scoped Climax + Full 24:17 8-Section Balance & Anti-Whistle/Anti-Roughness) (v2: 76.03 PASS · BT_v6: -3.44 · Breed: 93.6)",
+          "badge": "DSP 99.3",
+          "file": "iterations/looking_up_mix_loop/lu_020_arc4_lu_champion/renders/lu_020_arc4_lu_champion_Looking_Up-001.wav",
+          "metrics_file": "metrics_lu_020.json",
+          "colorVar": "--chart-6",
+          "defaultVisible": false,
+          "one_liner": "LU 20 (Arc 4): Stage-5 Looking Up Final Champion (Scoped Climax + Full 24:17 8-Section Balance & Anti-Whistle/Anti-Roughness). Rating v2 76.03 [PASS], BT_v6 -3.440, Breed 93.6, DSP 99.3.",
+          "heard": "LU 20 (Arc 4): Stage-5 Looking Up Final Champion (Scoped Climax + Full 24:17 8-Section Balance & Anti-Whistle/Anti-Roughness) Result: Rating v2 76.03 [PASS], BT_v6 -3.440, Breed 93.6/100, DSP 99.3/100 (-11.23 LUFS, -1.48 dBTP).",
+          "next": "Stage-5 Looking Up complete (lu_018 24:17 full-song Champion, lu_016 18:50 v2 peak 77.86, lu_020 DSP 99.3).",
+          "moves": [
+            "LU 20 (Arc 4): Stage-5 Looking Up Final Champion (Scoped Climax + Full 24:17 8-Section Balance & Anti-Whistle/Anti-Roughness). Rating v2 76.03 [PASS], BT_v6 -3.440, Breed 93.6, DSP 99.3."
+          ]
+        }
+      ],
+      "spectral_notes": [
+        {
+          "title": "Sub & Bass Phase Lock (25–150 Hz)",
+          "body": "Raw baseline had inverted #128 DI polarity, TH-U TA_REVROOM widening #127 Bass Amp, and Sub -6.4 dB below Pneuma. Aligning polarity + bypassing TA_REVROOM locked #122 All Bass to pure mono (+1.000, M/S -161.5 dB) and brought Sub/Bass within +0.9 / -0.5 dB!"
+        },
+        {
+          "title": "LowMid & Mid Mud Relief (150–1000 Hz)",
+          "body": "Raw Guitars (#140) sat +7 dB hotter than Drums/Bass, creating LowMid (+3.4 dB) & Mid (+5.5 dB) buildup. Balancing all 3 buses to -15.4 LUFS + JSFX EQ carving cut deltas to +0.34 / +0.49 dB!"
+        },
+        {
+          "title": "Guitar Air Fizz vs Drum Presence (2.5–14 kHz)",
+          "body": "Bypassing baked-in +5.4 dB guitar high-shelves (#140#S1/#S2) & +2.9 dB Master high-shelf (#S5) plus surgical 12 kHz JSFX trim dropped Air delta from +4.23 dB to -0.02 dB!"
+        },
+        {
+          "title": "Zero-Clip Headroom & Stem Integrity",
+          "body": "Cleared 20,673 total raw stem clips (#76 Drums 4,062, #127 Bass 14,869, #140 Guitars 1,661) via bus trims + MGA_JSLimiter safety ceilings -> 0 clips across Master (-1.12 dBTP) and all 16 stems!"
+        }
+      ],
+      "sections": [],
+      "auto_lanes": [],
+      "clips": [
+        {
+          "tag": "0015",
+          "label": "00:15 Ambient Rain & Clean"
+        },
+        {
+          "tag": "0235",
+          "label": "02:35 Groove Build"
+        },
+        {
+          "tag": "0430",
+          "label": "04:30 Dense Wah Layer"
+        },
+        {
+          "tag": "0640",
+          "label": "06:40 Mid Solo / Drive"
+        },
+        {
+          "tag": "0755",
+          "label": "07:55 Boomy Bass / Drone"
+        },
+        {
+          "tag": "0915",
+          "label": "09:15 Quiet Clean Poly Wah"
+        },
+        {
+          "tag": "1140",
+          "label": "11:40 Heavy Transition"
+        },
+        {
+          "tag": "1315",
+          "label": "13:15 Heavy Riff Peak"
+        },
+        {
+          "tag": "1515",
+          "label": "15:15 Tabla & Pre-Climax"
+        },
+        {
+          "tag": "1700",
+          "label": "17:00 Dual Solo Build"
+        },
+        {
+          "tag": "1850",
+          "label": "18:50 Climax Dual Solo Apex (30s)"
+        },
+        {
+          "tag": "2310",
+          "label": "23:10 Ending Toms & Outro"
+        }
+      ],
+      "architecture_cards": [
+        {
+          "title": "1. Stage-5 Generalization: Looking Up (R3, 24:17.5, 139 Active Tracks)",
+          "badge": "0.00 VETO -> 77.86 PASS",
+          "bullets": [
+            {
+              "lead": "Baseline Disaster -> Zero-Clip Lock:",
+              "text": "Raw miasma_064.rpp R3 started at 0.00 VETO (15,939 stem clips, -26.15 LUFS, Bass DI polarity inverted zc=-0.289, Lead 0.0, DrumFx 0.217). Arc 1–4 locked 0 stem clips from lu_003 onward and lifted 18:50 climax to v2 77.86 PASS (lu_016), BT_v6 -3.34 / Breed 94.31 (lu_019), and DSP 99.3 (lu_020)."
+            },
+            {
+              "lead": "Full-Song 24:17.5 Champion (lu_018):",
+              "text": "Scoped 8-section automation hit Arc 100.00 (+5.09 LU), DSP 95.1 (-12.26 LUFS, TP -1.21 dBTP, <150Hz +0.948), and 0 clips across all 12 audited sections (00:15 Ambient Rain through 23:10 Ending Toms)."
+            }
+          ]
+        }
+      ]
     }
   ]
 }
