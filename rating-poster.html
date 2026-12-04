@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Stem-Aware, Perturbation-Robust Mix Evaluation · Interactive Flow</title>
+<title>Stem-Aware, Perturbation-Robust Mix Evaluation · Interactive Signal Flow</title>
 <style>
 :root{
   --paper:#FAF8F4;--card:#FFFFFF;--ink:#1F2A36;--body:#36404B;--muted:#5B6470;--rule:#E4DFD6;--hair:#F0ECE5;
@@ -22,7 +22,7 @@ body.poster-mode{background:var(--dark-bg);color:var(--dark-tx);overflow:hidden;
 #nav{position:sticky;top:0;z-index:30;background:rgba(250,248,244,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border-bottom:1px solid var(--hair);padding:0 max(20px,env(safe-area-inset-left))}
 body.poster-mode #nav{position:fixed;left:0;right:0;top:0;background:rgba(17,21,28,.92);border-bottom-color:var(--dark-line)}
-#nav-inner{max-width:1120px;margin:0 auto;height:52px;display:flex;align-items:center;gap:12px}
+#nav-inner{max-width:1140px;margin:0 auto;height:52px;display:flex;align-items:center;gap:12px}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:700;font-size:13.5px;letter-spacing:-.15px;white-space:nowrap}
 .brand-dot{width:8px;height:8px;border-radius:50%;background:var(--dsp);box-shadow:0 0 0 3px var(--dsp-t);flex:none}
 body.poster-mode .brand{color:#F2F5F8}
@@ -45,71 +45,100 @@ body.poster-mode .nbtn{background:rgba(255,255,255,.08);border-color:var(--dark-
 body.poster-mode .nbtn.pri{background:#E6E9EE;color:#11151B;border-color:#E6E9EE}
 
 /* ================================================================ GUIDED FLOW MAIN PAGE */
-#flow-page{max-width:1120px;margin:0 auto;padding:22px max(22px,env(safe-area-inset-left)) 64px max(22px,env(safe-area-inset-right))}
+#flow-page{max-width:1140px;margin:0 auto;padding:20px max(20px,env(safe-area-inset-left)) 64px max(20px,env(safe-area-inset-right))}
 body.poster-mode #flow-page{display:none}
 
 /* BAND 1: AIRY MINIMAL HEADER */
-.band-hdr{margin-bottom:20px}
-.hdr-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.band-hdr h1{margin:0 0 6px;font-size:clamp(22px,2.8vw,30px);line-height:1.15;letter-spacing:-.5px;color:var(--ink)}
-.band-hdr p{margin:0;font-size:14px;color:var(--muted);max-width:740px}
-.key-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:11.5px;color:var(--muted)}
+.band-hdr{margin-bottom:16px}
+.hdr-row{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.band-hdr h1{margin:0 0 5px;font-size:clamp(21px,2.7vw,29px);line-height:1.15;letter-spacing:-.5px;color:var(--ink)}
+.band-hdr p{margin:0;font-size:13.5px;color:var(--muted);max-width:740px}
+.why-pill{appearance:none;border:1px solid rgba(194,55,47,.35);background:var(--red-t);color:var(--red);
+  font:600 12px/1 var(--sans);padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:all .14s}
+.why-pill:hover{background:#F6DCD9;border-color:var(--red)}
+.key-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--muted)}
 .key-it{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .key-it i{width:8px;height:8px;border-radius:50%;display:inline-block}
-.key-it.dash i{background:transparent;border:1.5px dashed var(--llm)}
+.key-it.dash-g i{background:transparent;border:1.5px dashed var(--hum)}
+.key-it.dash-a i{background:transparent;border:1.5px dashed var(--llm)}
 
-/* BAND 2: HERO FLOW MAP + SINGLE FOCUSED STEP STAGE */
-.hero-flow{margin-bottom:38px}
+/* BAND 2: TRUE SIGNAL-FLOW HERO + SINGLE FOCUSED STEP STAGE */
+.hero-flow{margin-bottom:36px}
 
-/* Desktop Flow Map SVG (zero clutter, generous breathing room) */
-#flow-map-wrap{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:12px 14px 8px;
-  box-shadow:0 1px 4px rgba(31,42,54,.04);margin-bottom:16px}
-#flow-map-svg{display:block;width:100%;height:auto;user-select:none}
-#flow-map-svg text{font-family:var(--sans)}
-#flow-map-svg .fm-num{fill:#FFFFFF;font-size:9.5px;font-weight:700}
-#flow-map-svg .fm-num-sm{fill:#FFFFFF;font-size:8.5px;font-weight:700}
-#flow-map-svg .fm-num-dk{fill:#1F2A36;font-size:9.5px;font-weight:700}
-#flow-map-svg .fm-lbl{fill:#1F2A36;font-size:10.5px;font-weight:700}
-#flow-map-svg .fm-sub{fill:#5B6470;font-size:9px;font-family:var(--mono)}
-#flow-map-svg .fm-sub-dsp{fill:#1B6A7A;font-size:9px;font-family:var(--mono)}
-#flow-map-svg .fm-sub-ml{fill:#5B3F9A;font-size:9px;font-family:var(--mono)}
-#flow-map-svg .fm-sub-hum{fill:#1F7A4D;font-size:9px;font-family:var(--mono)}
-#flow-map-svg .fm-sub-llm{fill:#9A5410;font-size:9px;font-family:var(--mono)}
-#flow-map-svg .fm-ch-t{fill:#FFFFFF;font-size:10.5px;font-weight:700}
-#flow-map-svg .fm-ch-s{fill:#D3DAE2;font-size:9px;font-family:var(--mono)}
-#flow-map-svg .fm-veto-t{fill:#C2372F;font-size:9.5px;font-weight:700}
-#flow-map-svg .fm-fb-t{fill:#1F7A4D;font-size:9px;font-weight:600;font-family:var(--mono)}
-#flow-map-svg .fm-fus-t{fill:#1F2A36;font-size:8.5px;font-weight:700;font-family:var(--mono)}
-.fm-node{cursor:pointer;transition:opacity .18s}
-.fm-node .fm-box{transition:stroke-width .15s,fill .15s,stroke .15s,filter .15s}
-.fm-node:hover .fm-box{filter:drop-shadow(0 3px 8px rgba(31,42,54,.14))}
-.fm-node.downstream{opacity:.68}
-.fm-node.downstream[data-idx="8"]{opacity:.88}
-.fm-node.downstream:hover{opacity:.95}
-.fm-node.active{opacity:1}
-.fm-node.active .fm-box{stroke-width:2.3px;filter:drop-shadow(0 4px 12px rgba(31,42,54,.16))}
-.fm-wire{transition:stroke .18s,stroke-width .18s,opacity .18s}
-.fm-wire.lit{stroke:var(--ink);stroke-width:3px;opacity:1}
-.fm-wire.dim{stroke:#C9C4BA;stroke-width:1.8px;opacity:.65}
-.fm-wire-red{transition:opacity .18s}
+#flow-card{background:#fff;border:1px solid var(--rule);border-radius:16px;overflow:hidden;
+  box-shadow:0 2px 10px rgba(31,42,54,.045);margin-bottom:16px}
+.flow-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;
+  border-bottom:1px solid var(--hair);background:#FCFBF9;flex-wrap:wrap}
+.flow-bar-l{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.flow-bar-title{font:700 11px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--ink)}
+.flow-bar-hint{font:11.5px/1.2 var(--sans);color:var(--muted)}
+.trace-btns{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tbtn{appearance:none;border:1px solid var(--rule);background:#fff;color:var(--ink);font:650 11.5px/1 var(--sans);
+  padding:6.5px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:all .15s;display:inline-flex;align-items:center;gap:5px}
+.tbtn.clean{border-color:rgba(27,106,122,.4);color:var(--dsp);background:var(--dsp-t)}
+.tbtn.clean:hover,.tbtn.clean.running{background:var(--dsp);color:#fff;border-color:var(--dsp)}
+.tbtn.hack{border-color:rgba(194,55,47,.4);color:var(--red);background:var(--red-t)}
+.tbtn.hack:hover,.tbtn.hack.running{background:var(--red);color:#fff;border-color:var(--red)}
+#trace-status{display:none;padding:7px 16px;font:600 11.5px/1.35 var(--mono);border-bottom:1px solid var(--hair)}
+#trace-status.show{display:block}
+#trace-status.clean{background:#E7F3EC;color:#155A38}
+#trace-status.hack{background:#FBEAE8;color:#9E241E}
 
-/* Mobile Compact Flow Stepper (replaces wide SVG map cleanly on <=720px) */
-#mob-stepper{display:none;margin-bottom:14px}
-.ms-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.ms-pill{appearance:none;border:1px solid var(--rule);background:#fff;color:var(--body);border-radius:10px;
-  padding:7px 8px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:40px;transition:all .14s}
-.ms-pill .ms-n{width:20px;height:20px;border-radius:50%;background:var(--pill);color:var(--ink);
-  font:700 10.5px/1 var(--mono);display:inline-flex;align-items:center;justify-content:center;flex:none}
-.ms-pill .ms-t{font-size:11px;font-weight:600;line-height:1.2;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
-.ms-pill.past .ms-n{background:#3A4856;color:#fff}
-.ms-pill.active{border-color:var(--ink);background:var(--ink);color:#fff;box-shadow:0 4px 12px rgba(31,42,54,.18)}
-.ms-pill.active .ms-n{background:#fff;color:var(--ink)}
-.ms-pill.active .ms-t{color:#fff}
+#flow-desk-wrap{padding:10px 12px 6px}
+#flow-mob-wrap{display:none;padding:10px 8px 8px}
 
-/* SINGLE ACTIVE STEP STAGE (ONE stage visible at a time — never 10 stacked cards!) */
+/* Shared SVG Flowchart Styles (high specificity so embedded subdiagram <style> NEVER overrides fills!) */
+.fsvg{display:block;width:100%;height:auto;user-select:none}
+.fsvg text{font-family:var(--sans)}
+.fsvg .fn{cursor:pointer;transition:opacity .2s}
+.fsvg .fn .fbox{transition:stroke-width .15s,filter .15s,opacity .2s}
+.fsvg .fn:hover .fbox{filter:drop-shadow(0 3px 9px rgba(31,42,54,.16))}
+.fsvg .fn.active .fbox{stroke-width:2.6px;filter:drop-shadow(0 4px 12px rgba(31,42,54,.2))}
+.fsvg .fn.dimmed{opacity:.28}
+.fsvg .fn.trace-hit .fbox{stroke-width:3px;filter:drop-shadow(0 0 10px rgba(27,106,122,.48))}
+.fsvg .fn.trace-veto .fbox{stroke-width:3px;filter:drop-shadow(0 0 12px rgba(194,55,47,.58))}
+
+.fsvg .fw{fill:none;stroke:#1F2A36;stroke-width:2.8px;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s,stroke .2s}
+.fsvg .fw.dimmed{opacity:.22}
+.fsvg .fw.lit-clean{stroke:#1B6A7A;stroke-width:3.4px}
+.fsvg .fw.lit-hack{stroke:#C2372F;stroke-width:3.4px}
+.fsvg .fw-red{fill:none;stroke:#C2372F;stroke-width:2.4px;stroke-linecap:round;transition:opacity .2s}
+.fsvg .fw-red.dimmed{opacity:.22}
+.fsvg .fw-red.lit-hack{stroke-width:3.4px}
+.fsvg .fw-hum{fill:none;stroke:#1F7A4D;stroke-width:2px;stroke-dasharray:5 3.5;stroke-linecap:round;transition:opacity .2s}
+.fsvg .fw-llm{fill:none;stroke:#9A5410;stroke-width:2px;stroke-dasharray:5 3.5;stroke-linecap:round;transition:opacity .2s}
+.fsvg .fw-hum.dimmed,.fsvg .fw-llm.dimmed{opacity:.22}
+
+/* Crisp immune text styles inside flowcharts */
+.fsvg .t-num{fill:#FFFFFF;font-size:10px;font-weight:700}
+.fsvg .t-num-sm{fill:#FFFFFF;font-size:9px;font-weight:700}
+.fsvg .t-num-dk{fill:#1F2A36;font-size:10px;font-weight:700}
+.fsvg .t-lbl{fill:#1F2A36;font-size:11.5px;font-weight:700}
+.fsvg .t-sub{fill:#4F5A66;font-size:9.3px;font-family:var(--mono)}
+.fsvg .t-sub-dsp{fill:#155866;font-size:9.3px;font-family:var(--mono)}
+.fsvg .t-sub-ml{fill:#4C3285;font-size:9.3px;font-family:var(--mono)}
+.fsvg .t-sub-hum{fill:#155E3A;font-size:9.2px;font-family:var(--mono)}
+.fsvg .t-sub-llm{fill:#84460A;font-size:9.2px;font-family:var(--mono)}
+.fsvg .t-sub-red{fill:#9E241E;font-size:9px;font-family:var(--mono)}
+.fsvg .t-wht{fill:#FFFFFF;font-size:11.5px;font-weight:700}
+.fsvg .t-wht-s{fill:#D3DAE2;font-size:9.2px;font-family:var(--mono)}
+.fsvg .t-red{fill:#C2372F;font-size:11px;font-weight:700}
+.fsvg .t-pill{fill:#1F2A36;font-size:8.6px;font-weight:700;font-family:var(--mono)}
+.fsvg .t-pill-r{fill:#C2372F;font-size:8.6px;font-weight:700;font-family:var(--mono)}
+.fsvg .t-pill-h{fill:#1F7A4D;font-size:8.6px;font-weight:700;font-family:var(--mono)}
+.fsvg .t-pill-l{fill:#9A5410;font-size:8.6px;font-weight:700;font-family:var(--mono)}
+.fsvg .t-par{fill:#1F2A36;font-size:11px;font-weight:800;font-family:var(--mono)}
+.fsvg .fpill-bg{fill:#FFFFFF;stroke:#D7D1C6;stroke-width:.9}
+.fsvg .fpill-r{fill:#FBEAE8;stroke:#C2372F;stroke-width:.8;stroke-opacity:.55}
+.fsvg .fpill-h{fill:#E7F3EC;stroke:#1F7A4D;stroke-width:.8;stroke-opacity:.6}
+.fsvg .fpill-l{fill:#FBF2E4;stroke:#9A5410;stroke-width:.8;stroke-opacity:.6}
+.fsvg .t-loop-tag{fill:#FFFFFF;font-size:8.5px;font-weight:700;font-family:var(--mono)}
+.fsvg .pulse-dot{opacity:0;pointer-events:none}
+
+/* ================================================================ SINGLE FOCUSED STEP STAGE */
 #step-stage{background:#fff;border:1px solid var(--rule);border-radius:16px;overflow:hidden;
   box-shadow:0 4px 20px rgba(31,42,54,.055)}
-.st-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 12px;
+.st-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px 11px;
   border-bottom:1px solid var(--hair);background:#FCFBF9;flex-wrap:wrap}
 .st-nav-btn{appearance:none;border:1px solid var(--rule);background:#fff;color:var(--ink);font:600 12px/1 var(--sans);
   padding:8px 13px;border-radius:9px;cursor:pointer;white-space:nowrap;min-height:34px;transition:all .14s}
@@ -124,12 +153,28 @@ body.poster-mode #flow-page{display:none}
 .st-kicker .st-badge{padding:2.5px 7px;border-radius:999px;background:var(--pill);color:var(--pill-tx);white-space:nowrap;flex:none}
 .st-title{margin:0;font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.2px}
 
-/* Step narrative bar (1-2 crisp sentences + muted mono I/O spec) */
-.st-narrative{padding:12px 20px;border-bottom:1px solid var(--hair);display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.st-desc{margin:0;font-size:13.5px;color:var(--body);max-width:740px}
-.st-io{font:500 11px/1.4 var(--mono);color:var(--muted)}
+/* LIVE WIRE BREADCRUMB BANNER (IN -> ACTIVE -> OUT) */
+#wire-bar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:9px 18px;
+  background:#F5F2EB;border-bottom:1px solid var(--hair);font-size:11.5px}
+.wb-tag{font:700 9.5px/1 var(--mono);letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-right:3px}
+.wb-chip{appearance:none;border:1px solid #D3CDC2;background:#fff;color:var(--ink);font:600 11.5px/1.2 var(--sans);
+  padding:5px 10px;border-radius:999px;cursor:pointer;transition:all .14s;display:inline-flex;align-items:center;gap:4px}
+.wb-chip:hover{border-color:var(--ink);background:#FAF8F4;transform:translateY(-1px)}
+.wb-chip.static{cursor:default;background:rgba(255,255,255,.6);color:var(--muted)}
+.wb-chip.static:hover{transform:none;border-color:#D3CDC2;background:rgba(255,255,255,.6)}
+.wb-chip.cur{background:var(--ink);color:#fff;border-color:var(--ink);cursor:default}
+.wb-chip.cur:hover{transform:none;background:var(--ink)}
+.wb-chip.veto{background:var(--red-t);color:var(--red);border-color:rgba(194,55,47,.45)}
+.wb-chip.veto:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.wb-arr{color:#8A94A0;font:700 13px/1 var(--mono);user-select:none}
+.wb-sub{font:500 10.5px/1 var(--mono);color:var(--muted)}
+.wb-chip.cur .wb-sub{color:#CBD4DF}
 
-/* Sub-toggle only for Step 3a (L2a ERB Masking vs L2b Isolated-Stem Alignment) */
+/* Step narrative bar */
+.st-narrative{padding:11px 20px;border-bottom:1px solid var(--hair)}
+.st-desc{margin:0;font-size:13.5px;color:var(--body);max-width:860px}
+
+/* Sub-toggle only for Step 3A (L2a ERB Masking vs L2b Isolated-Stem Alignment) */
 #st-subtoggle{display:none;padding:8px 20px;background:#FAF8F4;border-bottom:1px solid var(--hair);gap:6px;flex-wrap:wrap}
 #st-subtoggle.show{display:flex}
 .subpill{appearance:none;border:1px solid var(--rule);background:#fff;color:var(--muted);font:600 12px/1.2 var(--sans);
@@ -137,23 +182,23 @@ body.poster-mode #flow-page{display:none}
 .subpill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 
 /* Live Control Strip + Inline Active SVG */
-#st-ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 20px;background:#F6F3EC;border-bottom:1px solid var(--hair)}
+#st-ctrl,#proof-ci-ctrl,#proof-nyq-ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 20px;background:#F6F3EC;border-bottom:1px solid var(--hair)}
 #st-ctrl:empty{display:none}
-#st-ctrl .ic-grp,#proof-ci-ctrl .ic-grp{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-#st-ctrl .ic-lab,#proof-ci-ctrl .ic-lab{font:700 10px/1 var(--sans);letter-spacing:.9px;text-transform:uppercase;color:var(--muted);margin-right:2px;white-space:nowrap}
-#st-ctrl .ic-btn,#proof-ci-ctrl .ic-btn{appearance:none;border:1px solid #D4CEC2;background:#fff;color:var(--ink);font:550 11.5px/1.2 var(--sans);
+.ic-grp{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ic-lab{font:700 10px/1 var(--sans);letter-spacing:.9px;text-transform:uppercase;color:var(--muted);margin-right:2px;white-space:nowrap}
+.ic-btn{appearance:none;border:1px solid #D4CEC2;background:#fff;color:var(--ink);font:550 11.5px/1.2 var(--sans);
   padding:5.5px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:all .14s}
-#st-ctrl .ic-btn:hover,#proof-ci-ctrl .ic-btn:hover{border-color:var(--ink);background:#FAF8F4}
-#st-ctrl .ic-btn.on,#proof-ci-ctrl .ic-btn.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:650}
-#st-ctrl .ic-slider{display:inline-flex;align-items:center;gap:7px}
-#st-ctrl .ic-slider input[type=range]{width:124px;accent-color:var(--dsp);cursor:pointer}
-#st-ctrl .ic-val{font:700 11px/1 var(--mono);color:var(--dsp);min-width:44px}
-#st-ctrl .ic-stat,#proof-ci-ctrl .ic-stat{margin-left:auto;font:500 11px/1.35 var(--mono);color:var(--body);background:#fff;border:1px solid var(--rule);
+.ic-btn:hover{border-color:var(--ink);background:#FAF8F4}
+.ic-btn.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:650}
+.ic-slider{display:inline-flex;align-items:center;gap:7px}
+.ic-slider input[type=range]{width:124px;accent-color:var(--dsp);cursor:pointer}
+.ic-val{font:700 11px/1 var(--mono);color:var(--dsp);min-width:44px}
+.ic-stat{margin-left:auto;font:500 11px/1.35 var(--mono);color:var(--body);background:#fff;border:1px solid var(--rule);
   padding:4.5px 9px;border-radius:8px;max-width:520px;white-space:normal}
 
 #st-canvas{padding:14px 18px 12px;background:#FAF8F4;overflow-x:auto;-webkit-overflow-scrolling:touch}
 #st-svg-box{width:100%;max-width:960px;margin:0 auto;border-radius:10px;overflow:hidden;border:1px solid var(--hair);background:#FAF8F4}
-#st-svg-box svg{display:block;width:100%;height:auto;shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
+#st-svg-box svg,.proof-svg-box svg{display:block;width:100%;height:auto;shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
 
 .st-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 20px;border-top:1px solid var(--hair);background:#fff;flex-wrap:wrap}
 #st-hover{font:11.5px/1.35 var(--mono);color:var(--muted)}
@@ -163,24 +208,24 @@ body.poster-mode #flow-page{display:none}
   padding:4.5px 8px;border-radius:7px;cursor:pointer}
 .zbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 
-/* Step 8 Champion View inside Stage */
-.champ-stage{background:var(--ink);color:#F2F5F8;padding:28px 26px;border-radius:10px;max-width:960px;margin:0 auto}
+/* Step 5 Champion View inside Stage */
+.champ-stage{background:var(--ink);color:#F2F5F8;padding:26px 24px;border-radius:10px;max-width:960px;margin:0 auto}
 .champ-stage h3{margin:0 0 8px;font-size:20px;color:#fff;letter-spacing:-.2px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .champ-stage .ch-pill{font:700 11px/1 var(--mono);padding:4px 9px;border-radius:999px;background:rgba(242,193,78,.18);color:#F2C14E}
-.champ-stage p{margin:0 0 20px;color:#CBD4DF;font-size:13.5px;max-width:740px}
+.champ-stage p{margin:0 0 18px;color:#CBD4DF;font-size:13.5px;max-width:740px}
 .ch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .ch-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);border-radius:10px;padding:13px 14px}
 .ch-l{font:700 10px/1.2 var(--sans);letter-spacing:.8px;text-transform:uppercase;color:#9BA6B4;margin-bottom:5px}
 .ch-v{font:700 17px/1.2 var(--mono);color:#F2C14E}
 .ch-s{font:11px/1.4 var(--mono);color:#C4CDD7;margin-top:4px}
 
-/* BAND 3: COMPACT TABBED EMPIRICAL PROOF (ONLY 1 TAB VISIBLE AT A TIME) */
-.proof-sec{margin-top:36px;scroll-margin-top:64px}
+/* BAND 3: COMPACT TABBED CONTEXT & EMPIRICAL PROOF (1 TAB VISIBLE AT A TIME) */
+.proof-sec{margin-top:34px;scroll-margin-top:64px}
 .proof-hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .proof-hdr h2{margin:0;font:700 12px/1 var(--sans);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink)}
 .ptabs{display:inline-flex;gap:4px;padding:3px;border-radius:11px;background:rgba(31,42,54,.06);border:1px solid var(--rule);flex-wrap:wrap}
 .ptab{appearance:none;border:0;background:transparent;color:var(--muted);font:600 12px/1.2 var(--sans);
-  padding:7px 13px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:all .14s}
+  padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:all .14s}
 .ptab:hover{color:var(--ink)}
 .ptab.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.09)}
 
@@ -189,6 +234,8 @@ body.poster-mode #flow-page{display:none}
 .proof-panel.on{display:block}
 .pp-pad{padding:20px 22px}
 .pp-sub{margin:0 0 18px;font-size:13px;color:var(--muted);max-width:780px}
+.proof-svg-wrap{padding:14px 18px;background:#FAF8F4;overflow-x:auto}
+.proof-svg-box{width:100%;max-width:960px;margin:0 auto;border-radius:10px;overflow:hidden;border:1px solid var(--hair);background:#FAF8F4}
 
 /* Ablation horizontal bar chart */
 .abl-rows{display:flex;flex-direction:column;gap:12px}
@@ -206,7 +253,7 @@ body.poster-mode #flow-page{display:none}
 .abl-delta.pos{color:var(--hum)}
 .abl-delta small{display:block;font-size:10.5px;color:var(--muted);font-weight:500}
 
-/* Tab 3: 52-iter Heartbeat Lift table */
+/* Heartbeat Lift table */
 .lift-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .lift-kpi{background:#FAF8F4;border:1px solid var(--hair);border-radius:10px;padding:12px 14px}
 .lift-kpi .lk-l{font:700 10px/1.2 var(--sans);letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
@@ -220,7 +267,7 @@ body.poster-mode #flow-page{display:none}
 .cmp-table td:first-child{font-family:var(--sans);font-weight:600;color:var(--ink)}
 .cmp-table .good{color:var(--hum);font-weight:700}
 
-.page-foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--rule);font:11.5px/1.5 var(--mono);color:var(--muted);
+.page-foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--rule);font:11.5px/1.5 var(--mono);color:var(--muted);
   display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 /* ================================================================ SECONDARY VIEW: FULL 1800x1180 POSTER CANVAS */
@@ -264,37 +311,43 @@ body.poster-mode #poster-dock{display:flex}
   .brand{font-size:13px}
   .mseg{padding:5px 8px;font-size:11px}
   #navExport{display:none}
-  #flow-page{padding:12px max(12px,env(safe-area-inset-left)) 48px max(12px,env(safe-area-inset-right))}
+  #flow-page{padding:12px max(10px,env(safe-area-inset-left)) 48px max(10px,env(safe-area-inset-right))}
   .band-hdr{margin-bottom:10px}
   .band-hdr h1{font-size:20px;margin-bottom:4px}
   .band-hdr p{font-size:12.5px;line-height:1.45}
-  .key-row{gap:7px 10px;font-size:10.5px;margin-top:6px}
-  #flow-map-wrap{display:none}
-  #mob-stepper{display:block;margin-bottom:10px}
-  .ms-grid{gap:5px}
-  .ms-pill{min-height:36px;padding:5px 7px}
-  .st-top{padding:8px 12px;gap:6px}
+  .why-pill{font-size:11px;padding:6px 10px}
+  .key-row{gap:6px 10px;font-size:10.5px;margin-top:7px}
+  .flow-bar{padding:9px 12px;gap:7px}
+  .flow-bar-hint{display:none}
+  .trace-btns{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .tbtn{justify-content:center;padding:8px 8px;font-size:11.5px}
+  #trace-status{padding:7px 12px;font-size:10.5px}
+  #flow-desk-wrap{display:none}
+  #flow-mob-wrap{display:block}
+  .st-top{padding:9px 12px;gap:7px}
   .st-title-wrap{order:-1;flex:1 0 100%;text-align:left}
   .st-kicker{justify-content:flex-start;font-size:10px;margin-bottom:3px}
   .st-title{font-size:15px}
   .st-nav-btn{flex:1;min-height:36px;text-align:center}
-  .st-narrative{padding:8px 12px;gap:4px}
-  .st-desc{font-size:12px;line-height:1.45}
+  #wire-bar{padding:8px 12px;justify-content:flex-start;gap:5px}
+  .wb-chip{font-size:11px;padding:5px 8px}
+  .st-narrative{padding:9px 12px}
+  .st-desc{font-size:12.5px;line-height:1.45}
   #st-subtoggle{padding:7px 12px}
   .subpill{min-height:36px;font-size:11.5px}
-  #st-ctrl,#proof-ci-ctrl{padding:8px 12px;gap:6px}
-  #st-ctrl .ic-btn,#proof-ci-ctrl .ic-btn{min-height:34px;padding:5px 9px;font-size:11px}
-  #st-ctrl .ic-slider{width:100%;justify-content:space-between;min-height:36px}
-  #st-ctrl .ic-slider input[type=range]{flex:1;height:28px}
-  #st-ctrl .ic-stat,#proof-ci-ctrl .ic-stat{margin-left:0;width:100%;max-width:none;font-size:10.5px}
-  #st-canvas{padding:8px}
+  #st-ctrl,#proof-ci-ctrl,#proof-nyq-ctrl{padding:8px 12px;gap:6px}
+  .ic-btn{min-height:34px;padding:5px 9px;font-size:11px}
+  .ic-slider{width:100%;justify-content:space-between;min-height:36px}
+  .ic-slider input[type=range]{flex:1;height:28px}
+  .ic-stat{margin-left:0;width:100%;max-width:none;font-size:10.5px}
+  #st-canvas,.proof-svg-wrap{padding:8px}
   .st-foot{padding:7px 12px}
   .zbtn{min-height:32px;padding:5px 9px}
   .champ-stage{padding:16px 14px}
   .ch-grid,.lift-grid{grid-template-columns:1fr 1fr;gap:8px}
   .pp-pad{padding:14px}
-  .ptabs{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:3px}
-  .ptab{min-height:36px;padding:6px 5px;font-size:11px;line-height:1.2;white-space:normal;text-align:center}
+  .ptabs{display:grid;grid-template-columns:repeat(2,1fr);width:100%;gap:4px}
+  .ptab{min-height:36px;padding:6px 6px;font-size:11px;line-height:1.2;white-space:normal;text-align:center}
   .cmp-table{font-size:11px}
   .cmp-table th,.cmp-table td{padding:7px 6px}
 }
@@ -316,7 +369,7 @@ body.poster-mode #poster-dock{display:flex}
   </div>
 </header>
 
-<!-- ================================================================ GUIDED FLOW PAGE (DEFAULT) -->
+<!-- ================================================================ GUIDED FLOW PAGE -->
 <main id="flow-page">
 
   <!-- BAND 1: AIRY MINIMAL HEADER -->
@@ -324,166 +377,360 @@ body.poster-mode #poster-dock{display:flex}
     <div class="hdr-row">
       <div>
         <h1>Stem-Aware, Perturbation-Robust Mix Evaluation</h1>
-        <p>Five-layer full-bandwidth stem evaluator: deterministic hygiene gates, stem-aware psychoacoustics, orthogonal neural ensemble, and 15-pair Bayesian human calibration.</p>
+        <p>Five-stage evaluation pipeline with hard physical veto gates, parallel stem-aware DSP &amp; frozen neural ensemble scoring, and optional human / Audio-LLM feedback loops.</p>
       </div>
+      <button class="why-pill" id="btnWhyFail">Why existing judges fail (8 kHz Wall) →</button>
     </div>
-    <div class="key-row" aria-label="Layer paradigm key">
+    <div class="key-row" aria-label="Pipeline legend">
       <span class="key-it"><i style="background:var(--dsp)"></i>Pure Math / DSP</span>
       <span class="key-it"><i style="background:var(--ml)"></i>Learned ML</span>
-      <span class="key-it dash"><i></i>Audio-LLM</span>
-      <span class="key-it"><i style="background:var(--hum)"></i>Human Ears</span>
-      <span class="key-it"><i style="background:var(--red)"></i>Veto / Blind Zone</span>
+      <span class="key-it"><i style="background:var(--red)"></i>Hard Veto Exit</span>
+      <span class="key-it dash-g"><i></i>Offline Human Loop (Δw)</span>
+      <span class="key-it dash-a"><i></i>Optional Tie-Break Loop</span>
     </div>
   </section>
 
-  <!-- BAND 2: HERO INTERACTIVE FLOW MAP + SINGLE FOCUSED STEP STAGE -->
-  <section class="hero-flow" aria-label="Interactive pipeline flow">
+  <!-- BAND 2: UNMISTAKABLE SIGNAL-FLOW HERO + SINGLE FOCUSED STEP STAGE -->
+  <section class="hero-flow" aria-label="Interactive signal flow">
 
-    <!-- Desktop Ultra-Clean Master Flow Map SVG -->
-    <div id="flow-map-wrap">
-      <svg id="flow-map-svg" viewBox="0 0 1080 176" role="img" aria-label="Interactive 9-step mix rating pipeline flow map">
-        <defs>
-          <marker id="fm-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#1F2A36"/></marker>
-          <marker id="fm-ah-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#C9C4BA"/></marker>
-          <marker id="fm-ah-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#C2372F"/></marker>
-          <marker id="fm-ah-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#1F7A4D"/></marker>
-        </defs>
+    <div id="flow-card">
+      <div class="flow-bar">
+        <div class="flow-bar-l">
+          <span class="flow-bar-title">Pipeline Signal Flow</span>
+          <span class="flow-bar-hint">Solid spine = every render · Dashed loops = offline / close-call · Click any stage to inspect</span>
+        </div>
+        <div class="trace-btns">
+          <button class="tbtn clean" id="btnTraceClean">▶ Trace Clean Mix</button>
+          <button class="tbtn hack" id="btnTraceHack">▶ Trace Hacked Mix</button>
+        </div>
+      </div>
+      <div id="trace-status"></div>
 
-        <!-- Signal wires (illuminated dynamically up to active step) -->
-        <path class="fm-wire" data-to="1" d="M112,86 H134" fill="none" stroke-linecap="round"/>
-        <path class="fm-wire" data-to="2" d="M236,86 H258" fill="none" stroke-linecap="round"/>
-        <!-- L1 Veto branch -->
-        <path class="fm-wire-red" d="M310,112 V136" fill="none" stroke="#C2372F" stroke-width="1.6" stroke-dasharray="3 2.5" marker-end="url(#fm-ah-r)"/>
-        <rect x="268" y="138" width="84" height="24" rx="12" fill="#FBEAE8" stroke="#C2372F" stroke-width="0.9"/>
-        <text class="fm-veto-t" x="310" y="153.5" text-anchor="middle">✕ VETO (−∞)</text>
+      <!-- ============================================================ DESKTOP HORIZONTAL SVG FLOWCHART -->
+      <div id="flow-desk-wrap">
+        <svg id="flow-desk-svg" class="fsvg" viewBox="0 0 1120 282" role="img" aria-label="Interactive horizontal signal-flow architecture">
+          <defs>
+            <marker id="fd-ah" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="8.5" markerHeight="8.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#1F2A36"/></marker>
+            <marker id="fd-ah-c" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="8.5" markerHeight="8.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#1B6A7A"/></marker>
+            <marker id="fd-ah-r" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="8.5" markerHeight="8.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#C2372F"/></marker>
+            <marker id="fd-ah-h" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#1F7A4D"/></marker>
+            <marker id="fd-ah-l" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#9A5410"/></marker>
+          </defs>
 
-        <!-- Split L1 -> parallel 3a (L2) and 3b (L3) -->
-        <path class="fm-wire" data-to="3" d="M362,86 H379 C388,86 388,48 399,48" fill="none" stroke-linecap="round"/>
-        <path class="fm-wire" data-to="4" d="M379,86 C388,86 388,124 399,124" fill="none" stroke-linecap="round"/>
+          <!-- MAIN SPINE WIRES (bold 2.8px dark ink) -->
+          <path id="dw-1-2" class="fw" data-wire="1-2" d="M138,110 H217" marker-end="url(#fd-ah)"/>
+          <rect class="fpill-bg" x="143" y="88" width="70" height="16" rx="8"/>
+          <text class="t-pill" x="178" y="99" text-anchor="middle">17 WAVs 48k</text>
 
-        <!-- Merge 3a & 3b -> ④ ⊕ -->
-        <path class="fm-wire" data-to="5" d="M518,48 C532,48 532,80 544,82" fill="none" stroke-linecap="round"/>
-        <path class="fm-wire" data-to="5" d="M518,124 C532,124 532,92 544,90" fill="none" stroke-linecap="round"/>
+          <!-- L1 RED VETO EXIT (down from Node 2) -->
+          <path id="dw-veto" class="fw-red" data-wire="veto" d="M291,146 V214" marker-end="url(#fd-ah-r)"/>
+          <rect class="fpill-r" x="261" y="169" width="60" height="17" rx="8.5"/>
+          <text class="t-pill-r" x="291" y="180.5" text-anchor="middle">any fail</text>
 
-        <!-- ④ ⊕ -> ⑤ Song Arc -> ⑥ L5 -> ⑦ L4 -> ⑧ Champion -->
-        <path class="fm-wire" data-to="5" d="M578,86 H598" fill="none" stroke-linecap="round"/>
-        <path class="fm-wire" data-to="6" d="M704,86 H724" fill="none" stroke-linecap="round"/>
-        <path class="fm-wire" data-to="7" d="M830,86 H850" fill="none" stroke-linecap="round"/>
-        <path class="fm-wire" data-to="8" d="M956,86 H974" fill="none" stroke-linecap="round"/>
+          <!-- SPLIT 2 -> 3A & 3B (parallel branches!) -->
+          <path id="dw-2-3a" class="fw" data-wire="2-3a" d="M362,110 H416 C432,110 432,52 453,52" marker-end="url(#fd-ah)"/>
+          <path id="dw-2-3b" class="fw" data-wire="2-3b" d="M362,110 H416 C432,110 432,148 453,148" marker-end="url(#fd-ah)"/>
+          <rect class="fpill-bg" x="372" y="88" width="40" height="16" rx="8"/>
+          <text class="t-pill" x="392" y="99" text-anchor="middle">pass</text>
+          <circle cx="436" cy="110" r="10.5" fill="#FAF8F4" stroke="#C9C3B8" stroke-width="1.1"/>
+          <line x1="433.6" y1="105.5" x2="433.6" y2="114.5" stroke="#1F2A36" stroke-width="1.9" stroke-linecap="round"/>
+          <line x1="438.4" y1="105.5" x2="438.4" y2="114.5" stroke="#1F2A36" stroke-width="1.9" stroke-linecap="round"/>
 
-        <!-- Feedback loop: ⑥ Human Calibration -> ③b L3 Ensemble -->
-        <path d="M777,112 V156 H459 V151" fill="none" stroke="#1F7A4D" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.72" marker-end="url(#fm-ah-h)"/>
-        <text class="fm-fb-t" x="618" y="169" text-anchor="middle">Δw feedback (generalizes to unseen renders)</text>
+          <!-- MERGE 3A & 3B -> ⊕ -->
+          <path id="dw-3a-f" class="fw" data-wire="3a-f" d="M626,52 C652,52 652,102 674,106" marker-end="url(#fd-ah)"/>
+          <path id="dw-3b-f" class="fw" data-wire="3b-f" d="M626,148 C652,148 652,118 674,114" marker-end="url(#fd-ah)"/>
 
-        <!-- Node 0: Why Old Fail -->
-        <g class="fm-node" data-idx="0">
-          <rect class="fm-box" x="10" y="60" width="102" height="52" rx="10" fill="#FBEAE8" stroke="#C2372F" stroke-width="1.1"/>
-          <circle cx="26" cy="76" r="8.5" fill="#C2372F"/>
-          <text class="fm-num" x="26" y="79.5" text-anchor="middle">0</text>
-          <text class="fm-lbl" x="40" y="79.5">Why Fail</text>
-          <text class="fm-sub" x="20" y="99">8 kHz · mono</text>
-        </g>
+          <!-- ⊕ -> 4 Song-Arc -->
+          <path id="dw-f-4" class="fw" data-wire="f-4" d="M713,110 H781" marker-end="url(#fd-ah)"/>
+          <rect class="fpill-bg" x="716" y="88" width="62" height="16" rx="8"/>
+          <text class="t-pill" x="747" y="99" text-anchor="middle">section J(s)</text>
 
-        <!-- Node 1: Inputs -->
-        <g class="fm-node" data-idx="1">
-          <rect class="fm-box" x="136" y="60" width="100" height="52" rx="10" fill="#FFFFFF" stroke="#8C97A4" stroke-width="1.1"/>
-          <circle cx="152" cy="76" r="8.5" fill="#1F2A36"/>
-          <text class="fm-num" x="152" y="79.5" text-anchor="middle">1</text>
-          <text class="fm-lbl" x="166" y="79.5">Inputs</text>
-          <text class="fm-sub" x="146" y="99">3 sec · 16 stm</text>
-        </g>
+          <!-- 4 -> 5 Promote Champion -->
+          <path id="dw-4-5" class="fw" data-wire="4-5" d="M920,110 H987" marker-end="url(#fd-ah)"/>
+          <rect class="fpill-bg" x="927" y="88" width="52" height="16" rx="8"/>
+          <text class="t-pill" x="953" y="99" text-anchor="middle">J_song</text>
 
-        <!-- Node 2: L1 Gates -->
-        <g class="fm-node" data-idx="2">
-          <rect class="fm-box" x="260" y="60" width="102" height="52" rx="10" fill="#E9F2F3" stroke="#1B6A7A" stroke-width="1.1"/>
-          <circle cx="276" cy="76" r="8.5" fill="#1B6A7A"/>
-          <text class="fm-num" x="276" y="79.5" text-anchor="middle">2</text>
-          <text class="fm-lbl" x="290" y="79.5">L1 Gates</text>
-          <text class="fm-sub-dsp" x="270" y="99">pass / veto</text>
-        </g>
+          <!-- SIDE LOOP 1 (Dashed Emerald): L5 Human Calibration -> 3B Neural Ensemble -->
+          <path id="dw-l5" class="fw-hum" data-wire="l5" d="M541,222 V186" marker-end="url(#fd-ah-h)"/>
+          <rect class="fpill-h" x="506" y="196" width="70" height="17" rx="8.5"/>
+          <text class="t-pill-h" x="541" y="207.5" text-anchor="middle">Δw weights</text>
 
-        <!-- Node 3: 3a L2 Stems (top parallel branch) -->
-        <g class="fm-node" data-idx="3">
-          <rect class="fm-box" x="401" y="22" width="117" height="52" rx="10" fill="#E9F2F3" stroke="#1B6A7A" stroke-width="1.1"/>
-          <circle cx="418" cy="38" r="8.5" fill="#1B6A7A"/>
-          <text class="fm-num-sm" x="418" y="41.5" text-anchor="middle">3a</text>
-          <text class="fm-lbl" x="432" y="41.5">L2 Stems</text>
-          <text class="fm-sub-dsp" x="411" y="61">ERB · stem cos</text>
-        </g>
+          <!-- SIDE LOOP 2 (Dashed Amber): 4 Song-Arc -> L4 AI Tie-Breaker -> 5 Champion -->
+          <path id="dw-l4-in" class="fw-llm" data-wire="l4" d="M882,146 V218" marker-end="url(#fd-ah-l)"/>
+          <rect class="fpill-l" x="847" y="172" width="70" height="17" rx="8.5"/>
+          <text class="t-pill-l" x="882" y="183.5" text-anchor="middle">close call?</text>
+          <path id="dw-l4-out" class="fw-llm" data-wire="l4" d="M1046,222 V152" marker-end="url(#fd-ah-l)"/>
+          <rect class="fpill-l" x="1024" y="172" width="44" height="17" rx="8.5"/>
+          <text class="t-pill-l" x="1046" y="183.5" text-anchor="middle">vote</text>
 
-        <!-- Node 4: 3b L3 Ensemble (bottom parallel branch) -->
-        <g class="fm-node" data-idx="4">
-          <rect class="fm-box" x="401" y="98" width="117" height="52" rx="10" fill="#F0ECF7" stroke="#5B3F9A" stroke-width="1.1"/>
-          <circle cx="418" cy="114" r="8.5" fill="#5B3F9A"/>
-          <text class="fm-num-sm" x="418" y="117.5" text-anchor="middle">3b</text>
-          <text class="fm-lbl" x="432" y="117.5">L3 Models</text>
-          <text class="fm-sub-ml" x="411" y="137">4 enc · LCB</text>
-        </g>
+          <!-- ======================== MAIN SPINE NODES ======================== -->
+          <!-- 1. Audio In -->
+          <g class="fn" data-step="in">
+            <rect class="fbox" x="10" y="76" width="128" height="68" rx="11" fill="#FFFFFF" stroke="#8C97A4" stroke-width="1.4"/>
+            <circle cx="28" cy="96" r="10" fill="#1F2A36"/>
+            <text class="t-num" x="28" y="99.6" text-anchor="middle">1</text>
+            <text class="t-lbl" x="45" y="100">Audio In</text>
+            <text class="t-sub" x="20" y="121">3 sections</text>
+            <text class="t-sub" x="20" y="134">+ 16 REAPER stems</text>
+          </g>
 
-        <!-- ④ ⊕ Fusion circle (clicking opens Step 4-5 Song Arc) -->
-        <g class="fm-node" data-idx="5">
-          <circle class="fm-box" cx="561" cy="86" r="17" fill="#1F2A36" stroke="#1F2A36" stroke-width="1"/>
-          <path d="M554,86 H568 M561,79 V93" stroke="#fff" stroke-width="2.2"/>
-          <text class="fm-fus-t" x="561" y="115" text-anchor="middle">④ J(s)</text>
-        </g>
+          <!-- 2. Hard Gates (L1) -->
+          <g class="fn" data-step="l1">
+            <rect class="fbox" x="220" y="76" width="142" height="68" rx="11" fill="#E9F2F3" stroke="#1B6A7A" stroke-width="1.4"/>
+            <circle cx="238" cy="96" r="10" fill="#1B6A7A"/>
+            <text class="t-num" x="238" y="99.6" text-anchor="middle">2</text>
+            <text class="t-lbl" x="255" y="100">Hard Gates (L1)</text>
+            <text class="t-sub-dsp" x="230" y="121">clip · phase · mono</text>
+            <text class="t-sub-dsp" x="230" y="134">reverse · whistle</text>
+          </g>
 
-        <!-- Node 5: ⑤ Song Arc -->
-        <g class="fm-node" data-idx="5">
-          <rect class="fm-box" x="600" y="60" width="104" height="52" rx="10" fill="#E9F2F3" stroke="#1B6A7A" stroke-width="1.1"/>
-          <circle cx="616" cy="76" r="8.5" fill="#1B6A7A"/>
-          <text class="fm-num" x="616" y="79.5" text-anchor="middle">5</text>
-          <text class="fm-lbl" x="630" y="79.5">Song Arc</text>
-          <text class="fm-sub-dsp" x="610" y="99">0.35·min floor</text>
-        </g>
+          <!-- VETO BOX (exit of 2) -->
+          <g class="fn" data-step="veto">
+            <rect class="fbox" x="220" y="218" width="142" height="50" rx="10" fill="#FBEAE8" stroke="#C2372F" stroke-width="1.5"/>
+            <text class="t-red" x="291" y="239" text-anchor="middle">✕ VETO (−∞)</text>
+            <text class="t-sub-red" x="291" y="255" text-anchor="middle">rejected · skips ML</text>
+          </g>
 
-        <!-- Node 6: L5 Human Calibration -->
-        <g class="fm-node" data-idx="6">
-          <rect class="fm-box" x="726" y="60" width="104" height="52" rx="10" fill="#E7F3EC" stroke="#1F7A4D" stroke-width="1.1"/>
-          <circle cx="742" cy="76" r="8.5" fill="#1F7A4D"/>
-          <text class="fm-num" x="742" y="79.5" text-anchor="middle">6</text>
-          <text class="fm-lbl" x="756" y="79.5">L5 Human</text>
-          <text class="fm-sub-hum" x="736" y="99">15 A/B pairs</text>
-        </g>
+          <!-- 3A. Stem Listening (L2) -->
+          <g class="fn" data-step="l2">
+            <rect class="fbox" x="456" y="18" width="170" height="68" rx="11" fill="#E9F2F3" stroke="#1B6A7A" stroke-width="1.4"/>
+            <circle cx="476" cy="38" r="10.5" fill="#1B6A7A"/>
+            <text class="t-num-sm" x="476" y="41.4" text-anchor="middle">3A</text>
+            <text class="t-lbl" x="493" y="42">Stem Listening (L2)</text>
+            <text class="t-sub-dsp" x="467" y="62">ERB masking · Solo SNR</text>
+            <text class="t-sub-dsp" x="467" y="75">isolated stem cosines</text>
+          </g>
 
-        <!-- Node 7: L4 Audio-LLM -->
-        <g class="fm-node" data-idx="7">
-          <rect class="fm-box" x="852" y="60" width="104" height="52" rx="10" fill="#FBF2E4" stroke="#9A5410" stroke-width="1.1" stroke-dasharray="4 2.5"/>
-          <circle cx="868" cy="76" r="8.5" fill="#9A5410"/>
-          <text class="fm-num" x="868" y="79.5" text-anchor="middle">7</text>
-          <text class="fm-lbl" x="882" y="79.5">L4 LLM</text>
-          <text class="fm-sub-llm" x="862" y="99">AB+BA swap</text>
-        </g>
+          <!-- 3B. Neural Ensemble (L3) -->
+          <g class="fn" data-step="l3">
+            <rect class="fbox" x="456" y="114" width="170" height="68" rx="11" fill="#F0ECF7" stroke="#5B3F9A" stroke-width="1.4"/>
+            <circle cx="476" cy="134" r="10.5" fill="#5B3F9A"/>
+            <text class="t-num-sm" x="476" y="137.4" text-anchor="middle">3B</text>
+            <text class="t-lbl" x="493" y="138">Neural Ensemble (L3)</text>
+            <text class="t-sub-ml" x="467" y="158">4 frozen models · 22-d</text>
+            <text class="t-sub-ml" x="467" y="171">LCB · Mahalanobis OOD</text>
+          </g>
 
-        <!-- Node 8: Champion Output (ONLY dark ink block) -->
-        <g class="fm-node" data-idx="8">
-          <rect class="fm-box" x="976" y="56" width="96" height="60" rx="10" fill="#1F2A36" stroke="#1F2A36" stroke-width="1.2"/>
-          <circle cx="992" cy="74" r="8.5" fill="#F2C14E"/>
-          <text class="fm-num-dk" x="992" y="77.5" text-anchor="middle">8</text>
-          <text class="fm-ch-t" x="1006" y="77.5">Champion</text>
-          <text class="fm-ch-s" x="986" y="99">promote + fix</text>
-        </g>
-      </svg>
+          <!-- ⊕ Fusion Node -->
+          <g class="fn" data-step="arc">
+            <circle class="fbox" cx="695" cy="110" r="18" fill="#1F2A36" stroke="#1F2A36" stroke-width="1.2"/>
+            <path d="M687,110 H703 M695,102 V118" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <text class="t-pill" x="695" y="142" text-anchor="middle">fuse J(s)</text>
+          </g>
+
+          <!-- 4. Song-Arc Score -->
+          <g class="fn" data-step="arc">
+            <rect class="fbox" x="784" y="76" width="136" height="68" rx="11" fill="#E9F2F3" stroke="#1B6A7A" stroke-width="1.4"/>
+            <circle cx="802" cy="96" r="10" fill="#1B6A7A"/>
+            <text class="t-num" x="802" y="99.6" text-anchor="middle">4</text>
+            <text class="t-lbl" x="819" y="100">Song-Arc Score</text>
+            <text class="t-sub-dsp" x="794" y="121">0.55·mean + 0.35·min</text>
+            <text class="t-sub-dsp" x="794" y="134">+ 0.10·Arc (all secs)</text>
+          </g>
+
+          <!-- 5. Promote Champion (ONLY dark ink stage) -->
+          <g class="fn" data-step="champ">
+            <rect class="fbox" x="990" y="72" width="120" height="76" rx="11" fill="#1F2A36" stroke="#1F2A36" stroke-width="1.4"/>
+            <circle cx="1008" cy="93" r="10" fill="#F2C14E"/>
+            <text class="t-num-dk" x="1008" y="96.6" text-anchor="middle">5</text>
+            <text class="t-wht" x="1024" y="97">Champion</text>
+            <text class="t-wht-s" x="1000" y="119">rank + promote</text>
+            <text class="t-wht-s" x="1000" y="133">next stem fixes</text>
+          </g>
+
+          <!-- ======================== HONEST SIDE LOOPS ======================== -->
+          <!-- L5 Human Calibration (below 3B) -->
+          <g class="fn" data-step="l5">
+            <rect class="fbox" x="456" y="222" width="170" height="50" rx="10" fill="#E7F3EC" stroke="#1F7A4D" stroke-width="1.5" stroke-dasharray="5 3.5"/>
+            <rect x="466" y="230" width="24" height="15" rx="7.5" fill="#1F7A4D"/>
+            <text class="t-loop-tag" x="478" y="240.6" text-anchor="middle">L5</text>
+            <text class="t-lbl" x="496" y="241.5">Human Calibration</text>
+            <text class="t-sub-hum" x="466" y="260">15 blind A/B pairs · offline</text>
+          </g>
+
+          <!-- L4 AI Tie-Breaker (below 4 -> 5) -->
+          <g class="fn" data-step="l4">
+            <rect class="fbox" x="802" y="222" width="290" height="50" rx="10" fill="#FBF2E4" stroke="#9A5410" stroke-width="1.5" stroke-dasharray="5 3.5"/>
+            <rect x="814" y="230" width="24" height="15" rx="7.5" fill="#9A5410"/>
+            <text class="t-loop-tag" x="826" y="240.6" text-anchor="middle">L4</text>
+            <text class="t-lbl" x="845" y="241.5">AI Tie-Breaker (Optional Loop)</text>
+            <text class="t-sub-llm" x="814" y="260">Gemini AB+BA swap · close calls only (~$0.01)</text>
+          </g>
+
+          <!-- Animated tracer pulses (2 simultaneous pulses for parallel 3A ∥ 3B!) -->
+          <circle id="dp1" class="pulse-dot" r="7" fill="#1B6A7A" stroke="#FFFFFF" stroke-width="2.2"/>
+          <circle id="dp2" class="pulse-dot" r="7" fill="#5B3F9A" stroke="#FFFFFF" stroke-width="2.2"/>
+        </svg>
+      </div>
+
+      <!-- ============================================================ MOBILE VERTICAL SVG FLOWCHART (<= 720px) -->
+      <div id="flow-mob-wrap">
+        <svg id="flow-mob-svg" class="fsvg" viewBox="0 0 360 546" role="img" aria-label="Interactive vertical signal-flow architecture">
+          <defs>
+            <marker id="fm-ah" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#1F2A36"/></marker>
+            <marker id="fm-ah-c" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#1B6A7A"/></marker>
+            <marker id="fm-ah-r" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#C2372F"/></marker>
+            <marker id="fm-ah-h" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7.2" markerHeight="7.2" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#1F7A4D"/></marker>
+            <marker id="fm-ah-l" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7.2" markerHeight="7.2" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#9A5410"/></marker>
+          </defs>
+
+          <!-- Vertical Wire 1 -> 2 -->
+          <path id="mw-1-2" class="fw" data-wire="1-2" d="M110,56 V86" marker-end="url(#fm-ah)"/>
+          <rect class="fpill-bg" x="122" y="62" width="76" height="16" rx="8"/>
+          <text class="t-pill" x="160" y="73" text-anchor="middle">17 WAVs 48k</text>
+
+          <!-- Red VETO Exit right of 2 -->
+          <path id="mw-veto" class="fw-red" data-wire="veto" d="M208,113 H249" marker-end="url(#fm-ah-r)"/>
+          <rect class="fpill-r" x="212" y="91" width="36" height="15" rx="7.5"/>
+          <text class="t-pill-r" x="230" y="101.5" text-anchor="middle">fail</text>
+
+          <!-- Parallel Split 2 -> 3A & 3B -->
+          <path id="mw-2-3a" class="fw" data-wire="2-3a" d="M110,138 V158 C110,168 91,168 91,176 V185" marker-end="url(#fm-ah)"/>
+          <path id="mw-2-3b" class="fw" data-wire="2-3b" d="M110,138 V158 C110,168 269,165 269,176 V185" marker-end="url(#fm-ah)"/>
+          <rect class="fpill-bg" x="120" y="143" width="38" height="15" rx="7.5"/>
+          <text class="t-pill" x="139" y="153.5" text-anchor="middle">pass</text>
+          <circle cx="180" cy="214" r="10" fill="#FAF8F4" stroke="#C9C3B8" stroke-width="1.1"/>
+          <line x1="177.8" y1="209.8" x2="177.8" y2="218.2" stroke="#1F2A36" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="182.2" y1="209.8" x2="182.2" y2="218.2" stroke="#1F2A36" stroke-width="1.8" stroke-linecap="round"/>
+
+          <!-- Merge 3A & 3B -> ⊕ (clean, zero crossing with L5!) -->
+          <path id="mw-3a-f" class="fw" data-wire="3a-f" d="M91,242 C91,266 110,266 110,283" marker-end="url(#fm-ah)"/>
+          <path id="mw-3b-f" class="fw" data-wire="3b-f" d="M196,242 C176,266 142,294 128,298" marker-end="url(#fm-ah)"/>
+
+          <!-- Emerald Side Loop L5 -> 3B -->
+          <path id="mw-l5" class="fw-hum" data-wire="l5" d="M276,280 V245" marker-end="url(#fm-ah-h)"/>
+          <rect class="fpill-h" x="242" y="255" width="68" height="16" rx="8"/>
+          <text class="t-pill-h" x="276" y="266" text-anchor="middle">Δw weights</text>
+
+          <!-- ⊕ -> 4 Song-Arc -->
+          <path id="mw-f-4" class="fw" data-wire="f-4" d="M110,318 V357" marker-end="url(#fm-ah)"/>
+          <rect class="fpill-bg" x="122" y="329" width="64" height="16" rx="8"/>
+          <text class="t-pill" x="154" y="340" text-anchor="middle">section J(s)</text>
+
+          <!-- 4 -> 5 Promote Champion -->
+          <path id="mw-4-5" class="fw" data-wire="4-5" d="M110,410 V469" marker-end="url(#fm-ah)"/>
+          <rect class="fpill-bg" x="122" y="431" width="50" height="16" rx="8"/>
+          <text class="t-pill" x="147" y="442" text-anchor="middle">J_song</text>
+
+          <!-- Amber Side Loop 4 -> L4 -> 5 -->
+          <path id="mw-l4-in" class="fw-llm" data-wire="l4" d="M208,386 H295 V403" marker-end="url(#fm-ah-l)"/>
+          <rect class="fpill-l" x="220" y="366" width="66" height="15" rx="7.5"/>
+          <text class="t-pill-l" x="253" y="376.5" text-anchor="middle">close call?</text>
+          <path id="mw-l4-out" class="fw-llm" data-wire="l4" d="M295,464 V500 H211" marker-end="url(#fm-ah-l)"/>
+          <rect class="fpill-l" x="236" y="481" width="38" height="15" rx="7.5"/>
+          <text class="t-pill-l" x="255" y="491.5" text-anchor="middle">vote</text>
+
+          <!-- ======================== MOBILE NODES (>= 48px tap targets) ======================== -->
+          <!-- 1. Audio In -->
+          <g class="fn" data-step="in">
+            <rect class="fbox" x="12" y="8" width="196" height="48" rx="10" fill="#FFFFFF" stroke="#8C97A4" stroke-width="1.4"/>
+            <circle cx="30" cy="25" r="9.5" fill="#1F2A36"/>
+            <text class="t-num" x="30" y="28.5" text-anchor="middle">1</text>
+            <text class="t-lbl" x="46" y="29">Audio In</text>
+            <text class="t-sub" x="22" y="46">3 sections · 16 REAPER stems</text>
+          </g>
+          <text class="t-sub" x="220" y="28">48 kHz / 24-bit</text>
+          <text class="t-sub" x="220" y="42">zero-bleed stems</text>
+
+          <!-- 2. Hard Gates (L1) -->
+          <g class="fn" data-step="l1">
+            <rect class="fbox" x="12" y="88" width="196" height="50" rx="10" fill="#E9F2F3" stroke="#1B6A7A" stroke-width="1.4"/>
+            <circle cx="30" cy="106" r="9.5" fill="#1B6A7A"/>
+            <text class="t-num" x="30" y="109.5" text-anchor="middle">2</text>
+            <text class="t-lbl" x="46" y="110">Hard Gates (L1)</text>
+            <text class="t-sub-dsp" x="22" y="128">clip · phase · mono · rev</text>
+          </g>
+
+          <!-- VETO Box -->
+          <g class="fn" data-step="veto">
+            <rect class="fbox" x="252" y="88" width="98" height="50" rx="10" fill="#FBEAE8" stroke="#C2372F" stroke-width="1.5"/>
+            <text class="t-red" x="301" y="110" text-anchor="middle">✕ VETO</text>
+            <text class="t-sub-red" x="301" y="126" text-anchor="middle">score = −∞</text>
+          </g>
+
+          <!-- 3A. Stems (L2) -->
+          <g class="fn" data-step="l2">
+            <rect class="fbox" x="10" y="188" width="160" height="54" rx="10" fill="#E9F2F3" stroke="#1B6A7A" stroke-width="1.4"/>
+            <circle cx="28" cy="206" r="10" fill="#1B6A7A"/>
+            <text class="t-num-sm" x="28" y="209.2" text-anchor="middle">3A</text>
+            <text class="t-lbl" x="44" y="210">Stems (L2)</text>
+            <text class="t-sub-dsp" x="20" y="230">ERB · Solo · DrumFx</text>
+          </g>
+
+          <!-- 3B. Neural (L3) -->
+          <g class="fn" data-step="l3">
+            <rect class="fbox" x="190" y="188" width="160" height="54" rx="10" fill="#F0ECF7" stroke="#5B3F9A" stroke-width="1.4"/>
+            <circle cx="208" cy="206" r="10" fill="#5B3F9A"/>
+            <text class="t-num-sm" x="208" y="209.2" text-anchor="middle">3B</text>
+            <text class="t-lbl" x="224" y="210">Neural (L3)</text>
+            <text class="t-sub-ml" x="200" y="230">4 models · LCB · OOD</text>
+          </g>
+
+          <!-- ⊕ Fusion -->
+          <g class="fn" data-step="arc">
+            <circle class="fbox" cx="110" cy="301" r="16" fill="#1F2A36" stroke="#1F2A36" stroke-width="1.2"/>
+            <path d="M103,301 H117 M110,294 V308" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+
+          <!-- L5 Human Calibration (below 3B) -->
+          <g class="fn" data-step="l5">
+            <rect class="fbox" x="190" y="280" width="160" height="48" rx="10" fill="#E7F3EC" stroke="#1F7A4D" stroke-width="1.5" stroke-dasharray="5 3.5"/>
+            <rect x="200" y="288" width="22" height="14" rx="7" fill="#1F7A4D"/>
+            <text class="t-loop-tag" x="211" y="298" text-anchor="middle">L5</text>
+            <text class="t-lbl" x="228" y="299">Human Calib.</text>
+            <text class="t-sub-hum" x="200" y="317">15 blind A/B · offline</text>
+          </g>
+
+          <!-- 4. Song-Arc Score -->
+          <g class="fn" data-step="arc">
+            <rect class="fbox" x="12" y="360" width="196" height="50" rx="10" fill="#E9F2F3" stroke="#1B6A7A" stroke-width="1.4"/>
+            <circle cx="30" cy="378" r="9.5" fill="#1B6A7A"/>
+            <text class="t-num" x="30" y="381.5" text-anchor="middle">4</text>
+            <text class="t-lbl" x="46" y="382">Song-Arc Score</text>
+            <text class="t-sub-dsp" x="22" y="400">0.55μ + 0.35min + Arc</text>
+          </g>
+
+          <!-- L4 AI Tie-Breaker (side loop 4 -> 5) -->
+          <g class="fn" data-step="l4">
+            <rect class="fbox" x="236" y="406" width="116" height="58" rx="10" fill="#FBF2E4" stroke="#9A5410" stroke-width="1.5" stroke-dasharray="5 3.5"/>
+            <rect x="245" y="414" width="22" height="14" rx="7" fill="#9A5410"/>
+            <text class="t-loop-tag" x="256" y="424" text-anchor="middle">L4</text>
+            <text class="t-lbl" x="272" y="425">AI Judge</text>
+            <text class="t-sub-llm" x="245" y="442">AB+BA swap</text>
+            <text class="t-sub-llm" x="245" y="454">tie-break only</text>
+          </g>
+
+          <!-- 5. Promote Champion -->
+          <g class="fn" data-step="champ">
+            <rect class="fbox" x="12" y="472" width="196" height="56" rx="11" fill="#1F2A36" stroke="#1F2A36" stroke-width="1.4"/>
+            <circle cx="30" cy="492" r="9.5" fill="#F2C14E"/>
+            <text class="t-num-dk" x="30" y="495.5" text-anchor="middle">5</text>
+            <text class="t-wht" x="46" y="496">Promote Champion</text>
+            <text class="t-wht-s" x="22" y="516">rank + next REAPER fixes</text>
+          </g>
+
+          <circle id="mp1" class="pulse-dot" r="6.5" fill="#1B6A7A" stroke="#FFFFFF" stroke-width="2"/>
+          <circle id="mp2" class="pulse-dot" r="6.5" fill="#5B3F9A" stroke="#FFFFFF" stroke-width="2"/>
+        </svg>
+      </div>
     </div>
 
-    <!-- Mobile Clean 3x3 Metro Stepper (<=720px) -->
-    <div id="mob-stepper" aria-label="Pipeline steps">
-      <div class="ms-grid" id="ms-grid"></div>
-    </div>
-
-    <!-- SINGLE FOCUSED ACTIVE STEP STAGE -->
+    <!-- ============================================================ SINGLE FOCUSED ACTIVE STEP STAGE -->
     <div id="step-stage" aria-live="polite">
       <div class="st-top">
-        <button class="st-nav-btn" id="stPrev" title="Previous step (←)">← Previous</button>
+        <button class="st-nav-btn" id="stPrev" title="Previous stage (←)">← Previous</button>
         <div class="st-title-wrap">
-          <div class="st-kicker" id="stKicker">STEP 2 OF 8</div>
+          <div class="st-kicker" id="stKicker">STAGE 2 · HARD PHYSICAL HYGIENE</div>
           <h2 class="st-title" id="stTitle">Hard Physical &amp; Hygiene Gates</h2>
         </div>
-        <button class="st-nav-btn next" id="stNext" title="Next step (→)">Next →</button>
+        <button class="st-nav-btn next" id="stNext" title="Next stage (→)">Next →</button>
       </div>
+
+      <!-- LIVE CLICKABLE WIRE BREADCRUMB BANNER -->
+      <div id="wire-bar" aria-label="Signal connections for current stage"></div>
 
       <div class="st-narrative">
         <p class="st-desc" id="stDesc"></p>
-        <span class="st-io" id="stIO"></span>
       </div>
 
       <div id="st-subtoggle" role="tablist" aria-label="Layer 2 subviews">
@@ -495,7 +742,7 @@ body.poster-mode #poster-dock{display:flex}
       <div id="st-canvas"><div id="st-svg-box"></div></div>
 
       <div class="st-foot" id="stFoot">
-        <div id="st-hover">Use the controls above or click any node in the flow map to trace the pipeline.</div>
+        <div id="st-hover">Click any stage in the flow map above, trace a mix, or adjust controls to inspect live behavior.</div>
         <div class="zbtns" aria-label="Diagram zoom">
           <button class="zbtn on" data-sz="fit">Fit</button>
           <button class="zbtn" data-sz="1.4">140%</button>
@@ -505,18 +752,19 @@ body.poster-mode #poster-dock{display:flex}
     </div>
   </section>
 
-  <!-- BAND 3: COMPACT TABBED EMPIRICAL PROOF (1 TAB VISIBLE AT A TIME) -->
+  <!-- BAND 3: COMPACT TABBED CONTEXT & EMPIRICAL PROOF (1 TAB VISIBLE AT A TIME) -->
   <section class="proof-sec" id="sec-proof">
     <div class="proof-hdr">
-      <h2>Empirical Proof &amp; Ablation Results</h2>
-      <div class="ptabs" role="tablist" aria-label="Empirical proof tabs">
+      <h2>Context &amp; Empirical Proof</h2>
+      <div class="ptabs" role="tablist" aria-label="Context and empirical proof tabs">
         <button class="ptab on" data-ptab="abl" role="tab" aria-selected="true">5-Arm Ablation Proof</button>
-        <button class="ptab" data-ptab="ci" role="tab" aria-selected="false">15-Test Perturbation Suite</button>
+        <button class="ptab" data-ptab="nyq" role="tab" aria-selected="false">Why Old Judges Fail</button>
+        <button class="ptab" data-ptab="ci" role="tab" aria-selected="false">15-Test Perturbation CI</button>
         <button class="ptab" data-ptab="lift" role="tab" aria-selected="false">52-Iter Heartbeat Lift</button>
       </div>
     </div>
 
-    <!-- Tab 1: 5-Arm Leave-One-Out Ablation Proof (verified from ablation_summary.json) -->
+    <!-- Tab 1: 5-Arm Leave-One-Out Ablation Proof -->
     <div class="proof-panel on" id="pp-abl">
       <div class="pp-pad">
         <p class="pp-sub">Controlled leave-one-out ablation (Stage 4): each arm hillclimbed 5 real 17-stem REAPER iterations from the identical <code>iter_023</code> seed under an ablated scorer, then was audited by the full ground-truth Rating v2 evaluator. Removing any single layer degrades true mix quality or causes an L1 veto.</p>
@@ -555,15 +803,19 @@ body.poster-mode #poster-dock{display:flex}
       </div>
     </div>
 
-    <!-- Tab 2: 15-Test Perturbation Suite (interactive filterable ci-15-hacks widget) -->
-    <div class="proof-panel" id="pp-ci">
-      <div id="proof-ci-ctrl" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 20px;background:#F6F3EC;border-bottom:1px solid var(--hair)"></div>
-      <div style="padding:14px 18px;background:#FAF8F4;overflow-x:auto">
-        <div id="proof-ci-box" style="width:100%;max-width:960px;margin:0 auto;border-radius:10px;overflow:hidden;border:1px solid var(--hair);background:#FAF8F4"></div>
-      </div>
+    <!-- Tab 2: Why Old Judges Fail (Interactive 8 kHz Nyquist Wall) -->
+    <div class="proof-panel" id="pp-nyq">
+      <div id="proof-nyq-ctrl"></div>
+      <div class="proof-svg-wrap"><div class="proof-svg-box" id="proof-nyq-box"></div></div>
     </div>
 
-    <!-- Tab 3: 52-Iter Heartbeat Lift (v1_old vs v2_new verified from meta_experiment_v1_vs_v2.json) -->
+    <!-- Tab 3: 15-Test Perturbation CI Suite -->
+    <div class="proof-panel" id="pp-ci">
+      <div id="proof-ci-ctrl"></div>
+      <div class="proof-svg-wrap"><div class="proof-svg-box" id="proof-ci-box"></div></div>
+    </div>
+
+    <!-- Tab 4: 52-Iter Heartbeat Lift -->
     <div class="proof-panel" id="pp-lift">
       <div class="pp-pad">
         <p class="pp-sub">Controlled meta-experiment across 52 real 17-stem REAPER iterations of <em>Heartbeat</em> (14:02): Stage 1 hillclimbed under the legacy <code>v1_old</code> stack (champion <code>v23</code>); Stage 3 hillclimbed under <code>Rating System v2</code> (champion <code>v51</code>).</p>
@@ -2107,100 +2359,111 @@ return function mount(key, svg, ctrlBar, tipFn) {
 const SUB_BY_KEY = Object.fromEntries(SUBS.map(s => [s.key, s]));
 const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
-/* ================================================================ 1. GUIDED FLOW STEP DEFINITIONS */
-const STEPS = [
-  {
-    n: '0', short: 'Why Fail', kicker: 'MOTIVATION · BANDWIDTH & FAILURE MODES', badge: 'Baseline Audit',
-    title: 'Why Existing Automatic Mix Judges Fail',
-    desc: 'Standard audio foundation models resample to 16 kHz mono, creating a hard 8 kHz Nyquist ceiling that removes cymbal air, clipping distortion, and stereo width — while legacy DSP saturates at 100/100 and scores backwards audio higher.',
-    io: 'Problem: 16 kHz mono · κ=1.27×10¹³ · ρ=0.000  →  Leads into Step ①',
-    subKey: 'nyquist-wall'
-  },
-  {
-    n: '1', short: 'Inputs', kicker: 'STEP ① OF ⑧ · MULTI-SECTION & 16 STEMS', badge: 'T1 · 48 kHz',
-    title: 'Multi-Section & Isolated-Stem Render Pack',
-    desc: 'Each REAPER candidate exports three contrasting song sections (Quiet, Mid, Climax) plus 16 zero-bleed isolated stems at 48 kHz / 24-bit stereo, preventing climax-only overfitting and source-separation crosstalk.',
-    io: 'In: REAPER session  →  Out: 3 section masters + 16 isolated stems',
+/* ================================================================ 1. HONEST 5-STAGE SPINE + 2 SIDE-LOOP DEFINITIONS */
+const STEP_ORDER = ['in', 'l1', 'l2', 'l3', 'arc', 'champ', 'l5', 'l4'];
+const STEPS = {
+  in: {
+    short: '1. Audio In', kicker: 'STAGE 1 OF 5 · MULTI-SECTION & 16-STEM RENDER PACK', badge: 'T1 · 48 kHz',
+    title: 'Multi-Section & Isolated-Stem Audio Input',
+    desc: 'Every candidate mix exports three contrasting song sections (Quiet, Mid, Climax) plus 16 zero-bleed isolated REAPER stems at 48 kHz / 24-bit stereo — preventing climax-only overfitting and source-separation crosstalk.',
+    inWire: { label: 'REAPER Session', sub: 'RPP candidate render', target: null },
+    outWires: [{ label: '2. Hard Gates (L1)', sub: '17 WAVs (48k)', target: 'l1' }],
     subKey: 'step1-inputs'
   },
-  {
-    n: '2', short: 'L1 Gates', kicker: 'STEP ② OF ⑧ · LAYER 1 HARD HYGIENE', badge: 'L1 · T1 · DSP',
+  l1: {
+    short: '2. Hard Gates (L1)', kicker: 'STAGE 2 OF 5 · LAYER 1 BINARY VETO GATE', badge: 'L1 · T1 · DSP',
     title: 'Hard Physical & Hygiene Gates',
-    desc: 'Physical integrity is enforced as binary pass/fail rather than an artistic score. Any clip, mono collapse, bass phase lag, reversed envelope, whistle, or bus pumping triggers an immediate VETO (−∞) in under 1.5 s.',
-    io: 'In: 17 WAVs  →  PASS enters L2 ∥ L3  |  FAIL → VETO (−∞)',
+    desc: 'Physical integrity is enforced as binary pass/fail rather than an artistic score. Any true-peak clip, mono collapse, bass phase lag, reversed envelope, whistle, or bus pumping triggers an immediate VETO (−∞) in under 1.5 s.',
+    inWire: { label: '1. Audio In', sub: '17 WAVs (48k)', target: 'in' },
+    outWires: [
+      { label: '3A. Stem Listening', sub: 'pass → L2', target: 'l2' },
+      { label: '3B. Neural Ensemble', sub: 'pass → L3', target: 'l3' },
+      { label: '✕ VETO (−∞)', sub: 'inject clip', target: 'veto', veto: true }
+    ],
     subKey: 'step2-gates'
   },
-  {
-    n: '3a', short: 'L2 Stems', kicker: 'STEP ③a OF ⑧ · LAYER 2 (PARALLEL WITH ③b)', badge: 'L2 · T1+T2',
+  l2: {
+    short: '3A. Stem Listening (L2)', kicker: 'STAGE 3A OF 5 · PARALLEL BRANCH WITH 3B', badge: 'L2 · T1+T2',
     title: 'Stem-Aware Psychoacoustics & Isolated-Stem Alignment',
-    desc: 'Operates directly on REAPER stems to measure 32-band STFT-ERB solo cut-through, ISO 532-1 / ECMA-418-2 cochlear fatigue (mosqito), kick–bass onset lock, and per-stem Fx-Encoder++ similarity against pro references.',
-    io: 'In: L1-passed 16 stems  →  Out: R_stem + real-stem cosines → ④ ⊕',
+    desc: 'Runs directly on clean REAPER stems in parallel with 3B: measures 32-band STFT-ERB solo cut-through, ISO 532-1 / ECMA-418-2 cochlear fatigue (mosqito), kick–bass onset lock, and per-stem Fx-Encoder++ similarity against pro references.',
+    inWire: { label: '2. Hard Gates (L1)', sub: 'clean 17 WAVs', target: 'l1' },
+    outWires: [{ label: '4. Song-Arc Score', sub: '⊕ stem subscore', target: 'arc' }],
     subKey: 'erb-solo-masking',
     altKey: 'each-stem-vs-pro'
   },
-  {
-    n: '3b', short: 'L3 Models', kicker: 'STEP ③b OF ⑧ · LAYER 3 (PARALLEL WITH ③a)', badge: 'L3 · T2 · ML',
+  l3: {
+    short: '3B. Neural Ensemble (L3)', kicker: 'STAGE 3B OF 5 · PARALLEL BRANCH WITH 3A', badge: 'L3 · T2 · ML',
     title: 'Frozen Audio-Model Ensemble (bt_verifier_v7)',
-    desc: 'Four complementary frozen encoders (AFx-Rep, Fx-Encoder++, DAC-44.1k, AudioBox+CLAP) pruned from 54-d to 22-d orthogonal features (κ = 9.93), combined via Smooth Chebyshev, Mahalanobis OOD guard, and Cross-Family LCB.',
-    io: 'In: −14 LUFS full-SR audio  →  Out: R_LCB − P_OOD → ④ ⊕',
+    desc: 'Runs in parallel with 3A: four complementary frozen encoders (AFx-Rep, Fx-Encoder++, DAC-44.1k, AudioBox+CLAP) pruned from 54-d to 22-d orthogonal features (κ = 9.93), combined via Smooth Chebyshev, Mahalanobis OOD guard, and Cross-Family LCB.',
+    inWire: { label: '2. Hard Gates (L1)', sub: '−14 LUFS full-SR', target: 'l1' },
+    extraIn: { label: 'L5. Human Calibration', sub: 'Δw weights', target: 'l5' },
+    outWires: [{ label: '4. Song-Arc Score', sub: '⊕ R_LCB − P_OOD', target: 'arc' }],
     subKey: 'step3-ensemble'
   },
-  {
-    n: '4–5', short: 'Song Arc', kicker: 'STEPS ④–⑤ OF ⑧ · FUSION & SONG AGGREGATION', badge: '⊕ J(s) · T1',
+  arc: {
+    short: '4. Song-Arc Score', kicker: 'STAGE 4 OF 5 · FUSION ⊕ & MULTI-SECTION AGGREGATION', badge: 'J_song · T1',
     title: 'Section Fusion J(s) & Multi-Section Song-Arc Aggregation',
-    desc: 'Fuses L1-gated L2 and L3 scores per section into J(s), then aggregates S1 Quiet, S2 Mid, and S3 Climax with a 35% worst-section floor so climax-only optimization cannot sacrifice quiet verses or outros.',
-    io: 'In: J(S1), J(S2), J(S3)  →  Out: J_song = 0.55·mean + 0.35·min + 0.10·R_arc',
+    desc: 'Merges parallel 3A (Stem DSP) and 3B (Neural Ensemble) into per-section J(s), then aggregates Quiet, Mid, and Climax sections with a 35% worst-section floor so climax-only optimization cannot sacrifice quiet verses or outros.',
+    inWire: { label: '3A ∥ 3B Fusion ⊕', sub: 'per-section J(s)', target: 'l2' },
+    outWires: [
+      { label: '5. Promote Champion', sub: 'J_song (0–100)', target: 'champ' },
+      { label: 'L4. AI Tie-Breaker', sub: 'close call?', target: 'l4' }
+    ],
     subKey: 'song-arc'
   },
-  {
-    n: '6', short: 'L5 Human', kicker: 'STEP ⑥ OF ⑧ · LAYER 5 PREFERENCE CALIBRATION', badge: 'L5 · T3 · Human',
+  champ: {
+    short: '5. Promote Champion', kicker: 'STAGE 5 OF 5 · CLOSED-LOOP PROMOTION', badge: 'Verified v51',
+    title: 'Champion Promotion & Actionable REAPER Directives',
+    desc: 'Promotes a new mix champion only when every L1 gate passes, all 15 CI perturbation tests remain green, full-song J_song advances, and any close tie-break clears — emitting targeted per-stem REAPER adjustments for the next iteration.',
+    inWire: { label: '4. Song-Arc Score', sub: 'J_song + L4 vote', target: 'arc' },
+    outWires: [{ label: 'Next REAPER Iteration', sub: 'per-stem fix list', target: 'in' }],
+    subKey: null
+  },
+  l5: {
+    short: 'L5 · Human Calibration', kicker: 'OFFLINE FEEDBACK LOOP · FEEDS WEIGHTS INTO 3B', badge: 'L5 · T3 · Human',
     title: 'Bayesian Preference Calibration (15 Blind A/B Pairs)',
-    desc: 'BALD active pair selection collects 15 loudness-matched blind A/B comparisons (~3 min) and solves a regularized Davidson–Bradley–Terry posterior in browser JS (<2 ms), updating feature weights w₀ + Δw that generalize to future renders.',
-    io: 'In: 15 blind pairs  →  Out: (Δw, Σ) fed back to L3 & J_pers',
+    desc: 'Offline side loop (~3 min): BALD active pair selection collects 15 loudness-matched blind A/B comparisons and solves a regularized Davidson–Bradley–Terry posterior in browser JS (<2 ms), feeding Δw weights into Stage 3B for unseen future renders.',
+    inWire: { label: '15 Blind A/B Pairs', sub: 'offline listening', target: null },
+    outWires: [{ label: '3B. Neural Ensemble', sub: 'Δw weights →', target: 'l3' }],
     subKey: 'step6-hitl'
   },
-  {
-    n: '7', short: 'L4 LLM', kicker: 'STEP ⑦ OF ⑧ · LAYER 4 MILESTONE TIE-BREAKER', badge: 'L4 · T2 · LLM',
+  l4: {
+    short: 'L4 · AI Tie-Breaker', kicker: 'OPTIONAL OUTER LOOP · CLOSE CALLS ONLY (4 → 5)', badge: 'L4 · T2 · LLM',
     title: 'Debiased Pairwise Audio-LLM Judge',
-    desc: 'Invoked every 3–5 iterations or on close tie-breaks (~$0.01/pair). Locks loudness at −14 LUFS, attaches Mid + isolated Side WAVs and an ERB card, and executes symmetric AB + BA order-swapped calls to cancel 24–29.4% raw slot bias.',
-    io: 'In: Top-2 close candidates  →  Out: Order-consistent tie-break verdict',
+    desc: 'Optional side loop invoked only on close scores or every 3–5 iterations (~$0.01/pair): locks loudness at −14 LUFS, attaches Mid + isolated Side WAVs and an ERB card, and executes symmetric AB + BA swapped calls to cancel 24–29.4% raw slot bias.',
+    inWire: { label: '4. Song-Arc Score', sub: 'close tie pair', target: 'arc' },
+    outWires: [{ label: '5. Promote Champion', sub: 'debiased vote →', target: 'champ' }],
     subKey: 'step7-llm'
-  },
-  {
-    n: '8', short: 'Champion', kicker: 'STEP ⑧ OF ⑧ · CLOSED-LOOP PROMOTION', badge: 'Verified v51',
-    title: 'Champion Promotion & Actionable REAPER Directives',
-    desc: 'Promotes a new mix champion only when every L1 gate passes, all 15 CI perturbation tests remain green, and full-song J_song advances — generating targeted per-stem REAPER adjustments for the next iteration.',
-    io: 'Verified Stage-3 lift (Heartbeat): v23 → v51 (+18.3 J_song, 0 clips)',
-    subKey: null
   }
-];
+};
 
-/* Build Mobile 3x3 Metro Stepper buttons */
-const msGrid = document.getElementById('ms-grid');
-const msBtns = STEPS.map((st, idx) => {
-  const b = document.createElement('button');
-  b.className = 'ms-pill';
-  b.innerHTML = `<span class="ms-n">${esc(st.n)}</span><span class="ms-t">${esc(st.short)}</span>`;
-  b.onclick = () => selectStep(idx);
-  msGrid.appendChild(b);
-  return b;
-});
-
-/* Wire Desktop Flow Map nodes */
-const fmNodes = [...document.querySelectorAll('#flow-map-svg .fm-node')];
-const fmWires = [...document.querySelectorAll('#flow-map-svg .fm-wire')];
-fmNodes.forEach(n => n.addEventListener('click', () => selectStep(+n.dataset.idx)));
-
+const allNodes = [...document.querySelectorAll('.fsvg .fn')];
+const allWires = [...document.querySelectorAll('.fsvg .fw, .fsvg .fw-red, .fsvg .fw-hum, .fsvg .fw-llm')];
 const stPrev = document.getElementById('stPrev'), stNext = document.getElementById('stNext');
 const stKicker = document.getElementById('stKicker'), stTitle = document.getElementById('stTitle');
-const stDesc = document.getElementById('stDesc'), stIO = document.getElementById('stIO');
+const wireBar = document.getElementById('wire-bar'), stDesc = document.getElementById('stDesc');
 const stSubToggle = document.getElementById('st-subtoggle');
 const stCtrl = document.getElementById('st-ctrl'), stSvgBox = document.getElementById('st-svg-box');
 const stHover = document.getElementById('st-hover'), stFoot = document.getElementById('stFoot');
 const stZBtns = [...document.querySelectorAll('#stFoot .zbtn')];
+const traceStatus = document.getElementById('trace-status');
 
-let curStep = 2; // Open directly on Step 2 (L1 Gates) or Step 1 so the user immediately sees the active pipeline flow!
+let curKey = 'l1';
 let curL2Key = 'erb-solo-masking';
+let traceCancel = null;
+
+function clearTrace() {
+  if (traceCancel) { traceCancel(); traceCancel = null; }
+  document.getElementById('btnTraceClean').classList.remove('running');
+  document.getElementById('btnTraceHack').classList.remove('running');
+  allNodes.forEach(n => n.classList.remove('dimmed', 'trace-hit', 'trace-veto'));
+  allWires.forEach(w => {
+    w.classList.remove('dimmed', 'lit-clean', 'lit-hack');
+    if (w.classList.contains('fw')) w.setAttribute('marker-end', w.id.startsWith('mw-') ? 'url(#fm-ah)' : 'url(#fd-ah)');
+  });
+  ['dp1', 'dp2', 'mp1', 'mp2'].forEach(id => { const el = document.getElementById(id); if (el) el.style.opacity = '0'; });
+  traceStatus.className = ''; traceStatus.textContent = '';
+}
 
 function mountDiagramInto(key, box, ctrl, hoverEl) {
   const sub = SUB_BY_KEY[key];
@@ -2222,40 +2485,66 @@ function mountDiagramInto(key, box, ctrl, hoverEl) {
   }
 }
 
-function selectStep(idx) {
-  curStep = Math.max(0, Math.min(STEPS.length - 1, idx));
-  const st = STEPS[curStep];
+function injectL1ClipDemo() {
+  setTimeout(() => {
+    const btn = [...stCtrl.querySelectorAll('.ic-btn')].find(b => /clip/i.test(b.textContent));
+    if (btn) btn.click();
+  }, 30);
+}
 
-  // 1) Update desktop flow map active-path illumination
-  fmNodes.forEach(n => {
-    const ni = +n.dataset.idx;
-    n.classList.toggle('active', ni === curStep);
-    n.classList.toggle('downstream', ni > curStep);
-  });
-  fmWires.forEach(w => {
-    const to = +w.dataset.to;
-    const lit = to <= curStep;
-    w.classList.toggle('lit', lit);
-    w.classList.toggle('dim', !lit);
-    w.setAttribute('marker-end', lit ? 'url(#fm-ah)' : 'url(#fm-ah-d)');
-  });
+function renderWireBar(key) {
+  const st = STEPS[key];
+  wireBar.innerHTML = '';
+  const addTag = txt => { const s = document.createElement('span'); s.className = 'wb-tag'; s.textContent = txt; wireBar.appendChild(s); };
+  const addArr = () => { const s = document.createElement('span'); s.className = 'wb-arr'; s.textContent = '⟶'; wireBar.appendChild(s); };
+  const addChip = (obj, isIn) => {
+    const b = document.createElement('button');
+    b.className = 'wb-chip' + (obj.veto ? ' veto' : '') + (!obj.target ? ' static' : '');
+    b.innerHTML = `${isIn && obj.target ? '← ' : ''}${esc(obj.label)}${obj.sub ? ` <span class="wb-sub">(${esc(obj.sub)})</span>` : ''}${!isIn && obj.target && !obj.veto ? ' →' : ''}`;
+    if (obj.target === 'veto') b.onclick = () => { selectStep('l1'); injectL1ClipDemo(); };
+    else if (obj.target) b.onclick = () => selectStep(obj.target);
+    wireBar.appendChild(b);
+  };
 
-  // 2) Update mobile metro stepper
-  msBtns.forEach((b, i) => {
-    b.classList.toggle('active', i === curStep);
-    b.classList.toggle('past', i < curStep);
-  });
+  addTag('IN:');
+  addChip(st.inWire, true);
+  if (st.extraIn) addChip(st.extraIn, true);
+  addArr();
+  const cur = document.createElement('span');
+  cur.className = 'wb-chip cur';
+  cur.textContent = 'ACTIVE: ' + st.short;
+  wireBar.appendChild(cur);
+  addArr();
+  addTag('OUT:');
+  st.outWires.forEach(w => addChip(w, false));
+}
 
-  // 3) Update focused stage header & narrative
-  stPrev.disabled = curStep === 0;
-  stNext.disabled = curStep === STEPS.length - 1;
-  stNext.textContent = curStep === STEPS.length - 1 ? 'End of Pipeline' : `Next: ${STEPS[curStep + 1].short} →`;
+function selectStep(key, opts = {}) {
+  if (!opts.keepTrace) clearTrace();
+  if (key === 'veto') {
+    selectStep('l1', opts);
+    injectL1ClipDemo();
+    return;
+  }
+  if (!STEPS[key]) key = 'l1';
+  curKey = key;
+  const st = STEPS[key];
+  const idx = STEP_ORDER.indexOf(key);
+
+  // Highlight active node on both desktop & mobile SVGs
+  allNodes.forEach(n => n.classList.toggle('active', n.dataset.step === key));
+
+  // Prev / Next buttons follow logical pipeline order
+  stPrev.disabled = idx <= 0;
+  stNext.disabled = idx >= STEP_ORDER.length - 1;
+  stPrev.textContent = idx > 0 ? `← ${STEPS[STEP_ORDER[idx - 1]].short}` : '← Start';
+  stNext.textContent = idx < STEP_ORDER.length - 1 ? `Next: ${STEPS[STEP_ORDER[idx + 1]].short} →` : 'End of Flow';
+
   stKicker.innerHTML = `${esc(st.kicker)} <span class="st-badge">${esc(st.badge)}</span>`;
   stTitle.textContent = st.title;
   stDesc.textContent = st.desc;
-  stIO.textContent = st.io;
+  renderWireBar(key);
 
-  // 4) Show L2a/L2b sub-toggle ONLY on Step 3a
   const isL2 = !!st.altKey;
   stSubToggle.classList.toggle('show', isL2);
   stZBtns.forEach(b => b.classList.toggle('on', b.dataset.sz === 'fit'));
@@ -2264,9 +2553,8 @@ function selectStep(idx) {
     stFoot.style.display = 'flex';
     const activeKey = isL2 ? curL2Key : st.subKey;
     mountDiagramInto(activeKey, stSvgBox, stCtrl, stHover);
-    stHover.textContent = 'Hover any sub-panel or use the live controls above. Click any node in the flow map to jump.';
+    stHover.textContent = 'Hover any sub-panel or use the live controls above. Click any stage in the flow map to jump.';
   } else {
-    // Step 8: Clean dark Champion Promotion summary
     stCtrl.innerHTML = '';
     stFoot.style.display = 'none';
     stSvgBox.style.width = '100%'; stSvgBox.style.maxWidth = '960px';
@@ -2283,8 +2571,11 @@ function selectStep(idx) {
   }
 }
 
-stPrev.onclick = () => selectStep(curStep - 1);
-stNext.onclick = () => selectStep(curStep + 1);
+/* Wire clicks on both Desktop & Mobile SVG flowcharts */
+allNodes.forEach(n => n.addEventListener('click', () => selectStep(n.dataset.step)));
+stPrev.onclick = () => { const i = STEP_ORDER.indexOf(curKey); if (i > 0) selectStep(STEP_ORDER[i - 1]); };
+stNext.onclick = () => { const i = STEP_ORDER.indexOf(curKey); if (i < STEP_ORDER.length - 1) selectStep(STEP_ORDER[i + 1]); };
+
 document.querySelectorAll('#st-subtoggle .subpill').forEach(b => {
   b.onclick = () => {
     curL2Key = b.dataset.l2;
@@ -2303,18 +2594,105 @@ stZBtns.forEach(b => {
   };
 });
 
-window.__selectStep = selectStep;
-window.__selectL2 = key => {
-  curL2Key = key;
-  document.querySelectorAll('#st-subtoggle .subpill').forEach(x => x.classList.toggle('on', x.dataset.l2 === key));
-  selectStep(3);
-};
+/* ================================================================ 2. ONE-CLICK ANIMATED SIGNAL TRACER (DESKTOP + MOBILE) */
+function animatePulses(segs, color1, color2, onDone) {
+  let stopped = false, raf = 0, segIdx = 0;
+  const isMob = window.innerWidth <= 720;
+  const p1 = document.getElementById(isMob ? 'mp1' : 'dp1');
+  const p2 = document.getElementById(isMob ? 'mp2' : 'dp2');
+  const pref = isMob ? 'mw-' : 'dw-';
 
-/* Default initial step: Step 2 (L1 Hard Gates) — immediately shows the illuminated path 0 → ① → ② + live Exploit Injector! */
-selectStep(2);
+  function runSeg() {
+    if (stopped || segIdx >= segs.length) {
+      if (p1) p1.style.opacity = '0';
+      if (p2) p2.style.opacity = '0';
+      if (!stopped && onDone) onDone();
+      return;
+    }
+    const seg = segs[segIdx++];
+    if (seg.onStart) seg.onStart();
+    const path1 = document.getElementById(pref + seg.w1);
+    const path2 = seg.w2 ? document.getElementById(pref + seg.w2) : null;
+    const len1 = path1 ? path1.getTotalLength() : 0;
+    const len2 = path2 ? path2.getTotalLength() : 0;
+    const t0 = performance.now();
+    if (p1 && path1) { p1.setAttribute('fill', seg.c1 || color1); p1.style.opacity = '1'; }
+    if (p2) { if (path2) { p2.setAttribute('fill', seg.c2 || color2); p2.style.opacity = '1'; } else p2.style.opacity = '0'; }
 
-/* ================================================================ 2. BAND 3 TABBED EMPIRICAL PROOF */
-let ciMounted = false;
+    const tick = now => {
+      if (stopped) return;
+      const u = Math.min(1, (now - t0) / seg.dur);
+      const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      if (path1 && p1) { const pt = path1.getPointAtLength(len1 * e); p1.setAttribute('cx', pt.x); p1.setAttribute('cy', pt.y); }
+      if (path2 && p2) { const pt = path2.getPointAtLength(len2 * e); p2.setAttribute('cx', pt.x); p2.setAttribute('cy', pt.y); }
+      if (u < 1) raf = requestAnimationFrame(tick);
+      else { if (seg.onEnd) seg.onEnd(); runSeg(); }
+    };
+    raf = requestAnimationFrame(tick);
+  }
+  runSeg();
+  return () => { stopped = true; cancelAnimationFrame(raf); if (p1) p1.style.opacity = '0'; if (p2) p2.style.opacity = '0'; };
+}
+
+function setNodeState(step, cls) { allNodes.forEach(n => { if (n.dataset.step === step) n.classList.add(cls); }); }
+function setWireState(wire, cls) {
+  allWires.forEach(w => {
+    if (w.dataset.wire === wire) {
+      w.classList.add(cls);
+      if (w.classList.contains('fw')) {
+        const p = w.id.startsWith('mw-') ? 'fm' : 'fd';
+        if (cls === 'lit-clean') w.setAttribute('marker-end', `url(#${p}-ah-c)`);
+        else if (cls === 'lit-hack') w.setAttribute('marker-end', `url(#${p}-ah-r)`);
+      }
+    }
+  });
+}
+
+function runCleanTrace() {
+  clearTrace();
+  document.getElementById('btnTraceClean').classList.add('running');
+  // Dim VETO exit + side loops lightly during clean main-spine trace
+  allNodes.forEach(n => { if (['veto', 'l5', 'l4'].includes(n.dataset.step)) n.classList.add('dimmed'); });
+  allWires.forEach(w => { if (['veto', 'l5', 'l4'].includes(w.dataset.wire)) w.classList.add('dimmed'); });
+  traceStatus.className = 'show clean';
+  traceStatus.textContent = 'TRACING CLEAN MIX: 1. Audio In (17 WAVs @ 48 kHz) → checking L1 Hard Gates…';
+  setNodeState('in', 'trace-hit');
+  traceCancel = animatePulses([
+    { w1: '1-2', dur: 620, onStart: () => setWireState('1-2', 'lit-clean'), onEnd: () => { setNodeState('l1', 'trace-hit'); traceStatus.textContent = 'CLEAN MIX: 2. Hard Gates PASS (0 clips, phase locked) → splitting in parallel into 3A Stems ∥ 3B Neural…'; } },
+    { w1: '2-3a', w2: '2-3b', dur: 760, onStart: () => { setWireState('2-3a', 'lit-clean'); setWireState('2-3b', 'lit-clean'); }, onEnd: () => { setNodeState('l2', 'trace-hit'); setNodeState('l3', 'trace-hit'); traceStatus.textContent = 'CLEAN MIX: 3A (ERB & Solo SNR) ∥ 3B (4 Frozen Models + LCB) complete → fusing ⊕ into section score J(s)…'; } },
+    { w1: '3a-f', w2: '3b-f', dur: 520, onStart: () => { setWireState('3a-f', 'lit-clean'); setWireState('3b-f', 'lit-clean'); } },
+    { w1: 'f-4', dur: 520, onStart: () => setWireState('f-4', 'lit-clean'), onEnd: () => { setNodeState('arc', 'trace-hit'); traceStatus.textContent = 'CLEAN MIX: 4. Song-Arc aggregates Quiet + Mid + Climax (J_song = 69.34, Arc = 91.6) → 5. Promote Champion…'; } },
+    { w1: '4-5', dur: 560, onStart: () => setWireState('4-5', 'lit-clean'), onEnd: () => { setNodeState('champ', 'trace-hit'); traceStatus.textContent = 'CLEAN MIX PROMOTED ✓  All L1 gates PASS → 3A ∥ 3B fused → J_song 69.34 → Champion v51 promoted + next REAPER fixes issued.'; } }
+  ], '#1B6A7A', '#5B3F9A', () => {
+    document.getElementById('btnTraceClean').classList.remove('running');
+    selectStep('champ', { keepTrace: true });
+  });
+}
+
+function runHackedTrace() {
+  clearTrace();
+  document.getElementById('btnTraceHack').classList.add('running');
+  // Dim everything downstream of L1 to prove broken mixes NEVER reach ML models!
+  allNodes.forEach(n => { if (['l2', 'l3', 'arc', 'champ', 'l5', 'l4'].includes(n.dataset.step)) n.classList.add('dimmed'); });
+  allWires.forEach(w => { if (!['1-2', 'veto'].includes(w.dataset.wire)) w.classList.add('dimmed'); });
+  traceStatus.className = 'show hack';
+  traceStatus.textContent = 'TRACING HACKED MIX (+6 dB hidden stem clip): 1. Audio In → entering 2. Hard Gates (L1)…';
+  setNodeState('in', 'trace-veto');
+  traceCancel = animatePulses([
+    { w1: '1-2', dur: 640, c1: '#C2372F', onStart: () => setWireState('1-2', 'lit-hack'), onEnd: () => { setNodeState('l1', 'trace-veto'); traceStatus.textContent = 'HACKED MIX CAUGHT AT L1: Hidden stem exceeds −0.5 dBTP ceiling → deflecting to ✕ VETO (−∞)…'; } },
+    { w1: 'veto', dur: 680, c1: '#C2372F', onStart: () => setWireState('veto', 'lit-hack'), onEnd: () => { setNodeState('veto', 'trace-veto'); traceStatus.textContent = 'VETO (−∞) REJECTED ✕  Blocked at Stage 2 in <1.5 s — never reaches 3A Stems, 3B Neural Models, or Champion!'; } }
+  ], '#C2372F', '#C2372F', () => {
+    document.getElementById('btnTraceHack').classList.remove('running');
+    selectStep('l1', { keepTrace: true });
+    injectL1ClipDemo();
+  });
+}
+
+document.getElementById('btnTraceClean').onclick = runCleanTrace;
+document.getElementById('btnTraceHack').onclick = runHackedTrace;
+
+/* ================================================================ 3. BAND 3 CONTEXT & EMPIRICAL PROOF TABS */
+let ciMounted = false, nyqMounted = false;
 const ptabs = [...document.querySelectorAll('.ptab')];
 function selectProofTab(key) {
   ptabs.forEach(b => { const on = b.dataset.ptab === key; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
@@ -2323,11 +2701,18 @@ function selectProofTab(key) {
     ciMounted = true;
     mountDiagramInto('ci-15-hacks', document.getElementById('proof-ci-box'), document.getElementById('proof-ci-ctrl'), null);
   }
+  if (key === 'nyq' && !nyqMounted) {
+    nyqMounted = true;
+    mountDiagramInto('nyquist-wall', document.getElementById('proof-nyq-box'), document.getElementById('proof-nyq-ctrl'), null);
+  }
 }
 ptabs.forEach(b => b.onclick = () => selectProofTab(b.dataset.ptab));
-window.__selectProofTab = selectProofTab;
+document.getElementById('btnWhyFail').onclick = () => {
+  selectProofTab('nyq');
+  document.getElementById('sec-proof').scrollIntoView({ behavior: 'smooth' });
+};
 
-/* ================================================================ 3. MODE SWITCHING (GUIDED FLOW vs POSTER CANVAS) */
+/* ================================================================ 4. MODE SWITCHING (GUIDED FLOW vs POSTER CANVAS) */
 const posterView = document.getElementById('poster-view'), btnFlow = document.getElementById('btnFlow'), btnPoster = document.getElementById('btnPoster');
 let mode = 'flow';
 function setMode(next) {
@@ -2343,9 +2728,8 @@ function setMode(next) {
 btnFlow.onclick = () => setMode('flow');
 btnPoster.onclick = () => setMode('poster');
 document.getElementById('dockGuide').onclick = () => setMode('flow');
-window.__setMode = setMode;
 
-/* ================================================================ 4. POSTER CANVAS TRUE VECTOR PAN/ZOOM */
+/* ================================================================ 5. POSTER CANVAS TRUE VECTOR PAN/ZOOM */
 const poster = document.getElementById('poster'), stage = document.getElementById('stage');
 const pSvg = poster.querySelector('svg'), tip = document.getElementById('tip'), zoomv = document.getElementById('zoomv');
 const VW = +pSvg.getAttribute('width') || 1800, VH = +pSvg.getAttribute('height') || 1180;
@@ -2386,8 +2770,8 @@ stage.addEventListener('wheel', e => {
   zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), e.clientX - r.left, e.clientY - r.top, false);
 }, { passive: false });
 
-const ZONE_TO_STEP = { nyq: 0, fail: 0, input: 1, l1: 2, l2: 3, l2a: 3, l2b: 3, l3: 4, l3a: 4, l3b: 4, l3c: 4, fuse: 5, agg: 5, l5: 6, l4: 7, champ: 8 };
-pSvg.querySelectorAll('.fz').forEach(z => { if (ZONE_TO_STEP[z.id] !== undefined) z.classList.add('clickable'); });
+const ZONE_TO_KEY = { input: 'in', l1: 'l1', l2: 'l2', l2a: 'l2', l2b: 'l2', l3: 'l3', l3a: 'l3', l3b: 'l3', l3c: 'l3', fuse: 'arc', agg: 'arc', l5: 'l5', l4: 'l4', champ: 'champ' };
+pSvg.querySelectorAll('.fz').forEach(z => { if (ZONE_TO_KEY[z.id]) z.classList.add('clickable'); });
 
 const ptrs = new Map(); let panStart = null, pinchStart = null;
 const pinchInfo = () => { const [a, b] = [...ptrs.values()]; return { dist: Math.hypot(b.x - a.x, b.y - a.y) || 1, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; };
@@ -2419,10 +2803,10 @@ function relPtr(e) {
   if (ptrs.size === 0) { panStart = null; pinchStart = null; stage.classList.remove('drag'); }
   if (wasTap && hit && hit.closest) {
     const z = hit.closest('.fz');
-    if (z && ZONE_TO_STEP[z.id] !== undefined) {
+    if (z && ZONE_TO_KEY[z.id]) {
       if (z.id === 'l2b') curL2Key = 'each-stem-vs-pro';
       else if (z.id === 'l2' || z.id === 'l2a') curL2Key = 'erb-solo-masking';
-      setMode('flow'); selectStep(ZONE_TO_STEP[z.id]);
+      setMode('flow'); selectStep(ZONE_TO_KEY[z.id]);
     }
   }
 }
@@ -2456,12 +2840,13 @@ document.getElementById('navExport').onclick = () => {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 };
 
-/* Keyboard navigation: Left/Right steps through Guided Flow */
+/* Keyboard navigation */
 addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (mode === 'flow') {
-    if (e.key === 'ArrowLeft') selectStep(curStep - 1);
-    else if (e.key === 'ArrowRight') selectStep(curStep + 1);
+    const i = STEP_ORDER.indexOf(curKey);
+    if (e.key === 'ArrowLeft' && i > 0) selectStep(STEP_ORDER[i - 1]);
+    else if (e.key === 'ArrowRight' && i < STEP_ORDER.length - 1) selectStep(STEP_ORDER[i + 1]);
   } else {
     if (e.key === '0') fit(true);
     else if (e.key === '+' || e.key === '=') zoomAt(1.35, stage.clientWidth / 2, stage.clientHeight / 2, true);
@@ -2470,14 +2855,16 @@ addEventListener('keydown', e => {
 });
 addEventListener('resize', () => { if (mode === 'poster') fit(false); });
 
-/* Optional hash deep-linking: #step=0..8, #l2=each-stem-vs-pro, #proof=abl|ci|lift, #poster */
+/* Default initial state + deep-link hash support (#step=l2, #trace=hack, #trace=clean, #proof=nyq, #poster) */
+selectStep('l1');
 const h = location.hash.slice(1);
 if (h === 'poster') setMode('poster');
-else if (h.startsWith('step=')) selectStep(parseInt(h.slice(5), 10) || 0);
-else if (h === 'l2=stems') window.__selectL2('each-stem-vs-pro');
+else if (h.startsWith('step=')) selectStep(h.slice(5));
+else if (h === 'trace=clean') setTimeout(runCleanTrace, 80);
+else if (h === 'trace=hack') setTimeout(runHackedTrace, 80);
 else if (h.startsWith('proof=')) {
   const k = h.slice(6);
-  if (['abl', 'ci', 'lift'].includes(k)) selectProofTab(k);
+  if (['abl', 'nyq', 'ci', 'lift'].includes(k)) selectProofTab(k);
   const sec = document.getElementById('sec-proof');
   if (sec) requestAnimationFrame(() => sec.scrollIntoView({ behavior: 'instant' }));
 }
