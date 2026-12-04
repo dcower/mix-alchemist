@@ -3,851 +3,1110 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Stem-Aware, Perturbation-Robust Mix Evaluation · Interactive Signal Flow</title>
+<title>Rating System v2 · Interactive Architecture</title>
 <style>
 :root{
-  --paper:#FAF8F4;--card:#FFFFFF;--ink:#1F2A36;--body:#36404B;--muted:#5B6470;--rule:#E4DFD6;--hair:#F0ECE5;
-  --dsp:#1B6A7A;--dsp-t:#E9F2F3;--ml:#5B3F9A;--ml-t:#F0ECF7;--llm:#9A5410;--llm-t:#FBF2E4;
-  --hum:#1F7A4D;--hum-t:#E7F3EC;--red:#C2372F;--red-t:#FBEAE8;--pill:#E8EAEF;--pill-tx:#374151;
-  --dark-bg:#0B0D11;--dark-glass:rgba(20,24,31,.88);--dark-line:rgba(255,255,255,.11);--dark-tx:#E6E9EE;--dark-mu:#9AA3AF;
+  /* Anthropic-inspired warm matte charcoal & editorial stone palette */
+  --bg:#141413;
+  --surface:#1C1B19;
+  --surface-2:#22211E;
+  --surface-hi:#272622;
+  --well:#111110;
+  --line:#2C2A26;
+  --line-hi:#423F39;
+  --fg:#F3EFE6;
+  --body:#C5BFB4;
+  --muted:#8C867C;
+  --dim:#635E56;
+
+  /* Disciplined 3-tone functional accents */
+  --clay:#D97757;
+  --clay-soft:rgba(217,119,87,.14);
+  --clay-line:rgba(217,119,87,.55);
+  --sage:#68A385;
+  --sage-soft:rgba(104,163,133,.13);
+  --sage-line:rgba(104,163,133,.40);
+  --veto:#D65A52;
+  --veto-soft:rgba(214,90,82,.15);
+  --veto-line:rgba(214,90,82,.58);
+
   --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
-  --sans:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --ease:cubic-bezier(0.22, 1, 0.36, 1);
+  --hud-h:52px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;background:var(--paper)}
-body{margin:0;background:var(--paper);color:var(--body);font:14px/1.55 var(--sans);overflow-x:hidden}
-body.poster-mode{background:var(--dark-bg);color:var(--dark-tx);overflow:hidden;height:100dvh;overscroll-behavior:none}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font:13.5px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;background:var(--bg)}
+@media (min-width:900px){
+  body{height:100dvh;overflow:hidden}
+}
 
-/* ================================================================ MINIMAL TOP NAV */
-#nav{position:sticky;top:0;z-index:30;background:rgba(250,248,244,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border-bottom:1px solid var(--hair);padding:0 max(20px,env(safe-area-inset-left))}
-body.poster-mode #nav{position:fixed;left:0;right:0;top:0;background:rgba(17,21,28,.92);border-bottom-color:var(--dark-line)}
-#nav-inner{max-width:1140px;margin:0 auto;height:52px;display:flex;align-items:center;gap:12px}
-.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:700;font-size:13.5px;letter-spacing:-.15px;white-space:nowrap}
-.brand-dot{width:8px;height:8px;border-radius:50%;background:var(--dsp);box-shadow:0 0 0 3px var(--dsp-t);flex:none}
-body.poster-mode .brand{color:#F2F5F8}
-.nav-sp{flex:1}
+/* Whisper-subtle architectural dot grid (zero neon aura) */
+#bg-grid{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(243,239,230,.075) 1px, transparent 1px);
+  background-size:28px 28px;
+}
 
-.mode-seg{display:inline-flex;padding:2px;border-radius:10px;background:rgba(31,42,54,.065);border:1px solid var(--rule);flex:none}
-body.poster-mode .mode-seg{background:rgba(255,255,255,.06);border-color:var(--dark-line)}
-.mseg{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;
-  padding:5px 11px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:all .14s}
-.mseg.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.09)}
-body.poster-mode .mseg{color:var(--dark-mu)}
-body.poster-mode .mseg.on{background:#E6E9EE;color:#11151B}
+/* ================================================================ SLIM EDITORIAL HUD BAR (52px) */
+#hud{
+  position:fixed;top:0;left:0;right:0;height:var(--hud-h);z-index:40;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:0 max(18px, env(safe-area-inset-left));
+  background:rgba(20,20,19,.92);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.hud-l,.hud-c,.hud-r{display:flex;align-items:center;gap:10px;min-width:0}
+.hud-l{flex:1 1 0}
+.hud-c{flex:0 0 auto;justify-content:center}
+.hud-r{flex:1 1 0;justify-content:flex-end}
 
-.nbtn{appearance:none;border:1px solid var(--rule);background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:600;
-  padding:6px 11px;border-radius:9px;cursor:pointer;white-space:nowrap;flex:none;transition:background .14s}
-.nbtn:hover{background:#F2EEE6}
-.nbtn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
-.nbtn.pri:hover{background:#2C3B4B}
-body.poster-mode .nbtn{background:rgba(255,255,255,.08);border-color:var(--dark-line);color:var(--dark-tx)}
-body.poster-mode .nbtn.pri{background:#E6E9EE;color:#11151B;border-color:#E6E9EE}
+.back-link{
+  display:inline-flex;align-items:center;gap:5px;
+  color:var(--muted);text-decoration:none;font:500 12px/1 var(--sans);
+  padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:transparent;white-space:nowrap;transition:color .15s, border-color .15s, background .15s;
+}
+.back-link:hover{color:var(--fg);border-color:var(--line-hi);background:var(--surface)}
+.hud-div{width:1px;height:16px;background:var(--line);flex:none}
+.brand{display:flex;align-items:center;gap:8px;font:600 13.5px/1 var(--sans);letter-spacing:-.02em;color:var(--fg);white-space:nowrap}
+.live-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--sage);flex:none;
+  transition:background .2s ease;
+}
+body.sig-hack .live-dot{background:var(--veto)}
+.brand-sub{font:500 11px/1 var(--mono);color:var(--muted);padding-left:2px}
 
-/* ================================================================ GUIDED FLOW MAIN PAGE */
-#flow-page{max-width:1140px;margin:0 auto;padding:20px max(20px,env(safe-area-inset-left)) 64px max(20px,env(safe-area-inset-right))}
-body.poster-mode #flow-page{display:none}
+/* Center Clean / Hacked Signal Segmented Control */
+.sig-toggle{
+  display:inline-flex;align-items:center;padding:2.5px;border-radius:9px;
+  background:var(--well);border:1px solid var(--line);
+}
+.sig-btn{
+  appearance:none;border:0;background:transparent;color:var(--muted);
+  font:500 11.5px/1 var(--mono);padding:6.5px 12px;border-radius:6.5px;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:color .15s, background .15s, box-shadow .15s;
+}
+.sig-btn .sdot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.45}
+.sig-btn:hover:not(.on){color:var(--fg)}
+.sig-btn.clean.on{
+  color:var(--fg);background:var(--surface-hi);
+  box-shadow:inset 0 0 0 1px var(--line-hi);
+}
+.sig-btn.clean.on .sdot{background:var(--sage);opacity:1}
+.sig-btn.hack.on{
+  color:#FCEAEA;background:#2C1A19;
+  box-shadow:inset 0 0 0 1px var(--veto-line);
+}
+.sig-btn.hack.on .sdot{background:var(--veto);opacity:1}
 
-/* BAND 1: AIRY MINIMAL HEADER */
-.band-hdr{margin-bottom:16px}
-.hdr-row{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.band-hdr h1{margin:0 0 5px;font-size:clamp(21px,2.7vw,29px);line-height:1.15;letter-spacing:-.5px;color:var(--ink)}
-.band-hdr p{margin:0;font-size:13.5px;color:var(--muted);max-width:740px}
-.why-pill{appearance:none;border:1px solid rgba(194,55,47,.35);background:var(--red-t);color:var(--red);
-  font:600 12px/1 var(--sans);padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:all .14s}
-.why-pill:hover{background:#F6DCD9;border-color:var(--red)}
-.key-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--muted)}
-.key-it{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.key-it i{width:8px;height:8px;border-radius:50%;display:inline-block}
-.key-it.dash-g i{background:transparent;border:1.5px dashed var(--hum)}
-.key-it.dash-a i{background:transparent;border:1.5px dashed var(--llm)}
+/* Right View Switch + Hint */
+.view-seg{
+  display:inline-flex;padding:2.5px;border-radius:9px;
+  background:var(--well);border:1px solid var(--line);
+}
+.vbtn{
+  appearance:none;border:0;background:transparent;color:var(--muted);
+  font:500 12px/1 var(--sans);padding:6px 11px;border-radius:6.5px;
+  cursor:pointer;white-space:nowrap;transition:color .15s, background .15s;
+}
+.vbtn:hover:not(.on){color:var(--fg)}
+.vbtn.on{background:var(--surface-hi);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line-hi)}
+.hud-hint{font:500 11px/1 var(--mono);color:var(--dim);white-space:nowrap}
+.hud-exp{
+  appearance:none;border:1px solid var(--line-hi);background:var(--surface-2);
+  color:var(--fg);font:500 11.5px/1 var(--sans);padding:6px 10px;border-radius:7px;
+  cursor:pointer;display:none;white-space:nowrap;transition:background .15s;
+}
+.hud-exp:hover{background:var(--surface-hi)}
+body.view-poster .hud-exp{display:inline-flex}
+body.view-poster .hud-hint{display:none}
 
-/* BAND 2: TRUE SIGNAL-FLOW HERO + SINGLE FOCUSED STEP STAGE */
-.hero-flow{margin-bottom:36px}
+/* ================================================================ MODE CONTAINERS */
+.view-pane{display:none;position:relative;z-index:1}
+body.view-flow #flow-studio{display:block}
+body.view-evidence #evidence-view{display:flex}
+body.view-poster #poster-view{display:block}
 
-#flow-card{background:#fff;border:1px solid var(--rule);border-radius:16px;overflow:hidden;
-  box-shadow:0 2px 10px rgba(31,42,54,.045);margin-bottom:16px}
-.flow-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;
-  border-bottom:1px solid var(--hair);background:#FCFBF9;flex-wrap:wrap}
-.flow-bar-l{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.flow-bar-title{font:700 11px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--ink)}
-.flow-bar-hint{font:11.5px/1.2 var(--sans);color:var(--muted)}
-.trace-btns{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
-.tbtn{appearance:none;border:1px solid var(--rule);background:#fff;color:var(--ink);font:650 11.5px/1 var(--sans);
-  padding:6.5px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:all .15s;display:inline-flex;align-items:center;gap:5px}
-.tbtn.clean{border-color:rgba(27,106,122,.4);color:var(--dsp);background:var(--dsp-t)}
-.tbtn.clean:hover,.tbtn.clean.running{background:var(--dsp);color:#fff;border-color:var(--dsp)}
-.tbtn.hack{border-color:rgba(194,55,47,.4);color:var(--red);background:var(--red-t)}
-.tbtn.hack:hover,.tbtn.hack.running{background:var(--red);color:#fff;border-color:var(--red)}
-#trace-status{display:none;padding:7px 16px;font:600 11.5px/1.35 var(--mono);border-bottom:1px solid var(--hair)}
-#trace-status.show{display:block}
-#trace-status.clean{background:#E7F3EC;color:#155A38}
-#trace-status.hack{background:#FBEAE8;color:#9E241E}
+/* ================================================================ FLOW STUDIO (FULL VIEWPORT 100dvh) */
+#flow-studio{
+  position:relative;
+  padding-top:var(--hud-h);
+  width:100%;
+  height:100dvh;
+  overflow:hidden;
+}
+#flow-stage{
+  position:relative;
+  width:100%;
+  max-width:1480px;
+  height:100%;
+  margin:0 auto;
+  overflow:hidden;
+}
 
-#flow-desk-wrap{padding:10px 12px 6px}
-#flow-mob-wrap{display:none;padding:10px 8px 8px}
+/* Crisp Architectural SVG Connector Layer */
+#flow-wires{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:2;overflow:visible;
+}
+.wire-main{fill:none;stroke-linecap:round;transition:opacity .28s ease, stroke .25s ease, stroke-width .22s ease}
+.wire-dash{stroke-dasharray:5 5}
+.wire-dim{opacity:.18 !important}
+.wire-label-bg{fill:var(--bg);stroke:var(--line);stroke-width:1}
+.wire-label-tx{font:500 9.5px/1 var(--mono);fill:var(--muted);text-anchor:middle;dominant-baseline:central}
+.wire-label-bg.veto{fill:#261616;stroke:var(--veto-line)}
+.wire-label-tx.veto{fill:#F3B4B0}
+.photon{pointer-events:none;transition:opacity .2s ease}
 
-/* Shared SVG Flowchart Styles (high specificity so embedded subdiagram <style> NEVER overrides fills!) */
-.fsvg{display:block;width:100%;height:auto;user-select:none}
-.fsvg text{font-family:var(--sans)}
-.fsvg .fn{cursor:pointer;transition:opacity .2s}
-.fsvg .fn .fbox{transition:stroke-width .15s,filter .15s,opacity .2s}
-.fsvg .fn:hover .fbox{filter:drop-shadow(0 3px 9px rgba(31,42,54,.16))}
-.fsvg .fn.active .fbox{stroke-width:2.6px;filter:drop-shadow(0 4px 12px rgba(31,42,54,.2))}
-.fsvg .fn.dimmed{opacity:.28}
-.fsvg .fn.trace-hit .fbox{stroke-width:3px;filter:drop-shadow(0 0 10px rgba(27,106,122,.48))}
-.fsvg .fn.trace-veto .fbox{stroke-width:3px;filter:drop-shadow(0 0 12px rgba(194,55,47,.58))}
+/* Quiet Overview Status Strip */
+#stage-caption{
+  position:absolute;left:2.4%;right:2.4%;bottom:1.8%;z-index:3;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  pointer-events:none;transition:opacity .25s ease, transform .25s ease;
+}
+#flow-stage[data-expanded]:not([data-expanded="none"]) #stage-caption{opacity:0;transform:translateY(6px)}
+.cap-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  font:500 11px/1.2 var(--mono);color:var(--muted);
+  background:var(--surface);border:1px solid var(--line);
+  padding:6px 12px;border-radius:8px;
+}
+.cap-pill strong{color:var(--fg);font-weight:600}
+.cap-pill.hack-alert{
+  border-color:var(--veto-line);background:#241615;color:#F2B8B5;
+  display:none;
+}
+body.sig-hack .cap-pill.clean-info{display:none}
+body.sig-hack .cap-pill.hack-alert{display:inline-flex}
 
-.fsvg .fw{fill:none;stroke:#1F2A36;stroke-width:2.8px;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s,stroke .2s}
-.fsvg .fw.dimmed{opacity:.22}
-.fsvg .fw.lit-clean{stroke:#1B6A7A;stroke-width:3.4px}
-.fsvg .fw.lit-hack{stroke:#C2372F;stroke-width:3.4px}
-.fsvg .fw-red{fill:none;stroke:#C2372F;stroke-width:2.4px;stroke-linecap:round;transition:opacity .2s}
-.fsvg .fw-red.dimmed{opacity:.22}
-.fsvg .fw-red.lit-hack{stroke-width:3.4px}
-.fsvg .fw-hum{fill:none;stroke:#1F7A4D;stroke-width:2px;stroke-dasharray:5 3.5;stroke-linecap:round;transition:opacity .2s}
-.fsvg .fw-llm{fill:none;stroke:#9A5410;stroke-width:2px;stroke-dasharray:5 3.5;stroke-linecap:round;transition:opacity .2s}
-.fsvg .fw-hum.dimmed,.fsvg .fw-llm.dimmed{opacity:.22}
+/* ================================================================ MATTE EDITORIAL MORPHING NODES */
+.fnode{
+  position:absolute;
+  z-index:4;
+  display:flex;flex-direction:column;
+  border-radius:12px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  box-shadow:0 4px 16px rgba(0,0,0,.28);
+  color:var(--fg);
+  cursor:pointer;
+  overflow:hidden;
+  transition:
+    left 420ms var(--ease),
+    top 420ms var(--ease),
+    width 420ms var(--ease),
+    height 420ms var(--ease),
+    border-color 220ms ease,
+    box-shadow 260ms ease,
+    background 200ms ease,
+    opacity 220ms ease;
+}
+.fnode:hover:not(.is-expanded){
+  background:var(--surface-2);
+  border-color:var(--line-hi);
+  box-shadow:0 8px 24px rgba(0,0,0,.38);
+  z-index:6;
+}
+.fnode.is-expanded{
+  z-index:10;
+  cursor:default;
+  background:#181715;
+  border-color:var(--clay-line);
+  box-shadow:0 24px 64px rgba(0,0,0,.62), 0 0 0 1px rgba(217,119,87,.16);
+}
 
-/* Crisp immune text styles inside flowcharts */
-.fsvg .t-num{fill:#FFFFFF;font-size:10px;font-weight:700}
-.fsvg .t-num-sm{fill:#FFFFFF;font-size:9px;font-weight:700}
-.fsvg .t-num-dk{fill:#1F2A36;font-size:10px;font-weight:700}
-.fsvg .t-lbl{fill:#1F2A36;font-size:11.5px;font-weight:700}
-.fsvg .t-sub{fill:#4F5A66;font-size:9.3px;font-family:var(--mono)}
-.fsvg .t-sub-dsp{fill:#155866;font-size:9.3px;font-family:var(--mono)}
-.fsvg .t-sub-ml{fill:#4C3285;font-size:9.3px;font-family:var(--mono)}
-.fsvg .t-sub-hum{fill:#155E3A;font-size:9.2px;font-family:var(--mono)}
-.fsvg .t-sub-llm{fill:#84460A;font-size:9.2px;font-family:var(--mono)}
-.fsvg .t-sub-red{fill:#9E241E;font-size:9px;font-family:var(--mono)}
-.fsvg .t-wht{fill:#FFFFFF;font-size:11.5px;font-weight:700}
-.fsvg .t-wht-s{fill:#D3DAE2;font-size:9.2px;font-family:var(--mono)}
-.fsvg .t-red{fill:#C2372F;font-size:11px;font-weight:700}
-.fsvg .t-pill{fill:#1F2A36;font-size:8.6px;font-weight:700;font-family:var(--mono)}
-.fsvg .t-pill-r{fill:#C2372F;font-size:8.6px;font-weight:700;font-family:var(--mono)}
-.fsvg .t-pill-h{fill:#1F7A4D;font-size:8.6px;font-weight:700;font-family:var(--mono)}
-.fsvg .t-pill-l{fill:#9A5410;font-size:8.6px;font-weight:700;font-family:var(--mono)}
-.fsvg .t-par{fill:#1F2A36;font-size:11px;font-weight:800;font-family:var(--mono)}
-.fsvg .fpill-bg{fill:#FFFFFF;stroke:#D7D1C6;stroke-width:.9}
-.fsvg .fpill-r{fill:#FBEAE8;stroke:#C2372F;stroke-width:.8;stroke-opacity:.55}
-.fsvg .fpill-h{fill:#E7F3EC;stroke:#1F7A4D;stroke-width:.8;stroke-opacity:.6}
-.fsvg .fpill-l{fill:#FBF2E4;stroke:#9A5410;stroke-width:.8;stroke-opacity:.6}
-.fsvg .t-loop-tag{fill:#FFFFFF;font-size:8.5px;font-weight:700;font-family:var(--mono)}
-.fsvg .pulse-dot{opacity:0;pointer-events:none}
+/* Hacked Mix visual states: crisp restrained crimson ONLY on L1 veto */
+body.sig-hack .fnode[data-id="l1"]{
+  background:#231615;
+  border-color:var(--veto-line);
+  box-shadow:0 8px 28px rgba(0,0,0,.44);
+}
+body.sig-hack .fnode[data-id="l2"]:not(.is-expanded),
+body.sig-hack .fnode[data-id="l3"]:not(.is-expanded),
+body.sig-hack .fnode[data-id="score"]:not(.is-expanded),
+body.sig-hack .fnode[data-id="l5"]:not(.is-expanded){
+  opacity:.42;
+}
+body.sig-hack .fnode[data-id="l2"]:not(.is-expanded):hover,
+body.sig-hack .fnode[data-id="l3"]:not(.is-expanded):hover,
+body.sig-hack .fnode[data-id="score"]:not(.is-expanded):hover,
+body.sig-hack .fnode[data-id="l5"]:not(.is-expanded):hover{
+  opacity:.86;
+}
 
-/* ================================================================ SINGLE FOCUSED STEP STAGE */
-#step-stage{background:#fff;border:1px solid var(--rule);border-radius:16px;overflow:hidden;
-  box-shadow:0 4px 20px rgba(31,42,54,.055)}
-.st-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px 11px;
-  border-bottom:1px solid var(--hair);background:#FCFBF9;flex-wrap:wrap}
-.st-nav-btn{appearance:none;border:1px solid var(--rule);background:#fff;color:var(--ink);font:600 12px/1 var(--sans);
-  padding:8px 13px;border-radius:9px;cursor:pointer;white-space:nowrap;min-height:34px;transition:all .14s}
-.st-nav-btn:hover:not(:disabled){border-color:var(--ink);background:#FAF8F4}
-.st-nav-btn:disabled{opacity:.36;cursor:default}
-.st-nav-btn.next{background:var(--ink);color:#fff;border-color:var(--ink)}
-.st-nav-btn.next:hover:not(:disabled){background:#2D3C4C}
+/* Crisp Architectural Port Dots (no neon blur!) */
+.port{
+  position:absolute;width:7px;height:7px;border-radius:50%;
+  background:var(--bg);border:1.5px solid #6E6960;
+  pointer-events:none;z-index:12;
+  transition:opacity .22s ease, border-color .22s ease, transform .22s ease;
+}
+.fnode:hover .port,
+.fnode.is-expanded .port{border-color:var(--clay)}
+body.sig-hack .fnode[data-id="l1"] .port{border-color:var(--veto)}
+.port-in {left:-3.5px;top:50%;transform:translateY(-50%)}
+.port-out{right:-3.5px;top:50%;transform:translateY(-50%)}
+.port-top{top:-3.5px;left:50%;transform:translateX(-50%)}
+.port-bot{bottom:-3.5px;left:50%;transform:translateX(-50%)}
+.port.off{opacity:0;transform:scale(.4)}
 
-.st-title-wrap{flex:1;min-width:220px;text-align:center}
-.st-kicker{font:700 10.5px/1.2 var(--mono);letter-spacing:.75px;text-transform:uppercase;color:var(--dsp);margin-bottom:4px;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;row-gap:4px}
-.st-kicker .st-badge{padding:2.5px 7px;border-radius:999px;background:var(--pill);color:var(--pill-tx);white-space:nowrap;flex:none}
-.st-title{margin:0;font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.2px}
+/* ================================================================ NODE OVERVIEW & COMPACT CONTENT */
+.nd-summary{
+  position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;
+  padding:15px 16px 13px;min-height:0;overflow:hidden;
+}
+.fnode.is-expanded .nd-summary{display:none}
 
-/* LIVE WIRE BREADCRUMB BANNER (IN -> ACTIVE -> OUT) */
-#wire-bar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:9px 18px;
-  background:#F5F2EB;border-bottom:1px solid var(--hair);font-size:11.5px}
-.wb-tag{font:700 9.5px/1 var(--mono);letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-right:3px}
-.wb-chip{appearance:none;border:1px solid #D3CDC2;background:#fff;color:var(--ink);font:600 11.5px/1.2 var(--sans);
-  padding:5px 10px;border-radius:999px;cursor:pointer;transition:all .14s;display:inline-flex;align-items:center;gap:4px}
-.wb-chip:hover{border-color:var(--ink);background:#FAF8F4;transform:translateY(-1px)}
-.wb-chip.static{cursor:default;background:rgba(255,255,255,.6);color:var(--muted)}
-.wb-chip.static:hover{transform:none;border-color:#D3CDC2;background:rgba(255,255,255,.6)}
-.wb-chip.cur{background:var(--ink);color:#fff;border-color:var(--ink);cursor:default}
-.wb-chip.cur:hover{transform:none;background:var(--ink)}
-.wb-chip.veto{background:var(--red-t);color:var(--red);border-color:rgba(194,55,47,.45)}
-.wb-chip.veto:hover{background:var(--red);color:#fff;border-color:var(--red)}
-.wb-arr{color:#8A94A0;font:700 13px/1 var(--mono);user-select:none}
-.wb-sub{font:500 10.5px/1 var(--mono);color:var(--muted)}
-.wb-chip.cur .wb-sub{color:#CBD4DF}
+.nd-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.nd-badge{
+  font:600 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);white-space:nowrap;
+}
+.fnode[data-id="score"] .nd-badge{color:var(--clay)}
 
-/* Step narrative bar */
-.st-narrative{padding:11px 20px;border-bottom:1px solid var(--hair)}
-.st-desc{margin:0;font-size:13.5px;color:var(--body);max-width:860px}
+/* Minimal Dot + Text Status Indicator (clean Anthropic restraint) */
+.nd-status{
+  display:inline-flex;align-items:center;gap:5px;
+  font:500 10px/1 var(--mono);color:var(--sage);white-space:nowrap;
+}
+.nd-status::before{content:"";width:5.5px;height:5.5px;border-radius:50%;background:currentColor;flex:none}
+.nd-status.warn{color:var(--clay)}
+.nd-status.veto{color:var(--veto);font-weight:600}
+.nd-status.muted{color:var(--dim)}
+.nd-status.loop{color:var(--muted)}
+.nd-status.loop::before{background:var(--clay)}
 
-/* Sub-toggle only for Step 3A (L2a ERB Masking vs L2b Isolated-Stem Alignment) */
-#st-subtoggle{display:none;padding:8px 20px;background:#FAF8F4;border-bottom:1px solid var(--hair);gap:6px;flex-wrap:wrap}
-#st-subtoggle.show{display:flex}
-.subpill{appearance:none;border:1px solid var(--rule);background:#fff;color:var(--muted);font:600 12px/1.2 var(--sans);
-  padding:6px 12px;border-radius:999px;cursor:pointer;transition:all .14s}
-.subpill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.nd-title{
+  margin:0;font:600 15.5px/1.2 var(--sans);letter-spacing:-.02em;color:var(--fg);
+}
+.nd-metric{
+  margin-top:10px;font:600 19px/1.1 var(--mono);color:var(--fg);letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.fnode[data-id="score"] .nd-metric{color:var(--clay)}
+body.sig-hack .fnode[data-id="l1"] .nd-metric,
+body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
+.nd-metric small{font:500 11px/1 var(--mono);color:var(--muted);margin-left:5px;letter-spacing:0}
 
-/* Live Control Strip + Inline Active SVG */
-#st-ctrl,#proof-ci-ctrl,#proof-nyq-ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 20px;background:#F6F3EC;border-bottom:1px solid var(--hair)}
-#st-ctrl:empty{display:none}
-.ic-grp{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.ic-lab{font:700 10px/1 var(--sans);letter-spacing:.9px;text-transform:uppercase;color:var(--muted);margin-right:2px;white-space:nowrap}
-.ic-btn{appearance:none;border:1px solid #D4CEC2;background:#fff;color:var(--ink);font:550 11.5px/1.2 var(--sans);
-  padding:5.5px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:all .14s}
-.ic-btn:hover{border-color:var(--ink);background:#FAF8F4}
-.ic-btn.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:650}
-.ic-slider{display:inline-flex;align-items:center;gap:7px}
-.ic-slider input[type=range]{width:124px;accent-color:var(--dsp);cursor:pointer}
-.ic-val{font:700 11px/1 var(--mono);color:var(--dsp);min-width:44px}
-.ic-stat{margin-left:auto;font:500 11px/1.35 var(--mono);color:var(--body);background:#fff;border:1px solid var(--rule);
-  padding:4.5px 9px;border-radius:8px;max-width:520px;white-space:normal}
+.nd-sub{
+  margin:8px 0 0;font:12px/1.42 var(--sans);color:var(--muted);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.nd-specs{
+  margin-top:10px;display:flex;flex-wrap:wrap;gap:5px;
+}
+.nd-chip{
+  font:500 10px/1 var(--mono);color:var(--body);
+  background:var(--well);border:1px solid var(--line);
+  padding:4px 7px;border-radius:5px;white-space:nowrap;
+}
+.nd-foot{
+  margin-top:auto;padding-top:9px;display:flex;align-items:center;justify-content:space-between;gap:6px;
+  border-top:1px solid var(--line);
+}
+.nd-tier{font:500 10px/1 var(--mono);color:var(--dim)}
+.nd-expand-cta{
+  font:500 10.5px/1 var(--mono);color:var(--muted);
+  display:inline-flex;align-items:center;gap:4px;transition:color .15s, transform .15s;
+}
+.fnode:hover .nd-expand-cta{color:var(--clay);transform:translateX(1px)}
 
-#st-canvas{padding:14px 18px 12px;background:#FAF8F4;overflow-x:auto;-webkit-overflow-scrolling:touch}
-#st-svg-box{width:100%;max-width:960px;margin:0 auto;border-radius:10px;overflow:hidden;border:1px solid var(--hair);background:#FAF8F4}
-#st-svg-box svg,.proof-svg-box svg{display:block;width:100%;height:auto;shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
+/* Horizontal Loop Bar Layout (L5 & L4 in Overview) */
+.fnode.is-loop-bar .nd-summary{
+  flex-direction:row;align-items:center;gap:16px;padding:12px 18px;
+}
+.fnode.is-loop-bar .nd-loop-left{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.fnode.is-loop-bar .nd-head{margin-bottom:2px;justify-content:flex-start;gap:10px}
+.fnode.is-loop-bar .nd-title{font-size:14px}
+.fnode.is-loop-bar .nd-sub{margin-top:1px;font-size:11.5px;-webkit-line-clamp:1}
+.fnode.is-loop-bar .nd-loop-right{display:flex;align-items:center;gap:14px;flex:none}
+.fnode.is-loop-bar .nd-metric{margin-top:0;font-size:14.5px;text-align:right;color:var(--fg)}
+.fnode.is-loop-bar .nd-specs,.fnode.is-loop-bar .nd-foot{display:none}
+.fnode.is-loop-bar .nd-loop-cta,
+.fnode.is-dock-bar .nd-loop-cta{
+  font:500 10.5px/1 var(--mono);color:var(--body);
+  padding:5.5px 9px;border-radius:6px;
+  border:1px solid var(--line);background:var(--well);white-space:nowrap;
+  transition:border-color .15s, color .15s;
+}
+.fnode:hover .nd-loop-cta{border-color:var(--clay-line);color:var(--clay)}
 
-.st-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 20px;border-top:1px solid var(--hair);background:#fff;flex-wrap:wrap}
-#st-hover{font:11.5px/1.35 var(--mono);color:var(--muted)}
-#st-hover strong{color:var(--ink)}
-.zbtns{display:inline-flex;align-items:center;gap:4px}
-.zbtn{appearance:none;border:1px solid var(--rule);background:#FAF8F4;color:var(--body);font:600 11px/1 var(--mono);
-  padding:4.5px 8px;border-radius:7px;cursor:pointer}
-.zbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* Compact Docked Rail Chip State (when ANOTHER node is expanded) */
+.fnode.is-compact .nd-summary{
+  padding:10px 13px;justify-content:center;gap:4px;
+}
+.fnode.is-compact .nd-head{margin-bottom:2px}
+.fnode.is-compact .nd-badge{font-size:9px}
+.fnode.is-compact .nd-status{font-size:9px}
+.fnode.is-compact .nd-title{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fnode.is-compact .nd-metric{margin-top:2px;font-size:13px}
+.fnode.is-compact .nd-sub,
+.fnode.is-compact .nd-specs,
+.fnode.is-compact .nd-foot{display:none}
 
-/* Step 5 Champion View inside Stage */
-.champ-stage{background:var(--ink);color:#F2F5F8;padding:26px 24px;border-radius:10px;max-width:960px;margin:0 auto}
-.champ-stage h3{margin:0 0 8px;font-size:20px;color:#fff;letter-spacing:-.2px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.champ-stage .ch-pill{font:700 11px/1 var(--mono);padding:4px 9px;border-radius:999px;background:rgba(242,193,78,.18);color:#F2C14E}
-.champ-stage p{margin:0 0 18px;color:#CBD4DF;font-size:13.5px;max-width:740px}
-.ch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.ch-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);border-radius:10px;padding:13px 14px}
-.ch-l{font:700 10px/1.2 var(--sans);letter-spacing:.8px;text-transform:uppercase;color:#9BA6B4;margin-bottom:5px}
-.ch-v{font:700 17px/1.2 var(--mono);color:#F2C14E}
-.ch-s{font:11px/1.4 var(--mono);color:#C4CDD7;margin-top:4px}
+/* Slim Docked Loop Bar (L5 / L4 when a spine node is expanded) */
+.fnode.is-dock-bar .nd-summary{
+  flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:0 16px;
+}
+.fnode.is-dock-bar .nd-loop-left{display:flex;flex-direction:row;align-items:center;gap:10px;min-width:0;flex:1}
+.fnode.is-dock-bar .nd-loop-right{display:flex;flex-direction:row;align-items:center;gap:12px;flex:none}
+.fnode.is-dock-bar .nd-head{margin:0;flex:none}
+.fnode.is-dock-bar .nd-title{font-size:12.5px;white-space:nowrap}
+.fnode.is-dock-bar .nd-sub{display:none}
+.fnode.is-dock-bar .nd-metric{font-size:12px;margin:0}
+.fnode.is-dock-bar .nd-loop-cta{padding:4.5px 8px;font-size:10px}
+.fnode.is-dock-bar .nd-specs,.fnode.is-dock-bar .nd-foot{display:none}
 
-/* BAND 3: COMPACT TABBED CONTEXT & EMPIRICAL PROOF (1 TAB VISIBLE AT A TIME) */
-.proof-sec{margin-top:34px;scroll-margin-top:64px}
-.proof-hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.proof-hdr h2{margin:0;font:700 12px/1 var(--sans);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink)}
-.ptabs{display:inline-flex;gap:4px;padding:3px;border-radius:11px;background:rgba(31,42,54,.06);border:1px solid var(--rule);flex-wrap:wrap}
-.ptab{appearance:none;border:0;background:transparent;color:var(--muted);font:600 12px/1.2 var(--sans);
-  padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:all .14s}
-.ptab:hover{color:var(--ink)}
-.ptab.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.09)}
+/* ================================================================ EXPANDED NODE DETAIL BODY */
+.nd-detail{
+  display:none;flex:1;flex-direction:column;min-height:0;overflow:hidden;
+  animation:fadeDetail .28s var(--ease) both;
+}
+.fnode.is-expanded .nd-detail{display:flex}
+@keyframes fadeDetail{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 
-.proof-panel{display:none;background:#fff;border:1px solid var(--rule);border-radius:16px;overflow:hidden;
-  box-shadow:0 2px 12px rgba(31,42,54,.04)}
-.proof-panel.on{display:block}
-.pp-pad{padding:20px 22px}
-.pp-sub{margin:0 0 18px;font-size:13px;color:var(--muted);max-width:780px}
-.proof-svg-wrap{padding:14px 18px;background:#FAF8F4;overflow-x:auto}
-.proof-svg-box{width:100%;max-width:960px;margin:0 auto;border-radius:10px;overflow:hidden;border:1px solid var(--hair);background:#FAF8F4}
+.exp-hdr{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 16px;
+  border-bottom:1px solid var(--line);
+  background:var(--surface);
+  flex:none;
+}
+.exp-hdr-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.exp-idx{
+  font:600 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
+  color:var(--clay);background:var(--clay-soft);border:1px solid var(--clay-line);
+  padding:4px 7.5px;border-radius:5px;white-space:nowrap;flex:none;
+}
+.exp-title-grp{min-width:0}
+.exp-title{margin:0;font:600 15px/1.18 var(--sans);color:var(--fg);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exp-sub{font:400 11.5px/1.25 var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.exp-hdr-r{display:flex;align-items:center;gap:6px;flex:none}
+.exp-live-pill{
+  font:500 10.5px/1 var(--mono);padding:5px 8.5px;border-radius:6px;white-space:nowrap;
+  background:var(--sage-soft);color:#9AD2B4;border:1px solid var(--sage-line);
+}
+.exp-live-pill.veto{background:var(--veto-soft);color:#F3B4B0;border-color:var(--veto-line)}
+.exp-live-pill.warn{background:var(--clay-soft);color:#EBA48D;border-color:var(--clay-line)}
 
-/* Ablation horizontal bar chart */
-.abl-rows{display:flex;flex-direction:column;gap:12px}
-.abl-row{display:grid;grid-template-columns:196px 1fr 164px;align-items:center;gap:14px}
-.abl-name{font-size:13px;font-weight:650;color:var(--ink)}
-.abl-name small{display:block;font:11px/1.3 var(--mono);color:var(--muted);font-weight:500}
-.abl-track{position:relative;height:26px;background:#F3EFE8;border-radius:7px;overflow:hidden}
-.abl-bar{height:100%;border-radius:7px;display:flex;align-items:center;padding:0 10px;font:700 11.5px/1 var(--mono);color:#fff;white-space:nowrap}
-.abl-bar.full{background:var(--hum)}
-.abl-bar.pass{background:var(--dsp)}
-.abl-bar.warn{background:var(--llm)}
-.abl-bar.veto{background:var(--red)}
+.exp-nav{
+  appearance:none;border:1px solid var(--line);background:var(--well);
+  color:var(--body);font:500 11px/1 var(--sans);padding:6px 9px;border-radius:6px;
+  cursor:pointer;white-space:nowrap;transition:all .14s ease;
+}
+.exp-nav:hover{background:var(--surface-hi);color:var(--fg);border-color:var(--line-hi)}
+.exp-close{
+  appearance:none;border:1px solid var(--line);background:var(--well);
+  color:var(--muted);font:600 13px/1 var(--sans);width:27px;height:27px;border-radius:6px;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .14s ease;
+}
+.exp-close:hover{background:var(--surface-hi);border-color:var(--line-hi);color:var(--fg)}
+
+/* Internal Pill Tabs (L2 6 modules, Final Score, L5) */
+.exp-tabs{
+  display:flex;align-items:center;gap:4px;padding:7px 16px;
+  border-bottom:1px solid var(--line);
+  background:var(--well);
+  flex-wrap:wrap;flex:none;
+}
+.exp-tab{
+  appearance:none;border:1px solid transparent;background:transparent;
+  color:var(--muted);font:500 11.5px/1.1 var(--sans);padding:5.5px 10px;border-radius:6px;
+  cursor:pointer;white-space:nowrap;transition:all .14s ease;
+}
+.exp-tab:hover{color:var(--fg);background:var(--surface)}
+.exp-tab.on{
+  color:#141413;background:var(--clay);border-color:var(--clay);font-weight:600;
+}
+
+/* Interactive Control Bar inside Expanded Node */
+.exp-ctrl,.ev-ctrl{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:7px 16px;background:var(--surface);
+  border-bottom:1px solid var(--line);flex:none;
+}
+.exp-ctrl:empty,.ev-ctrl:empty{display:none}
+.ic-grp{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ic-lab{font:600 9.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-right:3px;white-space:nowrap}
+.ic-btn{
+  appearance:none;border:1px solid var(--line);background:var(--well);
+  color:var(--body);font:500 11px/1.15 var(--sans);padding:5px 9px;border-radius:6px;
+  cursor:pointer;white-space:nowrap;transition:all .14s ease;
+}
+.ic-btn:hover{border-color:var(--line-hi);color:var(--fg);background:var(--surface-2)}
+.ic-btn.on{background:var(--clay);color:#141413;border-color:var(--clay);font-weight:600}
+.ic-slider{display:inline-flex;align-items:center;gap:6px}
+.ic-slider input[type=range]{width:108px;accent-color:var(--clay);cursor:pointer}
+.ic-val{font:600 10.5px/1 var(--mono);color:var(--clay);min-width:40px}
+.ic-stat{
+  margin-left:auto;font:400 10.5px/1.3 var(--mono);color:var(--body);
+  background:var(--well);border:1px solid var(--line);
+  padding:4.5px 9px;border-radius:6px;flex:1 1 220px;max-width:100%;white-space:normal;
+}
+
+/* Main Viewport Body inside Expanded Node */
+.exp-body{
+  flex:1;min-height:0;overflow:auto;
+  padding:12px 16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--well);
+}
+/* Warm editorial paper figure frame harmonizing naturally with #141413 charcoal */
+.exp-svg-frame{
+  width:100%;height:100%;max-width:960px;
+  display:flex;align-items:center;justify-content:center;
+  background:#FAF8F4;border-radius:9px;padding:4px;
+  border:1px solid var(--line-hi);
+  box-shadow:0 8px 24px rgba(0,0,0,.32);
+  overflow:hidden;
+}
+.exp-svg-frame svg{
+  display:block;width:100%;height:100%;max-height:100%;
+  object-fit:contain;shape-rendering:geometricPrecision;text-rendering:geometricPrecision;
+}
+
+/* Editorial Matte Engineering Panels (L2 modules, Champion Ledger, L5 Loop) */
+.eng-panel{
+  width:100%;max-width:900px;
+  display:flex;flex-direction:column;gap:12px;
+  color:var(--fg);
+}
+.eng-hero{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:10px;padding:15px 17px;
+}
+.eng-hero h4{margin:0 0 5px;font:600 15px/1.2 var(--sans);color:var(--fg);letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.eng-hero p{margin:0;font:12.5px/1.5 var(--sans);color:var(--body)}
+.eng-pill{font:500 10px/1 var(--mono);padding:3.5px 7.5px;border-radius:5px;background:var(--well);color:var(--clay);border:1px solid var(--clay-line)}
+.eng-pill.gold{background:var(--clay-soft);color:#EBA48D;border-color:var(--clay-line)}
+.eng-pill.red{background:var(--veto-soft);color:#F3B4B0;border-color:var(--veto-line)}
+
+.eng-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.eng-grid.g3{grid-template-columns:repeat(3,1fr)}
+.eng-grid.g2{grid-template-columns:repeat(2,1fr)}
+.eng-kpi{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:9px;padding:12px 13px;
+}
+.eng-kpi .k-l{font:600 9.5px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.eng-kpi .k-v{font:600 17px/1.15 var(--mono);color:var(--fg);font-variant-numeric:tabular-nums}
+.eng-kpi .k-v.gold{color:var(--clay)}
+.eng-kpi .k-v.ok{color:var(--sage)}
+.eng-kpi .k-v.bad{color:var(--veto)}
+.eng-kpi .k-s{font:10.5px/1.38 var(--mono);color:var(--muted);margin-top:4px}
+
+.eng-table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:9px;overflow:hidden;font-size:12px}
+.eng-table th{text-align:left;padding:8px 11px;font:600 9.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--well);border-bottom:1px solid var(--line)}
+.eng-table td{padding:8px 11px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11.5px;color:var(--body)}
+.eng-table tr:last-child td{border-bottom:0}
+.eng-table td:first-child{font-family:var(--sans);font-weight:500;color:var(--fg)}
+.eng-table td.good{color:var(--sage);font-weight:600}
+.eng-table td.bad{color:var(--veto);font-weight:600}
+
+.exp-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:7px 16px;border-top:1px solid var(--line);
+  background:var(--surface);flex:none;
+}
+.exp-hover{font:11px/1.3 var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exp-hover strong{color:var(--fg)}
+.exp-kbd{font:500 10.5px/1 var(--mono);color:var(--dim);white-space:nowrap}
+
+/* ================================================================ DESKTOP SPATIAL COORDINATES (>= 900px) */
+@media (min-width:900px){
+  /* OVERVIEW STATE: data-expanded="none" */
+  #flow-stage[data-expanded="none"] .fnode[data-id="l5"]   {left:24%;   top:4.8%;  width:52%;   height:13.8%}
+  #flow-stage[data-expanded="none"] .fnode[data-id="in"]   {left:2.4%;  top:31%;   width:15.7%; height:34%}
+  #flow-stage[data-expanded="none"] .fnode[data-id="l1"]   {left:22.25%;top:31%;   width:15.7%; height:34%}
+  #flow-stage[data-expanded="none"] .fnode[data-id="l2"]   {left:42.1%; top:31%;   width:15.7%; height:34%}
+  #flow-stage[data-expanded="none"] .fnode[data-id="l3"]   {left:61.95%;top:31%;   width:15.7%; height:34%}
+  #flow-stage[data-expanded="none"] .fnode[data-id="score"]{left:81.8%; top:31%;   width:15.7%; height:34%}
+  #flow-stage[data-expanded="none"] .fnode[data-id="l4"]   {left:34%;   top:76.5%; width:46%;   height:14.2%}
+
+  /* EXPANDED: Audio In (0 left, 4 right) */
+  #flow-stage[data-expanded="in"] .fnode[data-id="l5"]   {left:18%;  top:1.8%;  width:64%;   height:6.4%}
+  #flow-stage[data-expanded="in"] .fnode[data-id="in"]   {left:2.4%; top:11%;   width:66.6%; height:77.5%}
+  #flow-stage[data-expanded="in"] .fnode[data-id="l1"]   {left:74.4%;top:13.5%; width:22.4%; height:15%}
+  #flow-stage[data-expanded="in"] .fnode[data-id="l2"]   {left:74.4%;top:32.5%; width:22.4%; height:15%}
+  #flow-stage[data-expanded="in"] .fnode[data-id="l3"]   {left:74.4%;top:51.5%; width:22.4%; height:15%}
+  #flow-stage[data-expanded="in"] .fnode[data-id="score"]{left:74.4%;top:70.5%; width:22.4%; height:15%}
+  #flow-stage[data-expanded="in"] .fnode[data-id="l4"]   {left:16%;  top:91.4%; width:53%;   height:6.4%}
+
+  /* EXPANDED: L1 Hard Gates (1 left, 3 right) */
+  #flow-stage[data-expanded="l1"] .fnode[data-id="l5"]   {left:20%;  top:1.8%;  width:60%;   height:6.4%}
+  #flow-stage[data-expanded="l1"] .fnode[data-id="in"]   {left:2%;   top:38%;   width:14.2%; height:23%}
+  #flow-stage[data-expanded="l1"] .fnode[data-id="l1"]   {left:20%;  top:11%;   width:60%;   height:77.5%}
+  #flow-stage[data-expanded="l1"] .fnode[data-id="l2"]   {left:83.4%;top:17.5%; width:13.8%; height:17.5%}
+  #flow-stage[data-expanded="l1"] .fnode[data-id="l3"]   {left:83.4%;top:41%;   width:13.8%; height:17.5%}
+  #flow-stage[data-expanded="l1"] .fnode[data-id="score"]{left:83.4%;top:64.5%; width:13.8%; height:17.5%}
+  #flow-stage[data-expanded="l1"] .fnode[data-id="l4"]   {left:20%;  top:91.4%; width:60%;   height:6.4%}
+
+  /* EXPANDED: L2 Perceptual (2 left, 2 right) */
+  #flow-stage[data-expanded="l2"] .fnode[data-id="l5"]   {left:20%;  top:1.8%;  width:60%;   height:6.4%}
+  #flow-stage[data-expanded="l2"] .fnode[data-id="in"]   {left:2%;   top:23%;   width:14%;   height:20.5%}
+  #flow-stage[data-expanded="l2"] .fnode[data-id="l1"]   {left:2%;   top:55.5%; width:14%;   height:20.5%}
+  #flow-stage[data-expanded="l2"] .fnode[data-id="l2"]   {left:19.6%;top:11%;   width:60.4%; height:77.5%}
+  #flow-stage[data-expanded="l2"] .fnode[data-id="l3"]   {left:83.2%;top:23%;   width:14%;   height:20.5%}
+  #flow-stage[data-expanded="l2"] .fnode[data-id="score"]{left:83.2%;top:55.5%; width:14%;   height:20.5%}
+  #flow-stage[data-expanded="l2"] .fnode[data-id="l4"]   {left:20%;  top:91.4%; width:60%;   height:6.4%}
+
+  /* EXPANDED: L3 Bradley-Terry (3 left, 1 right) */
+  #flow-stage[data-expanded="l3"] .fnode[data-id="l5"]   {left:20%;  top:1.8%;  width:60%;   height:6.4%}
+  #flow-stage[data-expanded="l3"] .fnode[data-id="in"]   {left:2%;   top:17.5%; width:13.8%; height:17.5%}
+  #flow-stage[data-expanded="l3"] .fnode[data-id="l1"]   {left:2%;   top:41%;   width:13.8%; height:17.5%}
+  #flow-stage[data-expanded="l3"] .fnode[data-id="l2"]   {left:2%;   top:64.5%; width:13.8%; height:17.5%}
+  #flow-stage[data-expanded="l3"] .fnode[data-id="l3"]   {left:19.6%;top:11%;   width:60.2%; height:77.5%}
+  #flow-stage[data-expanded="l3"] .fnode[data-id="score"]{left:83.4%;top:38%;   width:14.2%; height:23%}
+  #flow-stage[data-expanded="l3"] .fnode[data-id="l4"]   {left:24%;  top:91.4%; width:52%;   height:6.4%}
+
+  /* EXPANDED: Final Score (4 left, 0 right) */
+  #flow-stage[data-expanded="score"] .fnode[data-id="l5"]   {left:18%;  top:1.8%;  width:64%;   height:6.4%}
+  #flow-stage[data-expanded="score"] .fnode[data-id="in"]   {left:2.4%; top:13.5%; width:22.4%; height:15%}
+  #flow-stage[data-expanded="score"] .fnode[data-id="l1"]   {left:2.4%; top:32.5%; width:22.4%; height:15%}
+  #flow-stage[data-expanded="score"] .fnode[data-id="l2"]   {left:2.4%; top:51.5%; width:22.4%; height:15%}
+  #flow-stage[data-expanded="score"] .fnode[data-id="l3"]   {left:2.4%; top:70.5%; width:22.4%; height:15%}
+  #flow-stage[data-expanded="score"] .fnode[data-id="score"]{left:30.6%;top:11%;   width:66.8%; height:77.5%}
+  #flow-stage[data-expanded="score"] .fnode[data-id="l4"]   {left:30.6%;top:91.4%; width:53%;   height:6.4%}
+
+  /* EXPANDED: L5 Mix Optimization */
+  #flow-stage[data-expanded="l5"] .fnode[data-id="l5"]   {left:13%;   top:2%;    width:74%;   height:69%}
+  #flow-stage[data-expanded="l5"] .fnode[data-id="in"]   {left:2.4%;  top:75%;   width:15.7%; height:13.5%}
+  #flow-stage[data-expanded="l5"] .fnode[data-id="l1"]   {left:22.25%;top:75%;   width:15.7%; height:13.5%}
+  #flow-stage[data-expanded="l5"] .fnode[data-id="l2"]   {left:42.1%; top:75%;   width:15.7%; height:13.5%}
+  #flow-stage[data-expanded="l5"] .fnode[data-id="l3"]   {left:61.95%;top:75%;   width:15.7%; height:13.5%}
+  #flow-stage[data-expanded="l5"] .fnode[data-id="score"]{left:81.8%; top:75%;   width:15.7%; height:13.5%}
+  #flow-stage[data-expanded="l5"] .fnode[data-id="l4"]   {left:28%;   top:91.6%; width:44%;   height:6.4%}
+
+  /* EXPANDED: L4 Offline Training */
+  #flow-stage[data-expanded="l4"] .fnode[data-id="l5"]   {left:28%;   top:1.8%;  width:44%;   height:6.4%}
+  #flow-stage[data-expanded="l4"] .fnode[data-id="in"]   {left:2.4%;  top:11%;   width:15.7%; height:13.5%}
+  #flow-stage[data-expanded="l4"] .fnode[data-id="l1"]   {left:22.25%;top:11%;   width:15.7%; height:13.5%}
+  #flow-stage[data-expanded="l4"] .fnode[data-id="l2"]   {left:42.1%; top:11%;   width:15.7%; height:13.5%}
+  #flow-stage[data-expanded="l4"] .fnode[data-id="l3"]   {left:61.95%;top:11%;   width:15.7%; height:13.5%}
+  #flow-stage[data-expanded="l4"] .fnode[data-id="score"]{left:81.8%; top:11%;   width:15.7%; height:13.5%}
+  #flow-stage[data-expanded="l4"] .fnode[data-id="l4"]   {left:13%;   top:29%;   width:74%;   height:69%}
+}
+
+/* ================================================================ EVIDENCE VIEW (3-TAB EMPIRICAL PROOF) */
+#evidence-view{
+  position:fixed;inset:0;top:var(--hud-h);
+  flex-direction:column;align-items:center;
+  padding:18px 20px 20px;overflow-y:auto;
+}
+.ev-shell{
+  width:100%;max-width:1160px;flex:1;min-height:0;
+  display:flex;flex-direction:column;gap:14px;
+}
+.ev-top{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.ev-top h2{margin:0;font:600 18px/1.2 var(--sans);letter-spacing:-.02em;color:var(--fg)}
+.ev-top p{margin:3px 0 0;font:12.5px/1.35 var(--sans);color:var(--muted)}
+.ev-tabs{
+  display:inline-flex;gap:3px;padding:3px;border-radius:9px;
+  background:var(--well);border:1px solid var(--line);
+}
+.ev-tab{
+  appearance:none;border:0;background:transparent;color:var(--muted);
+  font:500 12px/1 var(--sans);padding:7.5px 13px;border-radius:6.5px;cursor:pointer;white-space:nowrap;
+  transition:color .15s, background .15s;
+}
+.ev-tab:hover{color:var(--fg)}
+.ev-tab.on{background:var(--clay);color:#141413;font-weight:600}
+
+.ev-panel{
+  display:none;flex:1;min-height:0;flex-direction:column;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  box-shadow:0 14px 40px rgba(0,0,0,.35);
+}
+.ev-panel.on{display:flex}
+.ev-pad{padding:18px 20px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.ev-sub{margin:0;font:13px/1.5 var(--sans);color:var(--body);max-width:860px}
+.ev-svg-wrap{flex:1;min-height:0;padding:12px 16px;display:flex;align-items:center;justify-content:center;overflow:auto;background:var(--well)}
+.ev-svg-box{
+  width:100%;max-width:960px;background:#FAF8F4;border-radius:9px;padding:4px;
+  border:1px solid var(--line-hi);
+}
+.ev-svg-box svg{display:block;width:100%;height:auto}
+
+/* Ablation horizontal bars (restrained editorial tones) */
+.abl-rows{display:flex;flex-direction:column;gap:11px}
+.abl-row{display:grid;grid-template-columns:215px 1fr 180px;align-items:center;gap:14px}
+.abl-name{font:600 13px/1.25 var(--sans);color:var(--fg)}
+.abl-name small{display:block;font:400 10.5px/1.3 var(--mono);color:var(--muted);margin-top:2px}
+.abl-track{position:relative;height:26px;background:var(--well);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.abl-bar{height:100%;border-radius:5px;display:flex;align-items:center;padding:0 10px;font:600 11px/1 var(--mono);color:#141413;white-space:nowrap}
+.abl-bar.full{background:var(--sage)}
+.abl-bar.pass{background:#9E988C}
+.abl-bar.warn{background:var(--clay)}
+.abl-bar.veto{background:var(--veto);color:#FCEAEA}
 .abl-delta{font:600 11.5px/1.3 var(--mono);text-align:right}
-.abl-delta.neg{color:var(--red)}
-.abl-delta.pos{color:var(--hum)}
-.abl-delta small{display:block;font-size:10.5px;color:var(--muted);font-weight:500}
+.abl-delta.pos{color:var(--sage)}
+.abl-delta.neg{color:var(--veto)}
+.abl-delta small{display:block;font-size:10px;color:var(--muted);font-weight:400}
 
-/* Heartbeat Lift table */
-.lift-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-.lift-kpi{background:#FAF8F4;border:1px solid var(--hair);border-radius:10px;padding:12px 14px}
-.lift-kpi .lk-l{font:700 10px/1.2 var(--sans);letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
-.lift-kpi .lk-v{font:700 18px/1.2 var(--mono);color:var(--ink)}
-.lift-kpi .lk-v.ok{color:var(--hum)}
-.lift-kpi .lk-s{font:11px/1.35 var(--mono);color:var(--muted);margin-top:3px}
-.cmp-table{width:100%;border-collapse:collapse;font-size:12.5px}
-.cmp-table th{text-align:left;font:700 10.5px/1.2 var(--sans);letter-spacing:.7px;text-transform:uppercase;color:var(--muted);
-  padding:8px 10px;border-bottom:1px solid var(--rule)}
-.cmp-table td{padding:9px 10px;border-bottom:1px solid var(--hair);font-family:var(--mono);font-size:12px}
-.cmp-table td:first-child{font-family:var(--sans);font-weight:600;color:var(--ink)}
-.cmp-table .good{color:var(--hum);font-weight:700}
-
-.page-foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--rule);font:11.5px/1.5 var(--mono);color:var(--muted);
-  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-
-/* ================================================================ SECONDARY VIEW: FULL 1800x1180 POSTER CANVAS */
-#poster-view{display:none;position:fixed;inset:0;top:52px;background:radial-gradient(ellipse 70% 60% at 50% 46%,#1D232C 0%,#12161C 55%,#0B0D11 100%)}
-body.poster-mode #poster-view{display:block}
+/* ================================================================ POSTER VIEW (1800x1180 PAN/ZOOM) */
+#poster-view{
+  position:fixed;inset:0;top:var(--hud-h);
+  background:radial-gradient(ellipse 70% 60% at 50% 46%,#21201D 0%,#161513 55%,#0F0F0E 100%);
+}
 #stage{position:absolute;inset:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 #stage.drag{cursor:grabbing}
-#poster{position:absolute;left:0;top:0;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06),0 0 0 10px #15191F}
+#poster{position:absolute;left:0;top:0;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(243,239,230,.08),0 0 0 10px #1B1A18}
 #poster svg{display:block;shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
-#poster-dock{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;
-  display:none;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--dark-glass);
-  backdrop-filter:blur(12px);border:1px solid var(--dark-line);color:var(--dark-tx);font-size:11.5px}
-body.poster-mode #poster-dock{display:flex}
-#zoomv{font:600 11px/1 var(--mono);color:var(--dark-mu);min-width:38px;text-align:center}
-.dbtn{appearance:none;border:1px solid var(--dark-line);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:11.5px;padding:4px 10px;border-radius:999px;cursor:pointer}
-.dbtn:hover{background:rgba(255,255,255,.16)}
+#poster-dock{
+  position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;
+  display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+  background:rgba(24,23,21,.94);backdrop-filter:blur(12px);border:1px solid var(--line-hi);
+  color:var(--fg);font-size:11.5px;
+}
+#zoomv{font:600 11px/1 var(--mono);color:var(--muted);min-width:38px;text-align:center}
+.dbtn{appearance:none;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);font:inherit;font-size:11.5px;padding:4.5px 10px;border-radius:999px;cursor:pointer}
+.dbtn:hover{background:var(--surface-hi);border-color:var(--line-hi)}
 #poster .fz.clickable{cursor:pointer}
 #poster .hov > rect:first-of-type{stroke:#1F2A36 !important;stroke-opacity:.92 !important;stroke-width:1.6px !important}
 #poster .spine{transition:opacity .2s}
 #poster .spine.muted{opacity:.18}
-#poster .spine.flow{stroke-dasharray:12 7;animation:flow .65s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-19}}
+#poster .spine.flow{stroke-dasharray:12 7;animation:flowDash .65s linear infinite}
+@keyframes flowDash{to{stroke-dashoffset:-19}}
 
-#tip{position:fixed;z-index:36;pointer-events:none;max-width:380px;padding:11px 13px;border-radius:12px;
-  background:rgba(16,19,25,.95);border:1px solid rgba(255,255,255,.13);box-shadow:0 18px 40px rgba(0,0,0,.5);
-  color:#E6E9EE;opacity:0;transition:opacity .12s}
+#tip{
+  position:fixed;z-index:50;pointer-events:none;max-width:380px;padding:11px 13px;border-radius:10px;
+  background:#1C1B19;border:1px solid var(--line-hi);box-shadow:0 18px 40px rgba(0,0,0,.55);
+  color:var(--fg);opacity:0;transition:opacity .12s;
+}
 #tip.show{opacity:1}
-#tip .t{font-weight:650;font-size:13px;margin-bottom:3px}
-#tip .p{color:#D3D8DF;font-size:12px}
-#tip .f{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.09);font:11px/1.45 var(--mono);color:#B7C0CC;white-space:pre-wrap}
+#tip .t{font-weight:600;font-size:13px;margin-bottom:3px;color:var(--fg)}
+#tip .p{color:var(--body);font-size:12px}
+#tip .f{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font:11px/1.45 var(--mono);color:var(--clay);white-space:pre-wrap}
 
-/* ================================================================ MOBILE (<= 720px) */
-@media (max-width:780px){
-  .ch-grid,.lift-grid{grid-template-columns:repeat(2,1fr)}
+/* ================================================================ MOBILE VERTICAL LIVING GRAPH (<= 899px) */
+@media (max-width:899px){
+  :root{--hud-h:0px}
+  body{overflow-x:hidden;overflow-y:auto}
+  #hud{
+    position:sticky;top:0;height:auto;
+    flex-wrap:wrap;padding:8px 10px 8px;gap:7px;
+  }
+  .hud-l{flex:1 1 auto;gap:6px}
+  .hud-r{flex:0 0 auto;gap:5px}
+  .hud-c{order:3;flex:1 0 100%;justify-content:center}
+  .back-link{padding:5px 7px;font-size:11px}
+  .hud-div,.brand-sub,.hud-hint{display:none}
+  .brand{font-size:12.5px;gap:6px}
+  .vbtn{padding:5px 8px;font-size:11px}
+  .sig-toggle{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .sig-btn{justify-content:center;padding:6px 5px;font-size:10.5px}
+
+  #flow-studio{height:auto;min-height:calc(100dvh - 82px);overflow:visible;padding-top:0}
+  #flow-stage{
+    height:auto;overflow:visible;
+    display:flex;flex-direction:column;gap:22px;
+    padding:14px 12px 36px;
+  }
+  #stage-caption{position:static;order:99;flex-direction:column;align-items:stretch;margin-top:4px;opacity:1 !important;transform:none !important}
+  .cap-pill{justify-content:center;text-align:center;font-size:10.5px}
+
+  .fnode{
+    position:relative !important;
+    left:auto !important;top:auto !important;width:100% !important;height:auto !important;
+    border-radius:11px;
+  }
+  .fnode[data-id="in"]   {order:1}
+  .fnode[data-id="l1"]   {order:2}
+  .fnode[data-id="l2"]   {order:3}
+  .fnode[data-id="l3"]   {order:4}
+  .fnode[data-id="score"]{order:5}
+  .fnode[data-id="l4"]   {order:6}
+  .fnode[data-id="l5"]   {order:7}
+
+  .fnode.is-loop-bar .nd-summary,
+  .fnode.is-dock-bar .nd-summary{flex-direction:column;align-items:stretch;gap:8px;padding:13px 14px}
+  .fnode.is-loop-bar .nd-loop-right,
+  .fnode.is-dock-bar .nd-loop-right{justify-content:space-between}
+  .fnode.is-loop-bar .nd-sub,
+  .fnode.is-dock-bar .nd-sub{display:block}
+  .fnode.is-compact .nd-summary{padding:12px 14px}
+  .fnode.is-compact .nd-sub{display:block;font-size:11.5px}
+
+  .port-in,.port-out{display:none}
+  .port-top,.port-bot{display:block}
+
+  .exp-hdr{padding:10px 12px;flex-wrap:wrap;gap:8px;align-items:flex-start}
+  .exp-hdr-l{flex:1 1 calc(100% - 36px);min-width:0}
+  .exp-hdr-r{width:100%;flex-wrap:wrap;justify-content:space-between;gap:5px}
+  .exp-hdr-r .exp-live-pill{flex:1 0 100%;text-align:center}
+  .exp-hdr-r .exp-nav{flex:1;text-align:center;font-size:10.5px;padding:6px 6px}
+  .exp-title{font-size:14px;white-space:normal}
+  .exp-sub{white-space:normal}
+  .exp-tabs{padding:7px 10px;gap:4px}
+  .exp-tab{font-size:10.5px;padding:5px 8px}
+  .exp-ctrl,.ev-ctrl{padding:8px 10px;gap:6px}
+  .ic-btn{font-size:10.5px;padding:5px 8px}
+  .ic-slider{width:100%;justify-content:space-between}
+  .ic-slider input[type=range]{flex:1}
+  .ic-stat{margin-left:0;width:100%;max-width:none;font-size:10px}
+  .exp-body{padding:10px;overflow:visible}
+  .exp-svg-frame{height:auto;padding:2px}
+  .exp-svg-frame svg{height:auto}
+  .exp-foot{padding:7px 10px}
+  .exp-kbd{display:none}
+  .eng-grid,.eng-grid.g3{grid-template-columns:1fr 1fr;gap:8px}
+  .eng-grid.g2{grid-template-columns:1fr}
+  .eng-table{font-size:10.5px}
+  .eng-table th,.eng-table td{padding:6px 7px}
+
+  #evidence-view{position:relative;top:auto;padding:12px 10px 32px;overflow:visible}
+  .ev-tabs{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
+  .ev-tab{padding:7px 4px;font-size:11px;text-align:center}
+  .ev-pad{padding:12px}
   .abl-row{grid-template-columns:1fr;gap:5px}
   .abl-delta{text-align:left}
-}
-@media (max-width:720px){
-  #nav{padding:0 max(12px,env(safe-area-inset-left))}
-  #nav-inner{height:48px;gap:6px}
-  .brand{font-size:13px}
-  .mseg{padding:5px 8px;font-size:11px}
-  #navExport{display:none}
-  #flow-page{padding:12px max(10px,env(safe-area-inset-left)) 48px max(10px,env(safe-area-inset-right))}
-  .band-hdr{margin-bottom:10px}
-  .band-hdr h1{font-size:20px;margin-bottom:4px}
-  .band-hdr p{font-size:12.5px;line-height:1.45}
-  .why-pill{font-size:11px;padding:6px 10px}
-  .key-row{gap:6px 10px;font-size:10.5px;margin-top:7px}
-  .flow-bar{padding:9px 12px;gap:7px}
-  .flow-bar-hint{display:none}
-  .trace-btns{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  .tbtn{justify-content:center;padding:8px 8px;font-size:11.5px}
-  #trace-status{padding:7px 12px;font-size:10.5px}
-  #flow-desk-wrap{display:none}
-  #flow-mob-wrap{display:block}
-  .st-top{padding:9px 12px;gap:7px}
-  .st-title-wrap{order:-1;flex:1 0 100%;text-align:left}
-  .st-kicker{justify-content:flex-start;font-size:10px;margin-bottom:3px}
-  .st-title{font-size:15px}
-  .st-nav-btn{flex:1;min-height:36px;text-align:center}
-  #wire-bar{padding:8px 12px;justify-content:flex-start;gap:5px}
-  .wb-chip{font-size:11px;padding:5px 8px}
-  .st-narrative{padding:9px 12px}
-  .st-desc{font-size:12.5px;line-height:1.45}
-  #st-subtoggle{padding:7px 12px}
-  .subpill{min-height:36px;font-size:11.5px}
-  #st-ctrl,#proof-ci-ctrl,#proof-nyq-ctrl{padding:8px 12px;gap:6px}
-  .ic-btn{min-height:34px;padding:5px 9px;font-size:11px}
-  .ic-slider{width:100%;justify-content:space-between;min-height:36px}
-  .ic-slider input[type=range]{flex:1;height:28px}
-  .ic-stat{margin-left:0;width:100%;max-width:none;font-size:10.5px}
-  #st-canvas,.proof-svg-wrap{padding:8px}
-  .st-foot{padding:7px 12px}
-  .zbtn{min-height:32px;padding:5px 9px}
-  .champ-stage{padding:16px 14px}
-  .ch-grid,.lift-grid{grid-template-columns:1fr 1fr;gap:8px}
-  .pp-pad{padding:14px}
-  .ptabs{display:grid;grid-template-columns:repeat(2,1fr);width:100%;gap:4px}
-  .ptab{min-height:36px;padding:6px 6px;font-size:11px;line-height:1.2;white-space:normal;text-align:center}
-  .cmp-table{font-size:11px}
-  .cmp-table th,.cmp-table td{padding:7px 6px}
 }
 @media (hover:none){#tip{display:none !important}}
 </style>
 </head>
-<body>
+<body class="view-flow sig-clean">
 
-<!-- ================================================================ MINIMALIST TOP NAV -->
-<header id="nav">
-  <div id="nav-inner">
-    <a class="brand" href="#top"><span class="brand-dot"></span>Mix Rating System</a>
-    <div class="nav-sp"></div>
-    <div class="mode-seg" role="tablist" aria-label="View mode">
-      <button class="mseg on" id="btnFlow" role="tab" aria-selected="true">Guided Flow</button>
-      <button class="mseg" id="btnPoster" role="tab" aria-selected="false">Poster Canvas</button>
+<div id="bg-grid" aria-hidden="true"></div>
+
+<!-- ================================================================ SLIM EDITORIAL HUD BAR -->
+<header id="hud">
+  <div class="hud-l">
+    <a class="back-link" href="index.html">← Mix Alchemist</a>
+    <span class="hud-div"></span>
+    <div class="brand">
+      <span class="live-dot"></span>
+      <span>Rating System v2</span>
+      <span class="brand-sub">48 kHz · 16 stems</span>
     </div>
-    <button class="nbtn pri" id="navExport" title="Download standalone 1800×1180 NeurIPS publication SVG">Export SVG</button>
+  </div>
+
+  <div class="hud-c">
+    <div class="sig-toggle" role="group" aria-label="Live signal mode">
+      <button class="sig-btn clean on" id="btnSigClean" type="button"><span class="sdot"></span>Clean Mix (v51 · 73.8)</button>
+      <button class="sig-btn hack" id="btnSigHack" type="button"><span class="sdot"></span>Hacked Mix (v23 · Blocked)</button>
+    </div>
+  </div>
+
+  <div class="hud-r">
+    <div class="view-seg" role="tablist" aria-label="View mode">
+      <button class="vbtn on" id="btnViewFlow" role="tab" aria-selected="true" type="button">Flow</button>
+      <button class="vbtn" id="btnViewEvidence" role="tab" aria-selected="false" type="button">Evidence</button>
+      <button class="vbtn" id="btnViewPoster" role="tab" aria-selected="false" type="button">Poster</button>
+    </div>
+    <button class="hud-exp" id="btnExportSvg" type="button" title="Download 1800×1180 NeurIPS publication SVG">Export SVG</button>
+    <span class="hud-hint">Click node · ←/→ · Esc</span>
   </div>
 </header>
 
-<!-- ================================================================ GUIDED FLOW PAGE -->
-<main id="flow-page">
+<!-- ================================================================ VIEW 1: ZERO-SCROLL IN-PLACE MORPHING FLOW -->
+<main id="flow-studio" class="view-pane" aria-label="Interactive signal flow graph">
+  <div id="flow-stage" data-expanded="none">
+    <!-- Live Dynamic SVG Connector Layer -->
+    <svg id="flow-wires" aria-hidden="true">
+      <defs>
+        <marker id="arr-base" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1.2 L9.2,5 L0,8.8 Z" fill="#8C867C"/></marker>
+        <marker id="arr-clay" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1.2 L9.2,5 L0,8.8 Z" fill="#D97757"/></marker>
+        <marker id="arr-veto" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1.2 L9.2,5 L0,8.8 Z" fill="#D65A52"/></marker>
+        <marker id="arr-dim" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1.2 L9.2,5 L0,8.8 Z" fill="#47443E"/></marker>
+      </defs>
+      <g id="wire-paths"></g>
+      <g id="wire-labels"></g>
+      <g id="wire-photons"></g>
+    </svg>
 
-  <!-- BAND 1: AIRY MINIMAL HEADER -->
-  <section class="band-hdr" id="top">
-    <div class="hdr-row">
+    <!-- 7 MORPHING EDITORIAL NODES -->
+
+    <!-- TOP LOOP: L5 Mix Optimization -->
+    <article class="fnode is-loop-bar" data-id="l5" tabindex="0" role="button" aria-expanded="false">
+      <span class="port port-in"></span>
+      <span class="port port-out"></span>
+      <span class="port port-top off"></span>
+      <span class="port port-bot off"></span>
+      <div class="nd-summary">
+        <div class="nd-loop-left">
+          <div class="nd-head">
+            <span class="nd-badge">L5 · Feedback Loop</span>
+            <span class="nd-status loop" data-status-for="l5">closed loop</span>
+          </div>
+          <h3 class="nd-title">L5 Mix Optimization</h3>
+          <p class="nd-sub">Closed-loop REAPER stem directives + AB/BA tie-breaker → next mix</p>
+        </div>
+        <div class="nd-loop-right">
+          <div class="nd-metric" data-metric-for="l5">+18.29 J_song <small>52 iters</small></div>
+          <span class="nd-loop-cta">Expand ↗</span>
+        </div>
+      </div>
+      <div class="nd-detail"></div>
+    </article>
+
+    <!-- SPINE 1: Audio In -->
+    <article class="fnode" data-id="in" tabindex="0" role="button" aria-expanded="false">
+      <span class="port port-in off"></span>
+      <span class="port port-out"></span>
+      <span class="port port-top"></span>
+      <span class="port port-bot"></span>
+      <div class="nd-summary">
+        <div>
+          <div class="nd-head">
+            <span class="nd-badge">01 · Input</span>
+            <span class="nd-status" data-status-for="in">48 kHz live</span>
+          </div>
+          <h3 class="nd-title">Audio In</h3>
+          <div class="nd-metric" data-metric-for="in">17 WAVs <small>24-bit</small></div>
+          <p class="nd-sub">3 song sections + 16 zero-bleed REAPER stems.</p>
+          <div class="nd-specs">
+            <span class="nd-chip">S1 · S2 · S3</span>
+            <span class="nd-chip">0 Demucs bleed</span>
+          </div>
+        </div>
+        <div class="nd-foot">
+          <span class="nd-tier">T1 · REAPER Pack</span>
+          <span class="nd-expand-cta">Expand ↗</span>
+        </div>
+      </div>
+      <div class="nd-detail"></div>
+    </article>
+
+    <!-- SPINE 2: L1 Hard Gates -->
+    <article class="fnode" data-id="l1" tabindex="0" role="button" aria-expanded="false">
+      <span class="port port-in"></span>
+      <span class="port port-out"></span>
+      <span class="port port-top"></span>
+      <span class="port port-bot"></span>
+      <div class="nd-summary">
+        <div>
+          <div class="nd-head">
+            <span class="nd-badge">02 · L1 Gates</span>
+            <span class="nd-status" data-status-for="l1">4/4 pass</span>
+          </div>
+          <h3 class="nd-title">L1 Hard Gates</h3>
+          <div class="nd-metric" data-metric-for="l1">0 clips <small>−0.091 ms</small></div>
+          <p class="nd-sub">Binary veto: clips, phase lag, mono &amp; whistles.</p>
+          <div class="nd-specs">
+            <span class="nd-chip">G1–G4 · &lt;1.5s</span>
+            <span class="nd-chip">15/15 CI</span>
+          </div>
+        </div>
+        <div class="nd-foot">
+          <span class="nd-tier">T1 · Binary Veto</span>
+          <span class="nd-expand-cta">Expand ↗</span>
+        </div>
+      </div>
+      <div class="nd-detail"></div>
+    </article>
+
+    <!-- SPINE 3: L2 Perceptual -->
+    <article class="fnode" data-id="l2" tabindex="0" role="button" aria-expanded="false">
+      <span class="port port-in"></span>
+      <span class="port port-out"></span>
+      <span class="port port-top"></span>
+      <span class="port port-bot"></span>
+      <div class="nd-summary">
+        <div>
+          <div class="nd-head">
+            <span class="nd-badge">03 · L2 Stem</span>
+            <span class="nd-status" data-status-for="l2">6 modules</span>
+          </div>
+          <h3 class="nd-title">L2 Perceptual</h3>
+          <div class="nd-metric" data-metric-for="l2">+8.57 dB <small>Solo #260</small></div>
+          <p class="nd-sub">ERB masking, stem Fx align, fatigue &amp; punch.</p>
+          <div class="nd-specs">
+            <span class="nd-chip">DrumFx 0.628</span>
+            <span class="nd-chip">48 kHz Stereo</span>
+          </div>
+        </div>
+        <div class="nd-foot">
+          <span class="nd-tier">T1+T2 · 6 Tabs</span>
+          <span class="nd-expand-cta">Expand ↗</span>
+        </div>
+      </div>
+      <div class="nd-detail"></div>
+    </article>
+
+    <!-- SPINE 4: L3 Bradley-Terry -->
+    <article class="fnode" data-id="l3" tabindex="0" role="button" aria-expanded="false">
+      <span class="port port-in"></span>
+      <span class="port port-out"></span>
+      <span class="port port-top"></span>
+      <span class="port port-bot"></span>
+      <div class="nd-summary">
+        <div>
+          <div class="nd-head">
+            <span class="nd-badge">04 · L3 Neural</span>
+            <span class="nd-status" data-status-for="l3">κ = 9.93</span>
+          </div>
+          <h3 class="nd-title">L3 Bradley-Terry</h3>
+          <div class="nd-metric" data-metric-for="l3">22-d <small>σ_fam 9.71</small></div>
+          <p class="nd-sub">4 frozen encoders, 3-era manifold &amp; LCB guard.</p>
+          <div class="nd-specs">
+            <span class="nd-chip">μ − βσ LCB</span>
+            <span class="nd-chip">Mahalanobis</span>
+          </div>
+        </div>
+        <div class="nd-foot">
+          <span class="nd-tier">T2 · bt_verifier_v7</span>
+          <span class="nd-expand-cta">Expand ↗</span>
+        </div>
+      </div>
+      <div class="nd-detail"></div>
+    </article>
+
+    <!-- SPINE 5: Final Score -->
+    <article class="fnode" data-id="score" tabindex="0" role="button" aria-expanded="false">
+      <span class="port port-in"></span>
+      <span class="port port-out"></span>
+      <span class="port port-top"></span>
+      <span class="port port-bot"></span>
+      <div class="nd-summary">
+        <div>
+          <div class="nd-head">
+            <span class="nd-badge">05 · Output</span>
+            <span class="nd-status" data-status-for="score">promoted</span>
+          </div>
+          <h3 class="nd-title">Final Score</h3>
+          <div class="nd-metric" data-metric-for="score">73.82 <small>J_song 69.34</small></div>
+          <p class="nd-sub">0.55μ + 0.35·min floor + 0.10·Arc → v51 champ.</p>
+          <div class="nd-specs">
+            <span class="nd-chip">Arc 91.63</span>
+            <span class="nd-chip">5/5 PASS</span>
+          </div>
+        </div>
+        <div class="nd-foot">
+          <span class="nd-tier">T1 · Champion Gate</span>
+          <span class="nd-expand-cta">Expand ↗</span>
+        </div>
+      </div>
+      <div class="nd-detail"></div>
+    </article>
+
+    <!-- BOTTOM LOOP: L4 Offline Training -->
+    <article class="fnode is-loop-bar" data-id="l4" tabindex="0" role="button" aria-expanded="false">
+      <span class="port port-in"></span>
+      <span class="port port-out"></span>
+      <span class="port port-top"></span>
+      <span class="port port-bot off"></span>
+      <div class="nd-summary">
+        <div class="nd-loop-left">
+          <div class="nd-head">
+            <span class="nd-badge">L4 · Calibration Loop</span>
+            <span class="nd-status loop" data-status-for="l4">offline Δw</span>
+          </div>
+          <h3 class="nd-title">L4 Offline Training</h3>
+          <p class="nd-sub">15 blind A/B pairs · Davidson–BT + BALD → updates L3 weights</p>
+        </div>
+        <div class="nd-loop-right">
+          <div class="nd-metric" data-metric-for="l4">15 A/B <small>Newton MAP</small></div>
+          <span class="nd-loop-cta">Expand ↗</span>
+        </div>
+      </div>
+      <div class="nd-detail"></div>
+    </article>
+
+    <!-- Quiet Overview Footer -->
+    <div id="stage-caption">
+      <span class="cap-pill clean-info"><strong>Signal:</strong> Heartbeat v51 · 17 WAVs → L1 pass (0 clips) → L2 (+8.57 dB solo) → L3 (κ=9.93) → <strong>73.82 / J_song 69.34</strong></span>
+      <span class="cap-pill hack-alert"><strong>✕ Veto at L1:</strong> Hacked v23 (hidden stem clip / BT_v6 −5.19) blocked at Gate G1 → <strong>Score = 0.0</strong> · downstream ML skipped</span>
+      <span class="cap-pill">Click any node to expand in place · <strong>15/15</strong> CI pass</span>
+    </div>
+  </div>
+</main>
+
+<!-- ================================================================ VIEW 2: EMPIRICAL EVIDENCE (3-TAB PROOF) -->
+<section id="evidence-view" class="view-pane" aria-label="Empirical validation evidence">
+  <div class="ev-shell">
+    <div class="ev-top">
       <div>
-        <h1>Stem-Aware, Perturbation-Robust Mix Evaluation</h1>
-        <p>Five-stage evaluation pipeline with hard physical veto gates, parallel stem-aware DSP &amp; frozen neural ensemble scoring, and optional human / Audio-LLM feedback loops.</p>
+        <h2>Empirical Validation &amp; Perturbation Proof</h2>
+        <p>Measured across 52 real 17-stem REAPER iterations of <em>Heartbeat</em> (14:02), 5-arm leave-one-out ablation, and 15/15 pytest monotonicity CI.</p>
       </div>
-      <button class="why-pill" id="btnWhyFail">Why existing judges fail (8 kHz Wall) →</button>
+      <div class="ev-tabs" role="tablist" aria-label="Evidence tabs">
+        <button class="ev-tab on" data-ev="lift" role="tab" aria-selected="true" type="button">v23 vs v51</button>
+        <button class="ev-tab" data-ev="abl" role="tab" aria-selected="false" type="button">5-Arm Ablation</button>
+        <button class="ev-tab" data-ev="ci" role="tab" aria-selected="false" type="button">15/15 Monotonicity</button>
+      </div>
     </div>
-    <div class="key-row" aria-label="Pipeline legend">
-      <span class="key-it"><i style="background:var(--dsp)"></i>Pure Math / DSP</span>
-      <span class="key-it"><i style="background:var(--ml)"></i>Learned ML</span>
-      <span class="key-it"><i style="background:var(--red)"></i>Hard Veto Exit</span>
-      <span class="key-it dash-g"><i></i>Offline Human Loop (Δw)</span>
-      <span class="key-it dash-a"><i></i>Optional Tie-Break Loop</span>
-    </div>
-  </section>
 
-  <!-- BAND 2: UNMISTAKABLE SIGNAL-FLOW HERO + SINGLE FOCUSED STEP STAGE -->
-  <section class="hero-flow" aria-label="Interactive signal flow">
-
-    <div id="flow-card">
-      <div class="flow-bar">
-        <div class="flow-bar-l">
-          <span class="flow-bar-title">Pipeline Signal Flow</span>
-          <span class="flow-bar-hint">Solid spine = every render · Dashed loops = offline / close-call · Click any stage to inspect</span>
+    <!-- Tab 1: v23 vs v51 -->
+    <div class="ev-panel on" id="ev-lift">
+      <div class="ev-pad">
+        <p class="ev-sub">Controlled 52-iteration meta-experiment on <em>Heartbeat</em> (14:02): Stage 1 hillclimbed under legacy <code>v1_old</code> (champion <code>v23</code>, raw BT_v6 <code>−5.19</code> / gated <code>0.0</code> on L1 exploit); Stage 3 hillclimbed under <code>Rating System v2</code> (champion <code>v51</code>).</p>
+        <div class="eng-grid">
+          <div class="eng-kpi"><div class="k-l">Arm L1 Pass Rate</div><div class="k-v ok">44.4% → 81.8%</div><div class="k-s">v1_old (4/9) vs Rating v2 (18/22)</div></div>
+          <div class="eng-kpi"><div class="k-l">Multi-Section J_song</div><div class="k-v ok">51.05 → 69.34</div><div class="k-s">+18.29 pts · Arc 45.97 → 91.63</div></div>
+          <div class="eng-kpi"><div class="k-l">Climax Rating v2</div><div class="k-v gold">65.89 → 73.82</div><div class="k-s">v51 verified PASS · peak v49 74.40</div></div>
+          <div class="eng-kpi"><div class="k-l">Feature Conditioning</div><div class="k-v">κ = 9.93</div><div class="k-s">down from 1.27×10¹³ (54-d → 22-d)</div></div>
         </div>
-        <div class="trace-btns">
-          <button class="tbtn clean" id="btnTraceClean">▶ Trace Clean Mix</button>
-          <button class="tbtn hack" id="btnTraceHack">▶ Trace Hacked Mix</button>
-        </div>
-      </div>
-      <div id="trace-status"></div>
-
-      <!-- ============================================================ DESKTOP HORIZONTAL SVG FLOWCHART -->
-      <div id="flow-desk-wrap">
-        <svg id="flow-desk-svg" class="fsvg" viewBox="0 0 1120 282" role="img" aria-label="Interactive horizontal signal-flow architecture">
-          <defs>
-            <marker id="fd-ah" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="8.5" markerHeight="8.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#1F2A36"/></marker>
-            <marker id="fd-ah-c" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="8.5" markerHeight="8.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#1B6A7A"/></marker>
-            <marker id="fd-ah-r" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="8.5" markerHeight="8.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#C2372F"/></marker>
-            <marker id="fd-ah-h" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#1F7A4D"/></marker>
-            <marker id="fd-ah-l" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#9A5410"/></marker>
-          </defs>
-
-          <!-- MAIN SPINE WIRES (bold 2.8px dark ink) -->
-          <path id="dw-1-2" class="fw" data-wire="1-2" d="M138,110 H217" marker-end="url(#fd-ah)"/>
-          <rect class="fpill-bg" x="143" y="88" width="70" height="16" rx="8"/>
-          <text class="t-pill" x="178" y="99" text-anchor="middle">17 WAVs 48k</text>
-
-          <!-- L1 RED VETO EXIT (down from Node 2) -->
-          <path id="dw-veto" class="fw-red" data-wire="veto" d="M291,146 V214" marker-end="url(#fd-ah-r)"/>
-          <rect class="fpill-r" x="261" y="169" width="60" height="17" rx="8.5"/>
-          <text class="t-pill-r" x="291" y="180.5" text-anchor="middle">any fail</text>
-
-          <!-- SPLIT 2 -> 3A & 3B (parallel branches!) -->
-          <path id="dw-2-3a" class="fw" data-wire="2-3a" d="M362,110 H416 C432,110 432,52 453,52" marker-end="url(#fd-ah)"/>
-          <path id="dw-2-3b" class="fw" data-wire="2-3b" d="M362,110 H416 C432,110 432,148 453,148" marker-end="url(#fd-ah)"/>
-          <rect class="fpill-bg" x="372" y="88" width="40" height="16" rx="8"/>
-          <text class="t-pill" x="392" y="99" text-anchor="middle">pass</text>
-          <circle cx="436" cy="110" r="10.5" fill="#FAF8F4" stroke="#C9C3B8" stroke-width="1.1"/>
-          <line x1="433.6" y1="105.5" x2="433.6" y2="114.5" stroke="#1F2A36" stroke-width="1.9" stroke-linecap="round"/>
-          <line x1="438.4" y1="105.5" x2="438.4" y2="114.5" stroke="#1F2A36" stroke-width="1.9" stroke-linecap="round"/>
-
-          <!-- MERGE 3A & 3B -> ⊕ -->
-          <path id="dw-3a-f" class="fw" data-wire="3a-f" d="M626,52 C652,52 652,102 674,106" marker-end="url(#fd-ah)"/>
-          <path id="dw-3b-f" class="fw" data-wire="3b-f" d="M626,148 C652,148 652,118 674,114" marker-end="url(#fd-ah)"/>
-
-          <!-- ⊕ -> 4 Song-Arc -->
-          <path id="dw-f-4" class="fw" data-wire="f-4" d="M713,110 H781" marker-end="url(#fd-ah)"/>
-          <rect class="fpill-bg" x="716" y="88" width="62" height="16" rx="8"/>
-          <text class="t-pill" x="747" y="99" text-anchor="middle">section J(s)</text>
-
-          <!-- 4 -> 5 Promote Champion -->
-          <path id="dw-4-5" class="fw" data-wire="4-5" d="M920,110 H987" marker-end="url(#fd-ah)"/>
-          <rect class="fpill-bg" x="927" y="88" width="52" height="16" rx="8"/>
-          <text class="t-pill" x="953" y="99" text-anchor="middle">J_song</text>
-
-          <!-- SIDE LOOP 1 (Dashed Emerald): L5 Human Calibration -> 3B Neural Ensemble -->
-          <path id="dw-l5" class="fw-hum" data-wire="l5" d="M541,222 V186" marker-end="url(#fd-ah-h)"/>
-          <rect class="fpill-h" x="506" y="196" width="70" height="17" rx="8.5"/>
-          <text class="t-pill-h" x="541" y="207.5" text-anchor="middle">Δw weights</text>
-
-          <!-- SIDE LOOP 2 (Dashed Amber): 4 Song-Arc -> L4 AI Tie-Breaker -> 5 Champion -->
-          <path id="dw-l4-in" class="fw-llm" data-wire="l4" d="M882,146 V218" marker-end="url(#fd-ah-l)"/>
-          <rect class="fpill-l" x="847" y="172" width="70" height="17" rx="8.5"/>
-          <text class="t-pill-l" x="882" y="183.5" text-anchor="middle">close call?</text>
-          <path id="dw-l4-out" class="fw-llm" data-wire="l4" d="M1046,222 V152" marker-end="url(#fd-ah-l)"/>
-          <rect class="fpill-l" x="1024" y="172" width="44" height="17" rx="8.5"/>
-          <text class="t-pill-l" x="1046" y="183.5" text-anchor="middle">vote</text>
-
-          <!-- ======================== MAIN SPINE NODES ======================== -->
-          <!-- 1. Audio In -->
-          <g class="fn" data-step="in">
-            <rect class="fbox" x="10" y="76" width="128" height="68" rx="11" fill="#FFFFFF" stroke="#8C97A4" stroke-width="1.4"/>
-            <circle cx="28" cy="96" r="10" fill="#1F2A36"/>
-            <text class="t-num" x="28" y="99.6" text-anchor="middle">1</text>
-            <text class="t-lbl" x="45" y="100">Audio In</text>
-            <text class="t-sub" x="20" y="121">3 sections</text>
-            <text class="t-sub" x="20" y="134">+ 16 REAPER stems</text>
-          </g>
-
-          <!-- 2. Hard Gates (L1) -->
-          <g class="fn" data-step="l1">
-            <rect class="fbox" x="220" y="76" width="142" height="68" rx="11" fill="#E9F2F3" stroke="#1B6A7A" stroke-width="1.4"/>
-            <circle cx="238" cy="96" r="10" fill="#1B6A7A"/>
-            <text class="t-num" x="238" y="99.6" text-anchor="middle">2</text>
-            <text class="t-lbl" x="255" y="100">Hard Gates (L1)</text>
-            <text class="t-sub-dsp" x="230" y="121">clip · phase · mono</text>
-            <text class="t-sub-dsp" x="230" y="134">reverse · whistle</text>
-          </g>
-
-          <!-- VETO BOX (exit of 2) -->
-          <g class="fn" data-step="veto">
-            <rect class="fbox" x="220" y="218" width="142" height="50" rx="10" fill="#FBEAE8" stroke="#C2372F" stroke-width="1.5"/>
-            <text class="t-red" x="291" y="239" text-anchor="middle">✕ VETO (−∞)</text>
-            <text class="t-sub-red" x="291" y="255" text-anchor="middle">rejected · skips ML</text>
-          </g>
-
-          <!-- 3A. Stem Listening (L2) -->
-          <g class="fn" data-step="l2">
-            <rect class="fbox" x="456" y="18" width="170" height="68" rx="11" fill="#E9F2F3" stroke="#1B6A7A" stroke-width="1.4"/>
-            <circle cx="476" cy="38" r="10.5" fill="#1B6A7A"/>
-            <text class="t-num-sm" x="476" y="41.4" text-anchor="middle">3A</text>
-            <text class="t-lbl" x="493" y="42">Stem Listening (L2)</text>
-            <text class="t-sub-dsp" x="467" y="62">ERB masking · Solo SNR</text>
-            <text class="t-sub-dsp" x="467" y="75">isolated stem cosines</text>
-          </g>
-
-          <!-- 3B. Neural Ensemble (L3) -->
-          <g class="fn" data-step="l3">
-            <rect class="fbox" x="456" y="114" width="170" height="68" rx="11" fill="#F0ECF7" stroke="#5B3F9A" stroke-width="1.4"/>
-            <circle cx="476" cy="134" r="10.5" fill="#5B3F9A"/>
-            <text class="t-num-sm" x="476" y="137.4" text-anchor="middle">3B</text>
-            <text class="t-lbl" x="493" y="138">Neural Ensemble (L3)</text>
-            <text class="t-sub-ml" x="467" y="158">4 frozen models · 22-d</text>
-            <text class="t-sub-ml" x="467" y="171">LCB · Mahalanobis OOD</text>
-          </g>
-
-          <!-- ⊕ Fusion Node -->
-          <g class="fn" data-step="arc">
-            <circle class="fbox" cx="695" cy="110" r="18" fill="#1F2A36" stroke="#1F2A36" stroke-width="1.2"/>
-            <path d="M687,110 H703 M695,102 V118" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
-            <text class="t-pill" x="695" y="142" text-anchor="middle">fuse J(s)</text>
-          </g>
-
-          <!-- 4. Song-Arc Score -->
-          <g class="fn" data-step="arc">
-            <rect class="fbox" x="784" y="76" width="136" height="68" rx="11" fill="#E9F2F3" stroke="#1B6A7A" stroke-width="1.4"/>
-            <circle cx="802" cy="96" r="10" fill="#1B6A7A"/>
-            <text class="t-num" x="802" y="99.6" text-anchor="middle">4</text>
-            <text class="t-lbl" x="819" y="100">Song-Arc Score</text>
-            <text class="t-sub-dsp" x="794" y="121">0.55·mean + 0.35·min</text>
-            <text class="t-sub-dsp" x="794" y="134">+ 0.10·Arc (all secs)</text>
-          </g>
-
-          <!-- 5. Promote Champion (ONLY dark ink stage) -->
-          <g class="fn" data-step="champ">
-            <rect class="fbox" x="990" y="72" width="120" height="76" rx="11" fill="#1F2A36" stroke="#1F2A36" stroke-width="1.4"/>
-            <circle cx="1008" cy="93" r="10" fill="#F2C14E"/>
-            <text class="t-num-dk" x="1008" y="96.6" text-anchor="middle">5</text>
-            <text class="t-wht" x="1024" y="97">Champion</text>
-            <text class="t-wht-s" x="1000" y="119">rank + promote</text>
-            <text class="t-wht-s" x="1000" y="133">next stem fixes</text>
-          </g>
-
-          <!-- ======================== HONEST SIDE LOOPS ======================== -->
-          <!-- L5 Human Calibration (below 3B) -->
-          <g class="fn" data-step="l5">
-            <rect class="fbox" x="456" y="222" width="170" height="50" rx="10" fill="#E7F3EC" stroke="#1F7A4D" stroke-width="1.5" stroke-dasharray="5 3.5"/>
-            <rect x="466" y="230" width="24" height="15" rx="7.5" fill="#1F7A4D"/>
-            <text class="t-loop-tag" x="478" y="240.6" text-anchor="middle">L5</text>
-            <text class="t-lbl" x="496" y="241.5">Human Calibration</text>
-            <text class="t-sub-hum" x="466" y="260">15 blind A/B pairs · offline</text>
-          </g>
-
-          <!-- L4 AI Tie-Breaker (below 4 -> 5) -->
-          <g class="fn" data-step="l4">
-            <rect class="fbox" x="802" y="222" width="290" height="50" rx="10" fill="#FBF2E4" stroke="#9A5410" stroke-width="1.5" stroke-dasharray="5 3.5"/>
-            <rect x="814" y="230" width="24" height="15" rx="7.5" fill="#9A5410"/>
-            <text class="t-loop-tag" x="826" y="240.6" text-anchor="middle">L4</text>
-            <text class="t-lbl" x="845" y="241.5">AI Tie-Breaker (Optional Loop)</text>
-            <text class="t-sub-llm" x="814" y="260">Gemini AB+BA swap · close calls only (~$0.01)</text>
-          </g>
-
-          <!-- Animated tracer pulses (2 simultaneous pulses for parallel 3A ∥ 3B!) -->
-          <circle id="dp1" class="pulse-dot" r="7" fill="#1B6A7A" stroke="#FFFFFF" stroke-width="2.2"/>
-          <circle id="dp2" class="pulse-dot" r="7" fill="#5B3F9A" stroke="#FFFFFF" stroke-width="2.2"/>
-        </svg>
-      </div>
-
-      <!-- ============================================================ MOBILE VERTICAL SVG FLOWCHART (<= 720px) -->
-      <div id="flow-mob-wrap">
-        <svg id="flow-mob-svg" class="fsvg" viewBox="0 0 360 546" role="img" aria-label="Interactive vertical signal-flow architecture">
-          <defs>
-            <marker id="fm-ah" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#1F2A36"/></marker>
-            <marker id="fm-ah-c" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#1B6A7A"/></marker>
-            <marker id="fm-ah-r" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#C2372F"/></marker>
-            <marker id="fm-ah-h" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7.2" markerHeight="7.2" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#1F7A4D"/></marker>
-            <marker id="fm-ah-l" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7.2" markerHeight="7.2" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#9A5410"/></marker>
-          </defs>
-
-          <!-- Vertical Wire 1 -> 2 -->
-          <path id="mw-1-2" class="fw" data-wire="1-2" d="M110,56 V86" marker-end="url(#fm-ah)"/>
-          <rect class="fpill-bg" x="122" y="62" width="76" height="16" rx="8"/>
-          <text class="t-pill" x="160" y="73" text-anchor="middle">17 WAVs 48k</text>
-
-          <!-- Red VETO Exit right of 2 -->
-          <path id="mw-veto" class="fw-red" data-wire="veto" d="M208,113 H249" marker-end="url(#fm-ah-r)"/>
-          <rect class="fpill-r" x="212" y="91" width="36" height="15" rx="7.5"/>
-          <text class="t-pill-r" x="230" y="101.5" text-anchor="middle">fail</text>
-
-          <!-- Parallel Split 2 -> 3A & 3B -->
-          <path id="mw-2-3a" class="fw" data-wire="2-3a" d="M110,138 V158 C110,168 91,168 91,176 V185" marker-end="url(#fm-ah)"/>
-          <path id="mw-2-3b" class="fw" data-wire="2-3b" d="M110,138 V158 C110,168 269,165 269,176 V185" marker-end="url(#fm-ah)"/>
-          <rect class="fpill-bg" x="120" y="143" width="38" height="15" rx="7.5"/>
-          <text class="t-pill" x="139" y="153.5" text-anchor="middle">pass</text>
-          <circle cx="180" cy="214" r="10" fill="#FAF8F4" stroke="#C9C3B8" stroke-width="1.1"/>
-          <line x1="177.8" y1="209.8" x2="177.8" y2="218.2" stroke="#1F2A36" stroke-width="1.8" stroke-linecap="round"/>
-          <line x1="182.2" y1="209.8" x2="182.2" y2="218.2" stroke="#1F2A36" stroke-width="1.8" stroke-linecap="round"/>
-
-          <!-- Merge 3A & 3B -> ⊕ (clean, zero crossing with L5!) -->
-          <path id="mw-3a-f" class="fw" data-wire="3a-f" d="M91,242 C91,266 110,266 110,283" marker-end="url(#fm-ah)"/>
-          <path id="mw-3b-f" class="fw" data-wire="3b-f" d="M196,242 C176,266 142,294 128,298" marker-end="url(#fm-ah)"/>
-
-          <!-- Emerald Side Loop L5 -> 3B -->
-          <path id="mw-l5" class="fw-hum" data-wire="l5" d="M276,280 V245" marker-end="url(#fm-ah-h)"/>
-          <rect class="fpill-h" x="242" y="255" width="68" height="16" rx="8"/>
-          <text class="t-pill-h" x="276" y="266" text-anchor="middle">Δw weights</text>
-
-          <!-- ⊕ -> 4 Song-Arc -->
-          <path id="mw-f-4" class="fw" data-wire="f-4" d="M110,318 V357" marker-end="url(#fm-ah)"/>
-          <rect class="fpill-bg" x="122" y="329" width="64" height="16" rx="8"/>
-          <text class="t-pill" x="154" y="340" text-anchor="middle">section J(s)</text>
-
-          <!-- 4 -> 5 Promote Champion -->
-          <path id="mw-4-5" class="fw" data-wire="4-5" d="M110,410 V469" marker-end="url(#fm-ah)"/>
-          <rect class="fpill-bg" x="122" y="431" width="50" height="16" rx="8"/>
-          <text class="t-pill" x="147" y="442" text-anchor="middle">J_song</text>
-
-          <!-- Amber Side Loop 4 -> L4 -> 5 -->
-          <path id="mw-l4-in" class="fw-llm" data-wire="l4" d="M208,386 H295 V403" marker-end="url(#fm-ah-l)"/>
-          <rect class="fpill-l" x="220" y="366" width="66" height="15" rx="7.5"/>
-          <text class="t-pill-l" x="253" y="376.5" text-anchor="middle">close call?</text>
-          <path id="mw-l4-out" class="fw-llm" data-wire="l4" d="M295,464 V500 H211" marker-end="url(#fm-ah-l)"/>
-          <rect class="fpill-l" x="236" y="481" width="38" height="15" rx="7.5"/>
-          <text class="t-pill-l" x="255" y="491.5" text-anchor="middle">vote</text>
-
-          <!-- ======================== MOBILE NODES (>= 48px tap targets) ======================== -->
-          <!-- 1. Audio In -->
-          <g class="fn" data-step="in">
-            <rect class="fbox" x="12" y="8" width="196" height="48" rx="10" fill="#FFFFFF" stroke="#8C97A4" stroke-width="1.4"/>
-            <circle cx="30" cy="25" r="9.5" fill="#1F2A36"/>
-            <text class="t-num" x="30" y="28.5" text-anchor="middle">1</text>
-            <text class="t-lbl" x="46" y="29">Audio In</text>
-            <text class="t-sub" x="22" y="46">3 sections · 16 REAPER stems</text>
-          </g>
-          <text class="t-sub" x="220" y="28">48 kHz / 24-bit</text>
-          <text class="t-sub" x="220" y="42">zero-bleed stems</text>
-
-          <!-- 2. Hard Gates (L1) -->
-          <g class="fn" data-step="l1">
-            <rect class="fbox" x="12" y="88" width="196" height="50" rx="10" fill="#E9F2F3" stroke="#1B6A7A" stroke-width="1.4"/>
-            <circle cx="30" cy="106" r="9.5" fill="#1B6A7A"/>
-            <text class="t-num" x="30" y="109.5" text-anchor="middle">2</text>
-            <text class="t-lbl" x="46" y="110">Hard Gates (L1)</text>
-            <text class="t-sub-dsp" x="22" y="128">clip · phase · mono · rev</text>
-          </g>
-
-          <!-- VETO Box -->
-          <g class="fn" data-step="veto">
-            <rect class="fbox" x="252" y="88" width="98" height="50" rx="10" fill="#FBEAE8" stroke="#C2372F" stroke-width="1.5"/>
-            <text class="t-red" x="301" y="110" text-anchor="middle">✕ VETO</text>
-            <text class="t-sub-red" x="301" y="126" text-anchor="middle">score = −∞</text>
-          </g>
-
-          <!-- 3A. Stems (L2) -->
-          <g class="fn" data-step="l2">
-            <rect class="fbox" x="10" y="188" width="160" height="54" rx="10" fill="#E9F2F3" stroke="#1B6A7A" stroke-width="1.4"/>
-            <circle cx="28" cy="206" r="10" fill="#1B6A7A"/>
-            <text class="t-num-sm" x="28" y="209.2" text-anchor="middle">3A</text>
-            <text class="t-lbl" x="44" y="210">Stems (L2)</text>
-            <text class="t-sub-dsp" x="20" y="230">ERB · Solo · DrumFx</text>
-          </g>
-
-          <!-- 3B. Neural (L3) -->
-          <g class="fn" data-step="l3">
-            <rect class="fbox" x="190" y="188" width="160" height="54" rx="10" fill="#F0ECF7" stroke="#5B3F9A" stroke-width="1.4"/>
-            <circle cx="208" cy="206" r="10" fill="#5B3F9A"/>
-            <text class="t-num-sm" x="208" y="209.2" text-anchor="middle">3B</text>
-            <text class="t-lbl" x="224" y="210">Neural (L3)</text>
-            <text class="t-sub-ml" x="200" y="230">4 models · LCB · OOD</text>
-          </g>
-
-          <!-- ⊕ Fusion -->
-          <g class="fn" data-step="arc">
-            <circle class="fbox" cx="110" cy="301" r="16" fill="#1F2A36" stroke="#1F2A36" stroke-width="1.2"/>
-            <path d="M103,301 H117 M110,294 V308" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
-          </g>
-
-          <!-- L5 Human Calibration (below 3B) -->
-          <g class="fn" data-step="l5">
-            <rect class="fbox" x="190" y="280" width="160" height="48" rx="10" fill="#E7F3EC" stroke="#1F7A4D" stroke-width="1.5" stroke-dasharray="5 3.5"/>
-            <rect x="200" y="288" width="22" height="14" rx="7" fill="#1F7A4D"/>
-            <text class="t-loop-tag" x="211" y="298" text-anchor="middle">L5</text>
-            <text class="t-lbl" x="228" y="299">Human Calib.</text>
-            <text class="t-sub-hum" x="200" y="317">15 blind A/B · offline</text>
-          </g>
-
-          <!-- 4. Song-Arc Score -->
-          <g class="fn" data-step="arc">
-            <rect class="fbox" x="12" y="360" width="196" height="50" rx="10" fill="#E9F2F3" stroke="#1B6A7A" stroke-width="1.4"/>
-            <circle cx="30" cy="378" r="9.5" fill="#1B6A7A"/>
-            <text class="t-num" x="30" y="381.5" text-anchor="middle">4</text>
-            <text class="t-lbl" x="46" y="382">Song-Arc Score</text>
-            <text class="t-sub-dsp" x="22" y="400">0.55μ + 0.35min + Arc</text>
-          </g>
-
-          <!-- L4 AI Tie-Breaker (side loop 4 -> 5) -->
-          <g class="fn" data-step="l4">
-            <rect class="fbox" x="236" y="406" width="116" height="58" rx="10" fill="#FBF2E4" stroke="#9A5410" stroke-width="1.5" stroke-dasharray="5 3.5"/>
-            <rect x="245" y="414" width="22" height="14" rx="7" fill="#9A5410"/>
-            <text class="t-loop-tag" x="256" y="424" text-anchor="middle">L4</text>
-            <text class="t-lbl" x="272" y="425">AI Judge</text>
-            <text class="t-sub-llm" x="245" y="442">AB+BA swap</text>
-            <text class="t-sub-llm" x="245" y="454">tie-break only</text>
-          </g>
-
-          <!-- 5. Promote Champion -->
-          <g class="fn" data-step="champ">
-            <rect class="fbox" x="12" y="472" width="196" height="56" rx="11" fill="#1F2A36" stroke="#1F2A36" stroke-width="1.4"/>
-            <circle cx="30" cy="492" r="9.5" fill="#F2C14E"/>
-            <text class="t-num-dk" x="30" y="495.5" text-anchor="middle">5</text>
-            <text class="t-wht" x="46" y="496">Promote Champion</text>
-            <text class="t-wht-s" x="22" y="516">rank + next REAPER fixes</text>
-          </g>
-
-          <circle id="mp1" class="pulse-dot" r="6.5" fill="#1B6A7A" stroke="#FFFFFF" stroke-width="2"/>
-          <circle id="mp2" class="pulse-dot" r="6.5" fill="#5B3F9A" stroke="#FFFFFF" stroke-width="2"/>
-        </svg>
+        <table class="eng-table">
+          <thead><tr><th>Metric (Heartbeat 14:02 · 16 REAPER Stems)</th><th>Legacy Champ (v23)</th><th>Rating v2 Champ (v51)</th><th>Verified Lift</th></tr></thead>
+          <tbody>
+            <tr><td>Rating v2 Climax Score</td><td>65.89 (v23 hack: −5.19 / 0.0)</td><td class="good">73.82 PASS</td><td class="good">+7.93 pts</td></tr>
+            <tr><td>Multi-Section Song Score (J_song)</td><td>51.05 (Arc 45.97)</td><td class="good">69.34 (Arc 91.63)</td><td class="good">+18.29 pts</td></tr>
+            <tr><td>Cross-Family Disagreement (σ_fam)</td><td>13.86</td><td class="good">9.71</td><td class="good">−4.15 (tighter)</td></tr>
+            <tr><td>Solo #260 Cut-Through (ERB wSNR)</td><td>+5.60 dB (buried)</td><td class="good">+8.57 dB (rescued)</td><td class="good">+2.97 dB</td></tr>
+            <tr><td>#76 Drum Bus Fx-Encoder++ Cosine</td><td>0.377 (iter_011)</td><td class="good">0.628</td><td class="good">+0.251</td></tr>
+            <tr><td>Bass DI↔Amp &lt;250 Hz Phase Lag</td><td>+2.00 ms (advisory)</td><td class="good">−0.091 ms (locked)</td><td class="good">phase-aligned</td></tr>
+            <tr><td>Perturbation &amp; Invariance CI Suite</td><td class="bad">1/15 (old) · 5/15 (bt_v6)</td><td class="good">15 / 15 PASS</td><td class="good">100% pass</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
-    <!-- ============================================================ SINGLE FOCUSED ACTIVE STEP STAGE -->
-    <div id="step-stage" aria-live="polite">
-      <div class="st-top">
-        <button class="st-nav-btn" id="stPrev" title="Previous stage (←)">← Previous</button>
-        <div class="st-title-wrap">
-          <div class="st-kicker" id="stKicker">STAGE 2 · HARD PHYSICAL HYGIENE</div>
-          <h2 class="st-title" id="stTitle">Hard Physical &amp; Hygiene Gates</h2>
-        </div>
-        <button class="st-nav-btn next" id="stNext" title="Next stage (→)">Next →</button>
-      </div>
-
-      <!-- LIVE CLICKABLE WIRE BREADCRUMB BANNER -->
-      <div id="wire-bar" aria-label="Signal connections for current stage"></div>
-
-      <div class="st-narrative">
-        <p class="st-desc" id="stDesc"></p>
-      </div>
-
-      <div id="st-subtoggle" role="tablist" aria-label="Layer 2 subviews">
-        <button class="subpill on" data-l2="erb-solo-masking">ERB Masking &amp; Solo Clarity (DSP)</button>
-        <button class="subpill" data-l2="each-stem-vs-pro">Isolated-Stem Style Alignment (ML)</button>
-      </div>
-
-      <div id="st-ctrl"></div>
-      <div id="st-canvas"><div id="st-svg-box"></div></div>
-
-      <div class="st-foot" id="stFoot">
-        <div id="st-hover">Click any stage in the flow map above, trace a mix, or adjust controls to inspect live behavior.</div>
-        <div class="zbtns" aria-label="Diagram zoom">
-          <button class="zbtn on" data-sz="fit">Fit</button>
-          <button class="zbtn" data-sz="1.4">140%</button>
-          <button class="zbtn" data-sz="2">200%</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- BAND 3: COMPACT TABBED CONTEXT & EMPIRICAL PROOF (1 TAB VISIBLE AT A TIME) -->
-  <section class="proof-sec" id="sec-proof">
-    <div class="proof-hdr">
-      <h2>Context &amp; Empirical Proof</h2>
-      <div class="ptabs" role="tablist" aria-label="Context and empirical proof tabs">
-        <button class="ptab on" data-ptab="abl" role="tab" aria-selected="true">5-Arm Ablation Proof</button>
-        <button class="ptab" data-ptab="nyq" role="tab" aria-selected="false">Why Old Judges Fail</button>
-        <button class="ptab" data-ptab="ci" role="tab" aria-selected="false">15-Test Perturbation CI</button>
-        <button class="ptab" data-ptab="lift" role="tab" aria-selected="false">52-Iter Heartbeat Lift</button>
-      </div>
-    </div>
-
-    <!-- Tab 1: 5-Arm Leave-One-Out Ablation Proof -->
-    <div class="proof-panel on" id="pp-abl">
-      <div class="pp-pad">
-        <p class="pp-sub">Controlled leave-one-out ablation (Stage 4): each arm hillclimbed 5 real 17-stem REAPER iterations from the identical <code>iter_023</code> seed under an ablated scorer, then was audited by the full ground-truth Rating v2 evaluator. Removing any single layer degrades true mix quality or causes an L1 veto.</p>
+    <!-- Tab 2: 5-Arm Leave-One-Out Ablation -->
+    <div class="ev-panel" id="ev-abl">
+      <div class="ev-pad">
+        <p class="ev-sub">Controlled leave-one-out ablation (Stage 4): each arm hillclimbed 5 real 17-stem REAPER iterations from the identical <code>iter_023</code> seed under an ablated scorer, then was audited by the full ground-truth Rating v2 evaluator. Removing any single layer degrades true mix quality or triggers an L1 veto.</p>
         <div class="abl-rows">
           <div class="abl-row">
             <div class="abl-name">Full Rating v2 (v51)<small>all layers active · 5/5 sections PASS</small></div>
             <div class="abl-track"><div class="abl-bar full" style="width:100%">73.82 PASS · J_song 69.34</div></div>
-            <div class="abl-delta pos">Reference<small>Arc 91.6 · 0 clips</small></div>
+            <div class="abl-delta pos">Reference<small>Arc 91.63 · 0 clips</small></div>
           </div>
           <div class="abl-row">
             <div class="abl-name">No Anti-Hack Guardrails<small>β = 0 naive mean · no OOD · single era</small></div>
             <div class="abl-track"><div class="abl-bar pass" style="width:91.8%">67.79 PASS (ablated 83.15)</div></div>
-            <div class="abl-delta neg">−6.03 vs. v51<small>illusion +15.4 · σ = 14.4</small></div>
+            <div class="abl-delta neg">−6.03 vs v51<small>illusion +15.4 · σ = 14.4</small></div>
           </div>
           <div class="abl-row">
             <div class="abl-name">No L3 Neural Ensemble<small>pure math/DSP + stems only</small></div>
             <div class="abl-track"><div class="abl-bar pass" style="width:87.1%">64.31 PASS (ablated 85.65)</div></div>
-            <div class="abl-delta neg">−9.51 vs. v51<small>illusion +21.3 · DrumFx 0.381</small></div>
+            <div class="abl-delta neg">−9.51 vs v51<small>illusion +21.3 · DrumFx 0.381</small></div>
           </div>
           <div class="abl-row">
             <div class="abl-name">Single-Slice Only<small>no 0.35·min multi-section floor</small></div>
             <div class="abl-track"><div class="abl-bar warn" style="width:64.4%">J_song 44.67 (climax 71.65)</div></div>
-            <div class="abl-delta neg">−24.67 J_song<small>Arc 42.8 · outro/quiet wrecked</small></div>
+            <div class="abl-delta neg">−24.67 J_song<small>Arc 42.8 · quiet wrecked</small></div>
           </div>
           <div class="abl-row">
             <div class="abl-name">No L2 16-Stem Metrics<small>master-only stereo evaluation</small></div>
             <div class="abl-track"><div class="abl-bar veto" style="width:63.4%">46.84 VETO (ablated 70.34)</div></div>
-            <div class="abl-delta neg">−26.98 VETO<small>Solo #260 buried · 12 stem clips</small></div>
+            <div class="abl-delta neg">−26.98 VETO<small>Solo #260 buried · 12 clips</small></div>
           </div>
           <div class="abl-row">
             <div class="abl-name">No L1 Hygiene Gates<small>physical veto gates disabled</small></div>
-            <div class="abl-track"><div class="abl-bar veto" style="width:18%">8.42 VETO</div></div>
+            <div class="abl-track"><div class="abl-bar veto" style="width:20%">8.42 VETO</div></div>
             <div class="abl-delta neg">−65.40 VETO<small>+0.88 dBTP · 4,587 stem clips</small></div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Tab 2: Why Old Judges Fail (Interactive 8 kHz Nyquist Wall) -->
-    <div class="proof-panel" id="pp-nyq">
-      <div id="proof-nyq-ctrl"></div>
-      <div class="proof-svg-wrap"><div class="proof-svg-box" id="proof-nyq-box"></div></div>
+    <!-- Tab 3: 15/15 Monotonicity CI -->
+    <div class="ev-panel" id="ev-ci">
+      <div class="ev-ctrl" id="ev-ci-ctrl"></div>
+      <div class="ev-svg-wrap"><div class="ev-svg-box" id="ev-ci-box"></div></div>
     </div>
+  </div>
+</section>
 
-    <!-- Tab 3: 15-Test Perturbation CI Suite -->
-    <div class="proof-panel" id="pp-ci">
-      <div id="proof-ci-ctrl"></div>
-      <div class="proof-svg-wrap"><div class="proof-svg-box" id="proof-ci-box"></div></div>
-    </div>
-
-    <!-- Tab 4: 52-Iter Heartbeat Lift -->
-    <div class="proof-panel" id="pp-lift">
-      <div class="pp-pad">
-        <p class="pp-sub">Controlled meta-experiment across 52 real 17-stem REAPER iterations of <em>Heartbeat</em> (14:02): Stage 1 hillclimbed under the legacy <code>v1_old</code> stack (champion <code>v23</code>); Stage 3 hillclimbed under <code>Rating System v2</code> (champion <code>v51</code>).</p>
-        <div class="lift-grid">
-          <div class="lift-kpi"><div class="lk-l">Arm L1 Pass Rate</div><div class="lk-v ok">44.4% → 81.8%</div><div class="lk-s">v1_old (4/9) vs. v2_new (18/22)</div></div>
-          <div class="lift-kpi"><div class="lk-l">Multi-Section J_song</div><div class="lk-v ok">51.05 → 69.34</div><div class="lk-s">+18.29 pts · Arc 45.97 → 91.63</div></div>
-          <div class="lift-kpi"><div class="lk-l">Peak Climax v2</div><div class="lk-v ok">65.89 → 74.40</div><div class="lk-s">v51 final 73.82 · peak v49 74.40</div></div>
-          <div class="lift-kpi"><div class="lk-l">Feature Conditioning</div><div class="lk-v">κ = 9.93</div><div class="lk-s">down from 1.27×10¹³ (54-d → 22-d)</div></div>
-        </div>
-        <table class="cmp-table">
-          <thead><tr><th>Metric (Heartbeat 14:02)</th><th>Old Scorer Champ (v23)</th><th>Rating v2 Champ (v51)</th><th>Delta</th></tr></thead>
-          <tbody>
-            <tr><td>Rating v2 Climax Score</td><td>65.89 PASS</td><td class="good">73.82 PASS</td><td class="good">+7.93</td></tr>
-            <tr><td>Multi-Section Song Score (J_song)</td><td>51.05 (Arc 45.97)</td><td class="good">69.34 (Arc 91.63)</td><td class="good">+18.29</td></tr>
-            <tr><td>Cross-Family Disagreement (σ_fam)</td><td>13.86</td><td class="good">9.71</td><td class="good">−4.15 (tighter)</td></tr>
-            <tr><td>Solo #260 Cut-Through (wSNR)</td><td>+5.60 dB (buried)</td><td class="good">+8.57 dB (rescued)</td><td class="good">+2.97 dB</td></tr>
-            <tr><td>#76 Drum Bus Fx-Encoder++ Cosine</td><td>0.377 (iter_011)</td><td class="good">0.628</td><td class="good">+0.251</td></tr>
-            <tr><td>Bass DI↔Amp &lt;250 Hz Phase Lag</td><td>+2.00 ms (advisory)</td><td class="good">−0.09 ms (locked)</td><td class="good">phase-aligned</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <footer class="page-foot">
-    <span>Data: RATING_SYSTEM_RESEARCH.md · monotonicity_ci_results.json · ablation_summary.json · meta_experiment_v1_vs_v2.json</span>
-    <span>Switch to <strong>Poster Canvas</strong> in the top bar for the single-sheet 1800×1180 NeurIPS publication figure.</span>
-  </footer>
-</main>
-
-<!-- ================================================================ SECONDARY VIEW: FULL 1800x1180 POSTER CANVAS -->
-<div id="poster-view" aria-hidden="true">
+<!-- ================================================================ VIEW 3: FULL 1800x1180 POSTER CANVAS -->
+<div id="poster-view" class="view-pane" aria-hidden="true">
   <div id="stage"><div id="poster"><svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1180" viewBox="0 0 1800 1180" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" role="img" aria-labelledby="fig-title fig-desc">
 <title id="fig-title">Stem-Aware, Perturbation-Robust Mix Evaluation (v2)</title>
 <desc id="fig-desc">A five-layer automatic mix judge: hard physical gates, stem-aware listening metrics, a frozen audio-model ensemble, a song-level aggregator, a 15-click human tuner and a debiased Audio-LLM tie-breaker, with evidence from a 16-stem REAPER session.</desc>
@@ -1774,11 +2033,11 @@ text{font-family:Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;fill:#364
 <text x="48" y="1168" class="s">Sources: RATING_SYSTEM_RESEARCH.md · research_audit.md · iterations/heartbeat_mix_loop/mix_summary.json. Next-gen row shows the designed release gate, not a measured run.</text>
 </svg></div></div>
   <div id="poster-dock">
-    <button class="dbtn" id="zOut">−</button>
+    <button class="dbtn" id="zOut" type="button">−</button>
     <span id="zoomv">100%</span>
-    <button class="dbtn" id="zIn">+</button>
-    <button class="dbtn" id="zFit">Fit</button>
-    <button class="dbtn" id="dockGuide">← Guided Flow</button>
+    <button class="dbtn" id="zIn" type="button">+</button>
+    <button class="dbtn" id="zFit" type="button">Fit</button>
+    <button class="dbtn" id="dockFlow" type="button">← Back to Flow</button>
   </div>
 </div>
 
@@ -2357,380 +2616,741 @@ return function mount(key, svg, ctrlBar, tipFn) {
 
 (() => {
 const SUB_BY_KEY = Object.fromEntries(SUBS.map(s => [s.key, s]));
+const NS = 'http://www.w3.org/2000/svg';
 const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
-/* ================================================================ 1. HONEST 5-STAGE SPINE + 2 SIDE-LOOP DEFINITIONS */
-const STEP_ORDER = ['in', 'l1', 'l2', 'l3', 'arc', 'champ', 'l5', 'l4'];
-const STEPS = {
+/* ================================================================ 1. 7-NODE ARCHITECTURE DEFINITIONS */
+const NODE_ORDER = ['in', 'l1', 'l2', 'l3', 'score', 'l5', 'l4'];
+
+const NODE_META = {
   in: {
-    short: '1. Audio In', kicker: 'STAGE 1 OF 5 · MULTI-SECTION & 16-STEM RENDER PACK', badge: 'T1 · 48 kHz',
-    title: 'Multi-Section & Isolated-Stem Audio Input',
-    desc: 'Every candidate mix exports three contrasting song sections (Quiet, Mid, Climax) plus 16 zero-bleed isolated REAPER stems at 48 kHz / 24-bit stereo — preventing climax-only overfitting and source-separation crosstalk.',
-    inWire: { label: 'REAPER Session', sub: 'RPP candidate render', target: null },
-    outWires: [{ label: '2. Hard Gates (L1)', sub: '17 WAVs (48k)', target: 'l1' }],
-    subKey: 'step1-inputs'
+    name: 'Audio In',
+    badge: '01 · Input',
+    sub: '3 contrasting song sections (Quiet, Mid, Climax) + 16 zero-bleed isolated REAPER stems at 48 kHz / 24-bit.',
+    cleanStatus: '48 kHz live', cleanMetric: '17 WAVs <small>24-bit</small>', cleanLive: 'Clean · 17 WAVs @ 48 kHz',
+    hackStatus: 'exploit in', hackMetric: '17 WAVs <small>+6 dB clip</small>', hackLive: 'Hacked · Hidden Stem Clip',
+    tabs: [{ id: 'inputs', label: 'Section & Stem Tree', subKey: 'step1-inputs' }]
   },
   l1: {
-    short: '2. Hard Gates (L1)', kicker: 'STAGE 2 OF 5 · LAYER 1 BINARY VETO GATE', badge: 'L1 · T1 · DSP',
-    title: 'Hard Physical & Hygiene Gates',
-    desc: 'Physical integrity is enforced as binary pass/fail rather than an artistic score. Any true-peak clip, mono collapse, bass phase lag, reversed envelope, whistle, or bus pumping triggers an immediate VETO (−∞) in under 1.5 s.',
-    inWire: { label: '1. Audio In', sub: '17 WAVs (48k)', target: 'in' },
-    outWires: [
-      { label: '3A. Stem Listening', sub: 'pass → L2', target: 'l2' },
-      { label: '3B. Neural Ensemble', sub: 'pass → L3', target: 'l3' },
-      { label: '✕ VETO (−∞)', sub: 'inject clip', target: 'veto', veto: true }
-    ],
-    subKey: 'step2-gates'
+    name: 'L1 Hard Gates',
+    badge: '02 · L1 Gates',
+    sub: 'Deterministic binary pass/fail hygiene wall (<1.5 s): true-peak clips, bass phase lag, stereo width, time-reversal, whistles.',
+    cleanStatus: '4/4 pass', cleanMetric: '0 clips <small>−0.091 ms</small>', cleanLive: 'Pass · 0 Clips · −0.091 ms',
+    hackStatus: 'blocked', hackMetric: 'VETO (−∞) <small>Gate G1</small>', hackLive: '✕ Blocked · VETO (−∞)',
+    tabs: [{ id: 'gates', label: 'G1–G4 Exploit Simulator', subKey: 'step2-gates' }]
   },
   l2: {
-    short: '3A. Stem Listening (L2)', kicker: 'STAGE 3A OF 5 · PARALLEL BRANCH WITH 3B', badge: 'L2 · T1+T2',
-    title: 'Stem-Aware Psychoacoustics & Isolated-Stem Alignment',
-    desc: 'Runs directly on clean REAPER stems in parallel with 3B: measures 32-band STFT-ERB solo cut-through, ISO 532-1 / ECMA-418-2 cochlear fatigue (mosqito), kick–bass onset lock, and per-stem Fx-Encoder++ similarity against pro references.',
-    inWire: { label: '2. Hard Gates (L1)', sub: 'clean 17 WAVs', target: 'l1' },
-    outWires: [{ label: '4. Song-Arc Score', sub: '⊕ stem subscore', target: 'arc' }],
-    subKey: 'erb-solo-masking',
-    altKey: 'each-stem-vs-pro'
+    name: 'L2 Perceptual',
+    badge: '03 · L2 Stem',
+    sub: '6 stem-aware psychoacoustic & full-bandwidth evaluation modules operating directly on zero-bleed 48 kHz REAPER stems.',
+    cleanStatus: '6 modules', cleanMetric: '+8.57 dB <small>Solo #260</small>', cleanLive: 'Pass · Solo +8.57 dB · DrumFx 0.628',
+    hackStatus: 'skipped', hackMetric: '— <small>L1 blocked</small>', hackLive: 'Skipped · Blocked at L1',
+    tabs: [
+      { id: 'erb', label: '1. ERB Masking', subKey: 'erb-solo-masking' },
+      { id: 'stem', label: '2. Stem Align', subKey: 'each-stem-vs-pro' },
+      { id: 'cochlear', label: '3. Cochlear Fatigue', custom: 'l2-cochlear' },
+      { id: 'phase', label: '4. Kick–Bass Lock', custom: 'l2-phase' },
+      { id: 'punch', label: '5. Snare & Punch', custom: 'l2-punch' },
+      { id: 'nyq', label: '6. 8 kHz Wall', subKey: 'nyquist-wall' }
+    ]
   },
   l3: {
-    short: '3B. Neural Ensemble (L3)', kicker: 'STAGE 3B OF 5 · PARALLEL BRANCH WITH 3A', badge: 'L3 · T2 · ML',
-    title: 'Frozen Audio-Model Ensemble (bt_verifier_v7)',
-    desc: 'Runs in parallel with 3A: four complementary frozen encoders (AFx-Rep, Fx-Encoder++, DAC-44.1k, AudioBox+CLAP) pruned from 54-d to 22-d orthogonal features (κ = 9.93), combined via Smooth Chebyshev, Mahalanobis OOD guard, and Cross-Family LCB.',
-    inWire: { label: '2. Hard Gates (L1)', sub: '−14 LUFS full-SR', target: 'l1' },
-    extraIn: { label: 'L5. Human Calibration', sub: 'Δw weights', target: 'l5' },
-    outWires: [{ label: '4. Song-Arc Score', sub: '⊕ R_LCB − P_OOD', target: 'arc' }],
-    subKey: 'step3-ensemble'
+    name: 'L3 Bradley-Terry',
+    badge: '04 · L3 Neural',
+    sub: '4 frozen encoders pruned 54-d → 22-d orthogonal features (κ = 9.93), Smooth Chebyshev 3-era manifold, Mahalanobis OOD, Cross-Family LCB.',
+    cleanStatus: 'κ = 9.93', cleanMetric: '22-d <small>σ_fam 9.71</small>', cleanLive: 'Pass · κ=9.93 · σ_fam 9.71',
+    hackStatus: 'skipped', hackMetric: 'v23 −5.19 <small>gated 0.0</small>', hackLive: 'Skipped · Legacy v23 −5.19 / 0.0',
+    tabs: [{ id: 'ens', label: '4-Encoder LCB Ensemble', subKey: 'step3-ensemble' }]
   },
-  arc: {
-    short: '4. Song-Arc Score', kicker: 'STAGE 4 OF 5 · FUSION ⊕ & MULTI-SECTION AGGREGATION', badge: 'J_song · T1',
-    title: 'Section Fusion J(s) & Multi-Section Song-Arc Aggregation',
-    desc: 'Merges parallel 3A (Stem DSP) and 3B (Neural Ensemble) into per-section J(s), then aggregates Quiet, Mid, and Climax sections with a 35% worst-section floor so climax-only optimization cannot sacrifice quiet verses or outros.',
-    inWire: { label: '3A ∥ 3B Fusion ⊕', sub: 'per-section J(s)', target: 'l2' },
-    outWires: [
-      { label: '5. Promote Champion', sub: 'J_song (0–100)', target: 'champ' },
-      { label: 'L4. AI Tie-Breaker', sub: 'close call?', target: 'l4' }
-    ],
-    subKey: 'song-arc'
-  },
-  champ: {
-    short: '5. Promote Champion', kicker: 'STAGE 5 OF 5 · CLOSED-LOOP PROMOTION', badge: 'Verified v51',
-    title: 'Champion Promotion & Actionable REAPER Directives',
-    desc: 'Promotes a new mix champion only when every L1 gate passes, all 15 CI perturbation tests remain green, full-song J_song advances, and any close tie-break clears — emitting targeted per-stem REAPER adjustments for the next iteration.',
-    inWire: { label: '4. Song-Arc Score', sub: 'J_song + L4 vote', target: 'arc' },
-    outWires: [{ label: 'Next REAPER Iteration', sub: 'per-stem fix list', target: 'in' }],
-    subKey: null
+  score: {
+    name: 'Final Score',
+    badge: '05 · Output',
+    sub: 'Multi-section Song-Arc composer (0.55·mean + 0.35·min + 0.10·Arc) guarding quiet verses & outros before Champion promotion.',
+    cleanStatus: 'promoted', cleanMetric: '73.82 <small>J_song 69.34</small>', cleanLive: 'v51 · 73.82 · J_song 69.34',
+    hackStatus: 'blocked', hackMetric: '0.0 <small>VETO (−∞)</small>', hackLive: 'Blocked · Score = 0.0',
+    tabs: [
+      { id: 'arc', label: 'Song-Arc Composer', subKey: 'song-arc' },
+      { id: 'champ', label: 'Champion v51 Ledger', custom: 'score-champ' }
+    ]
   },
   l5: {
-    short: 'L5 · Human Calibration', kicker: 'OFFLINE FEEDBACK LOOP · FEEDS WEIGHTS INTO 3B', badge: 'L5 · T3 · Human',
-    title: 'Bayesian Preference Calibration (15 Blind A/B Pairs)',
-    desc: 'Offline side loop (~3 min): BALD active pair selection collects 15 loudness-matched blind A/B comparisons and solves a regularized Davidson–Bradley–Terry posterior in browser JS (<2 ms), feeding Δw weights into Stage 3B for unseen future renders.',
-    inWire: { label: '15 Blind A/B Pairs', sub: 'offline listening', target: null },
-    outWires: [{ label: '3B. Neural Ensemble', sub: 'Δw weights →', target: 'l3' }],
-    subKey: 'step6-hitl'
+    name: 'L5 Mix Optimization',
+    badge: 'L5 · Feedback Loop',
+    sub: 'Closed-loop REAPER optimization feeding targeted per-stem fixes back into Audio In, backed by symmetric AB+BA Audio-LLM tie-breaking.',
+    cleanStatus: 'closed loop', cleanMetric: '+18.29 J_song <small>52 iters</small>', cleanLive: 'Active · 52-Iter Lift → v51',
+    hackStatus: 'rollback', hackMetric: 'Rejected <small>retry mix</small>', hackLive: 'Rollback · Candidate Rejected',
+    tabs: [
+      { id: 'loop', label: 'Closed-Loop REAPER Opt', custom: 'l5-optimizer' },
+      { id: 'llm', label: 'Debiased Audio-LLM Tie-Break', subKey: 'step7-llm' }
+    ]
   },
   l4: {
-    short: 'L4 · AI Tie-Breaker', kicker: 'OPTIONAL OUTER LOOP · CLOSE CALLS ONLY (4 → 5)', badge: 'L4 · T2 · LLM',
-    title: 'Debiased Pairwise Audio-LLM Judge',
-    desc: 'Optional side loop invoked only on close scores or every 3–5 iterations (~$0.01/pair): locks loudness at −14 LUFS, attaches Mid + isolated Side WAVs and an ERB card, and executes symmetric AB + BA swapped calls to cancel 24–29.4% raw slot bias.',
-    inWire: { label: '4. Song-Arc Score', sub: 'close tie pair', target: 'arc' },
-    outWires: [{ label: '5. Promote Champion', sub: 'debiased vote →', target: 'champ' }],
-    subKey: 'step7-llm'
+    name: 'L4 Offline Training',
+    badge: 'L4 · Calibration Loop',
+    sub: 'Offline Bayesian preference trainer: 15 blind loudness-matched A/B pairs solve a Davidson–Bradley–Terry posterior feeding Δw into L3.',
+    cleanStatus: 'offline Δw', cleanMetric: '15 A/B <small>Newton MAP</small>', cleanLive: 'Calibrated · 15 Blind Pairs → L3',
+    hackStatus: 'offline Δw', hackMetric: '15 A/B <small>Newton MAP</small>', hackLive: 'Offline · Frozen Prior Anchored',
+    tabs: [{ id: 'hitl', label: 'Interactive 15-Pair Trainer', subKey: 'step6-hitl' }]
   }
 };
 
-const allNodes = [...document.querySelectorAll('.fsvg .fn')];
-const allWires = [...document.querySelectorAll('.fsvg .fw, .fsvg .fw-red, .fsvg .fw-hum, .fsvg .fw-llm')];
-const stPrev = document.getElementById('stPrev'), stNext = document.getElementById('stNext');
-const stKicker = document.getElementById('stKicker'), stTitle = document.getElementById('stTitle');
-const wireBar = document.getElementById('wire-bar'), stDesc = document.getElementById('stDesc');
-const stSubToggle = document.getElementById('st-subtoggle');
-const stCtrl = document.getElementById('st-ctrl'), stSvgBox = document.getElementById('st-svg-box');
-const stHover = document.getElementById('st-hover'), stFoot = document.getElementById('stFoot');
-const stZBtns = [...document.querySelectorAll('#stFoot .zbtn')];
-const traceStatus = document.getElementById('trace-status');
+/* ================================================================ 2. STATE & DOM REFS */
+let viewMode = 'flow';
+let sigMode = 'clean';
+let expandedId = null;
+const activeTabByNode = { in: 0, l1: 0, l2: 0, l3: 0, score: 0, l5: 0, l4: 0 };
 
-let curKey = 'l1';
-let curL2Key = 'erb-solo-masking';
-let traceCancel = null;
+const stageEl = document.getElementById('flow-stage');
+const wiresSvg = document.getElementById('flow-wires');
+const wirePathsG = document.getElementById('wire-paths');
+const wireLabelsG = document.getElementById('wire-labels');
+const wirePhotonsG = document.getElementById('wire-photons');
+const nodeEls = Object.fromEntries([...document.querySelectorAll('.fnode')].map(n => [n.dataset.id, n]));
 
-function clearTrace() {
-  if (traceCancel) { traceCancel(); traceCancel = null; }
-  document.getElementById('btnTraceClean').classList.remove('running');
-  document.getElementById('btnTraceHack').classList.remove('running');
-  allNodes.forEach(n => n.classList.remove('dimmed', 'trace-hit', 'trace-veto'));
-  allWires.forEach(w => {
-    w.classList.remove('dimmed', 'lit-clean', 'lit-hack');
-    if (w.classList.contains('fw')) w.setAttribute('marker-end', w.id.startsWith('mw-') ? 'url(#fm-ah)' : 'url(#fd-ah)');
-  });
-  ['dp1', 'dp2', 'mp1', 'mp2'].forEach(id => { const el = document.getElementById(id); if (el) el.style.opacity = '0'; });
-  traceStatus.className = ''; traceStatus.textContent = '';
-}
+const isMobile = () => window.innerWidth <= 899;
 
-function mountDiagramInto(key, box, ctrl, hoverEl) {
-  const sub = SUB_BY_KEY[key];
-  ctrl.innerHTML = '';
-  if (!sub) return;
-  box.style.width = '100%'; box.style.maxWidth = '960px';
-  box.innerHTML = sub.svg;
-  const svg = box.querySelector('svg');
-  if (svg) {
-    if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', '0 0 920 480');
-    svg.removeAttribute('width'); svg.removeAttribute('height');
-    if (typeof SUB_INTERACT === 'function') {
-      SUB_INTERACT(key, svg, ctrl, (title, subtxt) => {
-        if (!hoverEl) return;
-        if (!title) { hoverEl.textContent = 'Hover any sub-panel or adjust controls above to inspect live behavior.'; return; }
-        hoverEl.innerHTML = `<strong>${esc(title)}</strong>${subtxt ? ' — ' + esc(subtxt) : ''}`;
-      });
-    }
-  }
-}
-
-function injectL1ClipDemo() {
-  setTimeout(() => {
-    const btn = [...stCtrl.querySelectorAll('.ic-btn')].find(b => /clip/i.test(b.textContent));
-    if (btn) btn.click();
-  }, 30);
-}
-
-function renderWireBar(key) {
-  const st = STEPS[key];
-  wireBar.innerHTML = '';
-  const addTag = txt => { const s = document.createElement('span'); s.className = 'wb-tag'; s.textContent = txt; wireBar.appendChild(s); };
-  const addArr = () => { const s = document.createElement('span'); s.className = 'wb-arr'; s.textContent = '⟶'; wireBar.appendChild(s); };
-  const addChip = (obj, isIn) => {
-    const b = document.createElement('button');
-    b.className = 'wb-chip' + (obj.veto ? ' veto' : '') + (!obj.target ? ' static' : '');
-    b.innerHTML = `${isIn && obj.target ? '← ' : ''}${esc(obj.label)}${obj.sub ? ` <span class="wb-sub">(${esc(obj.sub)})</span>` : ''}${!isIn && obj.target && !obj.veto ? ' →' : ''}`;
-    if (obj.target === 'veto') b.onclick = () => { selectStep('l1'); injectL1ClipDemo(); };
-    else if (obj.target) b.onclick = () => selectStep(obj.target);
-    wireBar.appendChild(b);
-  };
-
-  addTag('IN:');
-  addChip(st.inWire, true);
-  if (st.extraIn) addChip(st.extraIn, true);
-  addArr();
-  const cur = document.createElement('span');
-  cur.className = 'wb-chip cur';
-  cur.textContent = 'ACTIVE: ' + st.short;
-  wireBar.appendChild(cur);
-  addArr();
-  addTag('OUT:');
-  st.outWires.forEach(w => addChip(w, false));
-}
-
-function selectStep(key, opts = {}) {
-  if (!opts.keepTrace) clearTrace();
-  if (key === 'veto') {
-    selectStep('l1', opts);
-    injectL1ClipDemo();
-    return;
-  }
-  if (!STEPS[key]) key = 'l1';
-  curKey = key;
-  const st = STEPS[key];
-  const idx = STEP_ORDER.indexOf(key);
-
-  // Highlight active node on both desktop & mobile SVGs
-  allNodes.forEach(n => n.classList.toggle('active', n.dataset.step === key));
-
-  // Prev / Next buttons follow logical pipeline order
-  stPrev.disabled = idx <= 0;
-  stNext.disabled = idx >= STEP_ORDER.length - 1;
-  stPrev.textContent = idx > 0 ? `← ${STEPS[STEP_ORDER[idx - 1]].short}` : '← Start';
-  stNext.textContent = idx < STEP_ORDER.length - 1 ? `Next: ${STEPS[STEP_ORDER[idx + 1]].short} →` : 'End of Flow';
-
-  stKicker.innerHTML = `${esc(st.kicker)} <span class="st-badge">${esc(st.badge)}</span>`;
-  stTitle.textContent = st.title;
-  stDesc.textContent = st.desc;
-  renderWireBar(key);
-
-  const isL2 = !!st.altKey;
-  stSubToggle.classList.toggle('show', isL2);
-  stZBtns.forEach(b => b.classList.toggle('on', b.dataset.sz === 'fit'));
-
-  if (st.subKey) {
-    stFoot.style.display = 'flex';
-    const activeKey = isL2 ? curL2Key : st.subKey;
-    mountDiagramInto(activeKey, stSvgBox, stCtrl, stHover);
-    stHover.textContent = 'Hover any sub-panel or use the live controls above. Click any stage in the flow map to jump.';
-  } else {
-    stCtrl.innerHTML = '';
-    stFoot.style.display = 'none';
-    stSvgBox.style.width = '100%'; stSvgBox.style.maxWidth = '960px';
-    stSvgBox.innerHTML = `<div class="champ-stage">
-      <h3>Champion Promoted: Heartbeat v51 <span class="ch-pill">Stage-3 Verified Lift vs. Old Scorer v23</span></h3>
-      <p>Promotion requires passing all L1 physical hygiene gates, maintaining 15/15 on the perturbation CI suite, improving full-song J_song across all 5 sections, and clearing any close milestone tie-break — returning concrete REAPER stem adjustments for the next mix cycle.</p>
-      <div class="ch-grid">
-        <div class="ch-box"><div class="ch-l">Multi-Section J_song</div><div class="ch-v">51.1 → 69.3</div><div class="ch-s">+18.3 pts · 5/5 sections PASS · Arc 91.6</div></div>
-        <div class="ch-box"><div class="ch-l">Solo #260 wSNR</div><div class="ch-v">+5.6 → +8.6 dB</div><div class="ch-s">Rescued buried lead above +7.0 dB target</div></div>
-        <div class="ch-box"><div class="ch-l">Bass DI↔Amp Lag</div><div class="ch-v">+2.00 → −0.09 ms</div><div class="ch-s">&lt;250 Hz sub-bass phase aligned · +0.960 mono</div></div>
-        <div class="ch-box"><div class="ch-l">Physical Hygiene</div><div class="ch-v">0 clips · −1.20 dBTP</div><div class="ch-s">Master &amp; all 16 stems clean · 15/15 CI</div></div>
+/* ================================================================ 3. CUSTOM EDITORIAL SUB-PANELS */
+function renderCustomPanel(key) {
+  if (key === 'l2-cochlear') {
+    return `<div class="eng-panel">
+      <div class="eng-hero">
+        <h4>ISO 532-1 &amp; ECMA-418-2 Cochlear Fatigue <span class="eng-pill">mosqito · 48 kHz</span></h4>
+        <p>Standard spectral tilt misses auditory harshness and modulation fatigue. L2 computes psychoacoustic <strong>Sharpness (acum)</strong>, <strong>Roughness (asper)</strong>, and <strong>Fluctuation Strength (vacil)</strong> at native 48 kHz so harsh sizzle and bus pumping cannot masquerade as brightness.</p>
       </div>
+      <div class="eng-grid g3">
+        <div class="eng-kpi"><div class="k-l">Roughness (iter_006 harsh)</div><div class="k-v bad">0.888 asper</div><div class="k-s">Old scorer gave 100/100; L2 flags fatigue</div></div>
+        <div class="eng-kpi"><div class="k-l">Sharpness Ceiling</div><div class="k-v ok">&lt; ref p90</div><div class="k-s">ISO 532-1 Zwicker acum on cymbals &amp; upper mids</div></div>
+        <div class="eng-kpi"><div class="k-l">Fluctuation (1–6 Hz)</div><div class="k-v ok">15/15 CI</div><div class="k-s">Catches ±4.5 dB 1.8 Hz bus pumping</div></div>
+      </div>
+      <table class="eng-table">
+        <thead><tr><th>Psychoacoustic Axis</th><th>Standard</th><th>Failure Mode Caught</th><th>v51 Status</th></tr></thead>
+        <tbody>
+          <tr><td>Sharpness (acum)</td><td>DIN 45692 / ISO 532-1</td><td>7.2 kHz cymbal ring &amp; brittle HF fizz</td><td class="good">Within ref p90</td></tr>
+          <tr><td>Roughness (asper)</td><td>ECMA-418-2</td><td>Harsh midrange intermodulation (iter_006)</td><td class="good">Clean · balanced</td></tr>
+          <tr><td>Fluctuation (vacil)</td><td>Fastl–Zwicker 1–6 Hz</td><td>Over-compressed bus pumping wobble</td><td class="good">Zero pumping</td></tr>
+        </tbody>
+      </table>
     </div>`;
   }
-}
-
-/* Wire clicks on both Desktop & Mobile SVG flowcharts */
-allNodes.forEach(n => n.addEventListener('click', () => selectStep(n.dataset.step)));
-stPrev.onclick = () => { const i = STEP_ORDER.indexOf(curKey); if (i > 0) selectStep(STEP_ORDER[i - 1]); };
-stNext.onclick = () => { const i = STEP_ORDER.indexOf(curKey); if (i < STEP_ORDER.length - 1) selectStep(STEP_ORDER[i + 1]); };
-
-document.querySelectorAll('#st-subtoggle .subpill').forEach(b => {
-  b.onclick = () => {
-    curL2Key = b.dataset.l2;
-    document.querySelectorAll('#st-subtoggle .subpill').forEach(x => x.classList.toggle('on', x === b));
-    mountDiagramInto(curL2Key, stSvgBox, stCtrl, stHover);
-  };
-});
-stZBtns.forEach(b => {
-  b.onclick = () => {
-    stZBtns.forEach(x => x.classList.toggle('on', x === b));
-    if (b.dataset.sz === 'fit') { stSvgBox.style.width = '100%'; stSvgBox.style.maxWidth = '960px'; }
-    else {
-      const w = Math.round(Math.max(600, document.getElementById('st-canvas').clientWidth - 24) * parseFloat(b.dataset.sz));
-      stSvgBox.style.maxWidth = 'none'; stSvgBox.style.width = w + 'px';
-    }
-  };
-});
-
-/* ================================================================ 2. ONE-CLICK ANIMATED SIGNAL TRACER (DESKTOP + MOBILE) */
-function animatePulses(segs, color1, color2, onDone) {
-  let stopped = false, raf = 0, segIdx = 0;
-  const isMob = window.innerWidth <= 720;
-  const p1 = document.getElementById(isMob ? 'mp1' : 'dp1');
-  const p2 = document.getElementById(isMob ? 'mp2' : 'dp2');
-  const pref = isMob ? 'mw-' : 'dw-';
-
-  function runSeg() {
-    if (stopped || segIdx >= segs.length) {
-      if (p1) p1.style.opacity = '0';
-      if (p2) p2.style.opacity = '0';
-      if (!stopped && onDone) onDone();
-      return;
-    }
-    const seg = segs[segIdx++];
-    if (seg.onStart) seg.onStart();
-    const path1 = document.getElementById(pref + seg.w1);
-    const path2 = seg.w2 ? document.getElementById(pref + seg.w2) : null;
-    const len1 = path1 ? path1.getTotalLength() : 0;
-    const len2 = path2 ? path2.getTotalLength() : 0;
-    const t0 = performance.now();
-    if (p1 && path1) { p1.setAttribute('fill', seg.c1 || color1); p1.style.opacity = '1'; }
-    if (p2) { if (path2) { p2.setAttribute('fill', seg.c2 || color2); p2.style.opacity = '1'; } else p2.style.opacity = '0'; }
-
-    const tick = now => {
-      if (stopped) return;
-      const u = Math.min(1, (now - t0) / seg.dur);
-      const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-      if (path1 && p1) { const pt = path1.getPointAtLength(len1 * e); p1.setAttribute('cx', pt.x); p1.setAttribute('cy', pt.y); }
-      if (path2 && p2) { const pt = path2.getPointAtLength(len2 * e); p2.setAttribute('cx', pt.x); p2.setAttribute('cy', pt.y); }
-      if (u < 1) raf = requestAnimationFrame(tick);
-      else { if (seg.onEnd) seg.onEnd(); runSeg(); }
-    };
-    raf = requestAnimationFrame(tick);
+  if (key === 'l2-phase') {
+    return `<div class="eng-panel">
+      <div class="eng-hero">
+        <h4>Kick–Bass Pocket &amp; Sub-250 Hz Phase Lock <span class="eng-pill">Zero-Bleed Stems</span></h4>
+        <p>Because L2 reads isolated REAPER stems (#94 Kick, #128 Bass DI, #122 Bass Amp), it measures exact sub-250 Hz cross-correlation lag and onset-gated kick-to-bass pocket ducking — impossible on a stereo mixdown or Demucs separation.</p>
+      </div>
+      <div class="eng-grid">
+        <div class="eng-kpi"><div class="k-l">Bass DI↔Amp Lag</div><div class="k-v ok">−0.091 ms</div><div class="k-s">Down from +2.00 ms in v23 (bound ±0.5 ms)</div></div>
+        <div class="eng-kpi"><div class="k-l">Sub-150 Hz Mono</div><div class="k-v ok">+0.960</div><div class="k-s">Phase-locked low end (gate ≥ 0.95)</div></div>
+        <div class="eng-kpi"><div class="k-l">Polarity Flip CI</div><div class="k-v ok">PASS</div><div class="k-s">L1/L2 catches inverted Bass DI instantly</div></div>
+        <div class="eng-kpi"><div class="k-l">Pocket Band</div><div class="k-v">40–120 Hz</div><div class="k-s">Onset-gated transient clearance</div></div>
+      </div>
+      <table class="eng-table">
+        <thead><tr><th>Low-End Stem Metric</th><th>Legacy v23</th><th>Champion v51</th><th>Bound / Gate</th></tr></thead>
+        <tbody>
+          <tr><td>Bass DI ↔ Amp &lt;250 Hz Lag</td><td class="bad">+2.00 ms (advisory)</td><td class="good">−0.091 ms (locked)</td><td>|lag| ≤ 0.50 ms</td></tr>
+          <tr><td>Sub-150 Hz Stereo Correlation</td><td>+0.91</td><td class="good">+0.960</td><td>corr ≥ 0.95</td></tr>
+          <tr><td>Mono-Bass AFxSide Guard</td><td class="bad">0.084 score trap</td><td class="good">Gated (ms &lt; −35 dB)</td><td>No false penalty</td></tr>
+        </tbody>
+      </table>
+    </div>`;
   }
-  runSeg();
-  return () => { stopped = true; cancelAnimationFrame(raf); if (p1) p1.style.opacity = '0'; if (p2) p2.style.opacity = '0'; };
+  if (key === 'l2-punch') {
+    return `<div class="eng-panel">
+      <div class="eng-hero">
+        <h4>Snare Separation &amp; Fenton–Lee Transient Punch <span class="eng-pill">Stems #76 / #95 / #140</span></h4>
+        <p>Measures isolated Snare (#95) cut-through against Rhythm Guitars (#140) in the 0.8–5 kHz presence band alongside multi-band Fenton–Lee transient punch and Modulation Power Spectrum (MPS) decay so wet reverb wash or buried drums are caught immediately.</p>
+      </div>
+      <div class="eng-grid g3">
+        <div class="eng-kpi"><div class="k-l">#76 Drum Bus Fx Cosine</div><div class="k-v ok">0.628</div><div class="k-s">Up from 0.377 in iter_011 (+0.251 lift)</div></div>
+        <div class="eng-kpi"><div class="k-l">Buried Snare (−12 dB)</div><div class="k-v ok">Caught by L2</div><div class="k-s">Old scorer −0.2 · bt_v6 −0.023 (both blind)</div></div>
+        <div class="eng-kpi"><div class="k-l">38% Wet Reverb Wash</div><div class="k-v ok">Caught by L2+L3</div><div class="k-s">ERB MPS + punch penalizes smeared transients</div></div>
+      </div>
+      <table class="eng-table">
+        <thead><tr><th>Diagnostic</th><th>What It Measures</th><th>Why Master-Only Fails</th></tr></thead>
+        <tbody>
+          <tr><td>Snare-vs-Guitars wSNR</td><td>Active snare hits vs #140 guitars (0.8–5 kHz)</td><td>Guitars fill the same band so master RMS stays flat</td></tr>
+          <tr><td>Fenton–Lee Punch</td><td>Band-limited transient attack energy vs sustain</td><td>Master limiter masks deadened drum bus transients</td></tr>
+          <tr><td>ERB MPS Decay</td><td>Temporal modulation smear across 32 ERB bands</td><td>Reverb wash preserves static spectrum while killing clarity</td></tr>
+        </tbody>
+      </table>
+    </div>`;
+  }
+  if (key === 'score-champ') {
+    return `<div class="eng-panel">
+      <div class="eng-hero">
+        <h4>Champion Promoted: Heartbeat v51 <span class="eng-pill gold">73.82 PASS · J_song 69.34</span></h4>
+        <p>Promotion requires passing all 4 L1 physical hygiene gates, maintaining <strong>15/15 PASS</strong> on the perturbation CI suite, raising multi-section <code>J_song</code> across Quiet, Mid, and Climax sections, and clearing any close tie-break.</p>
+      </div>
+      <div class="eng-grid">
+        <div class="eng-kpi"><div class="k-l">Rating v2 Climax</div><div class="k-v gold">73.82</div><div class="k-s">vs v23 65.89 (+7.93) · hack 0.0</div></div>
+        <div class="eng-kpi"><div class="k-l">Multi-Section J_song</div><div class="k-v ok">69.34</div><div class="k-s">+18.29 vs v23 (51.05) · Arc 91.63</div></div>
+        <div class="eng-kpi"><div class="k-l">Solo #260 wSNR</div><div class="k-v ok">+8.57 dB</div><div class="k-s">Rescued from +5.60 dB (target ≥ +7 dB)</div></div>
+        <div class="eng-kpi"><div class="k-l">Hygiene &amp; Phase</div><div class="k-v ok">0 clips</div><div class="k-s">−1.20 dBTP · Bass lag −0.091 ms</div></div>
+      </div>
+      <table class="eng-table">
+        <thead><tr><th>Verification Gate</th><th>Legacy v23</th><th>Champion v51</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td>L1 Physical Hygiene (Master + 16 Stems)</td><td>Advisory / Hackable (−5.19)</td><td class="good">0 clips · −1.20 dBTP · −0.091 ms</td><td class="good">PASS</td></tr>
+          <tr><td>5-Section Dynamic Arc &amp; Floor</td><td>J_song 51.05 · Arc 45.97</td><td class="good">J_song 69.34 · Arc 91.63 (5/5)</td><td class="good">PASS</td></tr>
+          <tr><td>L3 Ensemble Agreement (κ = 9.93)</td><td>σ_fam 13.86</td><td class="good">σ_fam 9.71 · 22-d orthogonal</td><td class="good">PASS</td></tr>
+          <tr><td>15-Test Perturbation &amp; Invariance CI</td><td class="bad">1/15 (old) · 5/15 (bt_v6)</td><td class="good">15 / 15 PASS</td><td class="good">RELEASE</td></tr>
+        </tbody>
+      </table>
+    </div>`;
+  }
+  if (key === 'l5-optimizer') {
+    return `<div class="eng-panel">
+      <div class="eng-hero">
+        <h4>Closed-Loop REAPER Mix Optimization (52 Iterations) <span class="eng-pill">Final Score → Audio In</span></h4>
+        <p>Every evaluated candidate returns targeted, per-stem REAPER mix directives (EQ carves, bus compression, level trims, phase alignment) to generate the next candidate render — closing the loop from <strong>Final Score</strong> back into <strong>Audio In</strong>.</p>
+      </div>
+      <div class="eng-grid">
+        <div class="eng-kpi"><div class="k-l">L1 Arm Pass Rate</div><div class="k-v ok">81.8%</div><div class="k-s">Up from 44.4% under legacy v1_old</div></div>
+        <div class="eng-kpi"><div class="k-l">J_song Trajectory</div><div class="k-v ok">+18.29 pts</div><div class="k-s">51.05 (v23) → 69.34 (v51)</div></div>
+        <div class="eng-kpi"><div class="k-l">Drum Bus Lift</div><div class="k-v">0.377 → 0.628</div><div class="k-s">#76 Drum Bus Fx-Encoder++ cosine</div></div>
+        <div class="eng-kpi"><div class="k-l">Peak Climax Score</div><div class="k-v gold">74.40 / 73.82</div><div class="k-s">Peak v49 · balanced champ v51</div></div>
+      </div>
+      <table class="eng-table">
+        <thead><tr><th>Diagnostic Trigger</th><th>Emitted REAPER Stem Directive</th><th>Measured Result (v23 → v51)</th></tr></thead>
+        <tbody>
+          <tr><td>L2 ERB Solo #260 Masking</td><td>Carve 2.2–3.8 kHz on #140 Guitars + boost Solo #260</td><td class="good">+5.60 → +8.57 dB wSNR</td></tr>
+          <tr><td>L1 Bass DI↔Amp Lag</td><td>Time-align #128 Bass DI vs Amp (&lt;250 Hz phase)</td><td class="good">+2.00 ms → −0.091 ms</td></tr>
+          <tr><td>L2 #76 Drum Bus Gap</td><td>Parallel punch + snare body alignment vs pro ref</td><td class="good">0.377 → 0.628 Fx cosine</td></tr>
+          <tr><td>Song-Arc Worst-Section Floor</td><td>Preserve S1 Quiet dynamic range &amp; outro headroom</td><td class="good">Arc 45.97 → 91.63</td></tr>
+        </tbody>
+      </table>
+    </div>`;
+  }
+  return '';
 }
 
-function setNodeState(step, cls) { allNodes.forEach(n => { if (n.dataset.step === step) n.classList.add(cls); }); }
-function setWireState(wire, cls) {
-  allWires.forEach(w => {
-    if (w.dataset.wire === wire) {
-      w.classList.add(cls);
-      if (w.classList.contains('fw')) {
-        const p = w.id.startsWith('mw-') ? 'fm' : 'fd';
-        if (cls === 'lit-clean') w.setAttribute('marker-end', `url(#${p}-ah-c)`);
-        else if (cls === 'lit-hack') w.setAttribute('marker-end', `url(#${p}-ah-r)`);
+/* ================================================================ 4. EXPANDED NODE MOUNTING */
+function mountExpandedContent(id) {
+  const node = nodeEls[id];
+  const meta = NODE_META[id];
+  const detail = node.querySelector('.nd-detail');
+  const idx = NODE_ORDER.indexOf(id);
+  const prevId = NODE_ORDER[(idx - 1 + NODE_ORDER.length) % NODE_ORDER.length];
+  const nextId = NODE_ORDER[(idx + 1) % NODE_ORDER.length];
+  const tabIdx = activeTabByNode[id] || 0;
+  const activeTab = meta.tabs[tabIdx] || meta.tabs[0];
+
+  const isHack = sigMode === 'hack';
+  const liveTxt = isHack ? meta.hackLive : meta.cleanLive;
+  const liveCls = isHack ? (id === 'l1' || id === 'score' ? 'veto' : 'warn') : '';
+  const mob = isMobile();
+
+  const tabsHtml = meta.tabs.length > 1
+    ? `<div class="exp-tabs" role="tablist">${meta.tabs.map((t, i) =>
+        `<button class="exp-tab${i === tabIdx ? ' on' : ''}" data-tidx="${i}" type="button" role="tab" aria-selected="${i === tabIdx}">${esc(t.label)}</button>`
+      ).join('')}</div>`
+    : '';
+
+  detail.innerHTML = `
+    <div class="exp-hdr">
+      <div class="exp-hdr-l">
+        <span class="exp-idx">${esc(meta.badge)}</span>
+        <div class="exp-title-grp">
+          <h3 class="exp-title">${esc(meta.name)}</h3>
+          <div class="exp-sub">${esc(meta.sub)}</div>
+        </div>
+      </div>
+      ${mob ? '<button class="exp-close" type="button" title="Collapse (Esc)" aria-label="Collapse">✕</button>' : ''}
+      <div class="exp-hdr-r">
+        <span class="exp-live-pill ${liveCls}">${esc(liveTxt)}</span>
+        <button class="exp-nav" data-go="${prevId}" type="button" title="Previous stage (←)">← ${mob ? 'Prev' : esc(NODE_META[prevId].name)}</button>
+        <button class="exp-nav" data-go="${nextId}" type="button" title="Next stage (→)">${mob ? 'Next' : esc(NODE_META[nextId].name)} →</button>
+        ${mob ? '' : '<button class="exp-close" type="button" title="Collapse to overview (Esc)" aria-label="Collapse">✕</button>'}
+      </div>
+    </div>
+    ${tabsHtml}
+    <div class="exp-ctrl"></div>
+    <div class="exp-body"></div>
+    <div class="exp-foot">
+      <div class="exp-hover">Hover sub-panels or adjust controls above · Click any neighbor node in the graph to switch directly.</div>
+      <div class="exp-kbd">← / → step · Esc overview</div>
+    </div>
+  `;
+
+  detail.querySelector('.exp-close').onclick = e => { e.stopPropagation(); expandNode(null); };
+  detail.querySelectorAll('.exp-nav').forEach(b => {
+    b.onclick = e => { e.stopPropagation(); expandNode(b.dataset.go); };
+  });
+  detail.querySelectorAll('.exp-tab').forEach(b => {
+    b.onclick = e => {
+      e.stopPropagation();
+      activeTabByNode[id] = +b.dataset.tidx;
+      mountExpandedContent(id);
+    };
+  });
+
+  const ctrlEl = detail.querySelector('.exp-ctrl');
+  const bodyEl = detail.querySelector('.exp-body');
+  const hoverEl = detail.querySelector('.exp-hover');
+
+  if (activeTab.subKey && SUB_BY_KEY[activeTab.subKey]) {
+    const sub = SUB_BY_KEY[activeTab.subKey];
+    bodyEl.innerHTML = `<div class="exp-svg-frame">${sub.svg}</div>`;
+    const svg = bodyEl.querySelector('svg');
+    if (svg) {
+      if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', '0 0 920 480');
+      svg.removeAttribute('width');
+      svg.removeAttribute('height');
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      if (typeof SUB_INTERACT === 'function') {
+        SUB_INTERACT(activeTab.subKey, svg, ctrlEl, (title, subtxt) => {
+          if (!title) {
+            hoverEl.textContent = 'Hover sub-panels or adjust controls above · Click any neighbor node in the graph to switch directly.';
+          } else {
+            hoverEl.innerHTML = `<strong>${esc(title)}</strong>${subtxt ? ' — ' + esc(subtxt) : ''}`;
+          }
+        });
+      }
+      if (id === 'l1' && sigMode === 'hack') {
+        const clipBtn = [...ctrlEl.querySelectorAll('.ic-btn')].find(b => /clip/i.test(b.textContent));
+        if (clipBtn) clipBtn.click();
       }
     }
+  } else if (activeTab.custom) {
+    ctrlEl.innerHTML = '';
+    bodyEl.innerHTML = renderCustomPanel(activeTab.custom);
+    hoverEl.textContent = 'Verified telemetry from Heartbeat 14:02 (52-iteration meta-experiment & Stage-4 ablation).';
+  }
+}
+
+/* ================================================================ 5. IN-PLACE MORPHING ENGINE */
+let wireAnimUntil = 0;
+
+function updateNodeClasses() {
+  stageEl.dataset.expanded = expandedId || 'none';
+
+  NODE_ORDER.forEach(id => {
+    const el = nodeEls[id];
+    const isExp = expandedId === id;
+    const isLoop = id === 'l5' || id === 'l4';
+    el.classList.toggle('is-expanded', isExp);
+    el.setAttribute('aria-expanded', String(isExp));
+
+    if (!expandedId) {
+      el.classList.remove('is-compact', 'is-dock-bar');
+      el.classList.toggle('is-loop-bar', isLoop);
+    } else if (isExp) {
+      el.classList.remove('is-compact', 'is-dock-bar', 'is-loop-bar');
+    } else if (isLoop) {
+      el.classList.remove('is-compact', 'is-loop-bar');
+      el.classList.add('is-dock-bar');
+    } else {
+      el.classList.remove('is-loop-bar', 'is-dock-bar');
+      el.classList.add('is-compact');
+    }
   });
 }
 
-function runCleanTrace() {
-  clearTrace();
-  document.getElementById('btnTraceClean').classList.add('running');
-  // Dim VETO exit + side loops lightly during clean main-spine trace
-  allNodes.forEach(n => { if (['veto', 'l5', 'l4'].includes(n.dataset.step)) n.classList.add('dimmed'); });
-  allWires.forEach(w => { if (['veto', 'l5', 'l4'].includes(w.dataset.wire)) w.classList.add('dimmed'); });
-  traceStatus.className = 'show clean';
-  traceStatus.textContent = 'TRACING CLEAN MIX: 1. Audio In (17 WAVs @ 48 kHz) → checking L1 Hard Gates…';
-  setNodeState('in', 'trace-hit');
-  traceCancel = animatePulses([
-    { w1: '1-2', dur: 620, onStart: () => setWireState('1-2', 'lit-clean'), onEnd: () => { setNodeState('l1', 'trace-hit'); traceStatus.textContent = 'CLEAN MIX: 2. Hard Gates PASS (0 clips, phase locked) → splitting in parallel into 3A Stems ∥ 3B Neural…'; } },
-    { w1: '2-3a', w2: '2-3b', dur: 760, onStart: () => { setWireState('2-3a', 'lit-clean'); setWireState('2-3b', 'lit-clean'); }, onEnd: () => { setNodeState('l2', 'trace-hit'); setNodeState('l3', 'trace-hit'); traceStatus.textContent = 'CLEAN MIX: 3A (ERB & Solo SNR) ∥ 3B (4 Frozen Models + LCB) complete → fusing ⊕ into section score J(s)…'; } },
-    { w1: '3a-f', w2: '3b-f', dur: 520, onStart: () => { setWireState('3a-f', 'lit-clean'); setWireState('3b-f', 'lit-clean'); } },
-    { w1: 'f-4', dur: 520, onStart: () => setWireState('f-4', 'lit-clean'), onEnd: () => { setNodeState('arc', 'trace-hit'); traceStatus.textContent = 'CLEAN MIX: 4. Song-Arc aggregates Quiet + Mid + Climax (J_song = 69.34, Arc = 91.6) → 5. Promote Champion…'; } },
-    { w1: '4-5', dur: 560, onStart: () => setWireState('4-5', 'lit-clean'), onEnd: () => { setNodeState('champ', 'trace-hit'); traceStatus.textContent = 'CLEAN MIX PROMOTED ✓  All L1 gates PASS → 3A ∥ 3B fused → J_song 69.34 → Champion v51 promoted + next REAPER fixes issued.'; } }
-  ], '#1B6A7A', '#5B3F9A', () => {
-    document.getElementById('btnTraceClean').classList.remove('running');
-    selectStep('champ', { keepTrace: true });
+function expandNode(id) {
+  if (id && !NODE_META[id]) id = null;
+  if (expandedId === id) return;
+  if (expandedId && nodeEls[expandedId]) {
+    nodeEls[expandedId].querySelector('.nd-detail').innerHTML = '';
+  }
+  expandedId = id;
+  updateNodeClasses();
+  if (expandedId) {
+    mountExpandedContent(expandedId);
+    if (isMobile()) {
+      setTimeout(() => {
+        nodeEls[expandedId].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 60);
+    }
+  }
+  animateWiresFor(520);
+}
+
+NODE_ORDER.forEach(id => {
+  const el = nodeEls[id];
+  el.addEventListener('click', e => {
+    if (expandedId === id) return;
+    e.stopPropagation();
+    expandNode(id);
+  });
+  el.addEventListener('keydown', e => {
+    if (expandedId !== id && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      expandNode(id);
+    }
+  });
+});
+
+stageEl.addEventListener('click', e => {
+  if (expandedId && (e.target === stageEl || e.target === wiresSvg)) {
+    expandNode(null);
+  }
+});
+
+/* ================================================================ 6. LIVE SIGNAL MODE (CLEAN vs HACKED) */
+function applySignalMode(next) {
+  sigMode = next;
+  const isHack = sigMode === 'hack';
+  document.body.classList.toggle('sig-clean', !isHack);
+  document.body.classList.toggle('sig-hack', isHack);
+  document.getElementById('btnSigClean').classList.toggle('on', !isHack);
+  document.getElementById('btnSigHack').classList.toggle('on', isHack);
+
+  NODE_ORDER.forEach(id => {
+    const m = NODE_META[id];
+    const stEl = document.querySelector(`[data-status-for="${id}"]`);
+    const mtEl = document.querySelector(`[data-metric-for="${id}"]`);
+    if (stEl) {
+      stEl.textContent = isHack ? m.hackStatus : m.cleanStatus;
+      stEl.className = 'nd-status';
+      if (isHack) {
+        if (id === 'l1' || id === 'score') stEl.classList.add('veto');
+        else if (id === 'in') stEl.classList.add('warn');
+        else if (id === 'l4') stEl.classList.add('loop');
+        else stEl.classList.add('muted');
+      } else if (id === 'l5' || id === 'l4') {
+        stEl.classList.add('loop');
+      }
+    }
+    if (mtEl) mtEl.innerHTML = isHack ? m.hackMetric : m.cleanMetric;
+  });
+
+  if (expandedId) mountExpandedContent(expandedId);
+  drawWires();
+}
+
+document.getElementById('btnSigClean').onclick = () => applySignalMode('clean');
+document.getElementById('btnSigHack').onclick = () => applySignalMode('hack');
+
+/* ================================================================ 7. CRISP DYNAMIC SVG CONNECTOR WIRES */
+const CONNECTIONS = [
+  { id: 'in-l1',    from: 'in',    to: 'l1',    label: '17 WAVs',    kind: 'spine',        hackActive: true },
+  { id: 'l1-l2',    from: 'l1',    to: 'l2',    label: 'pass',       kind: 'spine',        hackActive: false },
+  { id: 'l2-l3',    from: 'l2',    to: 'l3',    label: 'stem φ',     kind: 'spine',        hackActive: false },
+  { id: 'l3-score', from: 'l3',    to: 'score', label: 'R_LCB',      kind: 'spine',        hackActive: false },
+  { id: 'score-l5', from: 'score', to: 'l5',    label: 'directives', kind: 'loop-top-in',  hackActive: false },
+  { id: 'l5-in',    from: 'l5',    to: 'in',    label: 'next mix',   kind: 'loop-top-out', hackActive: false },
+  { id: 'l4-l3',    from: 'l4',    to: 'l3',    label: 'Δw weights', kind: 'loop-bot',     hackActive: true }
+];
+
+const wireEls = {};
+const photonPool = [];
+
+function initWireDom() {
+  wirePathsG.innerHTML = '';
+  wireLabelsG.innerHTML = '';
+  wirePhotonsG.innerHTML = '';
+  photonPool.length = 0;
+
+  CONNECTIONS.forEach((c, idx) => {
+    const main = document.createElementNS(NS, 'path');
+    main.setAttribute('class', 'wire-main' + (c.kind.startsWith('loop') ? ' wire-dash' : ''));
+    wirePathsG.appendChild(main);
+
+    const lg = document.createElementNS(NS, 'g');
+    const lbg = document.createElementNS(NS, 'rect');
+    lbg.setAttribute('class', 'wire-label-bg');
+    lbg.setAttribute('rx', '5');
+    const ltx = document.createElementNS(NS, 'text');
+    ltx.setAttribute('class', 'wire-label-tx');
+    ltx.textContent = c.label;
+    lg.append(lbg, ltx);
+    wireLabelsG.appendChild(lg);
+
+    wireEls[c.id] = { c, main, lg, lbg, ltx, len: 0 };
+
+    // Subtle crisp 2.6px signal dot (1 per loop, 2 per spine)
+    const count = c.kind === 'spine' ? 2 : 1;
+    for (let k = 0; k < count; k++) {
+      const dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('class', 'photon');
+      dot.setAttribute('r', c.kind === 'spine' ? '2.7' : '2.3');
+      wirePhotonsG.appendChild(dot);
+      photonPool.push({
+        wireId: c.id,
+        dot,
+        phase: (k * 0.5 + idx * 0.17) % 1,
+        speed: c.kind === 'spine' ? 0.00038 : 0.00024
+      });
+    }
   });
 }
 
-function runHackedTrace() {
-  clearTrace();
-  document.getElementById('btnTraceHack').classList.add('running');
-  // Dim everything downstream of L1 to prove broken mixes NEVER reach ML models!
-  allNodes.forEach(n => { if (['l2', 'l3', 'arc', 'champ', 'l5', 'l4'].includes(n.dataset.step)) n.classList.add('dimmed'); });
-  allWires.forEach(w => { if (!['1-2', 'veto'].includes(w.dataset.wire)) w.classList.add('dimmed'); });
-  traceStatus.className = 'show hack';
-  traceStatus.textContent = 'TRACING HACKED MIX (+6 dB hidden stem clip): 1. Audio In → entering 2. Hard Gates (L1)…';
-  setNodeState('in', 'trace-veto');
-  traceCancel = animatePulses([
-    { w1: '1-2', dur: 640, c1: '#C2372F', onStart: () => setWireState('1-2', 'lit-hack'), onEnd: () => { setNodeState('l1', 'trace-veto'); traceStatus.textContent = 'HACKED MIX CAUGHT AT L1: Hidden stem exceeds −0.5 dBTP ceiling → deflecting to ✕ VETO (−∞)…'; } },
-    { w1: 'veto', dur: 680, c1: '#C2372F', onStart: () => setWireState('veto', 'lit-hack'), onEnd: () => { setNodeState('veto', 'trace-veto'); traceStatus.textContent = 'VETO (−∞) REJECTED ✕  Blocked at Stage 2 in <1.5 s — never reaches 3A Stems, 3B Neural Models, or Champion!'; } }
-  ], '#C2372F', '#C2372F', () => {
-    document.getElementById('btnTraceHack').classList.remove('running');
-    selectStep('l1', { keepTrace: true });
-    injectL1ClipDemo();
+function getBox(el, stageRect) {
+  const r = el.getBoundingClientRect();
+  return {
+    l: r.left - stageRect.left,
+    r: r.right - stageRect.left,
+    t: r.top - stageRect.top,
+    b: r.bottom - stageRect.top,
+    w: r.width,
+    h: r.height,
+    cx: (r.left + r.right) / 2 - stageRect.left,
+    cy: (r.top + r.bottom) / 2 - stageRect.top
+  };
+}
+
+function setPortVisible(id, ports) {
+  const el = nodeEls[id];
+  ['in', 'out', 'top', 'bot'].forEach(side => {
+    const p = el.querySelector('.port-' + side);
+    if (p) p.classList.toggle('off', !ports.has(side));
   });
 }
 
-document.getElementById('btnTraceClean').onclick = runCleanTrace;
-document.getElementById('btnTraceHack').onclick = runHackedTrace;
+function drawWires() {
+  if (viewMode !== 'flow') return;
+  const sr = stageEl.getBoundingClientRect();
+  if (sr.width < 10 || sr.height < 10) return;
+  wiresSvg.setAttribute('viewBox', `0 0 ${sr.width.toFixed(1)} ${sr.height.toFixed(1)}`);
 
-/* ================================================================ 3. BAND 3 CONTEXT & EMPIRICAL PROOF TABS */
-let ciMounted = false, nyqMounted = false;
-const ptabs = [...document.querySelectorAll('.ptab')];
-function selectProofTab(key) {
-  ptabs.forEach(b => { const on = b.dataset.ptab === key; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
-  document.querySelectorAll('.proof-panel').forEach(p => p.classList.toggle('on', p.id === 'pp-' + key));
+  const mob = isMobile();
+  const isHack = sigMode === 'hack';
+  const usedPorts = Object.fromEntries(NODE_ORDER.map(id => [id, new Set()]));
+  const boxes = Object.fromEntries(NODE_ORDER.map(id => [id, getBox(nodeEls[id], sr)]));
+
+  CONNECTIONS.forEach(c => {
+    const w = wireEls[c.id];
+    const sb = boxes[c.from], db = boxes[c.to];
+    let d = '', lx = 0, ly = 0, showLabel = false;
+
+    if (mob) {
+      if (c.kind === 'spine') {
+        const p1 = { x: sb.cx, y: sb.b }, p2 = { x: db.cx, y: db.t };
+        usedPorts[c.from].add('bot'); usedPorts[c.to].add('top');
+        const my = (p1.y + p2.y) / 2;
+        d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} L${p2.x.toFixed(1)},${(p2.y - 3).toFixed(1)}`;
+        lx = p1.x; ly = my; showLabel = true;
+      } else if (c.id === 'l4-l3') {
+        const p1 = { x: sb.cx, y: sb.t }, p2 = { x: boxes['score'].cx, y: boxes['score'].b };
+        usedPorts['l4'].add('top'); usedPorts['score'].add('bot');
+        const my = (p1.y + p2.y) / 2;
+        d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} L${p2.x.toFixed(1)},${(p2.y + 3).toFixed(1)}`;
+        lx = p1.x; ly = my; showLabel = true;
+      } else if (c.id === 'score-l5') {
+        const p1 = { x: boxes['l4'].cx, y: boxes['l4'].b }, p2 = { x: db.cx, y: db.t };
+        usedPorts['l4'].add('bot'); usedPorts['l5'].add('top');
+        const my = (p1.y + p2.y) / 2;
+        d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} L${p2.x.toFixed(1)},${(p2.y - 3).toFixed(1)}`;
+        lx = p1.x; ly = my; showLabel = true;
+      } else {
+        d = '';
+      }
+    } else {
+      if (c.kind === 'spine') {
+        if (db.l > sb.r - 6) {
+          const p1 = { x: sb.r, y: sb.cy }, p2 = { x: db.l, y: db.cy };
+          usedPorts[c.from].add('out'); usedPorts[c.to].add('in');
+          const dx = Math.max(24, Math.min(80, (p2.x - p1.x) * 0.5));
+          d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} C${(p1.x + dx).toFixed(1)},${p1.y.toFixed(1)} ${(p2.x - dx).toFixed(1)},${p2.y.toFixed(1)} ${(p2.x - 4).toFixed(1)},${p2.y.toFixed(1)}`;
+          lx = (p1.x + p2.x) / 2;
+          ly = (p1.y + p2.y) / 2 - (Math.abs(p2.y - p1.y) < 18 ? 17 : 0);
+          showLabel = !expandedId || (p2.x - p1.x > 64);
+        } else {
+          const p1 = { x: sb.cx, y: sb.b }, p2 = { x: db.cx, y: db.t };
+          usedPorts[c.from].add('bot'); usedPorts[c.to].add('top');
+          const dy = Math.max(12, (p2.y - p1.y) * 0.5);
+          d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} C${p1.x.toFixed(1)},${(p1.y + dy).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y - dy).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y - 4).toFixed(1)}`;
+          showLabel = false;
+        }
+      } else if (c.kind === 'loop-top-in') {
+        if (!expandedId || expandedId === 'l5' || expandedId === 'l4' || expandedId === 'l3' || expandedId === 'score') {
+          const p1 = { x: sb.cx, y: sb.t }, p2 = { x: db.r, y: db.cy };
+          usedPorts['score'].add('top'); usedPorts['l5'].add('out');
+          const cx1 = p1.x, cy1 = Math.min(p1.y - 28, p2.y + 8);
+          const cx2 = Math.max(p2.x + 48, (p1.x + p2.x) / 2 + 24), cy2 = p2.y;
+          d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} C${cx1.toFixed(1)},${cy1.toFixed(1)} ${cx2.toFixed(1)},${cy2.toFixed(1)} ${(p2.x + 5).toFixed(1)},${p2.y.toFixed(1)}`;
+          lx = (p1.x + p2.x) / 2 + 26; ly = p2.y + (p1.y - p2.y) * 0.22;
+          showLabel = !expandedId;
+        } else {
+          const p1 = { x: sb.r, y: sb.cy }, p2 = { x: db.r, y: db.cy };
+          usedPorts['score'].add('out'); usedPorts['l5'].add('out');
+          const edgeX = Math.min(sr.width - 7, sb.r + 24);
+          d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} L${(edgeX - 10).toFixed(1)},${p1.y.toFixed(1)} Q${edgeX.toFixed(1)},${p1.y.toFixed(1)} ${edgeX.toFixed(1)},${(p1.y - 16).toFixed(1)} L${edgeX.toFixed(1)},${(p2.y + 18).toFixed(1)} Q${edgeX.toFixed(1)},${p2.y.toFixed(1)} ${(edgeX - 18).toFixed(1)},${p2.y.toFixed(1)} L${(p2.x + 5).toFixed(1)},${p2.y.toFixed(1)}`;
+          showLabel = false;
+        }
+      } else if (c.kind === 'loop-top-out') {
+        if (expandedId === 'in') {
+          const p1 = { x: sb.cx, y: sb.b };
+          const p2 = { x: db.cx, y: db.t };
+          usedPorts['l5'].add('bot'); usedPorts['in'].add('top');
+          const my = (p1.y + p2.y) / 2;
+          d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} C${p1.x.toFixed(1)},${my.toFixed(1)} ${p2.x.toFixed(1)},${my.toFixed(1)} ${p2.x.toFixed(1)},${(p2.y - 4).toFixed(1)}`;
+          showLabel = false;
+        } else {
+          const p1 = { x: sb.l, y: sb.cy }, p2 = { x: db.cx, y: db.t };
+          usedPorts['l5'].add('in'); usedPorts['in'].add('top');
+          const cx1 = Math.min(p1.x - 48, (p1.x + p2.x) / 2 - 20), cy1 = p1.y;
+          const cx2 = p2.x, cy2 = Math.min(p2.y - 26, p1.y + 10);
+          d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} C${cx1.toFixed(1)},${cy1.toFixed(1)} ${cx2.toFixed(1)},${cy2.toFixed(1)} ${p2.x.toFixed(1)},${(p2.y - 4).toFixed(1)}`;
+          lx = (p1.x + p2.x) / 2 - 24; ly = p1.y + (p2.y - p1.y) * 0.22;
+          showLabel = !expandedId;
+        }
+      } else if (c.kind === 'loop-bot') {
+        if (!expandedId || expandedId === 'l3' || expandedId === 'l4' || expandedId === 'l5') {
+          const p1 = { x: sb.cx, y: sb.t }, p2 = { x: db.cx, y: db.b };
+          usedPorts['l4'].add('top'); usedPorts['l3'].add('bot');
+          const my = (p1.y + p2.y) / 2;
+          d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} C${p1.x.toFixed(1)},${my.toFixed(1)} ${p2.x.toFixed(1)},${my.toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4).toFixed(1)}`;
+          lx = (p1.x + p2.x) / 2 + 44; ly = my;
+          showLabel = !expandedId;
+        } else if (expandedId === 'score') {
+          const p1 = { x: sb.l, y: sb.cy }, p2 = { x: db.r, y: db.cy };
+          usedPorts['l4'].add('in'); usedPorts['l3'].add('out');
+          const mx = (p1.x + p2.x) / 2;
+          d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} C${mx.toFixed(1)},${p1.y.toFixed(1)} ${mx.toFixed(1)},${p2.y.toFixed(1)} ${(p2.x + 5).toFixed(1)},${p2.y.toFixed(1)}`;
+          showLabel = false;
+        } else {
+          const p1 = { x: sb.r, y: sb.cy }, p2 = { x: db.l, y: db.cy };
+          usedPorts['l4'].add('out'); usedPorts['l3'].add('in');
+          const mx = (p1.x + p2.x) / 2;
+          d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} C${mx.toFixed(1)},${p1.y.toFixed(1)} ${mx.toFixed(1)},${p2.y.toFixed(1)} ${(p2.x - 4).toFixed(1)},${p2.y.toFixed(1)}`;
+          showLabel = false;
+        }
+      }
+    }
+
+    const dimmed = isHack && !c.hackActive;
+    const isVetoWire = isHack && c.id === 'in-l1';
+    const isTouchingExpanded = expandedId && (c.from === expandedId || c.to === expandedId) && !dimmed;
+
+    const strokeCol = isVetoWire
+      ? '#D65A52'
+      : dimmed
+        ? '#3E3C37'
+        : isTouchingExpanded
+          ? '#D97757'
+          : (c.kind === 'spine' ? '#7E786E' : '#656058');
+    const markerId = isVetoWire
+      ? 'arr-veto'
+      : dimmed
+        ? 'arr-dim'
+        : isTouchingExpanded
+          ? 'arr-clay'
+          : 'arr-base';
+
+    w.main.setAttribute('d', d);
+    w.main.setAttribute('stroke', strokeCol);
+    w.main.setAttribute('stroke-width', isVetoWire ? '2.2' : (isTouchingExpanded ? '1.9' : (c.kind === 'spine' ? '1.6' : '1.35')));
+    w.main.setAttribute('marker-end', d ? `url(#${markerId})` : '');
+    w.main.classList.toggle('wire-dim', dimmed || !d);
+
+    w.len = d ? w.main.getTotalLength() : 0;
+
+    if (showLabel && d) {
+      const txt = isVetoWire ? '✕ clip' : (isHack && c.id === 'l1-l2' ? 'blocked' : c.label);
+      w.ltx.textContent = txt;
+      const bw = Math.max(42, txt.length * 6.2 + 12);
+      w.lbg.setAttribute('x', (lx - bw / 2).toFixed(1));
+      w.lbg.setAttribute('y', (ly - 8.5).toFixed(1));
+      w.lbg.setAttribute('width', bw.toFixed(1));
+      w.lbg.setAttribute('height', '17');
+      w.ltx.setAttribute('x', lx.toFixed(1));
+      w.ltx.setAttribute('y', ly.toFixed(1));
+      w.lbg.classList.toggle('veto', isVetoWire || (isHack && c.id === 'l1-l2'));
+      w.ltx.classList.toggle('veto', isVetoWire || (isHack && c.id === 'l1-l2'));
+      w.lg.style.display = '';
+      w.lg.style.opacity = dimmed && c.id !== 'l1-l2' ? '0.28' : '1';
+    } else {
+      w.lg.style.display = 'none';
+    }
+  });
+
+  NODE_ORDER.forEach(id => setPortVisible(id, usedPorts[id]));
+}
+
+function animateWiresFor(ms) {
+  wireAnimUntil = Math.max(wireAnimUntil, performance.now() + ms);
+}
+
+let lastTick = performance.now();
+function tickLoop(now) {
+  const dt = Math.min(48, now - lastTick);
+  lastTick = now;
+
+  if (viewMode === 'flow') {
+    if (now <= wireAnimUntil) drawWires();
+    const isHack = sigMode === 'hack';
+    for (let i = 0; i < photonPool.length; i++) {
+      const p = photonPool[i];
+      const w = wireEls[p.wireId];
+      if (!w || w.len < 8 || (isHack && !w.c.hackActive)) {
+        p.dot.style.opacity = '0';
+        continue;
+      }
+      const isVetoWire = isHack && w.c.id === 'in-l1';
+      p.phase = (p.phase + dt * (isVetoWire ? 0.00054 : p.speed)) % 1;
+      const pt = w.main.getPointAtLength(w.len * p.phase);
+      p.dot.setAttribute('cx', pt.x.toFixed(1));
+      p.dot.setAttribute('cy', pt.y.toFixed(1));
+      p.dot.setAttribute('fill', isVetoWire ? '#D65A52' : '#D97757');
+      const edgeFade = Math.min(1, p.phase * 7, (1 - p.phase) * 7);
+      p.dot.style.opacity = (edgeFade * 0.92).toFixed(2);
+    }
+  }
+  requestAnimationFrame(tickLoop);
+}
+
+const ro = new ResizeObserver(() => {
+  if (viewMode === 'flow') drawWires();
+});
+ro.observe(stageEl);
+NODE_ORDER.forEach(id => ro.observe(nodeEls[id]));
+
+/* ================================================================ 8. VIEW MODE SWITCHING (FLOW · EVIDENCE · POSTER) */
+let ciMounted = false;
+
+function setViewMode(next) {
+  viewMode = next;
+  document.body.classList.toggle('view-flow', next === 'flow');
+  document.body.classList.toggle('view-evidence', next === 'evidence');
+  document.body.classList.toggle('view-poster', next === 'poster');
+
+  document.getElementById('btnViewFlow').classList.toggle('on', next === 'flow');
+  document.getElementById('btnViewEvidence').classList.toggle('on', next === 'evidence');
+  document.getElementById('btnViewPoster').classList.toggle('on', next === 'poster');
+  document.getElementById('btnViewFlow').setAttribute('aria-selected', String(next === 'flow'));
+  document.getElementById('btnViewEvidence').setAttribute('aria-selected', String(next === 'evidence'));
+  document.getElementById('btnViewPoster').setAttribute('aria-selected', String(next === 'poster'));
+  document.getElementById('poster-view').setAttribute('aria-hidden', String(next !== 'poster'));
+
+  hideTip();
+  if (next === 'flow') requestAnimationFrame(() => drawWires());
+  else if (next === 'poster') requestAnimationFrame(() => fitPoster(false));
+}
+
+document.getElementById('btnViewFlow').onclick = () => setViewMode('flow');
+document.getElementById('btnViewEvidence').onclick = () => setViewMode('evidence');
+document.getElementById('btnViewPoster').onclick = () => setViewMode('poster');
+document.getElementById('dockFlow').onclick = () => setViewMode('flow');
+
+const evTabs = [...document.querySelectorAll('.ev-tab')];
+function selectEvTab(key) {
+  evTabs.forEach(b => {
+    const on = b.dataset.ev === key;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+  document.querySelectorAll('.ev-panel').forEach(p => p.classList.toggle('on', p.id === 'ev-' + key));
   if (key === 'ci' && !ciMounted) {
     ciMounted = true;
-    mountDiagramInto('ci-15-hacks', document.getElementById('proof-ci-box'), document.getElementById('proof-ci-ctrl'), null);
-  }
-  if (key === 'nyq' && !nyqMounted) {
-    nyqMounted = true;
-    mountDiagramInto('nyquist-wall', document.getElementById('proof-nyq-box'), document.getElementById('proof-nyq-ctrl'), null);
+    const box = document.getElementById('ev-ci-box');
+    const ctrl = document.getElementById('ev-ci-ctrl');
+    const sub = SUB_BY_KEY['ci-15-hacks'];
+    if (sub) {
+      box.innerHTML = sub.svg;
+      const svg = box.querySelector('svg');
+      if (svg) {
+        if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', '0 0 920 480');
+        svg.removeAttribute('width'); svg.removeAttribute('height');
+        if (typeof SUB_INTERACT === 'function') SUB_INTERACT('ci-15-hacks', svg, ctrl, () => {});
+      }
+    }
   }
 }
-ptabs.forEach(b => b.onclick = () => selectProofTab(b.dataset.ptab));
-document.getElementById('btnWhyFail').onclick = () => {
-  selectProofTab('nyq');
-  document.getElementById('sec-proof').scrollIntoView({ behavior: 'smooth' });
-};
+evTabs.forEach(b => b.onclick = () => selectEvTab(b.dataset.ev));
 
-/* ================================================================ 4. MODE SWITCHING (GUIDED FLOW vs POSTER CANVAS) */
-const posterView = document.getElementById('poster-view'), btnFlow = document.getElementById('btnFlow'), btnPoster = document.getElementById('btnPoster');
-let mode = 'flow';
-function setMode(next) {
-  mode = next;
-  const isP = mode === 'poster';
-  document.body.classList.toggle('poster-mode', isP);
-  posterView.setAttribute('aria-hidden', String(!isP));
-  btnFlow.classList.toggle('on', !isP); btnFlow.setAttribute('aria-selected', String(!isP));
-  btnPoster.classList.toggle('on', isP); btnPoster.setAttribute('aria-selected', String(isP));
-  hideTip();
-  if (isP) requestAnimationFrame(() => fit(false));
-}
-btnFlow.onclick = () => setMode('flow');
-btnPoster.onclick = () => setMode('poster');
-document.getElementById('dockGuide').onclick = () => setMode('flow');
-
-/* ================================================================ 5. POSTER CANVAS TRUE VECTOR PAN/ZOOM */
-const poster = document.getElementById('poster'), stage = document.getElementById('stage');
+/* ================================================================ 9. POSTER CANVAS PAN/ZOOM + EXPORT */
+const poster = document.getElementById('poster'), pStage = document.getElementById('stage');
 const pSvg = poster.querySelector('svg'), tip = document.getElementById('tip'), zoomv = document.getElementById('zoomv');
 const VW = +pSvg.getAttribute('width') || 1800, VH = +pSvg.getAttribute('height') || 1180;
 if (!pSvg.getAttribute('viewBox')) pSvg.setAttribute('viewBox', `0 0 ${VW} ${VH}`);
@@ -2743,7 +3363,7 @@ function applyPoster() {
   pSvg.setAttribute('width', String(pw)); pSvg.setAttribute('height', String(ph));
   zoomv.textContent = Math.round(s * 100) + '%';
 }
-function animateTo(ns, ntx, nty, dur = 200) {
+function animatePoster(ns, ntx, nty, dur = 200) {
   cancelAnimationFrame(animRaf);
   const s0 = s, x0 = tx, y0 = ty, t0 = performance.now();
   const step = now => {
@@ -2753,38 +3373,38 @@ function animateTo(ns, ntx, nty, dur = 200) {
   };
   animRaf = requestAnimationFrame(step);
 }
-function fit(anim = true) {
-  const aw = Math.max(220, stage.clientWidth - 40), ah = Math.max(180, stage.clientHeight - 72);
+function fitPoster(anim = true) {
+  const aw = Math.max(220, pStage.clientWidth - 40), ah = Math.max(180, pStage.clientHeight - 72);
   const ns = Math.min(aw / VW, ah / VH); fitS = ns;
-  const ntx = (stage.clientWidth - VW * ns) / 2, nty = 12 + (ah - VH * ns) / 2;
-  if (anim) animateTo(ns, ntx, nty); else { s = ns; tx = ntx; ty = nty; applyPoster(); }
+  const ntx = (pStage.clientWidth - VW * ns) / 2, nty = 12 + (ah - VH * ns) / 2;
+  if (anim) animatePoster(ns, ntx, nty); else { s = ns; tx = ntx; ty = nty; applyPoster(); }
 }
 function zoomAt(k, cx, cy, anim = false) {
   const ns = Math.min(6, Math.max(Math.min(0.2, fitS * 0.85), s * k)), rk = ns / s;
   const ntx = cx - (cx - tx) * rk, nty = cy - (cy - ty) * rk;
-  if (anim) animateTo(ns, ntx, nty); else { s = ns; tx = ntx; ty = nty; applyPoster(); }
+  if (anim) animatePoster(ns, ntx, nty); else { s = ns; tx = ntx; ty = nty; applyPoster(); }
 }
-stage.addEventListener('wheel', e => {
+pStage.addEventListener('wheel', e => {
   e.preventDefault(); cancelAnimationFrame(animRaf);
-  const r = stage.getBoundingClientRect();
+  const r = pStage.getBoundingClientRect();
   zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), e.clientX - r.left, e.clientY - r.top, false);
 }, { passive: false });
 
-const ZONE_TO_KEY = { input: 'in', l1: 'l1', l2: 'l2', l2a: 'l2', l2b: 'l2', l3: 'l3', l3a: 'l3', l3b: 'l3', l3c: 'l3', fuse: 'arc', agg: 'arc', l5: 'l5', l4: 'l4', champ: 'champ' };
-pSvg.querySelectorAll('.fz').forEach(z => { if (ZONE_TO_KEY[z.id]) z.classList.add('clickable'); });
+const ZONE_TO_NODE = { input: 'in', l1: 'l1', l2: 'l2', l2a: 'l2', l2b: 'l2', l3: 'l3', l3a: 'l3', l3b: 'l3', l3c: 'l3', fuse: 'score', agg: 'score', champ: 'score', l5: 'l4', l4: 'l5' };
+pSvg.querySelectorAll('.fz').forEach(z => { if (ZONE_TO_NODE[z.id]) z.classList.add('clickable'); });
 
 const ptrs = new Map(); let panStart = null, pinchStart = null;
 const pinchInfo = () => { const [a, b] = [...ptrs.values()]; return { dist: Math.hypot(b.x - a.x, b.y - a.y) || 1, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; };
-stage.addEventListener('pointerdown', e => {
+pStage.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
-  cancelAnimationFrame(animRaf); stage.setPointerCapture(e.pointerId);
-  const r = stage.getBoundingClientRect(); ptrs.set(e.pointerId, { x: e.clientX - r.left, y: e.clientY - r.top });
-  if (ptrs.size === 1) { panStart = { x: e.clientX, y: e.clientY, tx, ty, moved: false, target: e.target }; pinchStart = null; stage.classList.add('drag'); }
+  cancelAnimationFrame(animRaf); pStage.setPointerCapture(e.pointerId);
+  const r = pStage.getBoundingClientRect(); ptrs.set(e.pointerId, { x: e.clientX - r.left, y: e.clientY - r.top });
+  if (ptrs.size === 1) { panStart = { x: e.clientX, y: e.clientY, tx, ty, moved: false, target: e.target }; pinchStart = null; pStage.classList.add('drag'); }
   else if (ptrs.size === 2) { if (panStart) panStart.moved = true; const p = pinchInfo(); pinchStart = { ...p, s, tx, ty }; hideTip(); }
 });
-stage.addEventListener('pointermove', e => {
+pStage.addEventListener('pointermove', e => {
   if (!ptrs.has(e.pointerId)) return;
-  const r = stage.getBoundingClientRect(); ptrs.set(e.pointerId, { x: e.clientX - r.left, y: e.clientY - r.top });
+  const r = pStage.getBoundingClientRect(); ptrs.set(e.pointerId, { x: e.clientX - r.left, y: e.clientY - r.top });
   if (ptrs.size >= 2 && pinchStart) {
     const p = pinchInfo(), ns = Math.min(6, Math.max(Math.min(0.2, fitS * 0.85), pinchStart.s * (p.dist / pinchStart.dist))), rk = ns / pinchStart.s;
     s = ns; tx = p.cx - (pinchStart.cx - pinchStart.tx) * rk; ty = p.cy - (pinchStart.cy - pinchStart.ty) * rk; applyPoster(); return;
@@ -2800,73 +3420,114 @@ function relPtr(e) {
   if (!ptrs.has(e.pointerId)) return;
   const wasTap = ptrs.size === 1 && panStart && !panStart.moved && !pinchStart, hit = panStart ? panStart.target : null;
   ptrs.delete(e.pointerId);
-  if (ptrs.size === 0) { panStart = null; pinchStart = null; stage.classList.remove('drag'); }
+  if (ptrs.size === 0) { panStart = null; pinchStart = null; pStage.classList.remove('drag'); }
   if (wasTap && hit && hit.closest) {
     const z = hit.closest('.fz');
-    if (z && ZONE_TO_KEY[z.id]) {
-      if (z.id === 'l2b') curL2Key = 'each-stem-vs-pro';
-      else if (z.id === 'l2' || z.id === 'l2a') curL2Key = 'erb-solo-masking';
-      setMode('flow'); selectStep(ZONE_TO_KEY[z.id]);
+    if (z && ZONE_TO_NODE[z.id]) {
+      if (z.id === 'l2b') activeTabByNode.l2 = 1;
+      else if (z.id === 'l2' || z.id === 'l2a') activeTabByNode.l2 = 0;
+      setViewMode('flow');
+      expandNode(ZONE_TO_NODE[z.id]);
     }
   }
 }
-stage.addEventListener('pointerup', relPtr); stage.addEventListener('pointercancel', relPtr);
-document.getElementById('zIn').onclick = () => zoomAt(1.35, stage.clientWidth / 2, stage.clientHeight / 2, true);
-document.getElementById('zOut').onclick = () => zoomAt(1 / 1.35, stage.clientWidth / 2, stage.clientHeight / 2, true);
-document.getElementById('zFit').onclick = () => fit(true);
+pStage.addEventListener('pointerup', relPtr);
+pStage.addEventListener('pointercancel', relPtr);
+document.getElementById('zIn').onclick = () => zoomAt(1.35, pStage.clientWidth / 2, pStage.clientHeight / 2, true);
+document.getElementById('zOut').onclick = () => zoomAt(1 / 1.35, pStage.clientWidth / 2, pStage.clientHeight / 2, true);
+document.getElementById('zFit').onclick = () => fitPoster(true);
 
-function showTip(html, e) { tip.innerHTML = html; tip.classList.add('show'); const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 16, y = e.clientY + 16; if (x + w > innerWidth - 10) x = e.clientX - w - 16; if (y + h > innerHeight - 10) y = Math.max(10, e.clientY - h - 16); tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+function showTip(html, e) {
+  tip.innerHTML = html; tip.classList.add('show');
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 16, y = e.clientY + 16;
+  if (x + w > innerWidth - 10) x = e.clientX - w - 16;
+  if (y + h > innerHeight - 10) y = Math.max(10, e.clientY - h - 16);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
 function hideTip() { tip.classList.remove('show'); }
+
 const spines = [...pSvg.querySelectorAll('.spine')];
-function flow(step) { spines.forEach(p => { const to = +p.dataset.to; p.classList.toggle('flow', step > 0 && to <= step); p.classList.toggle('muted', step > 0 && to > step); }); }
+function flowPoster(step) {
+  spines.forEach(p => {
+    const to = +p.dataset.to;
+    p.classList.toggle('flow', step > 0 && to <= step);
+    p.classList.toggle('muted', step > 0 && to > step);
+  });
+}
 let curHov = null;
 pSvg.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' || (panStart && panStart.moved)) return;
   const z = e.target.closest('.fz'); const info = z && NODES[z.id];
-  if (!info) { hideTip(); if (curHov) curHov.classList.remove('hov'); curHov = null; flow(0); return; }
-  if (curHov !== z) { if (curHov) curHov.classList.remove('hov'); curHov = z; z.classList.add('hov'); flow(+z.dataset.step || 0); }
+  if (!info) { hideTip(); if (curHov) curHov.classList.remove('hov'); curHov = null; flowPoster(0); return; }
+  if (curHov !== z) { if (curHov) curHov.classList.remove('hov'); curHov = z; z.classList.add('hov'); flowPoster(+z.dataset.step || 0); }
   showTip(`<div class="t">${esc(info.title)}</div><div class="p">${esc(info.plain)}</div>${info.formula ? `<div class="f">${esc(info.formula)}</div>` : ''}`, e);
 });
-pSvg.addEventListener('pointerleave', () => { hideTip(); if (curHov) curHov.classList.remove('hov'); curHov = null; flow(0); });
+pSvg.addEventListener('pointerleave', () => { hideTip(); if (curHov) curHov.classList.remove('hov'); curHov = null; flowPoster(0); });
 
-/* Export standalone 1800x1180 NeurIPS publication SVG */
-document.getElementById('navExport').onclick = () => {
+document.getElementById('btnExportSvg').onclick = () => {
   const c = pSvg.cloneNode(true);
   c.setAttribute('width', String(VW)); c.setAttribute('height', String(VH));
   c.querySelectorAll('.hov,.flow,.muted,.clickable').forEach(n => n.classList.remove('hov', 'flow', 'muted', 'clickable'));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(c)], { type: 'image/svg+xml' }));
-  a.download = 'neurips_rating_figure_v2.svg'; document.body.appendChild(a); a.click();
+  a.download = 'neurips_rating_figure_v2.svg';
+  document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 };
 
-/* Keyboard navigation */
+/* ================================================================ 10. KEYBOARD & DEEP-LINK NAVIGATION */
 addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-  if (mode === 'flow') {
-    const i = STEP_ORDER.indexOf(curKey);
-    if (e.key === 'ArrowLeft' && i > 0) selectStep(STEP_ORDER[i - 1]);
-    else if (e.key === 'ArrowRight' && i < STEP_ORDER.length - 1) selectStep(STEP_ORDER[i + 1]);
-  } else {
-    if (e.key === '0') fit(true);
-    else if (e.key === '+' || e.key === '=') zoomAt(1.35, stage.clientWidth / 2, stage.clientHeight / 2, true);
-    else if (e.key === '-') zoomAt(1 / 1.35, stage.clientWidth / 2, stage.clientHeight / 2, true);
+  if (viewMode === 'flow') {
+    if (e.key === 'Escape' && expandedId) {
+      expandNode(null);
+    } else if (e.key === 'ArrowRight') {
+      if (!expandedId) expandNode(NODE_ORDER[0]);
+      else expandNode(NODE_ORDER[(NODE_ORDER.indexOf(expandedId) + 1) % NODE_ORDER.length]);
+    } else if (e.key === 'ArrowLeft') {
+      if (!expandedId) expandNode(NODE_ORDER[NODE_ORDER.length - 1]);
+      else expandNode(NODE_ORDER[(NODE_ORDER.indexOf(expandedId) - 1 + NODE_ORDER.length) % NODE_ORDER.length]);
+    }
+  } else if (viewMode === 'poster') {
+    if (e.key === '0') fitPoster(true);
+    else if (e.key === '+' || e.key === '=') zoomAt(1.35, pStage.clientWidth / 2, pStage.clientHeight / 2, true);
+    else if (e.key === '-') zoomAt(1 / 1.35, pStage.clientWidth / 2, pStage.clientHeight / 2, true);
+    else if (e.key === 'Escape') setViewMode('flow');
+  } else if (viewMode === 'evidence' && e.key === 'Escape') {
+    setViewMode('flow');
   }
 });
-addEventListener('resize', () => { if (mode === 'poster') fit(false); });
 
-/* Default initial state + deep-link hash support (#step=l2, #trace=hack, #trace=clean, #proof=nyq, #poster) */
-selectStep('l1');
+let lastMob = isMobile();
+addEventListener('resize', () => {
+  const nowMob = isMobile();
+  if (nowMob !== lastMob) {
+    lastMob = nowMob;
+    if (expandedId) mountExpandedContent(expandedId);
+  }
+  if (viewMode === 'flow') drawWires();
+  else if (viewMode === 'poster') fitPoster(false);
+});
+
+/* ================================================================ 11. BOOTSTRAP & HASH DEEP LINKS */
+initWireDom();
+applySignalMode('clean');
+drawWires();
+requestAnimationFrame(tickLoop);
+
 const h = location.hash.slice(1);
-if (h === 'poster') setMode('poster');
-else if (h.startsWith('step=')) selectStep(h.slice(5));
-else if (h === 'trace=clean') setTimeout(runCleanTrace, 80);
-else if (h === 'trace=hack') setTimeout(runHackedTrace, 80);
-else if (h.startsWith('proof=')) {
-  const k = h.slice(6);
-  if (['abl', 'nyq', 'ci', 'lift'].includes(k)) selectProofTab(k);
-  const sec = document.getElementById('sec-proof');
-  if (sec) requestAnimationFrame(() => sec.scrollIntoView({ behavior: 'instant' }));
+if (h === 'poster') {
+  setViewMode('poster');
+} else if (h === 'evidence' || h.startsWith('evidence=')) {
+  setViewMode('evidence');
+  const t = h.split('=')[1];
+  if (['lift', 'abl', 'ci'].includes(t)) selectEvTab(t);
+} else if (h.startsWith('expand=')) {
+  const target = h.slice(7);
+  if (NODE_META[target]) setTimeout(() => expandNode(target), 60);
+} else if (h === 'hack') {
+  applySignalMode('hack');
 }
 })();
 </script>
