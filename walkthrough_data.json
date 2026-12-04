@@ -3468,7 +3468,7 @@
     {
       "id": "looking_up_stems",
       "label": "Looking Up (REAPER Stems)",
-      "subtitle_tag": "24:17 • 20-Stem Stage-5 v2_new (lu_018: 24:17 / lu_016: v2 77.86)",
+      "subtitle_tag": "24:17 • 20-Stem Stage-5 v2_new (lu_020: J_song 24.03 / DSP 97.7)",
       "status": "ready",
       "metrics_subdir": "looking_up_stems",
       "clips_subdir": "looking_up_stems/clips",
@@ -3481,11 +3481,11 @@
         "reference_label": "Tool — Pneuma Target (metrics only)",
         "page_title": "Mix Alchemist — Looking Up (20-Stem REAPER + Rating v2)",
         "headline": "Looking Up (24:17): Zero-Shot Rating v2 Generalization Across 139 Tracks",
-        "subtitle": "21 real closed-loop Aqua REAPER 20-stem mix & mastering iterations (orig–lu_020, Region R3 24:17.5, 139 active tracks) guided by Rating v2: lifted raw baseline from 0.00 VETO (15,939 stem clips, -26.15 LUFS) to 77.86 PASS (lu_016), BT_v6 -3.34 / Breed 94.3 (lu_019), DSP 99.3 (lu_020), and Full-Song 24:17 Champion lu_018 (J_song 21.47, Arc 100.0, 0 clips across all 12 sections)!",
+        "subtitle": "21 real closed-loop Aqua REAPER 20-stem mix & mastering iterations (orig–lu_020, Region R3 24:17.5, 139 active tracks) with all 12 song-section clips (00:15–23:10) across orig, lu_010, lu_016, lu_018, lu_019, and Grand Champion lu_020 (J_song 24.03, 4/8 PASS, Arc 100.0, Full-Song DSP 97.7, 18:50 v2 76.03 PASS / DSP 99.3, 0 clips across all 12 sections)!",
         "workspace_root": "",
         "duration_label": "24:17.5",
         "bpm_label": "120 BPM",
-        "default_iteration": "lu_018",
+        "default_iteration": "lu_020",
         "default_clip": "1850",
         "default_section_idx": 0,
         "track_duration_sec": 1457.5,
@@ -3768,7 +3768,7 @@
           "short": "lu16",
           "title": "LU 16 (Arc 4): Fuse lu_014 (lcb_pre 79.5, BT_v6 -3.37) + lu_007 low-penalty 5.29ms Bass Lock + Lead +11.4 (v2: 77.86 PASS · BT_v6: -3.55 · Breed: 93.7)",
           "badge": "18:50 Peak 77.86",
-          "file": "iterations/looking_up_mix_loop/lu_016_arc4_lowpen_climax/renders/lu_016_arc4_lowpen_climax_Looking_Up-001.wav",
+          "file": "iterations/looking_up_mix_loop/lu_016_full_master/renders/lu_016_full_master_Looking_Up.wav",
           "metrics_file": "metrics_lu_016.json",
           "colorVar": "--chart-2",
           "defaultVisible": true,
@@ -3799,10 +3799,10 @@
           "id": "lu_018",
           "short": "lu18",
           "title": "LU 18 (Arc 4): Full-Song 8-Section Architecture (All 7 Non-1850 Surgical wet_range Fixes + 24:17 Multi-Section Check) (v2: 60.78 PASS · BT_v6: -3.38 · Breed: 93.5)",
-          "badge": "24:17 Champ",
+          "badge": "8-Sec v1 21.47",
           "file": "iterations/looking_up_mix_loop/lu_018_full_master/renders/lu_018_full_master_Looking_Up.wav",
           "metrics_file": "metrics_lu_018.json",
-          "colorVar": "--chart-3",
+          "colorVar": "--chart-5",
           "defaultVisible": true,
           "one_liner": "LU 18 (Arc 4): Full-Song 8-Section Architecture (All 7 Non-1850 Surgical wet_range Fixes + 24:17 Multi-Section Check). Rating v2 60.78 [PASS], BT_v6 -3.382, Breed 93.5, DSP 98.4.",
           "heard": "LU 18 (Arc 4): Full-Song 8-Section Architecture (All 7 Non-1850 Surgical wet_range Fixes + 24:17 Multi-Section Check) Result: Rating v2 60.78 [PASS], BT_v6 -3.382, Breed 93.5/100, DSP 98.4/100 (-11.21 LUFS, -1.89 dBTP).",
@@ -3816,10 +3816,10 @@
           "short": "lu19",
           "title": "LU 19 (Arc 4): Climax_1850 Polish on lu_016 (77.86 PASS) with Lead +11.8 & Air/Presence Balance (v2: 76.78 PASS · BT_v6: -3.34 · Breed: 94.3)",
           "badge": "BT_v6 -3.34",
-          "file": "iterations/looking_up_mix_loop/lu_019_arc4_climax_apex_79/renders/lu_019_arc4_climax_apex_79_Looking_Up-001.wav",
+          "file": "iterations/looking_up_mix_loop/lu_019_full_master/renders/lu_019_full_master_Looking_Up.wav",
           "metrics_file": "metrics_lu_019.json",
           "colorVar": "--chart-5",
-          "defaultVisible": false,
+          "defaultVisible": true,
           "one_liner": "LU 19 (Arc 4): Climax_1850 Polish on lu_016 (77.86 PASS) with Lead +11.8 & Air/Presence Balance. Rating v2 76.78 [PASS], BT_v6 -3.342, Breed 94.3, DSP 98.4.",
           "heard": "LU 19 (Arc 4): Climax_1850 Polish on lu_016 (77.86 PASS) with Lead +11.8 & Air/Presence Balance Result: Rating v2 76.78 [PASS], BT_v6 -3.342, Breed 94.3/100, DSP 98.4/100 (-11.21 LUFS, -1.52 dBTP).",
           "next": "Next Stage-5 Looking Up iteration.",
@@ -3831,14 +3831,14 @@
           "id": "lu_020",
           "short": "lu20",
           "title": "LU 20 (Arc 4): Stage-5 Looking Up Final Champion (Scoped Climax + Full 24:17 8-Section Balance & Anti-Whistle/Anti-Roughness) (v2: 76.03 PASS · BT_v6: -3.44 · Breed: 93.6)",
-          "badge": "DSP 99.3",
-          "file": "iterations/looking_up_mix_loop/lu_020_arc4_lu_champion/renders/lu_020_arc4_lu_champion_Looking_Up-001.wav",
+          "badge": "24:17 Grand Champ",
+          "file": "iterations/looking_up_mix_loop/lu_020_full_master/renders/lu_020_full_master_Looking_Up.wav",
           "metrics_file": "metrics_lu_020.json",
-          "colorVar": "--chart-6",
-          "defaultVisible": false,
+          "colorVar": "--chart-3",
+          "defaultVisible": true,
           "one_liner": "LU 20 (Arc 4): Stage-5 Looking Up Final Champion (Scoped Climax + Full 24:17 8-Section Balance & Anti-Whistle/Anti-Roughness). Rating v2 76.03 [PASS], BT_v6 -3.440, Breed 93.6, DSP 99.3.",
           "heard": "LU 20 (Arc 4): Stage-5 Looking Up Final Champion (Scoped Climax + Full 24:17 8-Section Balance & Anti-Whistle/Anti-Roughness) Result: Rating v2 76.03 [PASS], BT_v6 -3.440, Breed 93.6/100, DSP 99.3/100 (-11.23 LUFS, -1.48 dBTP).",
-          "next": "Stage-5 Looking Up complete (lu_018 24:17 full-song Champion, lu_016 18:50 v2 peak 77.86, lu_020 DSP 99.3).",
+          "next": "Frozen Stage-5 Looking Up Grand Champion (lu_020: J_song 24.03, Arc 100.0, Full-Song DSP 97.7, 0 clips across all 12 sections)!",
           "moves": [
             "LU 20 (Arc 4): Stage-5 Looking Up Final Champion (Scoped Climax + Full 24:17 8-Section Balance & Anti-Whistle/Anti-Roughness). Rating v2 76.03 [PASS], BT_v6 -3.440, Breed 93.6, DSP 99.3."
           ]
@@ -3924,8 +3924,8 @@
               "text": "Raw miasma_064.rpp R3 started at 0.00 VETO (15,939 stem clips, -26.15 LUFS, Bass DI polarity inverted zc=-0.289, Lead 0.0, DrumFx 0.217). Arc 1–4 locked 0 stem clips from lu_003 onward and lifted 18:50 climax to v2 77.86 PASS (lu_016), BT_v6 -3.34 / Breed 94.31 (lu_019), and DSP 99.3 (lu_020)."
             },
             {
-              "lead": "Full-Song 24:17.5 Champion (lu_018):",
-              "text": "Scoped 8-section automation hit Arc 100.00 (+5.09 LU), DSP 95.1 (-12.26 LUFS, TP -1.21 dBTP, <150Hz +0.948), and 0 clips across all 12 audited sections (00:15 Ambient Rain through 23:10 Ending Toms)."
+              "lead": "Full-Song 24:17.5 Grand Champion (lu_020) vs Single-Slice lu_016/lu_019:",
+              "text": "lu_020 hit J_song 24.03 (4/8 PASS, Arc 100.0 +3.73 LU, Full-Song DSP 97.7, TP -1.34 dBTP, 0 clips across all 12 sections), beating single-slice lu_016 (J_song 10.28) and lu_019 (J_song 10.32) by +13.7 pts!"
             }
           ]
         }
