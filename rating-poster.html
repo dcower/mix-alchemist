@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rating System v2 · Interactive Architecture</title>
+<title>Rating System v2 · Interactive Flow</title>
 <style>
 :root{
   /* Anthropic light editorial palette — airy, warm, crisp, effortless to read */
@@ -19,7 +19,7 @@
   --muted:#6E6960;
   --dim:#928C82;
 
-  /* Disciplined 3-tone functional accents (crisp legibility on light) */
+  /* Disciplined 3-tone functional accents */
   --clay:#C96442;
   --clay-soft:#FBF0EB;
   --clay-line:rgba(201,100,66,.52);
@@ -72,10 +72,7 @@ body{min-height:100dvh;background:var(--bg)}
 .back-link:hover{color:var(--fg);border-color:var(--line-hi);background:var(--well)}
 .hud-div{width:1px;height:16px;background:var(--line);flex:none}
 .brand{display:flex;align-items:center;gap:8px;font:600 13.5px/1 var(--sans);letter-spacing:-.02em;color:var(--fg);white-space:nowrap}
-.live-dot{
-  width:7px;height:7px;border-radius:50%;background:var(--sage);flex:none;
-  transition:background .2s ease;
-}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--sage);flex:none;transition:background .2s ease}
 body.sig-hack .live-dot{background:var(--veto)}
 .brand-sub{font:500 11px/1 var(--mono);color:var(--muted);padding-left:2px}
 
@@ -158,34 +155,12 @@ body.view-poster #poster-view{display:block}
 }
 .wire-main{fill:none;stroke-linecap:round;transition:opacity .28s ease, stroke .25s ease, stroke-width .22s ease}
 .wire-dash{stroke-dasharray:5 5}
-.wire-dim{opacity:.32 !important}
+.wire-dim{opacity:.30 !important}
 .wire-label-bg{fill:#FFFFFF;stroke:#DDD7CC;stroke-width:1}
-.wire-label-tx{font:500 9.5px/1 var(--mono);fill:#59544C;text-anchor:middle;dominant-baseline:central}
+.wire-label-tx{font:500 9px/1 var(--mono);fill:#59544C;text-anchor:middle;dominant-baseline:central}
 .wire-label-bg.veto{fill:var(--veto-soft);stroke:var(--veto-line)}
 .wire-label-tx.veto{fill:var(--veto)}
 .photon{pointer-events:none;transition:opacity .2s ease}
-
-/* Quiet Overview Status Strip */
-#stage-caption{
-  position:absolute;left:2.4%;right:2.4%;bottom:1.8%;z-index:3;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  pointer-events:none;transition:opacity .25s ease, transform .25s ease;
-}
-#flow-stage[data-expanded]:not([data-expanded="none"]) #stage-caption{opacity:0;transform:translateY(6px)}
-.cap-pill{
-  display:inline-flex;align-items:center;gap:8px;
-  font:500 11px/1.2 var(--mono);color:var(--muted);
-  background:rgba(255,255,255,.88);border:1px solid var(--line);
-  padding:6px 12px;border-radius:8px;
-  box-shadow:0 1px 4px rgba(25,24,22,.04);
-}
-.cap-pill strong{color:var(--fg);font-weight:600}
-.cap-pill.hack-alert{
-  border-color:var(--veto-line);background:var(--veto-soft);color:var(--veto);
-  display:none;
-}
-body.sig-hack .cap-pill.clean-info{display:none}
-body.sig-hack .cap-pill.hack-alert{display:inline-flex}
 
 /* ================================================================ CLEAN LIGHT EDITORIAL MORPHING NODES */
 .fnode{
@@ -207,7 +182,8 @@ body.sig-hack .cap-pill.hack-alert{display:inline-flex}
     border-color 220ms ease,
     box-shadow 260ms ease,
     background 200ms ease,
-    opacity 220ms ease;
+    opacity 220ms ease,
+    transform 200ms ease;
 }
 .fnode:hover:not(.is-expanded){
   background:#fff;
@@ -224,61 +200,7 @@ body.sig-hack .cap-pill.hack-alert{display:inline-flex}
   box-shadow:0 22px 58px rgba(25,24,22,.12), 0 0 0 1px rgba(201,100,66,.12);
 }
 
-/* Bespoke Anthropic-style Micro-Icon Badge */
-.nd-ico{
-  width:28px;height:28px;border-radius:8px;flex:none;
-  display:inline-flex;align-items:center;justify-content:center;
-  background:var(--well);border:1px solid var(--line);color:var(--body);
-  transition:background .18s, border-color .18s, color .18s;
-}
-.nd-ico svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.fnode:hover .nd-ico,
-.fnode.is-expanded .nd-ico{
-  background:var(--clay-soft);border-color:var(--clay-line);color:var(--clay);
-}
-.fnode[data-id="score"] .nd-ico{background:var(--clay-soft);border-color:rgba(201,100,66,.28);color:var(--clay)}
-body.sig-hack .fnode[data-id="l1"] .nd-ico{
-  background:var(--veto-soft);border-color:var(--veto-line);color:var(--veto);
-}
-.nd-id-row{display:flex;align-items:center;gap:9px;margin-top:2px}
-.nd-id-txt{min-width:0;flex:1}
-
-/* Subtle Miniature Visual Flourishes inside Overview Cards */
-.nd-viz{
-  margin-top:9px;display:flex;align-items:center;gap:6px;height:16px;
-}
-.viz-bars{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
-.viz-bars i{display:block;width:2.5px;border-radius:1.5px;background:#D5CFC4}
-.viz-bars i.hi{background:var(--clay)}
-.viz-gates{display:inline-flex;align-items:center;gap:4px}
-.vg-pill{
-  font:600 8.5px/1 var(--mono);padding:2.5px 5px;border-radius:4px;
-  background:var(--sage-soft);color:var(--sage);border:1px solid var(--sage-line);
-}
-body.sig-hack .vg-pill.g1{background:var(--veto-soft);color:var(--veto);border-color:var(--veto-line)}
-body.sig-hack .vg-pill:not(.g1){background:var(--well);color:var(--dim);border-color:var(--line)}
-.viz-segs{display:inline-flex;gap:2.5px;flex:1;max-width:124px}
-.viz-segs i{display:block;height:4.5px;flex:1;border-radius:2px;background:#D9D3C7}
-.viz-segs i.on{background:var(--sage)}
-.viz-lcb{display:inline-flex;align-items:center;gap:4px;flex:1;max-width:130px;position:relative}
-.viz-lcb-track{position:relative;flex:1;height:2px;background:#DFD9CE;border-radius:2px}
-.viz-lcb-dot{position:absolute;top:-2.5px;width:7px;height:7px;border-radius:50%;background:#8C867C;border:1.5px solid #fff}
-.viz-lcb-dot.hi{background:var(--clay)}
-.viz-meter{flex:1;max-width:138px;height:5px;border-radius:999px;background:#EAE5DC;overflow:hidden}
-.viz-meter i{display:block;height:100%;width:73.8%;border-radius:999px;background:var(--clay);transition:width .35s var(--ease), background .25s}
-body.sig-hack .viz-meter i{width:4%;background:var(--veto)}
-.viz-cap{font:500 9.5px/1 var(--mono);color:var(--dim);white-space:nowrap}
-
-.fnode.is-compact .nd-viz,
-.fnode.is-dock-bar .nd-viz{display:none}
-.fnode.is-compact .nd-ico{width:22px;height:22px;border-radius:6px}
-.fnode.is-compact .nd-ico svg{width:12.5px;height:12.5px}
-.fnode.is-dock-bar .nd-ico{width:24px;height:24px;border-radius:6px}
-.fnode.is-dock-bar .nd-ico svg{width:13px;height:13px}
-.exp-hdr .nd-ico{width:30px;height:30px;border-radius:8px;background:var(--clay-soft);border-color:var(--clay-line);color:var(--clay)}
-.exp-hdr .nd-ico svg{width:16px;height:16px}
-
-/* Hacked Mix visual states: crisp restrained blush ONLY on L1 veto */
+/* Hacked Mix visual states */
 body.sig-hack .fnode[data-id="l1"]{
   background:#FFF7F6;
   border-color:var(--veto-line);
@@ -288,14 +210,33 @@ body.sig-hack .fnode[data-id="l2"]:not(.is-expanded),
 body.sig-hack .fnode[data-id="l3"]:not(.is-expanded),
 body.sig-hack .fnode[data-id="score"]:not(.is-expanded),
 body.sig-hack .fnode[data-id="l5"]:not(.is-expanded){
-  opacity:.46;
+  opacity:.48;
 }
 body.sig-hack .fnode[data-id="l2"]:not(.is-expanded):hover,
 body.sig-hack .fnode[data-id="l3"]:not(.is-expanded):hover,
 body.sig-hack .fnode[data-id="score"]:not(.is-expanded):hover,
 body.sig-hack .fnode[data-id="l5"]:not(.is-expanded):hover{
-  opacity:.90;
+  opacity:.92;
 }
+
+/* Bespoke Micro-Icon Badge */
+.nd-ico{
+  width:27px;height:27px;border-radius:7.5px;flex:none;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--well);border:1px solid var(--line);color:var(--body);
+  transition:background .18s, border-color .18s, color .18s;
+}
+.nd-ico svg{width:14.5px;height:14.5px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fnode:hover .nd-ico,
+.fnode.is-expanded .nd-ico{
+  background:var(--clay-soft);border-color:var(--clay-line);color:var(--clay);
+}
+.fnode[data-id="score"] .nd-ico{background:var(--clay-soft);border-color:rgba(201,100,66,.28);color:var(--clay)}
+body.sig-hack .fnode[data-id="l1"] .nd-ico{
+  background:var(--veto-soft);border-color:var(--veto-line);color:var(--veto);
+}
+.nd-id-row{display:flex;align-items:center;gap:8px}
+.nd-id-txt{min-width:0;flex:1}
 
 /* Crisp Architectural Port Dots */
 .port{
@@ -313,24 +254,23 @@ body.sig-hack .fnode[data-id="l1"] .port{border-color:var(--veto)}
 .port-bot{bottom:-3.5px;left:50%;transform:translateX(-50%)}
 .port.off{opacity:0;transform:scale(.4)}
 
-/* ================================================================ NODE OVERVIEW & COMPACT CONTENT */
+/* ================================================================ NODE OVERVIEW & RICH MINI-SCHEMATICS */
 .nd-summary{
-  position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;
-  padding:15px 16px 13px;min-height:0;overflow:hidden;
+  position:relative;flex:1;display:flex;flex-direction:column;
+  padding:13px 14px 11px;min-height:0;overflow:hidden;
 }
 .fnode.is-expanded .nd-summary{display:none}
 
-.nd-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.nd-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px}
 .nd-badge{
-  font:600 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
+  font:600 9.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
   color:var(--muted);white-space:nowrap;
 }
 .fnode[data-id="score"] .nd-badge{color:var(--clay)}
 
-/* Minimal Dot + Text Status Indicator (clean Anthropic restraint) */
 .nd-status{
-  display:inline-flex;align-items:center;gap:5px;
-  font:500 10px/1 var(--mono);color:var(--sage);white-space:nowrap;
+  display:inline-flex;align-items:center;gap:4.5px;
+  font:500 10px/1 var(--sans);color:var(--sage);white-space:nowrap;
 }
 .nd-status::before{content:"";width:5.5px;height:5.5px;border-radius:50%;background:currentColor;flex:none}
 .nd-status.warn{color:var(--clay)}
@@ -340,55 +280,166 @@ body.sig-hack .fnode[data-id="l1"] .port{border-color:var(--veto)}
 .nd-status.loop::before{background:var(--clay)}
 
 .nd-title{
-  margin:0;font:600 15.5px/1.2 var(--sans);letter-spacing:-.02em;color:var(--fg);
+  margin:0;font:600 15px/1.18 var(--sans);letter-spacing:-.02em;color:var(--fg);
 }
-.nd-metric{
-  margin-top:10px;font:600 19px/1.1 var(--mono);color:var(--fg);letter-spacing:-.03em;
-  font-variant-numeric:tabular-nums;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+.nd-compact-metric{
+  display:none;margin-top:3px;font:600 12.5px/1.1 var(--mono);color:var(--body);
 }
-.fnode[data-id="score"] .nd-metric{color:var(--clay)}
-body.sig-hack .fnode[data-id="l1"] .nd-metric,
-body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
-.nd-metric small{font:500 11px/1 var(--mono);color:var(--muted);margin-left:5px;letter-spacing:0}
+.fnode[data-id="score"] .nd-compact-metric{color:var(--clay)}
+body.sig-hack .fnode[data-id="l1"] .nd-compact-metric,
+body.sig-hack .fnode[data-id="score"] .nd-compact-metric{color:var(--veto)}
 
-.nd-sub{
-  margin:8px 0 0;font:12px/1.42 var(--sans);color:var(--muted);
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+/* ---- MINI-SCHEMATIC CONTAINER (Fills middle of overview spine cards!) ---- */
+.nd-schem{
+  flex:1;min-height:0;margin-top:10px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:7px;
+  background:var(--well);border:1px solid #EAE5DC;border-radius:9px;
+  padding:10px 10px 9px;
 }
-.nd-specs{
-  margin-top:10px;display:flex;flex-wrap:wrap;gap:5px;
+.sc-cap{
+  font:600 9px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);display:flex;align-items:center;justify-content:space-between;
 }
-.nd-chip{
-  font:500 10px/1 var(--mono);color:var(--body);
-  background:var(--well);border:1px solid var(--line);
-  padding:4px 7px;border-radius:5px;white-space:nowrap;
+.sc-cap b{color:var(--fg);font-weight:600}
+
+/* 1. Audio In: 3 song moments + 5 DAW stem tracks */
+.sc-moments{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.sc-mom{
+  text-align:center;font:600 10px/1 var(--sans);padding:5px 2px;border-radius:5px;
+  background:#fff;border:1px solid var(--line);color:var(--body);
 }
+.sc-mom.hi{background:var(--clay-soft);border-color:var(--clay-line);color:var(--clay)}
+.sc-arrow-mid{text-align:center;font:600 9.5px/1 var(--sans);color:var(--dim);margin:-2px 0}
+.sc-stems{display:flex;flex-direction:column;gap:5px}
+.sc-stem{display:grid;grid-template-columns:54px 1fr;align-items:center;gap:6px}
+.sc-stem-lbl{font:500 10px/1 var(--sans);color:var(--body);white-space:nowrap}
+.sc-stem-bar{
+  height:11px;border-radius:3.5px;background:#ECE7DE;position:relative;overflow:hidden;
+  display:flex;align-items:center;gap:1.5px;padding:0 3px;
+}
+.sc-stem-bar i{display:block;flex:1;border-radius:1px;background:#B7B0A4}
+.sc-stem-bar.lead{background:var(--clay-soft);border:1px solid rgba(201,100,66,.26)}
+.sc-stem-bar.lead i{background:var(--clay)}
+.sc-clip-flag{
+  display:none;position:absolute;right:3px;top:1px;bottom:1px;padding:0 4px;border-radius:2px;
+  background:var(--veto);color:#fff;font:700 7.5px/9px var(--mono);
+}
+body.sig-hack .sc-clip-flag{display:block}
+
+/* 2. Safety Gates: 4-row circuit-breaker checklist */
+.sc-gates{display:flex;flex-direction:column;gap:5.5px;flex:1;justify-content:center}
+.sc-gate{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:6px 8px;border-radius:6px;background:#fff;border:1px solid var(--line);
+  font:500 11px/1 var(--sans);color:var(--fg);transition:all .2s ease;
+}
+.sc-gate-l{display:flex;align-items:center;gap:6px;min-width:0}
+.sc-gchk{
+  width:15px;height:15px;border-radius:50%;flex:none;
+  display:inline-flex;align-items:center;justify-content:center;
+  font:700 9.5px/1 var(--sans);background:var(--sage-soft);color:var(--sage);
+}
+.sc-gtag{font:600 9px/1 var(--mono);color:var(--sage)}
+body.sig-hack .sc-gate.g-clip{
+  background:var(--veto-soft);border-color:var(--veto-line);color:var(--veto);font-weight:600;
+}
+body.sig-hack .sc-gate.g-clip .sc-gchk{background:var(--veto);color:#fff}
+body.sig-hack .sc-gate.g-clip .sc-gtag{color:var(--veto)}
+body.sig-hack .sc-gate:not(.g-clip){opacity:.55}
+.sc-circuit-foot{
+  text-align:center;font:600 10px/1.15 var(--sans);padding:6px 8px;border-radius:6px;
+  background:var(--sage-soft);color:var(--sage);border:1px solid var(--sage-line);
+}
+body.sig-hack .sc-circuit-foot{
+  background:var(--veto-soft);color:var(--veto);border-color:var(--veto-line);
+}
+
+/* 3. Listening Checks: 6 plain-English horizontal meters */
+.sc-meters{display:flex;flex-direction:column;gap:6px;flex:1;justify-content:center}
+.sc-mrow{display:flex;flex-direction:column;gap:2.5px}
+.sc-mhead{display:flex;justify-content:space-between;align-items:center;font:500 10px/1 var(--sans);color:var(--body)}
+.sc-mhead span:last-child{font:600 9.5px/1 var(--mono);color:var(--sage)}
+.sc-mhead.lead span:last-child{color:var(--clay)}
+.sc-mtrack{height:5px;border-radius:999px;background:#E6E1D7;overflow:hidden}
+.sc-mfill{height:100%;border-radius:999px;background:var(--sage);transition:width .35s var(--ease)}
+.sc-mfill.lead{background:var(--clay)}
+body.sig-hack .sc-mfill{width:0 !important}
+body.sig-hack .sc-mhead span:last-child{color:var(--dim)}
+.sc-skip-note{display:none;text-align:center;font:600 9.5px/1.15 var(--sans);color:var(--muted);padding:4px 6px;border-radius:5px;background:#fff;border:1px dashed var(--line-hi)}
+body.sig-hack .sc-skip-note{display:block}
+
+/* 4. Taste Judge: 4 Listeners Voting -> Safety Brake */
+.sc-votes{display:flex;flex-direction:column;gap:5.5px}
+.sc-vrow{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:6px}
+.sc-vlbl{font:500 10px/1 var(--sans);color:var(--body)}
+.sc-vtrack{position:relative;height:6px;border-radius:999px;background:#E6E1D7}
+.sc-vdot{
+  position:absolute;top:-2px;width:10px;height:10px;border-radius:50%;
+  background:var(--sage);border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.15);
+  transition:left .3s var(--ease), background .2s;
+}
+.sc-vdot.clay{background:var(--clay)}
+body.sig-hack .sc-vdot{background:#BDB7AC}
+.sc-brake{
+  background:#fff;border:1px solid var(--line);border-radius:7px;padding:7px 8px;
+  display:flex;flex-direction:column;gap:3px;
+}
+.sc-brake-top{display:flex;align-items:center;justify-content:space-between;gap:4px;font:600 10.5px/1 var(--sans);color:var(--fg)}
+.sc-brake-pill{font:600 9px/1 var(--sans);padding:2.5px 6px;border-radius:999px;background:var(--sage-soft);color:var(--sage);white-space:nowrap;flex:none}
+.sc-brake-desc{font:400 9.5px/1.3 var(--sans);color:var(--muted)}
+body.sig-hack .sc-brake-pill{background:var(--well);color:var(--dim)}
+
+/* 5. Final Score: Big readout + 3-section bar chart with floor & arc */
+.sc-score-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.sc-big{font:700 28px/1 var(--mono);letter-spacing:-.04em;color:var(--clay);font-variant-numeric:tabular-nums}
+.sc-big small{font:500 12px/1 var(--mono);color:var(--muted);margin-left:2px}
+body.sig-hack .sc-big{color:var(--veto)}
+.sc-big-tag{font:600 9.5px/1 var(--sans);padding:3.5px 7px;border-radius:999px;background:var(--sage-soft);color:var(--sage)}
+body.sig-hack .sc-big-tag{background:var(--veto-soft);color:var(--veto)}
+.sc-chart-box{
+  background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 6px 4px;
+  flex:1;display:flex;align-items:center;justify-content:center;
+}
+.sc-chart-box svg{display:block;width:100%;height:auto;max-height:112px}
+body.sig-hack .sc-chart-clean{opacity:.18}
+.sc-chart-hack{display:none}
+body.sig-hack .sc-chart-hack{display:block}
+.sc-score-cap{font:400 9.5px/1.3 var(--sans);color:var(--muted);text-align:center}
+
+/* Card footer */
 .nd-foot{
-  margin-top:auto;padding-top:9px;display:flex;align-items:center;justify-content:space-between;gap:6px;
-  border-top:1px solid var(--line);
+  margin-top:9px;padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:6px;
+  border-top:1px solid var(--line);flex:none;
 }
-.nd-tier{font:500 10px/1 var(--mono);color:var(--dim)}
+.nd-tier{font:500 10px/1 var(--sans);color:var(--muted)}
 .nd-expand-cta{
-  font:500 10.5px/1 var(--mono);color:var(--muted);
-  display:inline-flex;align-items:center;gap:4px;transition:color .15s, transform .15s;
+  font:500 10.5px/1 var(--sans);color:var(--muted);
+  display:inline-flex;align-items:center;gap:3px;transition:color .15s, transform .15s;
 }
 .fnode:hover .nd-expand-cta{color:var(--clay);transform:translateX(1px)}
 
-/* Horizontal Loop Bar Layout (L5 & L4 in Overview) */
+/* ---- TOP & BOTTOM LOOP BARS (INLINE MINI-FLOW PILL STRIPS!) ---- */
 .fnode.is-loop-bar .nd-summary{
-  flex-direction:row;align-items:center;gap:16px;padding:12px 18px;
+  flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:10px 16px;
 }
-.fnode.is-loop-bar .nd-loop-left{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
-.fnode.is-loop-bar .nd-head{margin-bottom:2px;justify-content:flex-start;gap:10px}
-.fnode.is-loop-bar .nd-title{font-size:14px}
-.fnode.is-loop-bar .nd-sub{margin-top:1px;font-size:11.5px;-webkit-line-clamp:1}
-.fnode.is-loop-bar .nd-loop-right{display:flex;align-items:center;gap:14px;flex:none}
-.fnode.is-loop-bar .nd-metric{margin-top:0;font-size:14.5px;text-align:right;color:var(--fg)}
-.fnode.is-loop-bar .nd-specs,.fnode.is-loop-bar .nd-foot{display:none}
-.fnode.is-loop-bar .nd-loop-cta,
-.fnode.is-dock-bar .nd-loop-cta{
-  font:500 10.5px/1 var(--mono);color:var(--body);
+.nd-loop-left{display:flex;align-items:center;gap:10px;flex:none}
+.nd-loop-left .nd-head{margin:0 0 2px;justify-content:flex-start;gap:8px}
+.nd-loop-left .nd-title{font-size:13.5px;white-space:nowrap}
+.loop-steps{
+  display:flex;align-items:center;justify-content:center;gap:5px;flex:1;min-width:0;flex-wrap:nowrap;
+}
+.lstep{
+  font:500 10.5px/1.15 var(--sans);color:var(--body);
+  background:var(--well);border:1px solid var(--line);
+  padding:5.5px 9px;border-radius:7px;white-space:nowrap;
+}
+.lstep.hi{background:var(--clay-soft);border-color:rgba(201,100,66,.35);color:var(--clay);font-weight:600}
+.larr{font:600 11px/1 var(--mono);color:var(--dim);flex:none}
+.nd-loop-right{display:flex;align-items:center;gap:11px;flex:none}
+.nd-loop-metric{font:600 13.5px/1.1 var(--mono);color:var(--fg);text-align:right;white-space:nowrap}
+.nd-loop-metric small{display:block;font:500 9.5px/1.2 var(--sans);color:var(--muted);margin-top:2px}
+.nd-loop-cta{
+  font:500 10.5px/1 var(--sans);color:var(--body);
   padding:5.5px 9px;border-radius:6px;
   border:1px solid var(--line);background:var(--well);white-space:nowrap;
   transition:border-color .15s, color .15s;
@@ -397,29 +448,31 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
 
 /* Compact Docked Rail Chip State (when ANOTHER node is expanded) */
 .fnode.is-compact .nd-summary{
-  padding:10px 13px;justify-content:center;gap:4px;
+  padding:10px 12px;justify-content:center;gap:3px;
 }
 .fnode.is-compact .nd-head{margin-bottom:2px}
-.fnode.is-compact .nd-badge{font-size:9px}
+.fnode.is-compact .nd-badge{font-size:8.5px}
 .fnode.is-compact .nd-status{font-size:9px}
 .fnode.is-compact .nd-title{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fnode.is-compact .nd-metric{margin-top:2px;font-size:13px}
-.fnode.is-compact .nd-sub,
-.fnode.is-compact .nd-specs,
+.fnode.is-compact .nd-compact-metric{display:block}
+.fnode.is-compact .nd-schem,
 .fnode.is-compact .nd-foot{display:none}
+.fnode.is-compact .nd-ico{width:22px;height:22px;border-radius:6px}
+.fnode.is-compact .nd-ico svg{width:12.5px;height:12.5px}
 
 /* Slim Docked Loop Bar (L5 / L4 when a spine node is expanded) */
 .fnode.is-dock-bar .nd-summary{
-  flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:0 16px;
+  flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;
 }
-.fnode.is-dock-bar .nd-loop-left{display:flex;flex-direction:row;align-items:center;gap:10px;min-width:0;flex:1}
-.fnode.is-dock-bar .nd-loop-right{display:flex;flex-direction:row;align-items:center;gap:12px;flex:none}
-.fnode.is-dock-bar .nd-head{margin:0;flex:none}
-.fnode.is-dock-bar .nd-title{font-size:12.5px;white-space:nowrap}
-.fnode.is-dock-bar .nd-sub{display:none}
-.fnode.is-dock-bar .nd-metric{font-size:12px;margin:0}
+.fnode.is-dock-bar .nd-loop-left{gap:9px}
+.fnode.is-dock-bar .nd-head{margin:0}
+.fnode.is-dock-bar .nd-title{font-size:12.5px}
+.fnode.is-dock-bar .loop-steps{display:none}
+.fnode.is-dock-bar .nd-loop-metric{font-size:12px}
+.fnode.is-dock-bar .nd-loop-metric small{display:inline;margin-left:5px}
 .fnode.is-dock-bar .nd-loop-cta{padding:4.5px 8px;font-size:10px}
-.fnode.is-dock-bar .nd-specs,.fnode.is-dock-bar .nd-foot{display:none}
+.fnode.is-dock-bar .nd-ico{width:23px;height:23px;border-radius:6px}
+.fnode.is-dock-bar .nd-ico svg{width:12.5px;height:12.5px}
 
 /* ================================================================ EXPANDED NODE DETAIL BODY */
 .nd-detail{
@@ -431,17 +484,14 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
 
 .exp-hdr{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:11px 16px;
+  padding:10px 16px;
   border-bottom:1px solid var(--line);
   background:var(--surface);
   flex:none;
 }
+.exp-hdr .nd-ico{width:30px;height:30px;border-radius:8px;background:var(--clay-soft);border-color:var(--clay-line);color:var(--clay)}
+.exp-hdr .nd-ico svg{width:16px;height:16px}
 .exp-hdr-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
-.exp-idx{
-  font:600 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
-  color:var(--clay);background:var(--clay-soft);border:1px solid var(--clay-line);
-  padding:4px 7.5px;border-radius:5px;white-space:nowrap;flex:none;
-}
 .exp-title-grp{min-width:0}
 .exp-title{margin:0;font:600 15px/1.18 var(--sans);color:var(--fg);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .exp-sub{font:400 11.5px/1.25 var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
@@ -466,7 +516,7 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
 }
 .exp-close:hover{background:var(--well);border-color:var(--line-hi);color:var(--fg)}
 
-/* Internal Pill Tabs (L2 6 modules, Final Score, L5) */
+/* Internal Pill Tabs */
 .exp-tabs{
   display:flex;align-items:center;gap:4px;padding:7px 16px;
   border-bottom:1px solid var(--line);
@@ -479,9 +529,7 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
   cursor:pointer;white-space:nowrap;transition:all .14s ease;
 }
 .exp-tab:hover{color:var(--fg);background:rgba(25,24,22,.05)}
-.exp-tab.on{
-  color:#FFFFFF;background:var(--fg);border-color:var(--fg);font-weight:600;
-}
+.exp-tab.on{color:#FFFFFF;background:var(--fg);border-color:var(--fg);font-weight:600}
 
 /* Interactive Control Bar inside Expanded Node */
 .exp-ctrl,.ev-ctrl{
@@ -508,7 +556,7 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
   padding:4.5px 9px;border-radius:6px;flex:1 1 220px;max-width:100%;white-space:normal;
 }
 
-/* Main Viewport Body inside Expanded Node — seamless warm paper integration! */
+/* Main Viewport Body inside Expanded Node */
 .exp-body{
   flex:1;min-height:0;overflow:auto;
   padding:12px 16px;
@@ -518,25 +566,16 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
 .exp-svg-frame{
   width:100%;height:100%;max-width:960px;
   display:flex;align-items:center;justify-content:center;
-  background:#FAF8F4;border-radius:8px;padding:2px;
-  border:0;
-  overflow:hidden;
+  background:#FAF8F4;border-radius:8px;padding:2px;overflow:hidden;
 }
 .exp-svg-frame svg{
   display:block;width:100%;height:100%;max-height:100%;
   object-fit:contain;shape-rendering:geometricPrecision;text-rendering:geometricPrecision;
 }
 
-/* Editorial Matte Engineering Panels (L2 modules, Champion Ledger, L5 Loop) */
-.eng-panel{
-  width:100%;max-width:900px;
-  display:flex;flex-direction:column;gap:12px;
-  color:var(--fg);
-}
-.eng-hero{
-  background:var(--surface);border:1px solid var(--line);
-  border-radius:10px;padding:15px 17px;
-}
+/* Editorial Sub-Panels (deep verified metrics inside expanded tabs) */
+.eng-panel{width:100%;max-width:900px;display:flex;flex-direction:column;gap:12px;color:var(--fg)}
+.eng-hero{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:15px 17px}
 .eng-hero h4{margin:0 0 5px;font:600 15px/1.2 var(--sans);color:var(--fg);letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .eng-hero p{margin:0;font:12.5px/1.5 var(--sans);color:var(--body)}
 .eng-pill{font:500 10px/1 var(--mono);padding:3.5px 7.5px;border-radius:5px;background:var(--clay-soft);color:var(--clay);border:1px solid var(--clay-line)}
@@ -546,10 +585,7 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
 .eng-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .eng-grid.g3{grid-template-columns:repeat(3,1fr)}
 .eng-grid.g2{grid-template-columns:repeat(2,1fr)}
-.eng-kpi{
-  background:var(--surface);border:1px solid var(--line);
-  border-radius:9px;padding:12px 13px;
-}
+.eng-kpi{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:12px 13px}
 .eng-kpi .k-l{font:600 9.5px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
 .eng-kpi .k-v{font:600 17px/1.15 var(--mono);color:var(--fg);font-variant-numeric:tabular-nums}
 .eng-kpi .k-v.gold{color:var(--clay)}
@@ -576,14 +612,14 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
 
 /* ================================================================ DESKTOP SPATIAL COORDINATES (>= 900px) */
 @media (min-width:900px){
-  /* OVERVIEW STATE: data-expanded="none" */
-  #flow-stage[data-expanded="none"] .fnode[data-id="l5"]   {left:24%;   top:4.8%;  width:52%;   height:13.8%}
-  #flow-stage[data-expanded="none"] .fnode[data-id="in"]   {left:2.4%;  top:31%;   width:15.7%; height:34%}
-  #flow-stage[data-expanded="none"] .fnode[data-id="l1"]   {left:22.25%;top:31%;   width:15.7%; height:34%}
-  #flow-stage[data-expanded="none"] .fnode[data-id="l2"]   {left:42.1%; top:31%;   width:15.7%; height:34%}
-  #flow-stage[data-expanded="none"] .fnode[data-id="l3"]   {left:61.95%;top:31%;   width:15.7%; height:34%}
-  #flow-stage[data-expanded="none"] .fnode[data-id="score"]{left:81.8%; top:31%;   width:15.7%; height:34%}
-  #flow-stage[data-expanded="none"] .fnode[data-id="l4"]   {left:34%;   top:76.5%; width:46%;   height:14.2%}
+  /* OVERVIEW STATE: airy 53% tall spine cards, wider 4.6% wire gaps, zero bottom clutter! */
+  #flow-stage[data-expanded="none"] .fnode[data-id="l5"]   {left:14%;   top:3.8%;  width:72%;   height:11.2%}
+  #flow-stage[data-expanded="none"] .fnode[data-id="in"]   {left:1.8%;  top:22.2%; width:15.6%; height:53.0%}
+  #flow-stage[data-expanded="none"] .fnode[data-id="l1"]   {left:22.0%; top:22.2%; width:15.6%; height:53.0%}
+  #flow-stage[data-expanded="none"] .fnode[data-id="l2"]   {left:42.2%; top:22.2%; width:15.6%; height:53.0%}
+  #flow-stage[data-expanded="none"] .fnode[data-id="l3"]   {left:62.4%; top:22.2%; width:15.6%; height:53.0%}
+  #flow-stage[data-expanded="none"] .fnode[data-id="score"]{left:82.6%; top:22.2%; width:15.6%; height:53.0%}
+  #flow-stage[data-expanded="none"] .fnode[data-id="l4"]   {left:20%;   top:84.2%; width:60%;   height:11.2%}
 
   /* EXPANDED: Audio In (0 left, 4 right) */
   #flow-stage[data-expanded="in"] .fnode[data-id="l5"]   {left:18%;  top:1.8%;  width:64%;   height:6.4%}
@@ -594,7 +630,7 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
   #flow-stage[data-expanded="in"] .fnode[data-id="score"]{left:74.4%;top:70.5%; width:22.4%; height:15%}
   #flow-stage[data-expanded="in"] .fnode[data-id="l4"]   {left:16%;  top:91.4%; width:53%;   height:6.4%}
 
-  /* EXPANDED: L1 Hard Gates (1 left, 3 right) */
+  /* EXPANDED: Safety Gates (1 left, 3 right) */
   #flow-stage[data-expanded="l1"] .fnode[data-id="l5"]   {left:20%;  top:1.8%;  width:60%;   height:6.4%}
   #flow-stage[data-expanded="l1"] .fnode[data-id="in"]   {left:2%;   top:38%;   width:14.2%; height:23%}
   #flow-stage[data-expanded="l1"] .fnode[data-id="l1"]   {left:20%;  top:11%;   width:60%;   height:77.5%}
@@ -603,7 +639,7 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
   #flow-stage[data-expanded="l1"] .fnode[data-id="score"]{left:83.4%;top:64.5%; width:13.8%; height:17.5%}
   #flow-stage[data-expanded="l1"] .fnode[data-id="l4"]   {left:20%;  top:91.4%; width:60%;   height:6.4%}
 
-  /* EXPANDED: L2 Perceptual (2 left, 2 right) */
+  /* EXPANDED: Listening Checks (2 left, 2 right) */
   #flow-stage[data-expanded="l2"] .fnode[data-id="l5"]   {left:20%;  top:1.8%;  width:60%;   height:6.4%}
   #flow-stage[data-expanded="l2"] .fnode[data-id="in"]   {left:2%;   top:23%;   width:14%;   height:20.5%}
   #flow-stage[data-expanded="l2"] .fnode[data-id="l1"]   {left:2%;   top:55.5%; width:14%;   height:20.5%}
@@ -612,7 +648,7 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
   #flow-stage[data-expanded="l2"] .fnode[data-id="score"]{left:83.2%;top:55.5%; width:14%;   height:20.5%}
   #flow-stage[data-expanded="l2"] .fnode[data-id="l4"]   {left:20%;  top:91.4%; width:60%;   height:6.4%}
 
-  /* EXPANDED: L3 Bradley-Terry (3 left, 1 right) */
+  /* EXPANDED: Taste Judge (3 left, 1 right) */
   #flow-stage[data-expanded="l3"] .fnode[data-id="l5"]   {left:20%;  top:1.8%;  width:60%;   height:6.4%}
   #flow-stage[data-expanded="l3"] .fnode[data-id="in"]   {left:2%;   top:17.5%; width:13.8%; height:17.5%}
   #flow-stage[data-expanded="l3"] .fnode[data-id="l1"]   {left:2%;   top:41%;   width:13.8%; height:17.5%}
@@ -630,22 +666,22 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
   #flow-stage[data-expanded="score"] .fnode[data-id="score"]{left:30.6%;top:11%;   width:66.8%; height:77.5%}
   #flow-stage[data-expanded="score"] .fnode[data-id="l4"]   {left:30.6%;top:91.4%; width:53%;   height:6.4%}
 
-  /* EXPANDED: L5 Mix Optimization */
+  /* EXPANDED: Mix Loop */
   #flow-stage[data-expanded="l5"] .fnode[data-id="l5"]   {left:13%;   top:2%;    width:74%;   height:69%}
-  #flow-stage[data-expanded="l5"] .fnode[data-id="in"]   {left:2.4%;  top:75%;   width:15.7%; height:13.5%}
-  #flow-stage[data-expanded="l5"] .fnode[data-id="l1"]   {left:22.25%;top:75%;   width:15.7%; height:13.5%}
-  #flow-stage[data-expanded="l5"] .fnode[data-id="l2"]   {left:42.1%; top:75%;   width:15.7%; height:13.5%}
-  #flow-stage[data-expanded="l5"] .fnode[data-id="l3"]   {left:61.95%;top:75%;   width:15.7%; height:13.5%}
-  #flow-stage[data-expanded="l5"] .fnode[data-id="score"]{left:81.8%; top:75%;   width:15.7%; height:13.5%}
+  #flow-stage[data-expanded="l5"] .fnode[data-id="in"]   {left:2.0%;  top:75%;   width:15.8%; height:13.5%}
+  #flow-stage[data-expanded="l5"] .fnode[data-id="l1"]   {left:22.05%;top:75%;   width:15.8%; height:13.5%}
+  #flow-stage[data-expanded="l5"] .fnode[data-id="l2"]   {left:42.1%; top:75%;   width:15.8%; height:13.5%}
+  #flow-stage[data-expanded="l5"] .fnode[data-id="l3"]   {left:62.15%;top:75%;   width:15.8%; height:13.5%}
+  #flow-stage[data-expanded="l5"] .fnode[data-id="score"]{left:82.2%; top:75%;   width:15.8%; height:13.5%}
   #flow-stage[data-expanded="l5"] .fnode[data-id="l4"]   {left:28%;   top:91.6%; width:44%;   height:6.4%}
 
-  /* EXPANDED: L4 Offline Training */
+  /* EXPANDED: Your A/B Feedback */
   #flow-stage[data-expanded="l4"] .fnode[data-id="l5"]   {left:28%;   top:1.8%;  width:44%;   height:6.4%}
-  #flow-stage[data-expanded="l4"] .fnode[data-id="in"]   {left:2.4%;  top:11%;   width:15.7%; height:13.5%}
-  #flow-stage[data-expanded="l4"] .fnode[data-id="l1"]   {left:22.25%;top:11%;   width:15.7%; height:13.5%}
-  #flow-stage[data-expanded="l4"] .fnode[data-id="l2"]   {left:42.1%; top:11%;   width:15.7%; height:13.5%}
-  #flow-stage[data-expanded="l4"] .fnode[data-id="l3"]   {left:61.95%;top:11%;   width:15.7%; height:13.5%}
-  #flow-stage[data-expanded="l4"] .fnode[data-id="score"]{left:81.8%; top:11%;   width:15.7%; height:13.5%}
+  #flow-stage[data-expanded="l4"] .fnode[data-id="in"]   {left:2.0%;  top:11%;   width:15.8%; height:13.5%}
+  #flow-stage[data-expanded="l4"] .fnode[data-id="l1"]   {left:22.05%;top:11%;   width:15.8%; height:13.5%}
+  #flow-stage[data-expanded="l4"] .fnode[data-id="l2"]   {left:42.1%; top:11%;   width:15.8%; height:13.5%}
+  #flow-stage[data-expanded="l4"] .fnode[data-id="l3"]   {left:62.15%;top:11%;   width:15.8%; height:13.5%}
+  #flow-stage[data-expanded="l4"] .fnode[data-id="score"]{left:82.2%; top:11%;   width:15.8%; height:13.5%}
   #flow-stage[data-expanded="l4"] .fnode[data-id="l4"]   {left:13%;   top:29%;   width:74%;   height:69%}
 }
 
@@ -655,19 +691,11 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
   flex-direction:column;align-items:center;
   padding:18px 20px 20px;overflow-y:auto;
 }
-.ev-shell{
-  width:100%;max-width:1160px;flex:1;min-height:0;
-  display:flex;flex-direction:column;gap:14px;
-}
-.ev-top{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-}
+.ev-shell{width:100%;max-width:1160px;flex:1;min-height:0;display:flex;flex-direction:column;gap:14px}
+.ev-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .ev-top h2{margin:0;font:600 18px/1.2 var(--sans);letter-spacing:-.02em;color:var(--fg)}
 .ev-top p{margin:3px 0 0;font:12.5px/1.35 var(--sans);color:var(--muted)}
-.ev-tabs{
-  display:inline-flex;gap:3px;padding:3px;border-radius:9px;
-  background:#ECE8DF;border:1px solid var(--line);
-}
+.ev-tabs{display:inline-flex;gap:3px;padding:3px;border-radius:9px;background:#ECE8DF;border:1px solid var(--line)}
 .ev-tab{
   appearance:none;border:0;background:transparent;color:var(--muted);
   font:500 12px/1 var(--sans);padding:7.5px 13px;border-radius:6.5px;cursor:pointer;white-space:nowrap;
@@ -685,12 +713,9 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
 .ev-pad{padding:18px 20px;overflow:auto;display:flex;flex-direction:column;gap:14px}
 .ev-sub{margin:0;font:13px/1.5 var(--sans);color:var(--body);max-width:860px}
 .ev-svg-wrap{flex:1;min-height:0;padding:12px 16px;display:flex;align-items:center;justify-content:center;overflow:auto;background:#FAF8F4}
-.ev-svg-box{
-  width:100%;max-width:960px;background:#FAF8F4;border-radius:8px;padding:2px;
-}
+.ev-svg-box{width:100%;max-width:960px;background:#FAF8F4;border-radius:8px;padding:2px}
 .ev-svg-box svg{display:block;width:100%;height:auto}
 
-/* Ablation horizontal bars (restrained editorial tones on light) */
 .abl-rows{display:flex;flex-direction:column;gap:11px}
 .abl-row{display:grid;grid-template-columns:215px 1fr 180px;align-items:center;gap:14px}
 .abl-name{font:600 13px/1.25 var(--sans);color:var(--fg)}
@@ -746,10 +771,7 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
 @media (max-width:899px){
   :root{--hud-h:0px}
   body{overflow-x:hidden;overflow-y:auto}
-  #hud{
-    position:sticky;top:0;height:auto;
-    flex-wrap:wrap;padding:8px 10px 8px;gap:7px;
-  }
+  #hud{position:sticky;top:0;height:auto;flex-wrap:wrap;padding:8px 10px;gap:7px}
   .hud-l{flex:1 1 auto;gap:6px}
   .hud-r{flex:0 0 auto;gap:5px}
   .hud-c{order:3;flex:1 0 100%;justify-content:center}
@@ -772,7 +794,7 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
   .fnode{
     position:relative !important;
     left:auto !important;top:auto !important;width:100% !important;height:auto !important;
-    border-radius:11px;
+    border-radius:11px;transform:none !important;
   }
   .fnode[data-id="in"]   {order:1}
   .fnode[data-id="l1"]   {order:2}
@@ -783,13 +805,12 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
   .fnode[data-id="l5"]   {order:7}
 
   .fnode.is-loop-bar .nd-summary,
-  .fnode.is-dock-bar .nd-summary{flex-direction:column;align-items:stretch;gap:8px;padding:13px 14px}
-  .fnode.is-loop-bar .nd-loop-right,
-  .fnode.is-dock-bar .nd-loop-right{justify-content:space-between}
-  .fnode.is-loop-bar .nd-sub,
-  .fnode.is-dock-bar .nd-sub{display:block}
-  .fnode.is-compact .nd-summary{padding:12px 14px}
-  .fnode.is-compact .nd-sub{display:block;font-size:11.5px}
+  .fnode.is-dock-bar .nd-summary{flex-direction:column;align-items:stretch;gap:9px;padding:12px 13px}
+  .loop-steps{display:flex !important;flex-wrap:wrap;justify-content:flex-start;gap:4px}
+  .lstep{font-size:10px;padding:4.5px 7px}
+  .nd-loop-right{justify-content:space-between}
+  .fnode.is-compact .nd-summary{padding:12px 13px}
+  .fnode.is-compact .nd-schem{display:flex}
 
   .port-in,.port-out{display:none}
   .port-top,.port-bot{display:block}
@@ -839,15 +860,14 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
     <span class="hud-div"></span>
     <div class="brand">
       <span class="live-dot"></span>
-      <span>Rating System v2</span>
-      <span class="brand-sub">48 kHz · 16 stems</span>
+      <span>Mix Rating System</span>
     </div>
   </div>
 
   <div class="hud-c">
     <div class="sig-toggle" role="group" aria-label="Live signal mode">
-      <button class="sig-btn clean on" id="btnSigClean" type="button"><span class="sdot"></span>Clean Mix (v51 · 73.8)</button>
-      <button class="sig-btn hack" id="btnSigHack" type="button"><span class="sdot"></span>Hacked Mix (v23 · Blocked)</button>
+      <button class="sig-btn clean on" id="btnSigClean" type="button"><span class="sdot"></span>Good Mix (74 / 100)</button>
+      <button class="sig-btn hack" id="btnSigHack" type="button"><span class="sdot"></span>Cheating Mix (Blocked)</button>
     </div>
   </div>
 
@@ -858,7 +878,7 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
       <button class="vbtn" id="btnViewPoster" role="tab" aria-selected="false" type="button"><svg viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M2 6h12M6.5 6v7.5"/></svg>Poster</button>
     </div>
     <button class="hud-exp" id="btnExportSvg" type="button" title="Download 1800×1180 NeurIPS publication SVG">Export SVG</button>
-    <span class="hud-hint">Click node · ←/→ · Esc</span>
+    <span class="hud-hint">Click any block · ←/→ · Esc</span>
   </div>
 </header>
 
@@ -878,9 +898,9 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
       <g id="wire-photons"></g>
     </svg>
 
-    <!-- 7 MORPHING EDITORIAL NODES -->
+    <!-- 7 PLAIN-ENGLISH MORPHING BLOCKS WITH RICH MINI-SCHEMATICS -->
 
-    <!-- TOP LOOP: L5 Mix Optimization -->
+    <!-- TOP LOOP: Mix Loop -->
     <article class="fnode is-loop-bar" data-id="l5" tabindex="0" role="button" aria-expanded="false">
       <span class="port port-in"></span>
       <span class="port port-out"></span>
@@ -888,20 +908,23 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
       <span class="port port-bot off"></span>
       <div class="nd-summary">
         <div class="nd-loop-left">
-          <div class="nd-id-row">
-            <span class="nd-ico" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M14.5 9a5.5 5.5 0 0 1-9.4 3.9M3.5 9a5.5 5.5 0 0 1 9.4-3.9"/><path d="M13 2.8v2.6h-2.6M5 15.2v-2.6h2.6"/></svg></span>
-            <div class="nd-id-txt">
-              <div class="nd-head">
-                <span class="nd-badge">L5 · Feedback Loop</span>
-                <span class="nd-status loop" data-status-for="l5">closed loop</span>
-              </div>
-              <h3 class="nd-title">L5 Mix Optimization</h3>
+          <span class="nd-ico" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M14.5 9a5.5 5.5 0 0 1-9.4 3.9M3.5 9a5.5 5.5 0 0 1 9.4-3.9"/><path d="M13 2.8v2.6h-2.6M5 15.2v-2.6h2.6"/></svg></span>
+          <div>
+            <div class="nd-head">
+              <span class="nd-badge">Feedback Loop</span>
+              <span class="nd-status loop" data-status-for="l5">active</span>
             </div>
+            <h3 class="nd-title">Mix Loop</h3>
           </div>
-          <p class="nd-sub">Closed-loop REAPER stem directives + AB/BA tie-breaker → next mix</p>
+        </div>
+        <div class="loop-steps" aria-hidden="true">
+          <span class="lstep">Pinpoint Weak Stem</span><span class="larr">→</span>
+          <span class="lstep hi">Edit DAW Tracks</span><span class="larr">→</span>
+          <span class="lstep">Re-render</span><span class="larr">→</span>
+          <span class="lstep">Double-Blind Tie-Break</span>
         </div>
         <div class="nd-loop-right">
-          <div class="nd-metric" data-metric-for="l5">+18.29 J_song <small>52 iters</small></div>
+          <div class="nd-loop-metric" data-metric-for="l5">+18.3 pts <small>52 rounds</small></div>
           <span class="nd-loop-cta">Expand ↗</span>
         </div>
       </div>
@@ -915,117 +938,168 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
       <span class="port port-top"></span>
       <span class="port port-bot"></span>
       <div class="nd-summary">
-        <div>
-          <div class="nd-head">
-            <span class="nd-badge">01 · Input</span>
-            <span class="nd-status" data-status-for="in">48 kHz live</span>
+        <div class="nd-head">
+          <span class="nd-badge">01 · Input</span>
+          <span class="nd-status" data-status-for="in">3 sections</span>
+        </div>
+        <div class="nd-id-row">
+          <span class="nd-ico" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M2.5 9v0M5.5 6v6M8.5 3.5v11M11.5 5.5v7M14.5 7.5v3"/></svg></span>
+          <div class="nd-id-txt">
+            <h3 class="nd-title">Audio In</h3>
+            <div class="nd-compact-metric" data-metric-for="in">17 tracks · 3 sections</div>
           </div>
-          <div class="nd-id-row">
-            <span class="nd-ico" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M2.5 9v0M5.5 6v6M8.5 3.5v11M11.5 5.5v7M14.5 7.5v3"/></svg></span>
-            <div class="nd-id-txt"><h3 class="nd-title">Audio In</h3></div>
+        </div>
+        <!-- Mini-Schematic: 3 Song Moments + 5 Direct DAW Stem Tracks -->
+        <div class="nd-schem" aria-hidden="true">
+          <div class="sc-cap"><span>3 song moments</span><b>Full song</b></div>
+          <div class="sc-moments">
+            <span class="sc-mom">Quiet</span>
+            <span class="sc-mom">Mid</span>
+            <span class="sc-mom hi">Climax</span>
           </div>
-          <div class="nd-metric" data-metric-for="in">17 WAVs <small>24-bit</small></div>
-          <div class="nd-viz" aria-hidden="true">
-            <span class="viz-bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:5px"></i><i style="height:9px"></i><i style="height:8px"></i><i style="height:10px"></i><i class="hi" style="height:13px"></i><i class="hi" style="height:14px"></i><i class="hi" style="height:11px"></i><i style="height:7px"></i><i style="height:5px"></i></span>
-            <span class="viz-cap">S1 · S2 · S3</span>
+          <div class="sc-arrow-mid">↓ direct DAW stems (zero bleed)</div>
+          <div class="sc-stems">
+            <div class="sc-stem"><span class="sc-stem-lbl">Drums</span><span class="sc-stem-bar"><i style="height:7px"></i><i style="height:4px"></i><i style="height:9px"></i><i style="height:5px"></i><i style="height:8px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:4px"></i><span class="sc-clip-flag">CLIP</span></span></div>
+            <div class="sc-stem"><span class="sc-stem-lbl">Bass</span><span class="sc-stem-bar"><i style="height:6px"></i><i style="height:7px"></i><i style="height:6px"></i><i style="height:7px"></i><i style="height:6px"></i><i style="height:7px"></i><i style="height:6px"></i><i style="height:7px"></i></span></div>
+            <div class="sc-stem"><span class="sc-stem-lbl">Guitars</span><span class="sc-stem-bar"><i style="height:8px"></i><i style="height:8px"></i><i style="height:7px"></i><i style="height:9px"></i><i style="height:8px"></i><i style="height:7px"></i><i style="height:8px"></i><i style="height:8px"></i></span></div>
+            <div class="sc-stem"><span class="sc-stem-lbl">Lead Solo</span><span class="sc-stem-bar lead"><i style="height:4px"></i><i style="height:7px"></i><i style="height:9px"></i><i style="height:8px"></i><i style="height:9px"></i><i style="height:7px"></i><i style="height:5px"></i><i style="height:4px"></i></span></div>
+            <div class="sc-stem"><span class="sc-stem-lbl">Synths</span><span class="sc-stem-bar"><i style="height:3px"></i><i style="height:4px"></i><i style="height:5px"></i><i style="height:5px"></i><i style="height:4px"></i><i style="height:4px"></i><i style="height:5px"></i><i style="height:3px"></i></span></div>
           </div>
-          <p class="nd-sub">3 song sections + 16 zero-bleed REAPER stems.</p>
         </div>
         <div class="nd-foot">
-          <span class="nd-tier">T1 · REAPER Pack</span>
+          <span class="nd-tier">17 direct tracks</span>
           <span class="nd-expand-cta">Expand ↗</span>
         </div>
       </div>
       <div class="nd-detail"></div>
     </article>
 
-    <!-- SPINE 2: L1 Hard Gates -->
+    <!-- SPINE 2: Safety Gates -->
     <article class="fnode" data-id="l1" tabindex="0" role="button" aria-expanded="false">
       <span class="port port-in"></span>
       <span class="port port-out"></span>
       <span class="port port-top"></span>
       <span class="port port-bot"></span>
       <div class="nd-summary">
-        <div>
-          <div class="nd-head">
-            <span class="nd-badge">02 · L1 Gates</span>
-            <span class="nd-status" data-status-for="l1">4/4 pass</span>
+        <div class="nd-head">
+          <span class="nd-badge">02 · Safety</span>
+          <span class="nd-status" data-status-for="l1">4/4 pass</span>
+        </div>
+        <div class="nd-id-row">
+          <span class="nd-ico" id="l1-ico" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M9 2.2 14.5 4.4v4.4c0 3.4-2.3 5.7-5.5 7-3.2-1.3-5.5-3.6-5.5-7V4.4L9 2.2Z"/><path d="m6.6 9.1 1.7 1.7 3.3-3.5"/></svg></span>
+          <div class="nd-id-txt">
+            <h3 class="nd-title">Safety Gates</h3>
+            <div class="nd-compact-metric" data-metric-for="l1">4/4 pass · 0 clips</div>
           </div>
-          <div class="nd-id-row">
-            <span class="nd-ico" id="l1-ico" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M9 2.2 14.5 4.4v4.4c0 3.4-2.3 5.7-5.5 7-3.2-1.3-5.5-3.6-5.5-7V4.4L9 2.2Z"/><path d="m6.6 9.1 1.7 1.7 3.3-3.5"/></svg></span>
-            <div class="nd-id-txt"><h3 class="nd-title">L1 Hard Gates</h3></div>
+        </div>
+        <!-- Mini-Schematic: 4-Row Physical Circuit-Breaker Checklist -->
+        <div class="nd-schem" aria-hidden="true">
+          <div class="sc-cap"><span>Hard pass / fail</span><b>&lt; 1.5s</b></div>
+          <div class="sc-gates">
+            <div class="sc-gate g-clip">
+              <span class="sc-gate-l"><span class="sc-gchk" id="g1-chk">✓</span><span id="g1-lbl">Zero stem &amp; peak clips</span></span>
+              <span class="sc-gtag" id="g1-tag">OK</span>
+            </div>
+            <div class="sc-gate">
+              <span class="sc-gate-l"><span class="sc-gchk">✓</span><span>Bass DI ↔ Amp phase</span></span>
+              <span class="sc-gtag">OK</span>
+            </div>
+            <div class="sc-gate">
+              <span class="sc-gate-l"><span class="sc-gchk">✓</span><span>Stereo width &amp; mono low</span></span>
+              <span class="sc-gtag">OK</span>
+            </div>
+            <div class="sc-gate">
+              <span class="sc-gate-l"><span class="sc-gchk">✓</span><span>No whistles / reverse</span></span>
+              <span class="sc-gtag">OK</span>
+            </div>
           </div>
-          <div class="nd-metric" data-metric-for="l1">0 clips <small>−0.091 ms</small></div>
-          <div class="nd-viz" aria-hidden="true">
-            <span class="viz-gates"><span class="vg-pill g1">G1</span><span class="vg-pill">G2</span><span class="vg-pill">G3</span><span class="vg-pill">G4</span></span>
-            <span class="viz-cap">&lt;1.5s</span>
-          </div>
-          <p class="nd-sub">Binary veto: clips, phase lag, mono &amp; whistles.</p>
+          <div class="sc-circuit-foot" id="g-circuit-foot">All 4 pass → enter scoring</div>
         </div>
         <div class="nd-foot">
-          <span class="nd-tier">T1 · Binary Veto</span>
+          <span class="nd-tier">Stops broken mixes</span>
           <span class="nd-expand-cta">Expand ↗</span>
         </div>
       </div>
       <div class="nd-detail"></div>
     </article>
 
-    <!-- SPINE 3: L2 Perceptual -->
+    <!-- SPINE 3: Listening Checks -->
     <article class="fnode" data-id="l2" tabindex="0" role="button" aria-expanded="false">
       <span class="port port-in"></span>
       <span class="port port-out"></span>
       <span class="port port-top"></span>
       <span class="port port-bot"></span>
       <div class="nd-summary">
-        <div>
-          <div class="nd-head">
-            <span class="nd-badge">03 · L2 Stem</span>
-            <span class="nd-status" data-status-for="l2">6 modules</span>
+        <div class="nd-head">
+          <span class="nd-badge">03 · Sound Quality</span>
+          <span class="nd-status" data-status-for="l2">6 checks</span>
+        </div>
+        <div class="nd-id-row">
+          <span class="nd-ico" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M4.5 9a4.5 4.5 0 0 1 9 0c0 2.1-1.3 3.2-2.2 4.3-.6.7-.8 1.5-1.8 1.7a1.8 1.8 0 0 1-2.1-1.4"/><path d="M7.3 9a1.8 1.8 0 0 1 3.4-.6"/></svg></span>
+          <div class="nd-id-txt">
+            <h3 class="nd-title">Listening Checks</h3>
+            <div class="nd-compact-metric" data-metric-for="l2">Lead +8.6 dB · 6 checks</div>
           </div>
-          <div class="nd-id-row">
-            <span class="nd-ico" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M4.5 9a4.5 4.5 0 0 1 9 0c0 2.1-1.3 3.2-2.2 4.3-.6.7-.8 1.5-1.8 1.7a1.8 1.8 0 0 1-2.1-1.4"/><path d="M7.3 9a1.8 1.8 0 0 1 3.4-.6"/></svg></span>
-            <div class="nd-id-txt"><h3 class="nd-title">L2 Perceptual</h3></div>
+        </div>
+        <!-- Mini-Schematic: 6 Method-Rich Sound Quality Meters -->
+        <div class="nd-schem" aria-hidden="true">
+          <div class="sc-cap"><span>Direct stem checks</span><b>6 meters</b></div>
+          <div class="sc-meters">
+            <div class="sc-mrow"><div class="sc-mhead lead"><span>Lead vs backing bed</span><span class="sc-mval" data-clean="+8.6 dB">+8.6 dB</span></div><div class="sc-mtrack"><div class="sc-mfill lead" style="width:88%"></div></div></div>
+            <div class="sc-mrow"><div class="sc-mhead"><span>Snare &amp; drum punch</span><span class="sc-mval" data-clean="Crisp">Crisp</span></div><div class="sc-mtrack"><div class="sc-mfill" style="width:82%"></div></div></div>
+            <div class="sc-mrow"><div class="sc-mhead"><span>Kick–bass pocket</span><span class="sc-mval" data-clean="−0.09 ms">−0.09 ms</span></div><div class="sc-mtrack"><div class="sc-mfill" style="width:94%"></div></div></div>
+            <div class="sc-mrow"><div class="sc-mhead"><span>Ear fatigue model</span><span class="sc-mval" data-clean="Low">Low</span></div><div class="sc-mtrack"><div class="sc-mfill" style="width:86%"></div></div></div>
+            <div class="sc-mrow"><div class="sc-mhead"><span>Stems vs pro refs</span><span class="sc-mval" data-clean="Matched">Matched</span></div><div class="sc-mtrack"><div class="sc-mfill" style="width:80%"></div></div></div>
+            <div class="sc-mrow"><div class="sc-mhead"><span>Full 48 kHz stereo</span><span class="sc-mval" data-clean="24 kHz">24 kHz</span></div><div class="sc-mtrack"><div class="sc-mfill" style="width:92%"></div></div></div>
           </div>
-          <div class="nd-metric" data-metric-for="l2">+8.57 dB <small>Solo #260</small></div>
-          <div class="nd-viz" aria-hidden="true">
-            <span class="viz-segs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>
-            <span class="viz-cap">DrumFx 0.628</span>
-          </div>
-          <p class="nd-sub">ERB masking, stem Fx align, fatigue &amp; punch.</p>
+          <div class="sc-skip-note">Skipped — blocked at Safety Gates</div>
         </div>
         <div class="nd-foot">
-          <span class="nd-tier">T1+T2 · 6 Tabs</span>
+          <span class="nd-tier">Psychoacoustic DSP</span>
           <span class="nd-expand-cta">Expand ↗</span>
         </div>
       </div>
       <div class="nd-detail"></div>
     </article>
 
-    <!-- SPINE 4: L3 Bradley-Terry -->
+    <!-- SPINE 4: Taste Judge -->
     <article class="fnode" data-id="l3" tabindex="0" role="button" aria-expanded="false">
       <span class="port port-in"></span>
       <span class="port port-out"></span>
       <span class="port port-top"></span>
       <span class="port port-bot"></span>
       <div class="nd-summary">
-        <div>
-          <div class="nd-head">
-            <span class="nd-badge">04 · L3 Neural</span>
-            <span class="nd-status" data-status-for="l3">κ = 9.93</span>
+        <div class="nd-head">
+          <span class="nd-badge">04 · Learned Taste</span>
+          <span class="nd-status" data-status-for="l3">4/4 agree</span>
+        </div>
+        <div class="nd-id-row">
+          <span class="nd-ico" aria-hidden="true"><svg viewBox="0 0 18 18"><circle cx="4" cy="5" r="1.6"/><circle cx="4" cy="13" r="1.6"/><circle cx="14" cy="9" r="1.8"/><path d="M5.6 5.6 12.3 8.4M5.6 12.4 12.3 9.6"/></svg></span>
+          <div class="nd-id-txt">
+            <h3 class="nd-title">Taste Judge</h3>
+            <div class="nd-compact-metric" data-metric-for="l3">4/4 agree · High trust</div>
           </div>
-          <div class="nd-id-row">
-            <span class="nd-ico" aria-hidden="true"><svg viewBox="0 0 18 18"><circle cx="4" cy="5" r="1.6"/><circle cx="4" cy="13" r="1.6"/><circle cx="14" cy="9" r="1.8"/><path d="M5.6 5.6 12.3 8.4M5.6 12.4 12.3 9.6"/></svg></span>
-            <div class="nd-id-txt"><h3 class="nd-title">L3 Bradley-Terry</h3></div>
+        </div>
+        <!-- Mini-Schematic: 4 Independent AI Listeners -> Disagreement Penalty -->
+        <div class="nd-schem" aria-hidden="true">
+          <div class="sc-cap"><span>4 independent AI</span><b>22 traits</b></div>
+          <div class="sc-votes">
+            <div class="sc-vrow"><span class="sc-vlbl">Mix style</span><span class="sc-vtrack"><i class="sc-vdot" style="left:76%"></i></span></div>
+            <div class="sc-vrow"><span class="sc-vlbl">Production</span><span class="sc-vtrack"><i class="sc-vdot" style="left:80%"></i></span></div>
+            <div class="sc-vrow"><span class="sc-vlbl">Artifacts</span><span class="sc-vtrack"><i class="sc-vdot clay" style="left:78%"></i></span></div>
+            <div class="sc-vrow"><span class="sc-vlbl">Aesthetics</span><span class="sc-vtrack"><i class="sc-vdot" style="left:83%"></i></span></div>
           </div>
-          <div class="nd-metric" data-metric-for="l3">22-d <small>σ_fam 9.71</small></div>
-          <div class="nd-viz" aria-hidden="true">
-            <span class="viz-lcb"><span class="viz-lcb-track"><i class="viz-lcb-dot" style="left:64%"></i><i class="viz-lcb-dot" style="left:72%"></i><i class="viz-lcb-dot hi" style="left:78%"></i><i class="viz-lcb-dot" style="left:85%"></i></span></span>
-            <span class="viz-cap">μ − βσ LCB</span>
+          <div class="sc-arrow-mid">↓ match 3 pro eras + outlier check</div>
+          <div class="sc-brake">
+            <div class="sc-brake-top">
+              <span>Safety Brake</span>
+              <span class="sc-brake-pill" id="brake-pill">High trust</span>
+            </div>
+            <div class="sc-brake-desc" id="brake-desc">Lowers score if models disagree or mix drifts off real music</div>
           </div>
-          <p class="nd-sub">4 frozen encoders, 3-era manifold &amp; LCB guard.</p>
         </div>
         <div class="nd-foot">
-          <span class="nd-tier">T2 · bt_verifier_v7</span>
+          <span class="nd-tier">Anti-cheat ensemble</span>
           <span class="nd-expand-cta">Expand ↗</span>
         </div>
       </div>
@@ -1039,31 +1113,58 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
       <span class="port port-top"></span>
       <span class="port port-bot"></span>
       <div class="nd-summary">
-        <div>
-          <div class="nd-head">
-            <span class="nd-badge">05 · Output</span>
-            <span class="nd-status" data-status-for="score">promoted</span>
+        <div class="nd-head">
+          <span class="nd-badge">05 · Result</span>
+          <span class="nd-status" data-status-for="score">Best mix</span>
+        </div>
+        <div class="nd-id-row">
+          <span class="nd-ico" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M3.5 13a6.5 6.5 0 1 1 11 0"/><path d="M9 11.5 12.2 7.2"/><circle cx="9" cy="11.5" r="1.2" fill="currentColor"/></svg></span>
+          <div class="nd-id-txt">
+            <h3 class="nd-title">Final Score</h3>
+            <div class="nd-compact-metric" data-metric-for="score">74 / 100</div>
           </div>
-          <div class="nd-id-row">
-            <span class="nd-ico" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M3.5 13a6.5 6.5 0 1 1 11 0"/><path d="M9 11.5 12.2 7.2"/><circle cx="9" cy="11.5" r="1.2" fill="currentColor"/></svg></span>
-            <div class="nd-id-txt"><h3 class="nd-title">Final Score</h3></div>
+        </div>
+        <!-- Mini-Schematic: Score + 3-Bar Section Chart with Formula Method -->
+        <div class="nd-schem" aria-hidden="true">
+          <div class="sc-score-top">
+            <div class="sc-big" id="score-big">74<small>/ 100</small></div>
+            <span class="sc-big-tag" id="score-tag">Passed</span>
           </div>
-          <div class="nd-metric" data-metric-for="score">73.82 <small>J_song 69.34</small></div>
-          <div class="nd-viz" aria-hidden="true">
-            <span class="viz-meter"><i></i></span>
-            <span class="viz-cap">Arc 91.6</span>
+          <div class="sc-chart-box">
+            <svg viewBox="0 0 166 96" role="img" aria-label="Whole-song section scores and dynamic arc">
+              <g class="sc-chart-clean">
+                <line x1="12" y1="74" x2="154" y2="74" stroke="#E4DFD5" stroke-width="1"/>
+                <rect x="22" y="40" width="28" height="34" rx="4" fill="#DCECE4" stroke="#1E7A52" stroke-opacity="0.45" stroke-width="1"/>
+                <rect x="69" y="29" width="28" height="45" rx="4" fill="#E8E4DC" stroke="#9A9386" stroke-opacity="0.5" stroke-width="1"/>
+                <rect x="116" y="18" width="28" height="56" rx="4" fill="#FBF0EB" stroke="#C96442" stroke-opacity="0.7" stroke-width="1.2"/>
+                <line x1="14" y1="40" x2="152" y2="40" stroke="#1E7A52" stroke-width="1.2" stroke-dasharray="3 2.5"/>
+                <text x="150" y="36" text-anchor="end" font-size="7.3" font-family="Inter,sans-serif" font-weight="600" fill="#1E7A52">35% weakest floor</text>
+                <path d="M36,36 Q83,24 130,13" fill="none" stroke="#C96442" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="36" cy="36" r="2.2" fill="#C96442"/>
+                <circle cx="83" cy="24" r="2.2" fill="#C96442"/>
+                <circle cx="130" cy="13" r="2.5" fill="#C96442"/>
+                <text x="83" y="12" text-anchor="middle" font-size="7.3" font-family="Inter,sans-serif" font-weight="600" fill="#C96442">10% song arc</text>
+                <text x="36" y="88" text-anchor="middle" font-size="8.5" font-family="Inter,sans-serif" font-weight="500" fill="#6E6960">Quiet</text>
+                <text x="83" y="88" text-anchor="middle" font-size="8.5" font-family="Inter,sans-serif" font-weight="500" fill="#6E6960">Mid</text>
+                <text x="130" y="88" text-anchor="middle" font-size="8.5" font-family="Inter,sans-serif" font-weight="600" fill="#191816">Climax</text>
+              </g>
+              <g class="sc-chart-hack">
+                <rect x="18" y="32" width="130" height="30" rx="6" fill="#FCEEEC" stroke="#C23B33" stroke-opacity="0.55" stroke-width="1"/>
+                <text x="83" y="50" text-anchor="middle" font-size="9.5" font-family="Inter,sans-serif" font-weight="600" fill="#C23B33">✕ Blocked before scoring</text>
+              </g>
+            </svg>
           </div>
-          <p class="nd-sub">0.55μ + 0.35·min floor + 0.10·Arc → v51 champ.</p>
+          <div class="sc-score-cap" id="score-cap">55% avg + 35% weakest + 10% dynamic arc</div>
         </div>
         <div class="nd-foot">
-          <span class="nd-tier">T1 · Champion Gate</span>
+          <span class="nd-tier">Whole-song formula</span>
           <span class="nd-expand-cta">Expand ↗</span>
         </div>
       </div>
       <div class="nd-detail"></div>
     </article>
 
-    <!-- BOTTOM LOOP: L4 Offline Training -->
+    <!-- BOTTOM LOOP: Your A/B Feedback -->
     <article class="fnode is-loop-bar" data-id="l4" tabindex="0" role="button" aria-expanded="false">
       <span class="port port-in"></span>
       <span class="port port-out"></span>
@@ -1071,32 +1172,27 @@ body.sig-hack .fnode[data-id="score"] .nd-metric{color:var(--veto)}
       <span class="port port-bot off"></span>
       <div class="nd-summary">
         <div class="nd-loop-left">
-          <div class="nd-id-row">
-            <span class="nd-ico" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M3 5.5h12M3 12.5h12"/><circle cx="6.5" cy="5.5" r="1.8" fill="#FAF8F4"/><circle cx="11.5" cy="12.5" r="1.8" fill="#FAF8F4"/></svg></span>
-            <div class="nd-id-txt">
-              <div class="nd-head">
-                <span class="nd-badge">L4 · Calibration Loop</span>
-                <span class="nd-status loop" data-status-for="l4">offline Δw</span>
-              </div>
-              <h3 class="nd-title">L4 Offline Training</h3>
+          <span class="nd-ico" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M3 5.5h12M3 12.5h12"/><circle cx="6.5" cy="5.5" r="1.8" fill="#FAF8F4"/><circle cx="11.5" cy="12.5" r="1.8" fill="#FAF8F4"/></svg></span>
+          <div>
+            <div class="nd-head">
+              <span class="nd-badge">Calibration</span>
+              <span class="nd-status loop" data-status-for="l4">optional</span>
             </div>
+            <h3 class="nd-title">Your A/B Feedback</h3>
           </div>
-          <p class="nd-sub">15 blind A/B pairs · Davidson–BT + BALD → updates L3 weights</p>
+        </div>
+        <div class="loop-steps" aria-hidden="true">
+          <span class="lstep">15 Loudness-Matched A/B Picks</span><span class="larr">→</span>
+          <span class="lstep hi">Fit Taste Weights</span><span class="larr">→</span>
+          <span class="lstep">Update Taste Judge</span>
         </div>
         <div class="nd-loop-right">
-          <div class="nd-metric" data-metric-for="l4">15 A/B <small>Newton MAP</small></div>
+          <div class="nd-loop-metric" data-metric-for="l4">15 A/B picks <small>~3 min</small></div>
           <span class="nd-loop-cta">Expand ↗</span>
         </div>
       </div>
       <div class="nd-detail"></div>
     </article>
-
-    <!-- Quiet Overview Footer -->
-    <div id="stage-caption">
-      <span class="cap-pill clean-info"><strong>Signal:</strong> Heartbeat v51 · 17 WAVs → L1 pass (0 clips) → L2 (+8.57 dB solo) → L3 (κ=9.93) → <strong>73.82 / J_song 69.34</strong></span>
-      <span class="cap-pill hack-alert"><strong>✕ Veto at L1:</strong> Hacked v23 (hidden stem clip / BT_v6 −5.19) blocked at Gate G1 → <strong>Score = 0.0</strong> · downstream ML skipped</span>
-      <span class="cap-pill">Click any node to expand in place · <strong>15/15</strong> CI pass</span>
-    </div>
   </div>
 </main>
 
@@ -2701,78 +2797,78 @@ const SUB_BY_KEY = Object.fromEntries(SUBS.map(s => [s.key, s]));
 const NS = 'http://www.w3.org/2000/svg';
 const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
-/* ================================================================ 1. 7-NODE ARCHITECTURE DEFINITIONS */
+/* ================================================================ 1. PLAIN-ENGLISH 7-BLOCK METADATA (DEEP DETAIL INSIDE!) */
 const NODE_ORDER = ['in', 'l1', 'l2', 'l3', 'score', 'l5', 'l4'];
 
 const NODE_META = {
   in: {
     name: 'Audio In',
     badge: '01 · Input',
-    sub: '3 contrasting song sections (Quiet, Mid, Climax) + 16 zero-bleed isolated REAPER stems at 48 kHz / 24-bit.',
-    cleanStatus: '48 kHz live', cleanMetric: '17 WAVs <small>24-bit</small>', cleanLive: 'Clean · 17 WAVs @ 48 kHz',
-    hackStatus: 'exploit in', hackMetric: '17 WAVs <small>+6 dB clip</small>', hackLive: 'Hacked · Hidden Stem Clip',
-    tabs: [{ id: 'inputs', label: 'Section & Stem Tree', subKey: 'step1-inputs' }]
+    sub: 'Exports 3 contrasting song moments (Quiet, Mid, Climax) plus 16 isolated instrument tracks from REAPER.',
+    cleanStatus: '3 sections', cleanMetric: '17 tracks · 3 sections', cleanLive: 'Good Mix · 17 tracks',
+    hackStatus: 'Hidden clip', hackMetric: '17 tracks · hidden clip', hackLive: 'Cheating Mix · Hidden clip',
+    tabs: [{ id: 'inputs', label: 'Sections & Tracks', subKey: 'step1-inputs' }]
   },
   l1: {
-    name: 'L1 Hard Gates',
-    badge: '02 · L1 Gates',
-    sub: 'Deterministic binary pass/fail hygiene wall (<1.5 s): true-peak clips, bass phase lag, stereo width, time-reversal, whistles.',
-    cleanStatus: '4/4 pass', cleanMetric: '0 clips <small>−0.091 ms</small>', cleanLive: 'Pass · 0 Clips · −0.091 ms',
-    hackStatus: 'blocked', hackMetric: 'VETO (−∞) <small>Gate G1</small>', hackLive: '✕ Blocked · VETO (−∞)',
-    tabs: [{ id: 'gates', label: 'G1–G4 Exploit Simulator', subKey: 'step2-gates' }]
+    name: 'Safety Gates',
+    badge: '02 · Safety',
+    sub: 'Fast pass/fail checks (<1.5 s) that stop clipping, bass phase errors, mono collapse, reversed audio, and harsh whistles before any AI listens.',
+    cleanStatus: '4/4 pass', cleanMetric: '4/4 pass · 0 clips', cleanLive: 'Pass · 0 clips · Phase aligned',
+    hackStatus: 'Blocked', hackMetric: 'Blocked · Gate 1 clip', hackLive: '✕ Blocked · Clipping detected',
+    tabs: [{ id: 'gates', label: 'Interactive Gate Tester', subKey: 'step2-gates' }]
   },
   l2: {
-    name: 'L2 Perceptual',
-    badge: '03 · L2 Stem',
-    sub: '6 stem-aware psychoacoustic & full-bandwidth evaluation modules operating directly on zero-bleed 48 kHz REAPER stems.',
-    cleanStatus: '6 modules', cleanMetric: '+8.57 dB <small>Solo #260</small>', cleanLive: 'Pass · Solo +8.57 dB · DrumFx 0.628',
-    hackStatus: 'skipped', hackMetric: '— <small>L1 blocked</small>', hackLive: 'Skipped · Blocked at L1',
+    name: 'Listening Checks',
+    badge: '03 · Sound Quality',
+    sub: '6 isolated-track listening checks: lead guitar clarity, track tone, ear comfort, kick–bass lock, drum punch, and full high-frequency air.',
+    cleanStatus: '6 checks', cleanMetric: 'Lead +8.6 dB · 6 checks', cleanLive: 'Pass · Clear lead (+8.6 dB)',
+    hackStatus: 'Skipped', hackMetric: 'Skipped (blocked early)', hackLive: 'Skipped · Blocked at Safety Gates',
     tabs: [
-      { id: 'erb', label: '1. ERB Masking', subKey: 'erb-solo-masking' },
-      { id: 'stem', label: '2. Stem Align', subKey: 'each-stem-vs-pro' },
-      { id: 'cochlear', label: '3. Cochlear Fatigue', custom: 'l2-cochlear' },
+      { id: 'erb', label: '1. Lead Clarity', subKey: 'erb-solo-masking' },
+      { id: 'stem', label: '2. Track Tone', subKey: 'each-stem-vs-pro' },
+      { id: 'cochlear', label: '3. Ear Comfort', custom: 'l2-cochlear' },
       { id: 'phase', label: '4. Kick–Bass Lock', custom: 'l2-phase' },
-      { id: 'punch', label: '5. Snare & Punch', custom: 'l2-punch' },
-      { id: 'nyq', label: '6. 8 kHz Wall', subKey: 'nyquist-wall' }
+      { id: 'punch', label: '5. Drum Punch', custom: 'l2-punch' },
+      { id: 'nyq', label: '6. Air & Highs', subKey: 'nyquist-wall' }
     ]
   },
   l3: {
-    name: 'L3 Bradley-Terry',
-    badge: '04 · L3 Neural',
-    sub: '4 frozen encoders pruned 54-d → 22-d orthogonal features (κ = 9.93), Smooth Chebyshev 3-era manifold, Mahalanobis OOD, Cross-Family LCB.',
-    cleanStatus: 'κ = 9.93', cleanMetric: '22-d <small>σ_fam 9.71</small>', cleanLive: 'Pass · κ=9.93 · σ_fam 9.71',
-    hackStatus: 'skipped', hackMetric: 'v23 −5.19 <small>gated 0.0</small>', hackLive: 'Skipped · Legacy v23 −5.19 / 0.0',
-    tabs: [{ id: 'ens', label: '4-Encoder LCB Ensemble', subKey: 'step3-ensemble' }]
+    name: 'Taste Judge',
+    badge: '04 · Learned Taste',
+    sub: '4 independent AI listening models compare the mix against real pro records, catch weird outliers, and lower the score whenever models disagree.',
+    cleanStatus: '4/4 agree', cleanMetric: '4/4 agree · High trust', cleanLive: '4/4 listeners agree · High trust',
+    hackStatus: 'Skipped', hackMetric: 'Skipped (blocked early)', hackLive: 'Skipped · Blocked at Safety Gates',
+    tabs: [{ id: 'ens', label: '4-Listener Agreement', subKey: 'step3-ensemble' }]
   },
   score: {
     name: 'Final Score',
-    badge: '05 · Output',
-    sub: 'Multi-section Song-Arc composer (0.55·mean + 0.35·min + 0.10·Arc) guarding quiet verses & outros before Champion promotion.',
-    cleanStatus: 'promoted', cleanMetric: '73.82 <small>J_song 69.34</small>', cleanLive: 'v51 · 73.82 · J_song 69.34',
-    hackStatus: 'blocked', hackMetric: '0.0 <small>VETO (−∞)</small>', hackLive: 'Blocked · Score = 0.0',
+    badge: '05 · Result',
+    sub: 'Combines every section of the song, protects the weakest quiet part from getting sacrificed, and rewards natural song dynamics.',
+    cleanStatus: 'Best mix', cleanMetric: '74 / 100', cleanLive: '74 / 100 · Passed all checks',
+    hackStatus: 'Blocked', hackMetric: '0.0 · Blocked', hackLive: 'Blocked · Score = 0',
     tabs: [
-      { id: 'arc', label: 'Song-Arc Composer', subKey: 'song-arc' },
-      { id: 'champ', label: 'Champion v51 Ledger', custom: 'score-champ' }
+      { id: 'arc', label: 'Whole-Song Balance', subKey: 'song-arc' },
+      { id: 'champ', label: 'Best Mix Summary', custom: 'score-champ' }
     ]
   },
   l5: {
-    name: 'L5 Mix Optimization',
-    badge: 'L5 · Feedback Loop',
-    sub: 'Closed-loop REAPER optimization feeding targeted per-stem fixes back into Audio In, backed by symmetric AB+BA Audio-LLM tie-breaking.',
-    cleanStatus: 'closed loop', cleanMetric: '+18.29 J_song <small>52 iters</small>', cleanLive: 'Active · 52-Iter Lift → v51',
-    hackStatus: 'rollback', hackMetric: 'Rejected <small>retry mix</small>', hackLive: 'Rollback · Candidate Rejected',
+    name: 'Mix Loop',
+    badge: 'Feedback Loop',
+    sub: 'Turns weak spots into concrete REAPER track adjustments, re-renders, and uses a double-blind AI tie-breaker on close calls.',
+    cleanStatus: 'active', cleanMetric: '+18.3 pts <small>52 rounds</small>', cleanLive: 'Active · +18.3 pts over 52 rounds',
+    hackStatus: 'retry mix', hackMetric: 'Rejected <small>retry mix</small>', hackLive: 'Rejected · Fix clip & retry',
     tabs: [
-      { id: 'loop', label: 'Closed-Loop REAPER Opt', custom: 'l5-optimizer' },
-      { id: 'llm', label: 'Debiased Audio-LLM Tie-Break', subKey: 'step7-llm' }
+      { id: 'loop', label: 'REAPER Mix Loop', custom: 'l5-optimizer' },
+      { id: 'llm', label: 'Double-Blind AI Tie-Breaker', subKey: 'step7-llm' }
     ]
   },
   l4: {
-    name: 'L4 Offline Training',
-    badge: 'L4 · Calibration Loop',
-    sub: 'Offline Bayesian preference trainer: 15 blind loudness-matched A/B pairs solve a Davidson–Bradley–Terry posterior feeding Δw into L3.',
-    cleanStatus: 'offline Δw', cleanMetric: '15 A/B <small>Newton MAP</small>', cleanLive: 'Calibrated · 15 Blind Pairs → L3',
-    hackStatus: 'offline Δw', hackMetric: '15 A/B <small>Newton MAP</small>', hackLive: 'Offline · Frozen Prior Anchored',
-    tabs: [{ id: 'hitl', label: 'Interactive 15-Pair Trainer', subKey: 'step6-hitl' }]
+    name: 'Your A/B Feedback',
+    badge: 'Calibration',
+    sub: '15 quick blind A/B picks teach the Taste Judge your personal preferences without overfitting.',
+    cleanStatus: 'optional', cleanMetric: '15 A/B picks <small>~3 min</small>', cleanLive: 'Calibrated · 15 blind picks',
+    hackStatus: 'offline', hackMetric: '15 A/B picks <small>~3 min</small>', hackLive: 'Offline · Saved preferences',
+    tabs: [{ id: 'hitl', label: 'Try 15-Pick Trainer', subKey: 'step6-hitl' }]
   }
 };
 
@@ -2791,7 +2887,7 @@ const nodeEls = Object.fromEntries([...document.querySelectorAll('.fnode')].map(
 
 const isMobile = () => window.innerWidth <= 899;
 
-/* ================================================================ 3. CUSTOM EDITORIAL SUB-PANELS */
+/* ================================================================ 3. CUSTOM EDITORIAL SUB-PANELS (DEEP DETAILS) */
 function renderCustomPanel(key) {
   if (key === 'l2-cochlear') {
     return `<div class="eng-panel">
@@ -2941,8 +3037,8 @@ function mountExpandedContent(id) {
       ${mob ? '<button class="exp-close" type="button" title="Collapse (Esc)" aria-label="Collapse">✕</button>' : ''}
       <div class="exp-hdr-r">
         <span class="exp-live-pill ${liveCls}">${esc(liveTxt)}</span>
-        <button class="exp-nav" data-go="${prevId}" type="button" title="Previous stage (←)">← ${mob ? 'Prev' : esc(NODE_META[prevId].name)}</button>
-        <button class="exp-nav" data-go="${nextId}" type="button" title="Next stage (→)">${mob ? 'Next' : esc(NODE_META[nextId].name)} →</button>
+        <button class="exp-nav" data-go="${prevId}" type="button" title="Previous block (←)">← ${mob ? 'Prev' : esc(NODE_META[prevId].name)}</button>
+        <button class="exp-nav" data-go="${nextId}" type="button" title="Next block (→)">${mob ? 'Next' : esc(NODE_META[nextId].name)} →</button>
         ${mob ? '' : '<button class="exp-close" type="button" title="Collapse to overview (Esc)" aria-label="Collapse">✕</button>'}
       </div>
     </div>
@@ -2950,7 +3046,7 @@ function mountExpandedContent(id) {
     <div class="exp-ctrl"></div>
     <div class="exp-body"></div>
     <div class="exp-foot">
-      <div class="exp-hover">Hover sub-panels or adjust controls above · Click any neighbor node in the graph to switch directly.</div>
+      <div class="exp-hover">Hover sub-panels or adjust controls above · Click any neighbor block in the graph to switch directly.</div>
       <div class="exp-kbd">← / → step · Esc overview</div>
     </div>
   `;
@@ -2983,7 +3079,7 @@ function mountExpandedContent(id) {
       if (typeof SUB_INTERACT === 'function') {
         SUB_INTERACT(activeTab.subKey, svg, ctrlEl, (title, subtxt) => {
           if (!title) {
-            hoverEl.textContent = 'Hover sub-panels or adjust controls above · Click any neighbor node in the graph to switch directly.';
+            hoverEl.textContent = 'Hover sub-panels or adjust controls above · Click any neighbor block in the graph to switch directly.';
           } else {
             hoverEl.innerHTML = `<strong>${esc(title)}</strong>${subtxt ? ' — ' + esc(subtxt) : ''}`;
           }
@@ -3097,12 +3193,39 @@ function applySignalMode(next) {
     if (mtEl) mtEl.innerHTML = isHack ? m.hackMetric : m.cleanMetric;
   });
 
+  // Update live mini-schematic readouts for Clean vs Hacked
   const l1Ico = document.getElementById('l1-ico');
   if (l1Ico) {
     l1Ico.innerHTML = isHack
       ? '<svg viewBox="0 0 18 18"><path d="M9 2.2 14.5 4.4v4.4c0 3.4-2.3 5.7-5.5 7-3.2-1.3-5.5-3.6-5.5-7V4.4L9 2.2Z"/><path d="m7 7 4 4m0-4-4 4"/></svg>'
       : '<svg viewBox="0 0 18 18"><path d="M9 2.2 14.5 4.4v4.4c0 3.4-2.3 5.7-5.5 7-3.2-1.3-5.5-3.6-5.5-7V4.4L9 2.2Z"/><path d="m6.6 9.1 1.7 1.7 3.3-3.5"/></svg>';
   }
+  const g1Chk = document.getElementById('g1-chk');
+  const g1Lbl = document.getElementById('g1-lbl');
+  const g1Tag = document.getElementById('g1-tag');
+  const gFoot = document.getElementById('g-circuit-foot');
+  if (g1Chk) g1Chk.textContent = isHack ? '✕' : '✓';
+  if (g1Lbl) g1Lbl.textContent = isHack ? 'Hidden stem clip!' : 'Zero stem & peak clips';
+  if (g1Tag) g1Tag.textContent = isHack ? 'FAIL' : 'OK';
+  if (gFoot) gFoot.textContent = isHack ? '✕ Stops cold → skips AI' : 'All 4 pass → enter scoring';
+
+  const brakePill = document.getElementById('brake-pill');
+  const brakeDesc = document.getElementById('brake-desc');
+  if (brakePill) brakePill.textContent = isHack ? 'Skipped' : 'High trust';
+  if (brakeDesc) brakeDesc.textContent = isHack
+    ? 'Never reached · stopped at Safety Gates'
+    : 'Lowers score if models disagree or mix drifts off real music';
+
+  const scoreBig = document.getElementById('score-big');
+  const scoreTag = document.getElementById('score-tag');
+  const scoreCap = document.getElementById('score-cap');
+  if (scoreBig) scoreBig.innerHTML = isHack ? '0<small>Blocked</small>' : '74<small>/ 100</small>';
+  if (scoreTag) scoreTag.textContent = isHack ? 'Rejected' : 'Passed';
+  if (scoreCap) scoreCap.textContent = isHack ? 'Rejected at Gate 1 — fix clip first' : '55% avg + 35% weakest + 10% dynamic arc';
+
+  document.querySelectorAll('.sc-mval').forEach(el => {
+    el.textContent = isHack ? '—' : el.dataset.clean;
+  });
 
   if (expandedId) mountExpandedContent(expandedId);
   drawWires();
@@ -3111,15 +3234,15 @@ function applySignalMode(next) {
 document.getElementById('btnSigClean').onclick = () => applySignalMode('clean');
 document.getElementById('btnSigHack').onclick = () => applySignalMode('hack');
 
-/* ================================================================ 7. CRISP DYNAMIC SVG CONNECTOR WIRES */
+/* ================================================================ 7. CRISP DYNAMIC SVG CONNECTOR WIRES (PLAIN ENGLISH!) */
 const CONNECTIONS = [
-  { id: 'in-l1',    from: 'in',    to: 'l1',    label: '17 WAVs',    kind: 'spine',        hackActive: true },
-  { id: 'l1-l2',    from: 'l1',    to: 'l2',    label: 'pass',       kind: 'spine',        hackActive: false },
-  { id: 'l2-l3',    from: 'l2',    to: 'l3',    label: 'stem φ',     kind: 'spine',        hackActive: false },
-  { id: 'l3-score', from: 'l3',    to: 'score', label: 'R_LCB',      kind: 'spine',        hackActive: false },
-  { id: 'score-l5', from: 'score', to: 'l5',    label: 'directives', kind: 'loop-top-in',  hackActive: false },
-  { id: 'l5-in',    from: 'l5',    to: 'in',    label: 'next mix',   kind: 'loop-top-out', hackActive: false },
-  { id: 'l4-l3',    from: 'l4',    to: 'l3',    label: 'Δw weights', kind: 'loop-bot',     hackActive: true }
+  { id: 'in-l1',    from: 'in',    to: 'l1',    label: '17 tracks',     kind: 'spine',        hackActive: true },
+  { id: 'l1-l2',    from: 'l1',    to: 'l2',    label: 'pass',          kind: 'spine',        hackActive: false },
+  { id: 'l2-l3',    from: 'l2',    to: 'l3',    label: 'checks',        kind: 'spine',        hackActive: false },
+  { id: 'l3-score', from: 'l3',    to: 'score', label: 'taste',         kind: 'spine',        hackActive: false },
+  { id: 'score-l5', from: 'score', to: 'l5',    label: 'mix fixes',     kind: 'loop-top-in',  hackActive: false },
+  { id: 'l5-in',    from: 'l5',    to: 'in',    label: 'next mix',      kind: 'loop-top-out', hackActive: false },
+  { id: 'l4-l3',    from: 'l4',    to: 'l3',    label: 'updated taste', kind: 'loop-bot',     hackActive: true }
 ];
 
 const wireEls = {};
@@ -3148,7 +3271,6 @@ function initWireDom() {
 
     wireEls[c.id] = { c, main, lg, lbg, ltx, len: 0 };
 
-    // Subtle crisp 2.6px signal dot (1 per loop, 2 per spine)
     const count = c.kind === 'spine' ? 2 : 1;
     for (let k = 0; k < count; k++) {
       const dot = document.createElementNS(NS, 'circle');
@@ -3246,10 +3368,10 @@ function drawWires() {
         if (!expandedId || expandedId === 'l5' || expandedId === 'l4' || expandedId === 'l3' || expandedId === 'score') {
           const p1 = { x: sb.cx, y: sb.t }, p2 = { x: db.r, y: db.cy };
           usedPorts['score'].add('top'); usedPorts['l5'].add('out');
-          const cx1 = p1.x, cy1 = Math.min(p1.y - 28, p2.y + 8);
-          const cx2 = Math.max(p2.x + 48, (p1.x + p2.x) / 2 + 24), cy2 = p2.y;
+          const cx1 = p1.x, cy1 = Math.min(p1.y - 24, p2.y + 8);
+          const cx2 = Math.max(p2.x + 36, (p1.x + p2.x) / 2 + 18), cy2 = p2.y;
           d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} C${cx1.toFixed(1)},${cy1.toFixed(1)} ${cx2.toFixed(1)},${cy2.toFixed(1)} ${(p2.x + 5).toFixed(1)},${p2.y.toFixed(1)}`;
-          lx = (p1.x + p2.x) / 2 + 26; ly = p2.y + (p1.y - p2.y) * 0.22;
+          lx = (p1.x + p2.x) / 2 + 24; ly = p2.y + (p1.y - p2.y) * 0.24;
           showLabel = !expandedId;
         } else {
           const p1 = { x: sb.r, y: sb.cy }, p2 = { x: db.r, y: db.cy };
@@ -3269,10 +3391,10 @@ function drawWires() {
         } else {
           const p1 = { x: sb.l, y: sb.cy }, p2 = { x: db.cx, y: db.t };
           usedPorts['l5'].add('in'); usedPorts['in'].add('top');
-          const cx1 = Math.min(p1.x - 48, (p1.x + p2.x) / 2 - 20), cy1 = p1.y;
-          const cx2 = p2.x, cy2 = Math.min(p2.y - 26, p1.y + 10);
+          const cx1 = Math.min(p1.x - 36, (p1.x + p2.x) / 2 - 18), cy1 = p1.y;
+          const cx2 = p2.x, cy2 = Math.min(p2.y - 24, p1.y + 8);
           d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} C${cx1.toFixed(1)},${cy1.toFixed(1)} ${cx2.toFixed(1)},${cy2.toFixed(1)} ${p2.x.toFixed(1)},${(p2.y - 4).toFixed(1)}`;
-          lx = (p1.x + p2.x) / 2 - 24; ly = p1.y + (p2.y - p1.y) * 0.22;
+          lx = (p1.x + p2.x) / 2 - 24; ly = p1.y + (p2.y - p1.y) * 0.24;
           showLabel = !expandedId;
         }
       } else if (c.kind === 'loop-bot') {
@@ -3281,7 +3403,7 @@ function drawWires() {
           usedPorts['l4'].add('top'); usedPorts['l3'].add('bot');
           const my = (p1.y + p2.y) / 2;
           d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} C${p1.x.toFixed(1)},${my.toFixed(1)} ${p2.x.toFixed(1)},${my.toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4).toFixed(1)}`;
-          lx = (p1.x + p2.x) / 2 + 44; ly = my;
+          lx = (p1.x + p2.x) / 2 + 52; ly = my;
           showLabel = !expandedId;
         } else if (expandedId === 'score') {
           const p1 = { x: sb.l, y: sb.cy }, p2 = { x: db.r, y: db.cy };
@@ -3327,9 +3449,9 @@ function drawWires() {
     w.len = d ? w.main.getTotalLength() : 0;
 
     if (showLabel && d) {
-      const txt = isVetoWire ? '✕ clip' : (isHack && c.id === 'l1-l2' ? 'blocked' : c.label);
+      const txt = isVetoWire ? '✕ clip' : (isHack && c.id === 'l1-l2' ? 'blocked!' : c.label);
       w.ltx.textContent = txt;
-      const bw = Math.max(42, txt.length * 6.2 + 12);
+      const bw = Math.max(40, txt.length * 6.0 + 12);
       w.lbg.setAttribute('x', (lx - bw / 2).toFixed(1));
       w.lbg.setAttribute('y', (ly - 8.5).toFixed(1));
       w.lbg.setAttribute('width', bw.toFixed(1));
@@ -3339,7 +3461,7 @@ function drawWires() {
       w.lbg.classList.toggle('veto', isVetoWire || (isHack && c.id === 'l1-l2'));
       w.ltx.classList.toggle('veto', isVetoWire || (isHack && c.id === 'l1-l2'));
       w.lg.style.display = '';
-      w.lg.style.opacity = dimmed && c.id !== 'l1-l2' ? '0.28' : '1';
+      w.lg.style.opacity = dimmed && c.id !== 'l1-l2' ? '0.32' : '1';
     } else {
       w.lg.style.display = 'none';
     }
