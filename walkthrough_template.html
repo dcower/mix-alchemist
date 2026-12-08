@@ -899,6 +899,77 @@
       .shell { padding: 10px 10px 36px; }
       .spec-notes-grid { grid-template-columns: 1fr; }
     }
+    .gr-badge {
+      display: inline-block;
+      font-family: ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .gr-pass { background: rgba(52, 211, 153, 0.16); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.4); }
+    .gr-veto { background: rgba(248, 113, 113, 0.16); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.4); }
+    .bus-diff-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .bus-chip {
+      background: var(--well);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      line-height: 1.35;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    .swimlane-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: ui-monospace, monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .swimlane-detail {
+      margin-top: 8px;
+      background: var(--well);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: ui-monospace, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--fg);
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    .swimlane-bar { cursor: pointer; transition: opacity 0.12s ease; }
+    .swimlane-bar:hover { opacity: 1 !important; stroke: #eef1f5; stroke-width: 1.4; }
+    .mon-strip {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-left: 2px;
+    }
+    .mon-lbl {
+      font-family: ui-monospace, monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+    .mon-btn { padding: 4px 8px; font-size: 11px; }
+    .mon-btn[data-active="true"] {
+      background: rgba(96, 165, 250, 0.16);
+      color: #93c5fd;
+      border-color: rgba(96, 165, 250, 0.55);
+    }
   </style>
 </head>
 <body>
@@ -971,6 +1042,14 @@
             <span>RG</span>
             <span id="rg-val" class="rg-val">0.0 dB</span>
           </button>
+
+          <div id="mon-strip" class="mon-strip" role="group" aria-label="Playback monitor preset">
+            <span class="mon-lbl">Monitor:</span>
+            <button class="ctrl-btn mon-btn" type="button" data-mon="studio" data-active="true" title="Clean studio bypass (20 Hz–20 kHz, unity gain)">Studio</button>
+            <button class="ctrl-btn mon-btn" type="button" data-mon="phone_mono" data-active="false" title="Mono sum + 260 Hz HPF + 5.2 kHz LPF + 2.2 kHz +2.5 dB (tests bass survival &amp; phase cancellation)">Phone Mono</button>
+            <button class="ctrl-btn mon-btn" type="button" data-mon="car_cabin" data-active="false" title="65 Hz +5.5 dB cabin boom + 7 kHz -2.0 dB off-axis shelf, -2.5 dB trim (tests low-end mud)">Car</button>
+            <button class="ctrl-btn mon-btn" type="button" data-mon="earbuds" data-active="false" title="60 Hz +2.5 dB sub shelf + 4.2 kHz +3.0 dB presence peak, -2.0 dB trim (tests ear fatigue)">Earbuds</button>
+          </div>
         </div>
 
         <!-- Row 3: Section / Drop Clip Picker -->
@@ -1043,7 +1122,7 @@
                   <th data-sort="lra">LRA<span class="sort-ind"></span></th>
                   <th data-sort="corr">Corr<span class="sort-ind"></span></th>
                   <th data-sort="mono">Mono<span class="sort-ind"></span></th>
-                  <th data-sort="fx">Fx Tool<span class="sort-ind"></span></th>
+                  <th data-sort="fx">Fx Ref<span class="sort-ind"></span></th>
                   <th data-sort="pq">Audiobox PQ<span class="sort-ind"></span></th>
                 </tr>
               </thead>
@@ -1082,6 +1161,9 @@
             </div>
             <div id="sec-detail" class="sec-detail-grid"></div>
           </div>
+
+          <div id="guardrail-panel" class="sec-block hidden"></div>
+          <div id="swimlane-panel" class="sec-block hidden"></div>
         </div>
 
         <!-- Drawer 3: DSP & Model Notes -->
@@ -1195,6 +1277,73 @@
       let analyserSide = null;
       let analyserL = null;
       let analyserR = null;
+      let monInputNode = null;
+      let monActiveNodes = [];
+      let activeMonitor = "studio";
+
+      function applyMonitorPreset(preset) {
+        activeMonitor = preset || "studio";
+        document.querySelectorAll("#mon-strip [data-mon]").forEach(btn => {
+          btn.dataset.active = String(btn.dataset.mon === activeMonitor);
+        });
+        if (!audioCtx || !monInputNode) return;
+        try {
+          monInputNode.disconnect();
+        } catch (_) {}
+        monActiveNodes.forEach(n => { try { n.disconnect(); } catch (_) {} });
+        monActiveNodes = [];
+
+        if (activeMonitor === "studio") {
+          monInputNode.connect(audioCtx.destination);
+          return;
+        }
+        const mkBiquad = (type, freq, q, gain) => {
+          const f = audioCtx.createBiquadFilter();
+          f.type = type;
+          f.frequency.value = freq;
+          if (q != null) f.Q.value = q;
+          if (gain != null) f.gain.value = gain;
+          monActiveNodes.push(f);
+          return f;
+        };
+        const mkGain = g => {
+          const n = audioCtx.createGain();
+          n.gain.value = g;
+          monActiveNodes.push(n);
+          return n;
+        };
+
+        if (activeMonitor === "phone_mono") {
+          const sp = audioCtx.createChannelSplitter(2);
+          const lG = mkGain(0.5);
+          const rG = mkGain(0.5);
+          const mSum = mkGain(1.0);
+          const hp1 = mkBiquad("highpass", 260, 0.7071);
+          const hp2 = mkBiquad("highpass", 260, 0.7071);
+          const lp = mkBiquad("lowpass", 5200, 0.7071);
+          const pk = mkBiquad("peaking", 2200, 1.4, 2.5);
+          const mg = audioCtx.createChannelMerger(2);
+          monActiveNodes.push(sp, mg);
+          monInputNode.connect(sp);
+          sp.connect(lG, 0); sp.connect(rG, 1);
+          lG.connect(mSum); rG.connect(mSum);
+          mSum.connect(hp1); hp1.connect(hp2); hp2.connect(lp); lp.connect(pk);
+          pk.connect(mg, 0, 0); pk.connect(mg, 0, 1);
+          mg.connect(audioCtx.destination);
+        } else if (activeMonitor === "car_cabin") {
+          const pk = mkBiquad("peaking", 65, 1.1, 5.5);
+          const hs = mkBiquad("highshelf", 7000, 0.7071, -2.0);
+          const trim = mkGain(Math.pow(10, -2.5 / 20));
+          monInputNode.connect(pk); pk.connect(hs); hs.connect(trim); trim.connect(audioCtx.destination);
+        } else if (activeMonitor === "earbuds") {
+          const ls = mkBiquad("lowshelf", 60, 0.7071, 2.5);
+          const pk = mkBiquad("peaking", 4200, 1.2, 3.0);
+          const trim = mkGain(Math.pow(10, -2.0 / 20));
+          monInputNode.connect(ls); ls.connect(pk); pk.connect(trim); trim.connect(audioCtx.destination);
+        } else {
+          monInputNode.connect(audioCtx.destination);
+        }
+      }
       let fftBufMix = null;
       let fftBufMid = null;
       let fftBufSide = null;
@@ -1422,7 +1571,10 @@
           analyserMix.maxDecibels = -6;
 
           rgGainNode.connect(analyserMix);
-          analyserMix.connect(audioCtx.destination);
+          monInputNode = audioCtx.createGain();
+          monInputNode.gain.value = 1.0;
+          analyserMix.connect(monInputNode);
+          applyMonitorPreset(activeMonitor);
 
           // Real-time Mid / Side matrix into parallel AnalyserNodes (pulled via silent 0-gain sink)
           const splitter = audioCtx.createChannelSplitter(2);
@@ -1939,8 +2091,8 @@
           const isBestDsp = sVal != null && maxScore != null && sVal >= maxScore - 1e-6;
           const sCls = cur.id === baselineIter.id ? "is-bad" : (isBestDsp ? "is-ok" : "");
           const ed = k.eraDsp || {};
-          const eraStr = (ed.pneuma != null && ed.vicarious != null && ed.patient != null)
-            ? `Pn ${Math.round(ed.pneuma)} · Vc ${Math.round(ed.vicarious)} · Pt ${Math.round(ed.patient)}`
+          const eraStr = (ed.pn != null && ed.vc != null && ed.pt != null)
+            ? `PN ${Math.round(ed.pn)} · VC ${Math.round(ed.vc)} · PT ${Math.round(ed.pt)}`
             : "";
           const rmsePart = k.specRmse != null ? `RMSE ${k.specRmse.toFixed(2)} dB` : "";
           const clipVal = k.clipsCount != null ? k.clipsCount : 0;
@@ -2068,16 +2220,16 @@
         let m5Sub = "—";
         if (ns.audiobox_pq != null) {
           m5Val = ns.audiobox_pq.toFixed(3);
-          const fx = ns.fx_all_tool != null ? `Fx ${ns.fx_all_tool.toFixed(3)}` : "";
-          const afx = (ns.afx_tool_mid != null && ns.afx_tool_side != null)
-            ? `AFx ${ns.afx_tool_mid.toFixed(2)}/${ns.afx_tool_side.toFixed(2)}`
+          const fx = ns.fx_all_ref != null ? `Fx ${ns.fx_all_ref.toFixed(3)}` : "";
+          const afx = (ns.afx_ref_mid != null && ns.afx_ref_side != null)
+            ? `AFx ${ns.afx_ref_mid.toFixed(2)}/${ns.afx_ref_side.toFixed(2)}`
             : "";
           m5Sub = [fx, afx].filter(Boolean).join(" · ") || "Meta Audiobox";
-        } else if (ns.fx_all_tool != null || ns.fx_pneuma != null) {
+        } else if (ns.fx_all_ref != null || ns.fx_pn != null) {
           m5Label = "Fx-Encoder++";
-          m5Val = (ns.fx_all_tool != null ? ns.fx_all_tool : ns.fx_pneuma).toFixed(3);
-          m5Sub = (ns.afx_tool_mid != null && ns.afx_tool_side != null)
-            ? `AFx ${ns.afx_tool_mid.toFixed(2)} / ${ns.afx_tool_side.toFixed(2)}`
+          m5Val = (ns.fx_all_ref != null ? ns.fx_all_ref : ns.fx_pn).toFixed(3);
+          m5Sub = (ns.afx_ref_mid != null && ns.afx_ref_side != null)
+            ? `AFx ${ns.afx_ref_mid.toFixed(2)} / ${ns.afx_ref_side.toFixed(2)}`
             : "Neural cosine";
         } else {
           m5Label = "True Peak";
@@ -2668,7 +2820,7 @@
         }
         liveTonalInit = true;
 
-        // Compute static ghost & Tool target in matching 9-band relative dB
+        // Compute static ghost & Target Reference in matching 9-band relative dB
         const normTo9Band = (fArr, vArr) => {
           if (!fArr || !vArr || !fArr.length) return null;
           const lin = TONAL_BANDS.map(b => {
@@ -2737,7 +2889,7 @@
           ctx.restore();
         }
 
-        // Tool Target Reference curve (emerald dashed)
+        // Target Reference curve (emerald dashed)
         if (ref9) {
           const rPts = ref9.map((v, i) => ({ x: xOfIdx(i), y: yOf(v) }));
           ctx.save();
@@ -2884,7 +3036,7 @@
           ctx.restore();
         }
 
-        // Tool Target S-M curve (emerald dashed)
+        // Target Reference S-M curve (emerald dashed)
         const refSmFreqs = (RTA_REF && RTA_REF.sm && RTA_REF.sm.length) ? RTA_REF.freqs
           : (SPECTRA[refId] && SPECTRA[refId].sm && SPECTRA[refId].sm.length ? FREQS : null);
         const refSmVals = (RTA_REF && RTA_REF.sm && RTA_REF.sm.length) ? RTA_REF.sm
@@ -3181,7 +3333,7 @@
             const mv = k.monoDrop != null ? k.monoDrop : (it.translation_audit && it.translation_audit.mono_sum_drop_db);
             return num(mv);
           }
-          case "fx": return reaperMode ? num(k.breedScore) : num(ns.fx_all_tool != null ? ns.fx_all_tool : ns.fx_pneuma);
+          case "fx": return reaperMode ? num(k.breedScore) : num(ns.fx_all_ref != null ? ns.fx_all_ref : ns.fx_pn);
           case "pq": return reaperMode ? (num(k.v2Score) !== null ? num(k.v2Score) : num(k.rough)) : num(ns.audiobox_pq);
           default: return idx;
         }
@@ -3191,8 +3343,8 @@
         const reaperMode = isReaperStemTrack();
         const hasV2 = reaperMode && ITERATIONS.some(it => it.kpis && it.kpis.v2Score != null);
         const colLabels = reaperMode
-          ? { version: "Version", blind: "DSP (Pn/Vc/Pt)", elo: "BT_v6", bt: "RMSE", lufs: "LUFS", crest: "Crest", lra: "True Peak", corr: "Corr", mono: "Mono", fx: "Breed", pq: hasV2 ? "Rating v2" : "Rough" }
-          : { version: "Version", blind: "Blind", elo: "Global Elo", bt: "BT v6 / v5", lufs: "LUFS", crest: "Crest", lra: "LRA", corr: "Corr", mono: "Mono", fx: "Fx Tool", pq: "Audiobox PQ" };
+          ? { version: "Version", blind: "DSP (PN/VC/PT)", elo: "BT_v6", bt: "RMSE", lufs: "LUFS", crest: "Crest", lra: "True Peak", corr: "Corr", mono: "Mono", fx: "Breed", pq: hasV2 ? "Rating v2" : "Rough" }
+          : { version: "Version", blind: "Blind", elo: "Global Elo", bt: "BT v6 / v5", lufs: "LUFS", crest: "Crest", lra: "LRA", corr: "Corr", mono: "Mono", fx: "Fx Ref", pq: "Audiobox PQ" };
 
         const headers = document.querySelectorAll("#cmp-table thead th[data-sort]");
         headers.forEach(th => {
@@ -3251,8 +3403,8 @@
             const sc = k.reaperScore;
             const scCls = isOrig ? "val-bad" : (sc != null && maxBlind != null && sc >= maxBlind - 1e-6 ? "val-best" : (sc != null && sc < 90 ? "val-warn" : "val-mid"));
             const ed = k.eraDsp || {};
-            const eraStr = (ed.pneuma != null && ed.vicarious != null && ed.patient != null)
-              ? `${Math.round(ed.pneuma)}/${Math.round(ed.vicarious)}/${Math.round(ed.patient)}`
+            const eraStr = (ed.pn != null && ed.vc != null && ed.pt != null)
+              ? `${Math.round(ed.pn)}/${Math.round(ed.vc)}/${Math.round(ed.pt)}`
               : (sc != null ? sc.toFixed(1) : "—");
             const ml = ns.bt_v6_lcb;
             const mlCls = isOrig ? "val-bad" : (ml != null && maxElo != null && ml >= maxElo - 1e-6 ? "val-best" : (ml != null && ml < -7.0 ? "val-warn" : "val-mid"));
@@ -3328,7 +3480,7 @@
             ? (monoVal <= -1.8 ? "val-bad" : (monoVal <= -1.2 ? "val-warn" : ""))
             : "";
 
-          const fxVal = ns.fx_all_tool != null ? ns.fx_all_tool : ns.fx_pneuma;
+          const fxVal = ns.fx_all_ref != null ? ns.fx_all_ref : ns.fx_pn;
           const fxCls = isOrig && fxVal != null
             ? "val-bad"
             : (fxVal != null && maxFx !== null && fxVal >= maxFx - 1e-6 ? "val-best" : "");
@@ -3489,6 +3641,146 @@
           ? `File: ${root ? root + "/" : ""}${cur.file}`
           : "";
         renderSectionInspector();
+        renderGuardrailAndSwimlane(cur);
+      }
+
+      function renderGuardrailAndSwimlane(cur) {
+        const grEl = document.getElementById("guardrail-panel");
+        const swEl = document.getElementById("swimlane-panel");
+        const gr = cur && cur.guardrail;
+        if (grEl) {
+          if (!gr || !gr.dGtr) {
+            grEl.classList.add("hidden");
+            grEl.innerHTML = "";
+          } else {
+            grEl.classList.remove("hidden");
+            const dg = gr.dGtr || {};
+            const dgChips = ["0640", "0755", "1515", "1700", "1850", "2345"]
+              .filter(k => dg[k] != null)
+              .map(k => {
+                const v = Number(dg[k]);
+                const col = v < -3.0 ? "#f87171" : (v >= -0.5 ? "#34d399" : "#fbbf24");
+                return `<span class="bus-chip"><strong>@${k.slice(0,2)}:${k.slice(2)}</strong> ΔGtr <span style="color:${col};font-weight:700">${v >= 0 ? "+" : ""}${v.toFixed(2)} dB</span></span>`;
+              }).join("");
+            const statsLine = [
+              gr.lufs != null ? `LUFS ${Number(gr.lufs).toFixed(2)}` : null,
+              gr.tp != null ? `True Peak ${Number(gr.tp).toFixed(2)} dBTP` : null,
+              gr.clips != null ? `Clips ${gr.clips}` : null,
+              gr.ms_ratio_db != null ? `Stereo Width M/S ${Number(gr.ms_ratio_db).toFixed(2)} dB` : null,
+              gr.pq_mean != null ? `Audiobox PQ ${Number(gr.pq_mean).toFixed(3)}` : null,
+            ].filter(Boolean).join(" · ");
+            grEl.innerHTML = `
+              <div class="panel-head">
+                <span class="mono" style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;">Guitar Balance vs Baseline (${escHtml(cur.short)})</span>
+                <span class="mono" style="font-size:11px;color:var(--muted);">${escHtml(statsLine)}</span>
+              </div>
+              <div class="bus-diff-strip">${dgChips}</div>
+            `;
+          }
+        }
+
+        if (swEl) {
+          const tl = (cur && cur.automation_timeline) || [];
+          const bdiff = (gr && gr.bus_gain_diff) || [];
+          if (!tl.length && !bdiff.length) {
+            swEl.classList.add("hidden");
+            swEl.innerHTML = "";
+            return;
+          }
+          swEl.classList.remove("hidden");
+
+          const busStrip = bdiff.length ? `
+            <div style="font-family:ui-monospace,monospace;font-size:10.5px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;">Net Bus-Gain Diff (lu_000 → ${escHtml(cur.short)})</div>
+            <div class="bus-diff-strip">
+              ${bdiff.map(b => {
+                const d = Number(b.delta_net_db || 0);
+                const col = Math.abs(d) >= 5.0 ? "#f87171" : (Math.abs(d) >= 2.0 ? "#fbbf24" : "#34d399");
+                return `<span class="bus-chip"><strong>${escHtml(b.name)}</strong> ${Number(b.cand_net_db||0) >= 0 ? "+" : ""}${Number(b.cand_net_db||0).toFixed(2)} dB <span style="color:${col}">(Δ ${d >= 0 ? "+" : ""}${d.toFixed(2)})</span></span>`;
+              }).join("")}
+            </div>
+          ` : "";
+
+          const kindColors = {
+            volume: "#60a5fa",
+            eq: "#34d399",
+            width: "#a78bfa",
+            comp: "#e59a3c",
+            gate: "#f87171",
+          };
+          const busOrder = ["Master", "Guitars", "Bass", "Drums", "Tabla", "Synths", "Solo Gates"];
+          const presentBuses = Array.from(new Set(tl.map(e => e.bus)));
+          presentBuses.sort((a, b) => {
+            const ia = busOrder.indexOf(a), ib = busOrder.indexOf(b);
+            return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+          });
+
+          const durSec = META.track_duration_sec || 1457.5;
+          const W = 920, rowH = 26, pad = { l: 92, r: 16, t: 24, b: 24 };
+          const H = Math.max(120, pad.t + pad.b + presentBuses.length * rowH);
+          const pw = W - pad.l - pad.r;
+          const xOf = t => pad.l + (Math.max(0, Math.min(durSec, t)) / durSec) * pw;
+          const fmtTime = s => {
+            const m = Math.floor(s / 60), r = Math.floor(s % 60);
+            return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+          };
+
+          const rowBgs = presentBuses.map((b, idx) => {
+            const y = pad.t + idx * rowH;
+            return `<rect x="${pad.l}" y="${y}" width="${pw}" height="${rowH - 2}" rx="3" fill="rgba(255,255,255,${idx % 2 === 0 ? "0.025" : "0.012"})"/>`
+              + `<text x="${pad.l - 8}" y="${y + rowH * 0.6}" text-anchor="end" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10">${escHtml(b)}</text>`;
+          }).join("");
+
+          // 12 audit section vertical dashed markers
+          const secMarkers = (SECTIONS || []).map(s => {
+            const x = xOf(s.t0);
+            const tag = (s.range || "").split(" ")[0];
+            return `<line x1="${x.toFixed(1)}" y1="${pad.t - 4}" x2="${x.toFixed(1)}" y2="${H - pad.b}" stroke="rgba(255,255,255,0.14)" stroke-dasharray="3,3" />`
+              + `<text x="${x.toFixed(1)}" y="${H - 7}" text-anchor="middle" fill="#6b7280" font-family="ui-monospace,monospace" font-size="8.5">${escHtml(tag)}</text>`;
+          }).join("");
+
+          const barsSvg = tl.map((ev, idx) => {
+            const rIdx = presentBuses.indexOf(ev.bus);
+            const y = pad.t + rIdx * rowH + 4;
+            const x1 = xOf(ev.start_s), x2 = xOf(ev.end_s);
+            const w = Math.max(4, x2 - x1);
+            const col = kindColors[ev.kind] || "#60a5fa";
+            const warnStroke = (ev.is_hard_gate || ev.is_large_lift) ? `stroke="#fbbf24" stroke-width="1"` : "";
+            return `<rect class="swimlane-bar" data-ev="${idx}" x="${x1.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${rowH - 10}" rx="3" fill="${col}" fill-opacity="0.82" ${warnStroke}/>`;
+          }).join("");
+
+          const legendHtml = Object.entries(kindColors).map(([k, c]) => `<span style="color:${c}">■ ${escHtml(k.toUpperCase())}</span>`).join("");
+
+          swEl.innerHTML = `
+            ${busStrip}
+            <div class="panel-head">
+              <span class="mono" style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;">Automation &amp; Mix-Action Timeline (${tl.length} wet_range ops · 00:00 → ${fmtTime(durSec)})</span>
+              <div class="swimlane-legend">${legendHtml}</div>
+            </div>
+            <div class="svg-well">
+              <svg class="analyzer-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${rowBgs}${secMarkers}${barsSvg}</svg>
+            </div>
+            <div id="swimlane-detail" class="swimlane-detail">Hover or click any automation bar above to inspect timestamp window, ramp duration, dB/EQ/width values, and guardrail flags.</div>
+          `;
+
+          const detailEl = document.getElementById("swimlane-detail");
+          const showEv = idx => {
+            const ev = tl[idx];
+            if (!ev || !detailEl) return;
+            const dur = (ev.end_s - ev.start_s).toFixed(1);
+            const flags = [
+              ev.is_hard_gate ? `<span class="gr-badge gr-veto">-96 dB HARD GATE</span>` : "",
+              ev.is_large_lift ? `<span class="gr-badge gr-veto">&gt;10 dB LIFT</span>` : "",
+              ev.is_narrow_patch ? `<span class="gr-badge" style="background:rgba(251,191,36,0.16);color:#fbbf24;border:1px solid rgba(251,191,36,0.4);">NARROW ${dur}s PATCH</span>` : "",
+            ].filter(Boolean).join(" ");
+            detailEl.innerHTML = `<strong style="color:${kindColors[ev.kind] || "#eef1f5"}">[${escHtml(ev.kind.toUpperCase())}] ${escHtml(ev.label)}</strong> · Bus: <strong>${escHtml(ev.bus)}</strong> (Track ${ev.track}) ${flags}<br/>`
+              + `Window: <strong>${fmtTime(ev.start_s)} → ${fmtTime(ev.end_s)}</strong> (${dur}s, ramp ${ev.ramp_s}s) · Values: <strong>${escHtml(ev.detail)}</strong>`;
+          };
+          swEl.querySelectorAll(".swimlane-bar").forEach(el => {
+            el.addEventListener("mouseenter", () => showEv(Number(el.dataset.ev)));
+            el.addEventListener("click", () => showEv(Number(el.dataset.ev)));
+          });
+          if (tl.length > 0) showEv(0);
+        }
       }
 
       // ---------- RENDER: DRAWER 3 (DSP & MODEL NOTES) ----------
@@ -3596,6 +3888,12 @@
         replayGainEnabled = !replayGainEnabled;
         saveTrackState();
         updateReplayGainUI(activeIter);
+      });
+
+      document.querySelectorAll("#mon-strip [data-mon]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          applyMonitorPreset(btn.dataset.mon);
+        });
       });
 
       // Interactive Scrub Bar

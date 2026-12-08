@@ -1872,7 +1872,7 @@
         "small_speaker_300_3k_mono_drop_db": -1.8
       },
       "neural_scores": {
-        "fx_pneuma": 0.7259,
+        "fx_pn": 0.7259,
         "fx_fear_inoculum": 0.6968,
         "fx_all_tool": 0.6726,
         "audiobox_pq": 7.221,
@@ -2094,13 +2094,13 @@
         "small_speaker_300_3k_mono_drop_db": -1.86
       },
       "neural_scores": {
-        "fx_pneuma": 0.7837,
+        "fx_pn": 0.7837,
         "fx_fear_inoculum": 0.7367,
         "fx_all_tool": 0.7237,
         "afx_tool_mid": 0.8483,
         "afx_tool_side": 0.4121,
-        "afx_pneuma_mid": 0.8461,
-        "afx_pneuma_side": 0.4844,
+        "afx_pn_mid": 0.8461,
+        "afx_pn_side": 0.4844,
         "afx_fi_mid": 0.8366,
         "afx_fi_side": 0.4091,
         "audiobox_pq": 7.267,
@@ -2341,13 +2341,13 @@
         "max_db": -1.39
       },
       "neural_scores": {
-        "fx_pneuma": 0.765,
+        "fx_pn": 0.765,
         "fx_fear_inoculum": 0.7573,
         "fx_all_tool": 0.7544,
         "afx_tool_mid": 0.8411,
         "afx_tool_side": 0.5397,
-        "afx_pneuma_mid": 0.8512,
-        "afx_pneuma_side": 0.4908,
+        "afx_pn_mid": 0.8512,
+        "afx_pn_side": 0.4908,
         "afx_fi_mid": 0.8409,
         "afx_fi_side": 0.4977,
         "textq_drums": 0.6762,
@@ -2608,13 +2608,13 @@
         "bass_minus_guitars": -0.95
       },
       "neural_scores": {
-        "fx_pneuma": 0.7371,
+        "fx_pn": 0.7371,
         "fx_fear_inoculum": 0.7446,
         "fx_all_tool": 0.7526,
         "afx_tool_mid": 0.8298,
         "afx_tool_side": 0.5386,
-        "afx_pneuma_mid": 0.8408,
-        "afx_pneuma_side": 0.4937,
+        "afx_pn_mid": 0.8408,
+        "afx_pn_side": 0.4937,
         "afx_fi_mid": 0.825,
         "afx_fi_side": 0.4984,
         "textq_drums": 0.673,
@@ -2895,13 +2895,13 @@
         "bass_minus_guitars": 0.36
       },
       "neural_scores": {
-        "fx_pneuma": 0.7533,
+        "fx_pn": 0.7533,
         "fx_fear_inoculum": 0.7552,
         "fx_all_tool": 0.7467,
         "afx_tool_mid": 0.834,
         "afx_tool_side": 0.5608,
-        "afx_pneuma_mid": 0.8512,
-        "afx_pneuma_side": 0.5351,
+        "afx_pn_mid": 0.8512,
+        "afx_pn_side": 0.5351,
         "afx_fi_mid": 0.8392,
         "afx_fi_side": 0.5331,
         "textq_drums": 0.6715,
@@ -3182,13 +3182,13 @@
         "bass_minus_guitars": 0.09
       },
       "neural_scores": {
-        "fx_pneuma": 0.7315,
+        "fx_pn": 0.7315,
         "fx_fear_inoculum": 0.7446,
         "fx_all_tool": 0.7479,
         "afx_tool_mid": 0.8248,
         "afx_tool_side": 0.6288,
-        "afx_pneuma_mid": 0.8221,
-        "afx_pneuma_side": 0.5618,
+        "afx_pn_mid": 0.8221,
+        "afx_pn_side": 0.5618,
         "afx_fi_mid": 0.8201,
         "afx_fi_side": 0.578,
         "textq_drums": 0.7114,
@@ -3490,13 +3490,13 @@
         "bass_minus_guitars": -0.63
       },
       "neural_scores": {
-        "fx_pneuma": 0.713,
+        "fx_pn": 0.713,
         "fx_fear_inoculum": 0.7394,
         "fx_all_tool": 0.7406,
         "afx_tool_mid": 0.8214,
         "afx_tool_side": 0.6049,
-        "afx_pneuma_mid": 0.8203,
-        "afx_pneuma_side": 0.5597,
+        "afx_pn_mid": 0.8203,
+        "afx_pn_side": 0.5597,
         "afx_fi_mid": 0.8173,
         "afx_fi_side": 0.5612,
         "textq_drums": 0.7032,
@@ -3798,13 +3798,13 @@
         "bass_minus_guitars": -0.38
       },
       "neural_scores": {
-        "fx_pneuma": 0.7242,
+        "fx_pn": 0.7242,
         "fx_fear_inoculum": 0.7485,
         "fx_all_tool": 0.7528,
         "afx_tool_mid": 0.8289,
         "afx_tool_side": 0.6088,
-        "afx_pneuma_mid": 0.824,
-        "afx_pneuma_side": 0.5526,
+        "afx_pn_mid": 0.824,
+        "afx_pn_side": 0.5526,
         "afx_fi_mid": 0.8222,
         "afx_fi_side": 0.5619,
         "textq_drums": 0.7129,
@@ -3961,13 +3961,13 @@
           "1200_DenseBreak": -8.412
         },
         "bt_v4_dyn_lcb": -8.855,
-        "fx_pneuma": 0.4925,
+        "fx_pn": 0.4925,
         "fx_fear_inoculum": 0.5824,
         "fx_tool": 0.5441,
         "afx_tool_mid": 0.8493,
         "afx_tool_side": 0.6109,
-        "afx_pneuma_mid": 0.8233,
-        "afx_pneuma_side": 0.6236,
+        "afx_pn_mid": 0.8233,
+        "afx_pn_side": 0.6236,
         "audiobox_pq": 7.387,
         "audiobox_ce": 6.889,
         "cymbal_sizzle_db": -12.96,
@@ -4368,7 +4368,7 @@
           "1200_DenseBreak": -6.779
         },
         "bt_v4_dyn_lcb": -7.66,
-        "fx_pneuma": 0.6505,
+        "fx_pn": 0.6505,
         "fx_fear_inoculum": 0.7393,
         "fx_tool": 0.7024,
         "textq_drums": 0.6835,
@@ -4376,8 +4376,8 @@
         "textq_other": 0.6036,
         "afx_tool_mid": 0.8287,
         "afx_tool_side": 0.5047,
-        "afx_pneuma_mid": 0.8443,
-        "afx_pneuma_side": 0.4527,
+        "afx_pn_mid": 0.8443,
+        "afx_pn_side": 0.4527,
         "audiobox_pq": 7.41,
         "audiobox_ce": 6.986,
         "cymbal_sizzle_db": -17.6,
@@ -4386,13 +4386,13 @@
         "center_carve_db": 3.26
       },
       "neural_scores": {
-        "fx_pneuma": 0.6505,
+        "fx_pn": 0.6505,
         "fx_fear_inoculum": 0.7393,
         "fx_all_tool": 0.7024,
         "afx_tool_mid": 0.8287,
         "afx_tool_side": 0.5047,
-        "afx_pneuma_mid": 0.8443,
-        "afx_pneuma_side": 0.4527,
+        "afx_pn_mid": 0.8443,
+        "afx_pn_side": 0.4527,
         "textq_drums": 0.6835,
         "textq_bass": 0.6797,
         "textq_other": 0.6036,
@@ -4856,7 +4856,7 @@
           "1200_DenseBreak": -6.85
         },
         "bt_v4_dyn_lcb": -7.059,
-        "fx_pneuma": 0.613,
+        "fx_pn": 0.613,
         "fx_fear_inoculum": 0.6864,
         "fx_tool": 0.6645,
         "textq_drums": 0.6251,
@@ -4864,8 +4864,8 @@
         "textq_other": 0.5296,
         "afx_tool_mid": 0.8631,
         "afx_tool_side": 0.6164,
-        "afx_pneuma_mid": 0.8632,
-        "afx_pneuma_side": 0.5731,
+        "afx_pn_mid": 0.8632,
+        "afx_pn_side": 0.5731,
         "audiobox_pq": 7.378,
         "audiobox_ce": 6.99,
         "cymbal_sizzle_db": -16.05,
@@ -4874,13 +4874,13 @@
         "center_carve_db": 3.55
       },
       "neural_scores": {
-        "fx_pneuma": 0.613,
+        "fx_pn": 0.613,
         "fx_fear_inoculum": 0.6864,
         "fx_all_tool": 0.6645,
         "afx_tool_mid": 0.8631,
         "afx_tool_side": 0.6164,
-        "afx_pneuma_mid": 0.8632,
-        "afx_pneuma_side": 0.5731,
+        "afx_pn_mid": 0.8632,
+        "afx_pn_side": 0.5731,
         "textq_drums": 0.6251,
         "textq_bass": 0.6081,
         "textq_other": 0.5296,
@@ -5347,7 +5347,7 @@
           "1200_DenseBreak": -7.381
         },
         "bt_v4_dyn_lcb": -7.394,
-        "fx_pneuma": 0.6549,
+        "fx_pn": 0.6549,
         "fx_fear_inoculum": 0.7312,
         "fx_tool": 0.6937,
         "textq_drums": 0.6531,
@@ -5355,8 +5355,8 @@
         "textq_other": 0.5726,
         "afx_tool_mid": 0.8802,
         "afx_tool_side": 0.6309,
-        "afx_pneuma_mid": 0.8838,
-        "afx_pneuma_side": 0.5759,
+        "afx_pn_mid": 0.8838,
+        "afx_pn_side": 0.5759,
         "audiobox_pq": 7.413,
         "audiobox_ce": 6.981,
         "cymbal_sizzle_db": -15.32,
@@ -5365,13 +5365,13 @@
         "center_carve_db": 2.8
       },
       "neural_scores": {
-        "fx_pneuma": 0.6549,
+        "fx_pn": 0.6549,
         "fx_fear_inoculum": 0.7312,
         "fx_all_tool": 0.6937,
         "afx_tool_mid": 0.8802,
         "afx_tool_side": 0.6309,
-        "afx_pneuma_mid": 0.8838,
-        "afx_pneuma_side": 0.5759,
+        "afx_pn_mid": 0.8838,
+        "afx_pn_side": 0.5759,
         "textq_drums": 0.6531,
         "textq_bass": 0.6412,
         "textq_other": 0.5726,
@@ -5841,7 +5841,7 @@
           "1200_DenseBreak": -6.682
         },
         "bt_v4_dyn_lcb": -6.749,
-        "fx_pneuma": 0.7385,
+        "fx_pn": 0.7385,
         "fx_fear_inoculum": 0.8123,
         "fx_tool": 0.7832,
         "textq_drums": 0.7184,
@@ -5849,8 +5849,8 @@
         "textq_other": 0.6539,
         "afx_tool_mid": 0.9149,
         "afx_tool_side": 0.6892,
-        "afx_pneuma_mid": 0.9107,
-        "afx_pneuma_side": 0.5923,
+        "afx_pn_mid": 0.9107,
+        "afx_pn_side": 0.5923,
         "audiobox_pq": 7.425,
         "audiobox_ce": 6.938,
         "cymbal_sizzle_db": -13.63,
@@ -5859,13 +5859,13 @@
         "center_carve_db": 2.66
       },
       "neural_scores": {
-        "fx_pneuma": 0.7385,
+        "fx_pn": 0.7385,
         "fx_fear_inoculum": 0.8123,
         "fx_all_tool": 0.7832,
         "afx_tool_mid": 0.9149,
         "afx_tool_side": 0.6892,
-        "afx_pneuma_mid": 0.9107,
-        "afx_pneuma_side": 0.5923,
+        "afx_pn_mid": 0.9107,
+        "afx_pn_side": 0.5923,
         "textq_drums": 0.7184,
         "textq_bass": 0.6992,
         "textq_other": 0.6539,
@@ -6372,7 +6372,7 @@
           "1200_DenseBreak": -6.579
         },
         "bt_v4_dyn_lcb": -6.231,
-        "fx_pneuma": 0.7556,
+        "fx_pn": 0.7556,
         "fx_fear_inoculum": 0.8338,
         "fx_tool": 0.7999,
         "textq_drums": 0.7456,
@@ -6380,8 +6380,8 @@
         "textq_other": 0.6774,
         "afx_tool_mid": 0.9012,
         "afx_tool_side": 0.7306,
-        "afx_pneuma_mid": 0.8902,
-        "afx_pneuma_side": 0.6373,
+        "afx_pn_mid": 0.8902,
+        "afx_pn_side": 0.6373,
         "audiobox_pq": 7.451,
         "audiobox_ce": 6.944,
         "cymbal_sizzle_db": -15.14,
@@ -6390,13 +6390,13 @@
         "center_carve_db": 3.37
       },
       "neural_scores": {
-        "fx_pneuma": 0.7556,
+        "fx_pn": 0.7556,
         "fx_fear_inoculum": 0.8338,
         "fx_all_tool": 0.7999,
         "afx_tool_mid": 0.9012,
         "afx_tool_side": 0.7306,
-        "afx_pneuma_mid": 0.8902,
-        "afx_pneuma_side": 0.6373,
+        "afx_pn_mid": 0.8902,
+        "afx_pn_side": 0.6373,
         "textq_drums": 0.7456,
         "textq_bass": 0.7232,
         "textq_other": 0.6774,
@@ -6927,7 +6927,7 @@
           "1200_DenseBreak": -6.609
         },
         "bt_v4_dyn_lcb": -6.592,
-        "fx_pneuma": 0.7463,
+        "fx_pn": 0.7463,
         "fx_fear_inoculum": 0.8358,
         "fx_tool": 0.8035,
         "textq_drums": 0.7608,
@@ -6935,8 +6935,8 @@
         "textq_other": 0.7068,
         "afx_tool_mid": 0.911,
         "afx_tool_side": 0.7301,
-        "afx_pneuma_mid": 0.8981,
-        "afx_pneuma_side": 0.6456,
+        "afx_pn_mid": 0.8981,
+        "afx_pn_side": 0.6456,
         "audiobox_pq": 7.476,
         "audiobox_ce": 6.91,
         "cymbal_sizzle_db": -15.25,
@@ -6945,13 +6945,13 @@
         "center_carve_db": 3.0
       },
       "neural_scores": {
-        "fx_pneuma": 0.7463,
+        "fx_pn": 0.7463,
         "fx_fear_inoculum": 0.8358,
         "fx_all_tool": 0.8035,
         "afx_tool_mid": 0.911,
         "afx_tool_side": 0.7301,
-        "afx_pneuma_mid": 0.8981,
-        "afx_pneuma_side": 0.6456,
+        "afx_pn_mid": 0.8981,
+        "afx_pn_side": 0.6456,
         "textq_drums": 0.7608,
         "textq_bass": 0.7378,
         "textq_other": 0.7068,
@@ -7489,7 +7489,7 @@
           "1200_DenseBreak": -6.915
         },
         "bt_v4_dyn_lcb": -7.065,
-        "fx_pneuma": 0.7317,
+        "fx_pn": 0.7317,
         "fx_fear_inoculum": 0.809,
         "fx_tool": 0.7736,
         "textq_drums": 0.7181,
@@ -7497,8 +7497,8 @@
         "textq_other": 0.6412,
         "afx_tool_mid": 0.8874,
         "afx_tool_side": 0.7152,
-        "afx_pneuma_mid": 0.8781,
-        "afx_pneuma_side": 0.6353,
+        "afx_pn_mid": 0.8781,
+        "afx_pn_side": 0.6353,
         "audiobox_pq": 7.497,
         "audiobox_ce": 7.031,
         "cymbal_sizzle_db": -16.91,
@@ -7507,13 +7507,13 @@
         "center_carve_db": 3.28
       },
       "neural_scores": {
-        "fx_pneuma": 0.7317,
+        "fx_pn": 0.7317,
         "fx_fear_inoculum": 0.809,
         "fx_all_tool": 0.7736,
         "afx_tool_mid": 0.8874,
         "afx_tool_side": 0.7152,
-        "afx_pneuma_mid": 0.8781,
-        "afx_pneuma_side": 0.6353,
+        "afx_pn_mid": 0.8781,
+        "afx_pn_side": 0.6353,
         "textq_drums": 0.7181,
         "textq_bass": 0.6932,
         "textq_other": 0.6412,
@@ -8071,7 +8071,7 @@
           "1200_DenseBreak": -8.183
         },
         "bt_v4_dyn_lcb": -7.929,
-        "fx_pneuma": 0.6798,
+        "fx_pn": 0.6798,
         "fx_fear_inoculum": 0.7619,
         "fx_tool": 0.7092,
         "textq_drums": 0.6606,
@@ -8079,8 +8079,8 @@
         "textq_other": 0.578,
         "afx_tool_mid": 0.9022,
         "afx_tool_side": 0.5169,
-        "afx_pneuma_mid": 0.8942,
-        "afx_pneuma_side": 0.514,
+        "afx_pn_mid": 0.8942,
+        "afx_pn_side": 0.514,
         "audiobox_pq": 7.495,
         "audiobox_ce": 7.022,
         "cymbal_sizzle_db": -16.2,
@@ -8089,13 +8089,13 @@
         "center_carve_db": 1.29
       },
       "neural_scores": {
-        "fx_pneuma": 0.6798,
+        "fx_pn": 0.6798,
         "fx_fear_inoculum": 0.7619,
         "fx_all_tool": 0.7092,
         "afx_tool_mid": 0.9022,
         "afx_tool_side": 0.5169,
-        "afx_pneuma_mid": 0.8942,
-        "afx_pneuma_side": 0.514,
+        "afx_pn_mid": 0.8942,
+        "afx_pn_side": 0.514,
         "textq_drums": 0.6606,
         "textq_bass": 0.6419,
         "textq_other": 0.578,
@@ -8634,7 +8634,7 @@
           "1200_DenseBreak": -7.62
         },
         "bt_v4_dyn_lcb": -7.607,
-        "fx_pneuma": 0.6946,
+        "fx_pn": 0.6946,
         "fx_fear_inoculum": 0.7747,
         "fx_tool": 0.7272,
         "textq_drums": 0.6717,
@@ -8642,8 +8642,8 @@
         "textq_other": 0.5961,
         "afx_tool_mid": 0.8846,
         "afx_tool_side": 0.6703,
-        "afx_pneuma_mid": 0.8749,
-        "afx_pneuma_side": 0.6166,
+        "afx_pn_mid": 0.8749,
+        "afx_pn_side": 0.6166,
         "audiobox_pq": 7.525,
         "audiobox_ce": 7.073,
         "cymbal_sizzle_db": -16.74,
@@ -8652,13 +8652,13 @@
         "center_carve_db": 2.44
       },
       "neural_scores": {
-        "fx_pneuma": 0.6946,
+        "fx_pn": 0.6946,
         "fx_fear_inoculum": 0.7747,
         "fx_all_tool": 0.7272,
         "afx_tool_mid": 0.8846,
         "afx_tool_side": 0.6703,
-        "afx_pneuma_mid": 0.8749,
-        "afx_pneuma_side": 0.6166,
+        "afx_pn_mid": 0.8749,
+        "afx_pn_side": 0.6166,
         "textq_drums": 0.6717,
         "textq_bass": 0.6608,
         "textq_other": 0.5961,
@@ -9221,7 +9221,7 @@
           "1200_DenseBreak": -8.121
         },
         "bt_v4_dyn_lcb": -7.888,
-        "fx_pneuma": 0.7028,
+        "fx_pn": 0.7028,
         "fx_fear_inoculum": 0.7752,
         "fx_tool": 0.7272,
         "textq_drums": 0.6647,
@@ -9229,8 +9229,8 @@
         "textq_other": 0.5833,
         "afx_tool_mid": 0.8938,
         "afx_tool_side": 0.5467,
-        "afx_pneuma_mid": 0.8934,
-        "afx_pneuma_side": 0.5465,
+        "afx_pn_mid": 0.8934,
+        "afx_pn_side": 0.5465,
         "audiobox_pq": 7.507,
         "audiobox_ce": 7.023,
         "cymbal_sizzle_db": -16.49,
@@ -9239,13 +9239,13 @@
         "center_carve_db": 1.79
       },
       "neural_scores": {
-        "fx_pneuma": 0.7028,
+        "fx_pn": 0.7028,
         "fx_fear_inoculum": 0.7752,
         "fx_all_tool": 0.7272,
         "afx_tool_mid": 0.8938,
         "afx_tool_side": 0.5467,
-        "afx_pneuma_mid": 0.8934,
-        "afx_pneuma_side": 0.5465,
+        "afx_pn_mid": 0.8934,
+        "afx_pn_side": 0.5465,
         "textq_drums": 0.6647,
         "textq_bass": 0.6383,
         "textq_other": 0.5833,
@@ -9579,11 +9579,11 @@
         "Loudness offset: -26.5 LUFS vs target -11.8 LUFS (-14.6 LU)",
         "Very wide/unmastered dynamics: PLR=16.8 dB",
         "Low-end (<150Hz) mono phase risk: corr=+0.69",
-        "Spectral vs 02 - Pneuma.flac: Sub -6.4 dB",
-        "Spectral vs 02 - Pneuma.flac: Bass -3.6 dB",
-        "Spectral vs 02 - Pneuma.flac: LowMid +3.4 dB",
-        "Spectral vs 02 - Pneuma.flac: Mid +5.5 dB",
-        "Spectral vs 02 - Pneuma.flac: Air +4.2 dB"
+        "Spectral vs 02 - pn.flac: Sub -6.4 dB",
+        "Spectral vs 02 - pn.flac: Bass -3.6 dB",
+        "Spectral vs 02 - pn.flac: LowMid +3.4 dB",
+        "Spectral vs 02 - pn.flac: Mid +5.5 dB",
+        "Spectral vs 02 - pn.flac: Air +4.2 dB"
       ],
       "band_deltas_db": {
         "Sub": -6.39,
@@ -9898,7 +9898,7 @@
         "bt_v6_heavy_fx_only": -5.837,
         "bt_v5_heavy_lcb": -9.277,
         "fx_tool": 0.2948,
-        "fx_pneuma": 0.3289,
+        "fx_pn": 0.3289,
         "fx_fear_inoculum": 0.3384,
         "afx_tool_mid": 0.4303,
         "afx_tool_side": 0.2615,
@@ -9915,41 +9915,41 @@
         "bt_v5_lcb": -9.277,
         "breed_score": 25.95,
         "fx_all_tool": 0.2948,
-        "fx_pneuma": 0.3289,
+        "fx_pn": 0.3289,
         "afx_tool_mid": 0.4303,
         "afx_tool_side": 0.2615,
         "textq_avg": 0.43
       },
       "breed_score": 25.95,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "patient",
-        "closest_overall_era": "patient",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pt",
+        "closest_overall_era": "pt",
         "era_dsp_scores": {
-          "pneuma": 68.0,
-          "vicarious": 68.9,
-          "patient": 70.1
+          "pn": 68.0,
+          "vc": 68.9,
+          "pt": 70.1
         },
         "era_spec9_rmse_db": {
-          "pneuma": 3.63,
-          "vicarious": 4.02,
-          "patient": 3.98
+          "pn": 3.63,
+          "vc": 4.02,
+          "pt": 3.98
         },
         "era_combined_dist": {
-          "pneuma": 7.49,
-          "vicarious": 8.0,
-          "patient": 6.9
+          "pn": 7.49,
+          "vc": 8.0,
+          "pt": 6.9
         }
       },
       "era_dsp_scores": {
-        "pneuma": 68.0,
-        "vicarious": 68.9,
-        "patient": 70.1
+        "pn": 68.0,
+        "vc": 68.9,
+        "pt": 70.1
       },
       "era_spec9_rmse": {
-        "pneuma": 3.63,
-        "vicarious": 4.02,
-        "patient": 3.98
+        "pn": 3.63,
+        "vc": 4.02,
+        "pt": 3.98
       },
       "rating_v2": {
         "v2_score": 0.0,
@@ -10004,11 +10004,11 @@
       "reaper_ops_count": 8,
       "reaper_flags": [
         "TRUE-PEAK CLIPPING: +0.75 dBTP (>0 dBTP, 202 clipped samples)",
-        "Spectral vs 02 - Pneuma.flac: Sub -5.5 dB",
-        "Spectral vs 02 - Pneuma.flac: Bass -2.8 dB",
-        "Spectral vs 02 - Pneuma.flac: LowMid +3.7 dB",
-        "Spectral vs 02 - Pneuma.flac: Mid +4.8 dB",
-        "Spectral vs 02 - Pneuma.flac: Air +4.1 dB"
+        "Spectral vs 02 - pn.flac: Sub -5.5 dB",
+        "Spectral vs 02 - pn.flac: Bass -2.8 dB",
+        "Spectral vs 02 - pn.flac: LowMid +3.7 dB",
+        "Spectral vs 02 - pn.flac: Mid +4.8 dB",
+        "Spectral vs 02 - pn.flac: Air +4.1 dB"
       ],
       "band_deltas_db": {
         "Sub": -5.53,
@@ -10323,7 +10323,7 @@
         "bt_v6_heavy_fx_only": -5.373,
         "bt_v5_heavy_lcb": -8.948,
         "fx_tool": 0.4081,
-        "fx_pneuma": 0.4023,
+        "fx_pn": 0.4023,
         "fx_fear_inoculum": 0.4497,
         "afx_tool_mid": 0.4786,
         "afx_tool_side": 0.2676,
@@ -10340,41 +10340,41 @@
         "bt_v5_lcb": -8.948,
         "breed_score": 33.5,
         "fx_all_tool": 0.4081,
-        "fx_pneuma": 0.4023,
+        "fx_pn": 0.4023,
         "afx_tool_mid": 0.4786,
         "afx_tool_side": 0.2676,
         "textq_avg": 0.515
       },
       "breed_score": 33.5,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "patient",
-        "closest_overall_era": "patient",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pt",
+        "closest_overall_era": "pt",
         "era_dsp_scores": {
-          "pneuma": 81.0,
-          "vicarious": 75.2,
-          "patient": 81.9
+          "pn": 81.0,
+          "vc": 75.2,
+          "pt": 81.9
         },
         "era_spec9_rmse_db": {
-          "pneuma": 3.42,
-          "vicarious": 3.57,
-          "patient": 3.95
+          "pn": 3.42,
+          "vc": 3.57,
+          "pt": 3.95
         },
         "era_combined_dist": {
-          "pneuma": 6.54,
-          "vicarious": 6.84,
-          "patient": 6.07
+          "pn": 6.54,
+          "vc": 6.84,
+          "pt": 6.07
         }
       },
       "era_dsp_scores": {
-        "pneuma": 81.0,
-        "vicarious": 75.2,
-        "patient": 81.9
+        "pn": 81.0,
+        "vc": 75.2,
+        "pt": 81.9
       },
       "era_spec9_rmse": {
-        "pneuma": 3.42,
-        "vicarious": 3.57,
-        "patient": 3.95
+        "pn": 3.42,
+        "vc": 3.57,
+        "pt": 3.95
       },
       "rating_v2": {
         "v2_score": 0.0,
@@ -10429,10 +10429,10 @@
       "reaper_ops_count": 16,
       "reaper_flags": [
         "TRUE-PEAK CLIPPING: +0.18 dBTP (>0 dBTP, 0 clipped samples)",
-        "Spectral vs 02 - Pneuma.flac: Sub -3.5 dB",
-        "Spectral vs 02 - Pneuma.flac: LowMid +4.0 dB",
-        "Spectral vs 02 - Pneuma.flac: Mid +3.2 dB",
-        "Spectral vs 02 - Pneuma.flac: Air +4.5 dB"
+        "Spectral vs 02 - pn.flac: Sub -3.5 dB",
+        "Spectral vs 02 - pn.flac: LowMid +4.0 dB",
+        "Spectral vs 02 - pn.flac: Mid +3.2 dB",
+        "Spectral vs 02 - pn.flac: Air +4.5 dB"
       ],
       "band_deltas_db": {
         "Sub": -3.52,
@@ -10747,7 +10747,7 @@
         "bt_v6_heavy_fx_only": -4.992,
         "bt_v5_heavy_lcb": -8.625,
         "fx_tool": 0.5119,
-        "fx_pneuma": 0.4431,
+        "fx_pn": 0.4431,
         "fx_fear_inoculum": 0.5119,
         "afx_tool_mid": 0.5196,
         "afx_tool_side": 0.2447,
@@ -10764,41 +10764,41 @@
         "bt_v5_lcb": -8.625,
         "breed_score": 43.88,
         "fx_all_tool": 0.5119,
-        "fx_pneuma": 0.4431,
+        "fx_pn": 0.4431,
         "afx_tool_mid": 0.5196,
         "afx_tool_side": 0.2447,
         "textq_avg": 0.583
       },
       "breed_score": 43.88,
       "era_affinity": {
-        "closest_spectral_era": "vicarious",
-        "closest_dsp_era": "patient",
-        "closest_overall_era": "patient",
+        "closest_spectral_era": "vc",
+        "closest_dsp_era": "pt",
+        "closest_overall_era": "pt",
         "era_dsp_scores": {
-          "pneuma": 84.0,
-          "vicarious": 81.1,
-          "patient": 84.8
+          "pn": 84.0,
+          "vc": 81.1,
+          "pt": 84.8
         },
         "era_spec9_rmse_db": {
-          "pneuma": 3.29,
-          "vicarious": 2.92,
-          "patient": 4.16
+          "pn": 3.29,
+          "vc": 2.92,
+          "pt": 4.16
         },
         "era_combined_dist": {
-          "pneuma": 5.89,
-          "vicarious": 5.72,
-          "patient": 5.68
+          "pn": 5.89,
+          "vc": 5.72,
+          "pt": 5.68
         }
       },
       "era_dsp_scores": {
-        "pneuma": 84.0,
-        "vicarious": 81.1,
-        "patient": 84.8
+        "pn": 84.0,
+        "vc": 81.1,
+        "pt": 84.8
       },
       "era_spec9_rmse": {
-        "pneuma": 3.29,
-        "vicarious": 2.92,
-        "patient": 4.16
+        "pn": 3.29,
+        "vc": 2.92,
+        "pt": 4.16
       },
       "rating_v2": {
         "v2_score": 14.62,
@@ -10852,10 +10852,10 @@
       },
       "reaper_ops_count": 23,
       "reaper_flags": [
-        "Spectral vs 02 - Pneuma.flac: Sub -3.5 dB",
-        "Spectral vs 02 - Pneuma.flac: LowMid +4.1 dB",
-        "Spectral vs 02 - Pneuma.flac: Mid +3.8 dB",
-        "Spectral vs 02 - Pneuma.flac: Air +3.7 dB"
+        "Spectral vs 02 - pn.flac: Sub -3.5 dB",
+        "Spectral vs 02 - pn.flac: LowMid +4.1 dB",
+        "Spectral vs 02 - pn.flac: Mid +3.8 dB",
+        "Spectral vs 02 - pn.flac: Air +3.7 dB"
       ],
       "band_deltas_db": {
         "Sub": -3.51,
@@ -11170,7 +11170,7 @@
         "bt_v6_heavy_fx_only": -5.063,
         "bt_v5_heavy_lcb": -8.756,
         "fx_tool": 0.496,
-        "fx_pneuma": 0.4381,
+        "fx_pn": 0.4381,
         "fx_fear_inoculum": 0.5107,
         "afx_tool_mid": 0.4958,
         "afx_tool_side": 0.2435,
@@ -11187,41 +11187,41 @@
         "bt_v5_lcb": -8.756,
         "breed_score": 44.62,
         "fx_all_tool": 0.496,
-        "fx_pneuma": 0.4381,
+        "fx_pn": 0.4381,
         "afx_tool_mid": 0.4958,
         "afx_tool_side": 0.2435,
         "textq_avg": 0.564
       },
       "breed_score": 44.62,
       "era_affinity": {
-        "closest_spectral_era": "vicarious",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "vc",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 93.8,
-          "vicarious": 86.5,
-          "patient": 91.6
+          "pn": 93.8,
+          "vc": 86.5,
+          "pt": 91.6
         },
         "era_spec9_rmse_db": {
-          "pneuma": 3.3,
-          "vicarious": 3.26,
-          "patient": 4.41
+          "pn": 3.3,
+          "vc": 3.26,
+          "pt": 4.41
         },
         "era_combined_dist": {
-          "pneuma": 6.07,
-          "vicarious": 6.22,
-          "patient": 6.11
+          "pn": 6.07,
+          "vc": 6.22,
+          "pt": 6.11
         }
       },
       "era_dsp_scores": {
-        "pneuma": 93.8,
-        "vicarious": 86.5,
-        "patient": 91.6
+        "pn": 93.8,
+        "vc": 86.5,
+        "pt": 91.6
       },
       "era_spec9_rmse": {
-        "pneuma": 3.3,
-        "vicarious": 3.26,
-        "patient": 4.41
+        "pn": 3.3,
+        "vc": 3.26,
+        "pt": 4.41
       },
       "rating_v2": {
         "v2_score": 33.19,
@@ -11275,7 +11275,7 @@
       },
       "reaper_ops_count": 29,
       "reaper_flags": [
-        "Spectral vs 02 - Pneuma.flac: Presence -3.0 dB"
+        "Spectral vs 02 - pn.flac: Presence -3.0 dB"
       ],
       "band_deltas_db": {
         "Sub": 1.96,
@@ -11590,7 +11590,7 @@
         "bt_v6_heavy_fx_only": -5.184,
         "bt_v5_heavy_lcb": -7.949,
         "fx_tool": 0.4964,
-        "fx_pneuma": 0.514,
+        "fx_pn": 0.514,
         "fx_fear_inoculum": 0.5242,
         "afx_tool_mid": 0.5868,
         "afx_tool_side": 0.3359,
@@ -11607,41 +11607,41 @@
         "bt_v5_lcb": -7.949,
         "breed_score": 43.29,
         "fx_all_tool": 0.4964,
-        "fx_pneuma": 0.514,
+        "fx_pn": 0.514,
         "afx_tool_mid": 0.5868,
         "afx_tool_side": 0.3359,
         "textq_avg": 0.543
       },
       "breed_score": 43.29,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 97.2,
-          "vicarious": 79.8,
-          "patient": 83.1
+          "pn": 97.2,
+          "vc": 79.8,
+          "pt": 83.1
         },
         "era_spec9_rmse_db": {
-          "pneuma": 2.96,
-          "vicarious": 4.18,
-          "patient": 6.37
+          "pn": 2.96,
+          "vc": 4.18,
+          "pt": 6.37
         },
         "era_combined_dist": {
-          "pneuma": 5.59,
-          "vicarious": 7.02,
-          "patient": 7.81
+          "pn": 5.59,
+          "vc": 7.02,
+          "pt": 7.81
         }
       },
       "era_dsp_scores": {
-        "pneuma": 97.2,
-        "vicarious": 79.8,
-        "patient": 83.1
+        "pn": 97.2,
+        "vc": 79.8,
+        "pt": 83.1
       },
       "era_spec9_rmse": {
-        "pneuma": 2.96,
-        "vicarious": 4.18,
-        "patient": 6.37
+        "pn": 2.96,
+        "vc": 4.18,
+        "pt": 6.37
       },
       "rating_v2": {
         "v2_score": 40.32,
@@ -11695,7 +11695,7 @@
       },
       "reaper_ops_count": 31,
       "reaper_flags": [
-        "Spectral vs 02 - Pneuma.flac: Air +2.6 dB"
+        "Spectral vs 02 - pn.flac: Air +2.6 dB"
       ],
       "band_deltas_db": {
         "Sub": 0.93,
@@ -12010,7 +12010,7 @@
         "bt_v6_heavy_fx_only": -5.393,
         "bt_v5_heavy_lcb": -7.635,
         "fx_tool": 0.5202,
-        "fx_pneuma": 0.5086,
+        "fx_pn": 0.5086,
         "fx_fear_inoculum": 0.554,
         "afx_tool_mid": 0.6536,
         "afx_tool_side": 0.3755,
@@ -12027,41 +12027,41 @@
         "bt_v5_lcb": -7.635,
         "breed_score": 51.9,
         "fx_all_tool": 0.5202,
-        "fx_pneuma": 0.5086,
+        "fx_pn": 0.5086,
         "afx_tool_mid": 0.6536,
         "afx_tool_side": 0.3755,
         "textq_avg": 0.563
       },
       "breed_score": 51.9,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 99.2,
-          "vicarious": 88.3,
-          "patient": 91.4
+          "pn": 99.2,
+          "vc": 88.3,
+          "pt": 91.4
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.98,
-          "vicarious": 2.36,
-          "patient": 4.63
+          "pn": 1.98,
+          "vc": 2.36,
+          "pt": 4.63
         },
         "era_combined_dist": {
-          "pneuma": 4.61,
-          "vicarious": 5.19,
-          "patient": 6.04
+          "pn": 4.61,
+          "vc": 5.19,
+          "pt": 6.04
         }
       },
       "era_dsp_scores": {
-        "pneuma": 99.2,
-        "vicarious": 88.3,
-        "patient": 91.4
+        "pn": 99.2,
+        "vc": 88.3,
+        "pt": 91.4
       },
       "era_spec9_rmse": {
-        "pneuma": 1.98,
-        "vicarious": 2.36,
-        "patient": 4.63
+        "pn": 1.98,
+        "vc": 2.36,
+        "pt": 4.63
       },
       "rating_v2": {
         "v2_score": 56.41,
@@ -12428,7 +12428,7 @@
         "bt_v6_heavy_fx_only": -5.358,
         "bt_v5_heavy_lcb": -7.677,
         "fx_tool": 0.5112,
-        "fx_pneuma": 0.5069,
+        "fx_pn": 0.5069,
         "fx_fear_inoculum": 0.5444,
         "afx_tool_mid": 0.6318,
         "afx_tool_side": 0.3699,
@@ -12445,41 +12445,41 @@
         "bt_v5_lcb": -7.677,
         "breed_score": 48.45,
         "fx_all_tool": 0.5112,
-        "fx_pneuma": 0.5069,
+        "fx_pn": 0.5069,
         "afx_tool_mid": 0.6318,
         "afx_tool_side": 0.3699,
         "textq_avg": 0.55
       },
       "breed_score": 48.45,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 100.0,
-          "vicarious": 84.4,
-          "patient": 87.6
+          "pn": 100.0,
+          "vc": 84.4,
+          "pt": 87.6
         },
         "era_spec9_rmse_db": {
-          "pneuma": 2.2,
-          "vicarious": 3.26,
-          "patient": 5.44
+          "pn": 2.2,
+          "vc": 3.26,
+          "pt": 5.44
         },
         "era_combined_dist": {
-          "pneuma": 4.82,
-          "vicarious": 6.09,
-          "patient": 6.85
+          "pn": 4.82,
+          "vc": 6.09,
+          "pt": 6.85
         }
       },
       "era_dsp_scores": {
-        "pneuma": 100.0,
-        "vicarious": 84.4,
-        "patient": 87.6
+        "pn": 100.0,
+        "vc": 84.4,
+        "pt": 87.6
       },
       "era_spec9_rmse": {
-        "pneuma": 2.2,
-        "vicarious": 3.26,
-        "patient": 5.44
+        "pn": 2.2,
+        "vc": 3.26,
+        "pt": 5.44
       },
       "rating_v2": {
         "v2_score": 55.74,
@@ -12533,10 +12533,10 @@
       },
       "reaper_ops_count": 37,
       "reaper_flags": [
-        "Spectral vs 02 - Pneuma.flac: Sub -3.8 dB",
-        "Spectral vs 02 - Pneuma.flac: LowMid +2.7 dB",
-        "Spectral vs 02 - Pneuma.flac: Mid +4.4 dB",
-        "Spectral vs 02 - Pneuma.flac: Presence -4.0 dB"
+        "Spectral vs 02 - pn.flac: Sub -3.8 dB",
+        "Spectral vs 02 - pn.flac: LowMid +2.7 dB",
+        "Spectral vs 02 - pn.flac: Mid +4.4 dB",
+        "Spectral vs 02 - pn.flac: Presence -4.0 dB"
       ],
       "band_deltas_db": {
         "Sub": -3.75,
@@ -12851,7 +12851,7 @@
         "bt_v6_heavy_fx_only": -4.665,
         "bt_v5_heavy_lcb": -7.702,
         "fx_tool": 0.5356,
-        "fx_pneuma": 0.4825,
+        "fx_pn": 0.4825,
         "fx_fear_inoculum": 0.5665,
         "afx_tool_mid": 0.616,
         "afx_tool_side": 0.373,
@@ -12868,41 +12868,41 @@
         "bt_v5_lcb": -7.702,
         "breed_score": 49.97,
         "fx_all_tool": 0.5356,
-        "fx_pneuma": 0.4825,
+        "fx_pn": 0.4825,
         "afx_tool_mid": 0.616,
         "afx_tool_side": 0.373,
         "textq_avg": 0.58
       },
       "breed_score": 49.97,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 93.0,
-          "vicarious": 83.3,
-          "patient": 87.7
+          "pn": 93.0,
+          "vc": 83.3,
+          "pt": 87.7
         },
         "era_spec9_rmse_db": {
-          "pneuma": 3.4,
-          "vicarious": 5.28,
-          "patient": 6.36
+          "pn": 3.4,
+          "vc": 5.28,
+          "pt": 6.36
         },
         "era_combined_dist": {
-          "pneuma": 5.74,
-          "vicarious": 7.87,
-          "patient": 7.52
+          "pn": 5.74,
+          "vc": 7.87,
+          "pt": 7.52
         }
       },
       "era_dsp_scores": {
-        "pneuma": 93.0,
-        "vicarious": 83.3,
-        "patient": 87.7
+        "pn": 93.0,
+        "vc": 83.3,
+        "pt": 87.7
       },
       "era_spec9_rmse": {
-        "pneuma": 3.4,
-        "vicarious": 5.28,
-        "patient": 6.36
+        "pn": 3.4,
+        "vc": 5.28,
+        "pt": 6.36
       },
       "rating_v2": {
         "v2_score": 43.6,
@@ -12958,7 +12958,7 @@
       "reaper_flags": [
         "Hot true peak: -0.40 dBTP (recommend <= -0.8 dBTP)",
         "Loudness offset: -9.0 LUFS vs target -11.8 LUFS (+2.8 LU)",
-        "Spectral vs 02 - Pneuma.flac: Air +3.3 dB"
+        "Spectral vs 02 - pn.flac: Air +3.3 dB"
       ],
       "band_deltas_db": {
         "Sub": -0.08,
@@ -13273,7 +13273,7 @@
         "bt_v6_heavy_fx_only": -4.756,
         "bt_v5_heavy_lcb": -6.637,
         "fx_tool": 0.5471,
-        "fx_pneuma": 0.5323,
+        "fx_pn": 0.5323,
         "fx_fear_inoculum": 0.58,
         "afx_tool_mid": 0.6821,
         "afx_tool_side": 0.4202,
@@ -13290,41 +13290,41 @@
         "bt_v5_lcb": -6.637,
         "breed_score": 56.68,
         "fx_all_tool": 0.5471,
-        "fx_pneuma": 0.5323,
+        "fx_pn": 0.5323,
         "afx_tool_mid": 0.6821,
         "afx_tool_side": 0.4202,
         "textq_avg": 0.587
       },
       "breed_score": 56.68,
       "era_affinity": {
-        "closest_spectral_era": "vicarious",
-        "closest_dsp_era": "vicarious",
-        "closest_overall_era": "vicarious",
+        "closest_spectral_era": "vc",
+        "closest_dsp_era": "vc",
+        "closest_overall_era": "vc",
         "era_dsp_scores": {
-          "pneuma": 89.5,
-          "vicarious": 92.4,
-          "patient": 85.8
+          "pn": 89.5,
+          "vc": 92.4,
+          "pt": 85.8
         },
         "era_spec9_rmse_db": {
-          "pneuma": 2.31,
-          "vicarious": 2.22,
-          "patient": 4.24
+          "pn": 2.31,
+          "vc": 2.22,
+          "pt": 4.24
         },
         "era_combined_dist": {
-          "pneuma": 4.71,
-          "vicarious": 4.55,
-          "patient": 6.56
+          "pn": 4.71,
+          "vc": 4.55,
+          "pt": 6.56
         }
       },
       "era_dsp_scores": {
-        "pneuma": 89.5,
-        "vicarious": 92.4,
-        "patient": 85.8
+        "pn": 89.5,
+        "vc": 92.4,
+        "pt": 85.8
       },
       "era_spec9_rmse": {
-        "pneuma": 2.31,
-        "vicarious": 2.22,
-        "patient": 4.24
+        "pn": 2.31,
+        "vc": 2.22,
+        "pt": 4.24
       },
       "rating_v2": {
         "v2_score": 40.06,
@@ -13379,7 +13379,7 @@
       "reaper_ops_count": 44,
       "reaper_flags": [
         "Loudness offset: -8.7 LUFS vs target -11.8 LUFS (+3.1 LU)",
-        "Spectral vs 02 - Pneuma.flac: Mid +3.9 dB"
+        "Spectral vs 02 - pn.flac: Mid +3.9 dB"
       ],
       "band_deltas_db": {
         "Sub": -1.52,
@@ -13694,7 +13694,7 @@
         "bt_v6_heavy_fx_only": -5.528,
         "bt_v5_heavy_lcb": -7.519,
         "fx_tool": 0.4173,
-        "fx_pneuma": 0.447,
+        "fx_pn": 0.447,
         "fx_fear_inoculum": 0.4715,
         "afx_tool_mid": 0.6454,
         "afx_tool_side": 0.4277,
@@ -13711,41 +13711,41 @@
         "bt_v5_lcb": -7.519,
         "breed_score": 39.91,
         "fx_all_tool": 0.4173,
-        "fx_pneuma": 0.447,
+        "fx_pn": 0.447,
         "afx_tool_mid": 0.6454,
         "afx_tool_side": 0.4277,
         "textq_avg": 0.495
       },
       "breed_score": 39.91,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "vicarious",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "vc",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 90.5,
-          "vicarious": 91.4,
-          "patient": 85.7
+          "pn": 90.5,
+          "vc": 91.4,
+          "pt": 85.7
         },
         "era_spec9_rmse_db": {
-          "pneuma": 2.3,
-          "vicarious": 4.22,
-          "patient": 5.32
+          "pn": 2.3,
+          "vc": 4.22,
+          "pt": 5.32
         },
         "era_combined_dist": {
-          "pneuma": 4.84,
-          "vicarious": 6.67,
-          "patient": 7.97
+          "pn": 4.84,
+          "vc": 6.67,
+          "pt": 7.97
         }
       },
       "era_dsp_scores": {
-        "pneuma": 90.5,
-        "vicarious": 91.4,
-        "patient": 85.7
+        "pn": 90.5,
+        "vc": 91.4,
+        "pt": 85.7
       },
       "era_spec9_rmse": {
-        "pneuma": 2.3,
-        "vicarious": 4.22,
-        "patient": 5.32
+        "pn": 2.3,
+        "vc": 4.22,
+        "pt": 5.32
       },
       "rating_v2": {
         "v2_score": 0.19,
@@ -13800,7 +13800,7 @@
       "reaper_ops_count": 44,
       "reaper_flags": [
         "Hot true peak: -0.74 dBTP (recommend <= -0.8 dBTP)",
-        "Spectral vs 02 - Pneuma.flac: Air +2.7 dB"
+        "Spectral vs 02 - pn.flac: Air +2.7 dB"
       ],
       "band_deltas_db": {
         "Sub": 0.07,
@@ -14115,7 +14115,7 @@
         "bt_v6_heavy_fx_only": -4.806,
         "bt_v5_heavy_lcb": -6.909,
         "fx_tool": 0.5193,
-        "fx_pneuma": 0.5081,
+        "fx_pn": 0.5081,
         "fx_fear_inoculum": 0.5541,
         "afx_tool_mid": 0.6406,
         "afx_tool_side": 0.3889,
@@ -14132,41 +14132,41 @@
         "bt_v5_lcb": -6.909,
         "breed_score": 55.43,
         "fx_all_tool": 0.5193,
-        "fx_pneuma": 0.5081,
+        "fx_pn": 0.5081,
         "afx_tool_mid": 0.6406,
         "afx_tool_side": 0.3889,
         "textq_avg": 0.575
       },
       "breed_score": 55.43,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 95.4,
-          "vicarious": 82.8,
-          "patient": 85.9
+          "pn": 95.4,
+          "vc": 82.8,
+          "pt": 85.9
         },
         "era_spec9_rmse_db": {
-          "pneuma": 2.15,
-          "vicarious": 2.45,
-          "patient": 4.77
+          "pn": 2.15,
+          "vc": 2.45,
+          "pt": 4.77
         },
         "era_combined_dist": {
-          "pneuma": 4.65,
-          "vicarious": 5.42,
-          "patient": 6.67
+          "pn": 4.65,
+          "vc": 5.42,
+          "pt": 6.67
         }
       },
       "era_dsp_scores": {
-        "pneuma": 95.4,
-        "vicarious": 82.8,
-        "patient": 85.9
+        "pn": 95.4,
+        "vc": 82.8,
+        "pt": 85.9
       },
       "era_spec9_rmse": {
-        "pneuma": 2.15,
-        "vicarious": 2.45,
-        "patient": 4.77
+        "pn": 2.15,
+        "vc": 2.45,
+        "pt": 4.77
       },
       "rating_v2": {
         "v2_score": 54.67,
@@ -14533,7 +14533,7 @@
         "bt_v6_heavy_fx_only": -4.61,
         "bt_v5_heavy_lcb": -6.119,
         "fx_tool": 0.5697,
-        "fx_pneuma": 0.5542,
+        "fx_pn": 0.5542,
         "fx_fear_inoculum": 0.6085,
         "afx_tool_mid": 0.6616,
         "afx_tool_side": 0.3982,
@@ -14550,41 +14550,41 @@
         "bt_v5_lcb": -6.119,
         "breed_score": 66.41,
         "fx_all_tool": 0.5697,
-        "fx_pneuma": 0.5542,
+        "fx_pn": 0.5542,
         "afx_tool_mid": 0.6616,
         "afx_tool_side": 0.3982,
         "textq_avg": 0.606
       },
       "breed_score": 66.41,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 100.0,
-          "vicarious": 87.2,
-          "patient": 90.6
+          "pn": 100.0,
+          "vc": 87.2,
+          "pt": 90.6
         },
         "era_spec9_rmse_db": {
-          "pneuma": 2.12,
-          "vicarious": 3.17,
-          "patient": 5.23
+          "pn": 2.12,
+          "vc": 3.17,
+          "pt": 5.23
         },
         "era_combined_dist": {
-          "pneuma": 3.96,
-          "vicarious": 5.35,
-          "patient": 6.53
+          "pn": 3.96,
+          "vc": 5.35,
+          "pt": 6.53
         }
       },
       "era_dsp_scores": {
-        "pneuma": 100.0,
-        "vicarious": 87.2,
-        "patient": 90.6
+        "pn": 100.0,
+        "vc": 87.2,
+        "pt": 90.6
       },
       "era_spec9_rmse": {
-        "pneuma": 2.12,
-        "vicarious": 3.17,
-        "patient": 5.23
+        "pn": 2.12,
+        "vc": 3.17,
+        "pt": 5.23
       },
       "rating_v2": {
         "v2_score": 56.77,
@@ -14638,7 +14638,7 @@
       },
       "reaper_ops_count": 44,
       "reaper_flags": [
-        "Spectral vs 02 - Pneuma.flac: Air +2.8 dB"
+        "Spectral vs 02 - pn.flac: Air +2.8 dB"
       ],
       "band_deltas_db": {
         "Sub": 0.01,
@@ -14953,7 +14953,7 @@
         "bt_v6_heavy_fx_only": -4.786,
         "bt_v5_heavy_lcb": -6.298,
         "fx_tool": 0.5477,
-        "fx_pneuma": 0.5542,
+        "fx_pn": 0.5542,
         "fx_fear_inoculum": 0.602,
         "afx_tool_mid": 0.668,
         "afx_tool_side": 0.4021,
@@ -14970,41 +14970,41 @@
         "bt_v5_lcb": -6.298,
         "breed_score": 65.74,
         "fx_all_tool": 0.5477,
-        "fx_pneuma": 0.5542,
+        "fx_pn": 0.5542,
         "afx_tool_mid": 0.668,
         "afx_tool_side": 0.4021,
         "textq_avg": 0.572
       },
       "breed_score": 65.74,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 98.5,
-          "vicarious": 90.1,
-          "patient": 92.4
+          "pn": 98.5,
+          "vc": 90.1,
+          "pt": 92.4
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.89,
-          "vicarious": 2.33,
-          "patient": 4.49
+          "pn": 1.89,
+          "vc": 2.33,
+          "pt": 4.49
         },
         "era_combined_dist": {
-          "pneuma": 3.81,
-          "vicarious": 4.51,
-          "patient": 5.72
+          "pn": 3.81,
+          "vc": 4.51,
+          "pt": 5.72
         }
       },
       "era_dsp_scores": {
-        "pneuma": 98.5,
-        "vicarious": 90.1,
-        "patient": 92.4
+        "pn": 98.5,
+        "vc": 90.1,
+        "pt": 92.4
       },
       "era_spec9_rmse": {
-        "pneuma": 1.89,
-        "vicarious": 2.33,
-        "patient": 4.49
+        "pn": 1.89,
+        "vc": 2.33,
+        "pt": 4.49
       },
       "rating_v2": {
         "v2_score": 54.6,
@@ -15371,7 +15371,7 @@
         "bt_v6_heavy_fx_only": -4.764,
         "bt_v5_heavy_lcb": -6.381,
         "fx_tool": 0.5587,
-        "fx_pneuma": 0.533,
+        "fx_pn": 0.533,
         "fx_fear_inoculum": 0.6002,
         "afx_tool_mid": 0.6515,
         "afx_tool_side": 0.3927,
@@ -15388,41 +15388,41 @@
         "bt_v5_lcb": -6.381,
         "breed_score": 61.7,
         "fx_all_tool": 0.5587,
-        "fx_pneuma": 0.533,
+        "fx_pn": 0.533,
         "afx_tool_mid": 0.6515,
         "afx_tool_side": 0.3927,
         "textq_avg": 0.604
       },
       "breed_score": 61.7,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 99.1,
-          "vicarious": 88.3,
-          "patient": 90.7
+          "pn": 99.1,
+          "vc": 88.3,
+          "pt": 90.7
         },
         "era_spec9_rmse_db": {
-          "pneuma": 2.22,
-          "vicarious": 3.21,
-          "patient": 5.24
+          "pn": 2.22,
+          "vc": 3.21,
+          "pt": 5.24
         },
         "era_combined_dist": {
-          "pneuma": 4.04,
-          "vicarious": 5.43,
-          "patient": 6.61
+          "pn": 4.04,
+          "vc": 5.43,
+          "pt": 6.61
         }
       },
       "era_dsp_scores": {
-        "pneuma": 99.1,
-        "vicarious": 88.3,
-        "patient": 90.7
+        "pn": 99.1,
+        "vc": 88.3,
+        "pt": 90.7
       },
       "era_spec9_rmse": {
-        "pneuma": 2.22,
-        "vicarious": 3.21,
-        "patient": 5.24
+        "pn": 2.22,
+        "vc": 3.21,
+        "pt": 5.24
       },
       "rating_v2": {
         "v2_score": 46.13,
@@ -15447,8 +15447,8 @@
     "v14": {
       "track": "Heartbeat (REAPER Stems)",
       "version": "v14",
-      "iteration_name": "iter_014_vicarious_parent",
-      "label": "Iter 14: Vicarious Parent (10,000 Days, 2006)",
+      "iteration_name": "iter_014_vc_parent",
+      "label": "Iter 14: vc Parent (profile_vc, 2006)",
       "duration_s": 30.0,
       "bpm_est": 120.0,
       "integrated_lufs": -9.39,
@@ -15477,7 +15477,7 @@
       "reaper_ops_count": 50,
       "reaper_flags": [
         "Hot true peak: -0.73 dBTP (recommend <= -0.8 dBTP)",
-        "Spectral vs 02 - Pneuma.flac: Air +5.1 dB"
+        "Spectral vs 02 - pn.flac: Air +5.1 dB"
       ],
       "band_deltas_db": {
         "Sub": -1.17,
@@ -15795,34 +15795,34 @@
       },
       "breed_score": 52.55,
       "era_affinity": {
-        "closest_spectral_era": "vicarious",
-        "closest_dsp_era": "vicarious",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "vc",
+        "closest_dsp_era": "vc",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 88.0,
-          "vicarious": 93.1,
-          "patient": 89.2
+          "pn": 88.0,
+          "vc": 93.1,
+          "pt": 89.2
         },
         "era_spec9_rmse_db": {
-          "pneuma": 2.3,
-          "vicarious": 2.18,
-          "patient": 3.77
+          "pn": 2.3,
+          "vc": 2.18,
+          "pt": 3.77
         },
         "era_combined_dist": {
-          "pneuma": 4.41,
-          "vicarious": 4.47,
-          "patient": 5.77
+          "pn": 4.41,
+          "vc": 4.47,
+          "pt": 5.77
         }
       },
       "era_dsp_scores": {
-        "pneuma": 88.0,
-        "vicarious": 93.1,
-        "patient": 89.2
+        "pn": 88.0,
+        "vc": 93.1,
+        "pt": 89.2
       },
       "era_spec9_rmse": {
-        "pneuma": 2.3,
-        "vicarious": 2.18,
-        "patient": 3.77
+        "pn": 2.3,
+        "vc": 2.18,
+        "pt": 3.77
       },
       "neural": {
         "bt_v6_heavy_lcb": -6.566,
@@ -15831,7 +15831,7 @@
         "bt_v6_heavy_fx_only": -5.178,
         "bt_v5_heavy_lcb": -7.588,
         "fx_tool": 0.5515,
-        "fx_pneuma": 0.5116,
+        "fx_pn": 0.5116,
         "fx_fear_inoculum": 0.5923,
         "afx_tool_mid": 0.6808,
         "afx_tool_side": 0.4153,
@@ -15848,7 +15848,7 @@
         "bt_v5_lcb": -7.588,
         "breed_score": 52.55,
         "fx_all_tool": 0.5515,
-        "fx_pneuma": 0.5116,
+        "fx_pn": 0.5116,
         "afx_tool_mid": 0.6808,
         "afx_tool_side": 0.4153,
         "textq_avg": 0.599
@@ -15876,8 +15876,8 @@
     "v15": {
       "track": "Heartbeat (REAPER Stems)",
       "version": "v15",
-      "iteration_name": "iter_015_patient_parent",
-      "label": "Iter 15: The Patient Parent (Lateralus, 2001)",
+      "iteration_name": "iter_015_pt_parent",
+      "label": "Iter 15: pt Parent (profile_pt, 2001)",
       "duration_s": 30.0,
       "bpm_est": 120.0,
       "integrated_lufs": -11.61,
@@ -15905,8 +15905,8 @@
       },
       "reaper_ops_count": 53,
       "reaper_flags": [
-        "Spectral vs 02 - Pneuma.flac: Mid +3.3 dB",
-        "Spectral vs 02 - Pneuma.flac: Air +4.8 dB"
+        "Spectral vs 02 - pn.flac: Mid +3.3 dB",
+        "Spectral vs 02 - pn.flac: Air +4.8 dB"
       ],
       "band_deltas_db": {
         "Sub": -1.37,
@@ -16224,34 +16224,34 @@
       },
       "breed_score": 55.52,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 95.3,
-          "vicarious": 88.2,
-          "patient": 93.4
+          "pn": 95.3,
+          "vc": 88.2,
+          "pt": 93.4
         },
         "era_spec9_rmse_db": {
-          "pneuma": 2.18,
-          "vicarious": 2.74,
-          "patient": 3.86
+          "pn": 2.18,
+          "vc": 2.74,
+          "pt": 3.86
         },
         "era_combined_dist": {
-          "pneuma": 4.36,
-          "vicarious": 5.18,
-          "patient": 4.81
+          "pn": 4.36,
+          "vc": 5.18,
+          "pt": 4.81
         }
       },
       "era_dsp_scores": {
-        "pneuma": 95.3,
-        "vicarious": 88.2,
-        "patient": 93.4
+        "pn": 95.3,
+        "vc": 88.2,
+        "pt": 93.4
       },
       "era_spec9_rmse": {
-        "pneuma": 2.18,
-        "vicarious": 2.74,
-        "patient": 3.86
+        "pn": 2.18,
+        "vc": 2.74,
+        "pt": 3.86
       },
       "neural": {
         "bt_v6_heavy_lcb": -6.792,
@@ -16260,7 +16260,7 @@
         "bt_v6_heavy_fx_only": -5.171,
         "bt_v5_heavy_lcb": -7.871,
         "fx_tool": 0.5453,
-        "fx_pneuma": 0.5206,
+        "fx_pn": 0.5206,
         "fx_fear_inoculum": 0.5679,
         "afx_tool_mid": 0.6225,
         "afx_tool_side": 0.4019,
@@ -16277,7 +16277,7 @@
         "bt_v5_lcb": -7.871,
         "breed_score": 55.52,
         "fx_all_tool": 0.5453,
-        "fx_pneuma": 0.5206,
+        "fx_pn": 0.5206,
         "afx_tool_mid": 0.6225,
         "afx_tool_side": 0.4019,
         "textq_avg": 0.586
@@ -16305,8 +16305,8 @@
     "v16": {
       "track": "Heartbeat (REAPER Stems)",
       "version": "v16",
-      "iteration_name": "iter_016_pneuma_evo",
-      "label": "Iter 16: Pneuma Evolved Parent (Fear Inoculum, 2019)",
+      "iteration_name": "iter_016_pn_evo",
+      "label": "Iter 16: pn Evolved Parent (profile_pn, 2019)",
       "duration_s": 30.0,
       "bpm_est": 120.0,
       "integrated_lufs": -10.89,
@@ -16650,34 +16650,34 @@
       },
       "breed_score": 65.49,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 97.7,
-          "vicarious": 89.7,
-          "patient": 92.5
+          "pn": 97.7,
+          "vc": 89.7,
+          "pt": 92.5
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.82,
-          "vicarious": 2.84,
-          "patient": 4.56
+          "pn": 1.82,
+          "vc": 2.84,
+          "pt": 4.56
         },
         "era_combined_dist": {
-          "pneuma": 3.59,
-          "vicarious": 4.92,
-          "patient": 5.58
+          "pn": 3.59,
+          "vc": 4.92,
+          "pt": 5.58
         }
       },
       "era_dsp_scores": {
-        "pneuma": 97.7,
-        "vicarious": 89.7,
-        "patient": 92.5
+        "pn": 97.7,
+        "vc": 89.7,
+        "pt": 92.5
       },
       "era_spec9_rmse": {
-        "pneuma": 1.82,
-        "vicarious": 2.84,
-        "patient": 4.56
+        "pn": 1.82,
+        "vc": 2.84,
+        "pt": 4.56
       },
       "neural": {
         "bt_v6_heavy_lcb": -5.853,
@@ -16686,7 +16686,7 @@
         "bt_v6_heavy_fx_only": -4.821,
         "bt_v5_heavy_lcb": -6.562,
         "fx_tool": 0.5942,
-        "fx_pneuma": 0.5659,
+        "fx_pn": 0.5659,
         "fx_fear_inoculum": 0.6249,
         "afx_tool_mid": 0.6707,
         "afx_tool_side": 0.4203,
@@ -16703,7 +16703,7 @@
         "bt_v5_lcb": -6.562,
         "breed_score": 65.49,
         "fx_all_tool": 0.5942,
-        "fx_pneuma": 0.5659,
+        "fx_pn": 0.5659,
         "afx_tool_mid": 0.6707,
         "afx_tool_side": 0.4203,
         "textq_avg": 0.62
@@ -16760,7 +16760,7 @@
       },
       "reaper_ops_count": 54,
       "reaper_flags": [
-        "Spectral vs 02 - Pneuma.flac: Air +3.6 dB"
+        "Spectral vs 02 - pn.flac: Air +3.6 dB"
       ],
       "band_deltas_db": {
         "Sub": -1.26,
@@ -17078,34 +17078,34 @@
       },
       "breed_score": 65.98,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 95.8,
-          "vicarious": 90.9,
-          "patient": 93.8
+          "pn": 95.8,
+          "vc": 90.9,
+          "pt": 93.8
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.9,
-          "vicarious": 2.51,
-          "patient": 4.08
+          "pn": 1.9,
+          "vc": 2.51,
+          "pt": 4.08
         },
         "era_combined_dist": {
-          "pneuma": 3.63,
-          "vicarious": 4.58,
-          "patient": 5.07
+          "pn": 3.63,
+          "vc": 4.58,
+          "pt": 5.07
         }
       },
       "era_dsp_scores": {
-        "pneuma": 95.8,
-        "vicarious": 90.9,
-        "patient": 93.8
+        "pn": 95.8,
+        "vc": 90.9,
+        "pt": 93.8
       },
       "era_spec9_rmse": {
-        "pneuma": 1.9,
-        "vicarious": 2.51,
-        "patient": 4.08
+        "pn": 1.9,
+        "vc": 2.51,
+        "pt": 4.08
       },
       "neural": {
         "bt_v6_heavy_lcb": -5.947,
@@ -17114,7 +17114,7 @@
         "bt_v6_heavy_fx_only": -4.951,
         "bt_v5_heavy_lcb": -6.762,
         "fx_tool": 0.5747,
-        "fx_pneuma": 0.5355,
+        "fx_pn": 0.5355,
         "fx_fear_inoculum": 0.593,
         "afx_tool_mid": 0.6711,
         "afx_tool_side": 0.4481,
@@ -17131,7 +17131,7 @@
         "bt_v5_lcb": -6.762,
         "breed_score": 65.98,
         "fx_all_tool": 0.5747,
-        "fx_pneuma": 0.5355,
+        "fx_pn": 0.5355,
         "afx_tool_mid": 0.6711,
         "afx_tool_side": 0.4481,
         "textq_avg": 0.591
@@ -17504,34 +17504,34 @@
       },
       "breed_score": 68.34,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 98.8,
-          "vicarious": 88.6,
-          "patient": 91.7
+          "pn": 98.8,
+          "vc": 88.6,
+          "pt": 91.7
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.89,
-          "vicarious": 3.09,
-          "patient": 4.93
+          "pn": 1.89,
+          "vc": 3.09,
+          "pt": 4.93
         },
         "era_combined_dist": {
-          "pneuma": 3.58,
-          "vicarious": 5.14,
-          "patient": 6.03
+          "pn": 3.58,
+          "vc": 5.14,
+          "pt": 6.03
         }
       },
       "era_dsp_scores": {
-        "pneuma": 98.8,
-        "vicarious": 88.6,
-        "patient": 91.7
+        "pn": 98.8,
+        "vc": 88.6,
+        "pt": 91.7
       },
       "era_spec9_rmse": {
-        "pneuma": 1.89,
-        "vicarious": 3.09,
-        "patient": 4.93
+        "pn": 1.89,
+        "vc": 3.09,
+        "pt": 4.93
       },
       "neural": {
         "bt_v6_heavy_lcb": -5.591,
@@ -17540,7 +17540,7 @@
         "bt_v6_heavy_fx_only": -4.508,
         "bt_v5_heavy_lcb": -6.136,
         "fx_tool": 0.6098,
-        "fx_pneuma": 0.5735,
+        "fx_pn": 0.5735,
         "fx_fear_inoculum": 0.6389,
         "afx_tool_mid": 0.6744,
         "afx_tool_side": 0.4345,
@@ -17557,7 +17557,7 @@
         "bt_v5_lcb": -6.136,
         "breed_score": 68.34,
         "fx_all_tool": 0.6098,
-        "fx_pneuma": 0.5735,
+        "fx_pn": 0.5735,
         "afx_tool_mid": 0.6744,
         "afx_tool_side": 0.4345,
         "textq_avg": 0.638
@@ -17614,7 +17614,7 @@
       },
       "reaper_ops_count": 56,
       "reaper_flags": [
-        "Spectral vs 02 - Pneuma.flac: Air +2.9 dB"
+        "Spectral vs 02 - pn.flac: Air +2.9 dB"
       ],
       "band_deltas_db": {
         "Sub": -0.75,
@@ -17932,34 +17932,34 @@
       },
       "breed_score": 64.86,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 98.1,
-          "vicarious": 89.8,
-          "patient": 93.1
+          "pn": 98.1,
+          "vc": 89.8,
+          "pt": 93.1
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.86,
-          "vicarious": 2.47,
-          "patient": 4.39
+          "pn": 1.86,
+          "vc": 2.47,
+          "pt": 4.39
         },
         "era_combined_dist": {
-          "pneuma": 3.56,
-          "vicarious": 4.52,
-          "patient": 5.59
+          "pn": 3.56,
+          "vc": 4.52,
+          "pt": 5.59
         }
       },
       "era_dsp_scores": {
-        "pneuma": 98.1,
-        "vicarious": 89.8,
-        "patient": 93.1
+        "pn": 98.1,
+        "vc": 89.8,
+        "pt": 93.1
       },
       "era_spec9_rmse": {
-        "pneuma": 1.86,
-        "vicarious": 2.47,
-        "patient": 4.39
+        "pn": 1.86,
+        "vc": 2.47,
+        "pt": 4.39
       },
       "neural": {
         "bt_v6_heavy_lcb": -5.894,
@@ -17968,7 +17968,7 @@
         "bt_v6_heavy_fx_only": -4.927,
         "bt_v5_heavy_lcb": -6.569,
         "fx_tool": 0.5798,
-        "fx_pneuma": 0.5505,
+        "fx_pn": 0.5505,
         "fx_fear_inoculum": 0.6089,
         "afx_tool_mid": 0.6766,
         "afx_tool_side": 0.4186,
@@ -17985,7 +17985,7 @@
         "bt_v5_lcb": -6.569,
         "breed_score": 64.86,
         "fx_all_tool": 0.5798,
-        "fx_pneuma": 0.5505,
+        "fx_pn": 0.5505,
         "afx_tool_mid": 0.6766,
         "afx_tool_side": 0.4186,
         "textq_avg": 0.609
@@ -18358,34 +18358,34 @@
       },
       "breed_score": 67.36,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 99.0,
-          "vicarious": 88.2,
-          "patient": 91.7
+          "pn": 99.0,
+          "vc": 88.2,
+          "pt": 91.7
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.86,
-          "vicarious": 3.12,
-          "patient": 4.9
+          "pn": 1.86,
+          "vc": 3.12,
+          "pt": 4.9
         },
         "era_combined_dist": {
-          "pneuma": 3.63,
-          "vicarious": 5.25,
-          "patient": 5.98
+          "pn": 3.63,
+          "vc": 5.25,
+          "pt": 5.98
         }
       },
       "era_dsp_scores": {
-        "pneuma": 99.0,
-        "vicarious": 88.2,
-        "patient": 91.7
+        "pn": 99.0,
+        "vc": 88.2,
+        "pt": 91.7
       },
       "era_spec9_rmse": {
-        "pneuma": 1.86,
-        "vicarious": 3.12,
-        "patient": 4.9
+        "pn": 1.86,
+        "vc": 3.12,
+        "pt": 4.9
       },
       "neural": {
         "bt_v6_heavy_lcb": -5.609,
@@ -18394,7 +18394,7 @@
         "bt_v6_heavy_fx_only": -4.74,
         "bt_v5_heavy_lcb": -6.305,
         "fx_tool": 0.612,
-        "fx_pneuma": 0.5777,
+        "fx_pn": 0.5777,
         "fx_fear_inoculum": 0.6388,
         "afx_tool_mid": 0.6844,
         "afx_tool_side": 0.4362,
@@ -18411,7 +18411,7 @@
         "bt_v5_lcb": -6.305,
         "breed_score": 67.36,
         "fx_all_tool": 0.612,
-        "fx_pneuma": 0.5777,
+        "fx_pn": 0.5777,
         "afx_tool_mid": 0.6844,
         "afx_tool_side": 0.4362,
         "textq_avg": 0.644
@@ -18471,34 +18471,34 @@
       "reaper_flags": [],
       "breed_score": 67.52,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 99.2,
-          "vicarious": 87.3,
-          "patient": 90.9
+          "pn": 99.2,
+          "vc": 87.3,
+          "pt": 90.9
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.74,
-          "vicarious": 3.5,
-          "patient": 5.14
+          "pn": 1.74,
+          "vc": 3.5,
+          "pt": 5.14
         },
         "era_combined_dist": {
-          "pneuma": 3.45,
-          "vicarious": 5.58,
-          "patient": 6.18
+          "pn": 3.45,
+          "vc": 5.58,
+          "pt": 6.18
         }
       },
       "era_dsp_scores": {
-        "pneuma": 99.2,
-        "vicarious": 87.3,
-        "patient": 90.9
+        "pn": 99.2,
+        "vc": 87.3,
+        "pt": 90.9
       },
       "era_spec9_rmse": {
-        "pneuma": 1.74,
-        "vicarious": 3.5,
-        "patient": 5.14
+        "pn": 1.74,
+        "vc": 3.5,
+        "pt": 5.14
       },
       "band_deltas_db": {
         "Sub": -0.86,
@@ -18806,7 +18806,7 @@
         "bt_v6_heavy_fx_only": -4.592,
         "bt_v5_heavy_lcb": -5.865,
         "fx_tool": 0.6099,
-        "fx_pneuma": 0.5621,
+        "fx_pn": 0.5621,
         "fx_fear_inoculum": 0.6407,
         "afx_tool_mid": 0.6821,
         "afx_tool_side": 0.4673,
@@ -18823,7 +18823,7 @@
         "bt_v5_lcb": -5.865,
         "breed_score": 67.52,
         "fx_all_tool": 0.6099,
-        "fx_pneuma": 0.5621,
+        "fx_pn": 0.5621,
         "afx_tool_mid": 0.6821,
         "afx_tool_side": 0.4673,
         "textq_avg": 0.634
@@ -18898,34 +18898,34 @@
       "reaper_flags": [],
       "breed_score": 66.33,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 97.0,
-          "vicarious": 91.0,
-          "patient": 93.0
+          "pn": 97.0,
+          "vc": 91.0,
+          "pt": 93.0
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.33,
-          "vicarious": 3.09,
-          "patient": 4.56
+          "pn": 1.33,
+          "vc": 3.09,
+          "pt": 4.56
         },
         "era_combined_dist": {
-          "pneuma": 2.5,
-          "vicarious": 4.65,
-          "patient": 5.46
+          "pn": 2.5,
+          "vc": 4.65,
+          "pt": 5.46
         }
       },
       "era_dsp_scores": {
-        "pneuma": 97.0,
-        "vicarious": 91.0,
-        "patient": 93.0
+        "pn": 97.0,
+        "vc": 91.0,
+        "pt": 93.0
       },
       "era_spec9_rmse": {
-        "pneuma": 1.33,
-        "vicarious": 3.09,
-        "patient": 4.56
+        "pn": 1.33,
+        "vc": 3.09,
+        "pt": 4.56
       },
       "band_deltas_db": {
         "Sub": -1.44,
@@ -19233,7 +19233,7 @@
         "bt_v6_heavy_fx_only": -5.078,
         "bt_v5_heavy_lcb": -5.983,
         "fx_tool": 0.6234,
-        "fx_pneuma": 0.5924,
+        "fx_pn": 0.5924,
         "fx_fear_inoculum": 0.6661,
         "afx_tool_mid": 0.7123,
         "afx_tool_side": 0.4962,
@@ -19250,7 +19250,7 @@
         "bt_v5_lcb": -5.983,
         "breed_score": 66.33,
         "fx_all_tool": 0.6234,
-        "fx_pneuma": 0.5924,
+        "fx_pn": 0.5924,
         "afx_tool_mid": 0.7123,
         "afx_tool_side": 0.4962,
         "textq_avg": 0.644
@@ -19325,34 +19325,34 @@
       "reaper_flags": [],
       "breed_score": 70.85,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 99.8,
-          "vicarious": 87.8,
-          "patient": 91.5
+          "pn": 99.8,
+          "vc": 87.8,
+          "pt": 91.5
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.73,
-          "vicarious": 3.47,
-          "patient": 5.17
+          "pn": 1.73,
+          "vc": 3.47,
+          "pt": 5.17
         },
         "era_combined_dist": {
-          "pneuma": 3.03,
-          "vicarious": 5.25,
-          "patient": 6.11
+          "pn": 3.03,
+          "vc": 5.25,
+          "pt": 6.11
         }
       },
       "era_dsp_scores": {
-        "pneuma": 99.8,
-        "vicarious": 87.8,
-        "patient": 91.5
+        "pn": 99.8,
+        "vc": 87.8,
+        "pt": 91.5
       },
       "era_spec9_rmse": {
-        "pneuma": 1.73,
-        "vicarious": 3.47,
-        "patient": 5.17
+        "pn": 1.73,
+        "vc": 3.47,
+        "pt": 5.17
       },
       "band_deltas_db": {
         "Sub": -0.87,
@@ -19660,7 +19660,7 @@
         "bt_v6_heavy_fx_only": -4.946,
         "bt_v5_heavy_lcb": -5.465,
         "fx_tool": 0.6251,
-        "fx_pneuma": 0.5872,
+        "fx_pn": 0.5872,
         "fx_fear_inoculum": 0.6662,
         "afx_tool_mid": 0.7152,
         "afx_tool_side": 0.4953,
@@ -19677,7 +19677,7 @@
         "bt_v5_lcb": -5.465,
         "breed_score": 70.85,
         "fx_all_tool": 0.6251,
-        "fx_pneuma": 0.5872,
+        "fx_pn": 0.5872,
         "afx_tool_mid": 0.7152,
         "afx_tool_side": 0.4953,
         "textq_avg": 0.654
@@ -19754,34 +19754,34 @@
       ],
       "breed_score": 68.63,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 95.6,
-          "vicarious": 87.4,
-          "patient": 90.2
+          "pn": 95.6,
+          "vc": 87.4,
+          "pt": 90.2
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.52,
-          "vicarious": 2.53,
-          "patient": 4.45
+          "pn": 1.52,
+          "vc": 2.53,
+          "pt": 4.45
         },
         "era_combined_dist": {
-          "pneuma": 2.8,
-          "vicarious": 4.3,
-          "patient": 5.57
+          "pn": 2.8,
+          "vc": 4.3,
+          "pt": 5.57
         }
       },
       "era_dsp_scores": {
-        "pneuma": 95.6,
-        "vicarious": 87.4,
-        "patient": 90.2
+        "pn": 95.6,
+        "vc": 87.4,
+        "pt": 90.2
       },
       "era_spec9_rmse": {
-        "pneuma": 1.52,
-        "vicarious": 2.53,
-        "patient": 4.45
+        "pn": 1.52,
+        "vc": 2.53,
+        "pt": 4.45
       },
       "band_deltas_db": {
         "Sub": -0.64,
@@ -20089,7 +20089,7 @@
         "bt_v6_heavy_fx_only": -5.125,
         "bt_v5_heavy_lcb": -5.493,
         "fx_tool": 0.6293,
-        "fx_pneuma": 0.6011,
+        "fx_pn": 0.6011,
         "fx_fear_inoculum": 0.6727,
         "afx_tool_mid": 0.7229,
         "afx_tool_side": 0.5024,
@@ -20106,7 +20106,7 @@
         "bt_v5_lcb": -5.493,
         "breed_score": 68.63,
         "fx_all_tool": 0.6293,
-        "fx_pneuma": 0.6011,
+        "fx_pn": 0.6011,
         "afx_tool_mid": 0.7229,
         "afx_tool_side": 0.5024,
         "textq_avg": 0.665
@@ -20181,34 +20181,34 @@
       "reaper_flags": [],
       "breed_score": 68.73,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 100.0,
-          "vicarious": 86.8,
-          "patient": 90.7
+          "pn": 100.0,
+          "vc": 86.8,
+          "pt": 90.7
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.78,
-          "vicarious": 3.44,
-          "patient": 5.25
+          "pn": 1.78,
+          "vc": 3.44,
+          "pt": 5.25
         },
         "era_combined_dist": {
-          "pneuma": 3.09,
-          "vicarious": 5.25,
-          "patient": 6.3
+          "pn": 3.09,
+          "vc": 5.25,
+          "pt": 6.3
         }
       },
       "era_dsp_scores": {
-        "pneuma": 100.0,
-        "vicarious": 86.8,
-        "patient": 90.7
+        "pn": 100.0,
+        "vc": 86.8,
+        "pt": 90.7
       },
       "era_spec9_rmse": {
-        "pneuma": 1.78,
-        "vicarious": 3.44,
-        "patient": 5.25
+        "pn": 1.78,
+        "vc": 3.44,
+        "pt": 5.25
       },
       "band_deltas_db": {
         "Sub": -0.79,
@@ -20516,7 +20516,7 @@
         "bt_v6_heavy_fx_only": -5.138,
         "bt_v5_heavy_lcb": -5.875,
         "fx_tool": 0.6231,
-        "fx_pneuma": 0.5951,
+        "fx_pn": 0.5951,
         "fx_fear_inoculum": 0.6697,
         "afx_tool_mid": 0.7044,
         "afx_tool_side": 0.4921,
@@ -20533,7 +20533,7 @@
         "bt_v5_lcb": -5.875,
         "breed_score": 68.73,
         "fx_all_tool": 0.6231,
-        "fx_pneuma": 0.5951,
+        "fx_pn": 0.5951,
         "afx_tool_mid": 0.7044,
         "afx_tool_side": 0.4921,
         "textq_avg": 0.664
@@ -20608,34 +20608,34 @@
       "reaper_flags": [],
       "breed_score": 70.75,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 100.0,
-          "vicarious": 87.6,
-          "patient": 91.7
+          "pn": 100.0,
+          "vc": 87.6,
+          "pt": 91.7
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.43,
-          "vicarious": 3.07,
-          "patient": 4.78
+          "pn": 1.43,
+          "vc": 3.07,
+          "pt": 4.78
         },
         "era_combined_dist": {
-          "pneuma": 2.85,
-          "vicarious": 4.94,
-          "patient": 5.51
+          "pn": 2.85,
+          "vc": 4.94,
+          "pt": 5.51
         }
       },
       "era_dsp_scores": {
-        "pneuma": 100.0,
-        "vicarious": 87.6,
-        "patient": 91.7
+        "pn": 100.0,
+        "vc": 87.6,
+        "pt": 91.7
       },
       "era_spec9_rmse": {
-        "pneuma": 1.43,
-        "vicarious": 3.07,
-        "patient": 4.78
+        "pn": 1.43,
+        "vc": 3.07,
+        "pt": 4.78
       },
       "band_deltas_db": {
         "Sub": -0.75,
@@ -20943,7 +20943,7 @@
         "bt_v6_heavy_fx_only": -5.026,
         "bt_v5_heavy_lcb": -5.997,
         "fx_tool": 0.6193,
-        "fx_pneuma": 0.5853,
+        "fx_pn": 0.5853,
         "fx_fear_inoculum": 0.669,
         "afx_tool_mid": 0.713,
         "afx_tool_side": 0.4927,
@@ -20960,7 +20960,7 @@
         "bt_v5_lcb": -5.997,
         "breed_score": 70.75,
         "fx_all_tool": 0.6193,
-        "fx_pneuma": 0.5853,
+        "fx_pn": 0.5853,
         "afx_tool_mid": 0.713,
         "afx_tool_side": 0.4927,
         "textq_avg": 0.648
@@ -21035,34 +21035,34 @@
       "reaper_flags": [],
       "breed_score": 67.87,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 97.5,
-          "vicarious": 90.6,
-          "patient": 91.9
+          "pn": 97.5,
+          "vc": 90.6,
+          "pt": 91.9
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.52,
-          "vicarious": 3.29,
-          "patient": 4.96
+          "pn": 1.52,
+          "vc": 3.29,
+          "pt": 4.96
         },
         "era_combined_dist": {
-          "pneuma": 2.61,
-          "vicarious": 4.83,
-          "patient": 6.02
+          "pn": 2.61,
+          "vc": 4.83,
+          "pt": 6.02
         }
       },
       "era_dsp_scores": {
-        "pneuma": 97.5,
-        "vicarious": 90.6,
-        "patient": 91.9
+        "pn": 97.5,
+        "vc": 90.6,
+        "pt": 91.9
       },
       "era_spec9_rmse": {
-        "pneuma": 1.52,
-        "vicarious": 3.29,
-        "patient": 4.96
+        "pn": 1.52,
+        "vc": 3.29,
+        "pt": 4.96
       },
       "band_deltas_db": {
         "Sub": -0.87,
@@ -21370,7 +21370,7 @@
         "bt_v6_heavy_fx_only": -4.971,
         "bt_v5_heavy_lcb": -4.884,
         "fx_tool": 0.6305,
-        "fx_pneuma": 0.6019,
+        "fx_pn": 0.6019,
         "fx_fear_inoculum": 0.6717,
         "afx_tool_mid": 0.725,
         "afx_tool_side": 0.5103,
@@ -21387,7 +21387,7 @@
         "bt_v5_lcb": -4.884,
         "breed_score": 67.87,
         "fx_all_tool": 0.6305,
-        "fx_pneuma": 0.6019,
+        "fx_pn": 0.6019,
         "afx_tool_mid": 0.725,
         "afx_tool_side": 0.5103,
         "textq_avg": 0.659
@@ -21462,34 +21462,34 @@
       "reaper_flags": [],
       "breed_score": 69.1,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 99.2,
-          "vicarious": 88.7,
-          "patient": 91.8
+          "pn": 99.2,
+          "vc": 88.7,
+          "pt": 91.8
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.55,
-          "vicarious": 3.3,
-          "patient": 4.98
+          "pn": 1.55,
+          "vc": 3.3,
+          "pt": 4.98
         },
         "era_combined_dist": {
-          "pneuma": 2.76,
-          "vicarious": 4.96,
-          "patient": 5.91
+          "pn": 2.76,
+          "vc": 4.96,
+          "pt": 5.91
         }
       },
       "era_dsp_scores": {
-        "pneuma": 99.2,
-        "vicarious": 88.7,
-        "patient": 91.8
+        "pn": 99.2,
+        "vc": 88.7,
+        "pt": 91.8
       },
       "era_spec9_rmse": {
-        "pneuma": 1.55,
-        "vicarious": 3.3,
-        "patient": 4.98
+        "pn": 1.55,
+        "vc": 3.3,
+        "pt": 4.98
       },
       "band_deltas_db": {
         "Sub": -0.9,
@@ -21797,7 +21797,7 @@
         "bt_v6_heavy_fx_only": -5.05,
         "bt_v5_heavy_lcb": -5.381,
         "fx_tool": 0.6248,
-        "fx_pneuma": 0.595,
+        "fx_pn": 0.595,
         "fx_fear_inoculum": 0.6636,
         "afx_tool_mid": 0.7211,
         "afx_tool_side": 0.503,
@@ -21814,7 +21814,7 @@
         "bt_v5_lcb": -5.381,
         "breed_score": 69.1,
         "fx_all_tool": 0.6248,
-        "fx_pneuma": 0.595,
+        "fx_pn": 0.595,
         "afx_tool_mid": 0.7211,
         "afx_tool_side": 0.503,
         "textq_avg": 0.652
@@ -21889,34 +21889,34 @@
       "reaper_flags": [],
       "breed_score": 68.34,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 99.2,
-          "vicarious": 88.0,
-          "patient": 91.2
+          "pn": 99.2,
+          "vc": 88.0,
+          "pt": 91.2
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.66,
-          "vicarious": 3.55,
-          "patient": 5.22
+          "pn": 1.66,
+          "vc": 3.55,
+          "pt": 5.22
         },
         "era_combined_dist": {
-          "pneuma": 2.9,
-          "vicarious": 5.26,
-          "patient": 6.12
+          "pn": 2.9,
+          "vc": 5.26,
+          "pt": 6.12
         }
       },
       "era_dsp_scores": {
-        "pneuma": 99.2,
-        "vicarious": 88.0,
-        "patient": 91.2
+        "pn": 99.2,
+        "vc": 88.0,
+        "pt": 91.2
       },
       "era_spec9_rmse": {
-        "pneuma": 1.66,
-        "vicarious": 3.55,
-        "patient": 5.22
+        "pn": 1.66,
+        "vc": 3.55,
+        "pt": 5.22
       },
       "band_deltas_db": {
         "Sub": -0.85,
@@ -22224,7 +22224,7 @@
         "bt_v6_heavy_fx_only": -5.004,
         "bt_v5_heavy_lcb": -5.512,
         "fx_tool": 0.6263,
-        "fx_pneuma": 0.5896,
+        "fx_pn": 0.5896,
         "fx_fear_inoculum": 0.6728,
         "afx_tool_mid": 0.7114,
         "afx_tool_side": 0.5058,
@@ -22241,7 +22241,7 @@
         "bt_v5_lcb": -5.512,
         "breed_score": 68.34,
         "fx_all_tool": 0.6263,
-        "fx_pneuma": 0.5896,
+        "fx_pn": 0.5896,
         "afx_tool_mid": 0.7114,
         "afx_tool_side": 0.5058,
         "textq_avg": 0.656
@@ -22316,34 +22316,34 @@
       "reaper_flags": [],
       "breed_score": 64.92,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 100.0,
-          "vicarious": 86.8,
-          "patient": 91.2
+          "pn": 100.0,
+          "vc": 86.8,
+          "pt": 91.2
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.55,
-          "vicarious": 3.32,
-          "patient": 5.02
+          "pn": 1.55,
+          "vc": 3.32,
+          "pt": 5.02
         },
         "era_combined_dist": {
-          "pneuma": 2.85,
-          "vicarious": 5.02,
-          "patient": 5.97
+          "pn": 2.85,
+          "vc": 5.02,
+          "pt": 5.97
         }
       },
       "era_dsp_scores": {
-        "pneuma": 100.0,
-        "vicarious": 86.8,
-        "patient": 91.2
+        "pn": 100.0,
+        "vc": 86.8,
+        "pt": 91.2
       },
       "era_spec9_rmse": {
-        "pneuma": 1.55,
-        "vicarious": 3.32,
-        "patient": 5.02
+        "pn": 1.55,
+        "vc": 3.32,
+        "pt": 5.02
       },
       "band_deltas_db": {
         "Sub": -0.45,
@@ -22664,7 +22664,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -22672,7 +22672,7 @@
         "bt_v5_lcb": -6.5903
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -22737,34 +22737,34 @@
       "reaper_flags": [],
       "breed_score": 65.56,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 100.0,
-          "vicarious": 87.0,
-          "patient": 91.2
+          "pn": 100.0,
+          "vc": 87.0,
+          "pt": 91.2
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.78,
-          "vicarious": 3.48,
-          "patient": 5.19
+          "pn": 1.78,
+          "vc": 3.48,
+          "pt": 5.19
         },
         "era_combined_dist": {
-          "pneuma": 3.05,
-          "vicarious": 5.23,
-          "patient": 6.1
+          "pn": 3.05,
+          "vc": 5.23,
+          "pt": 6.1
         }
       },
       "era_dsp_scores": {
-        "pneuma": 100.0,
-        "vicarious": 87.0,
-        "patient": 91.2
+        "pn": 100.0,
+        "vc": 87.0,
+        "pt": 91.2
       },
       "era_spec9_rmse": {
-        "pneuma": 1.78,
-        "vicarious": 3.48,
-        "patient": 5.19
+        "pn": 1.78,
+        "vc": 3.48,
+        "pt": 5.19
       },
       "band_deltas_db": {
         "Sub": -0.65,
@@ -23085,7 +23085,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -23093,7 +23093,7 @@
         "bt_v5_lcb": -6.1564
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -23158,34 +23158,34 @@
       "reaper_flags": [],
       "breed_score": 64.13,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 100.0,
-          "vicarious": 86.9,
-          "patient": 91.1
+          "pn": 100.0,
+          "vc": 86.9,
+          "pt": 91.1
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.76,
-          "vicarious": 3.5,
-          "patient": 5.21
+          "pn": 1.76,
+          "vc": 3.5,
+          "pt": 5.21
         },
         "era_combined_dist": {
-          "pneuma": 3.02,
-          "vicarious": 5.17,
-          "patient": 6.17
+          "pn": 3.02,
+          "vc": 5.17,
+          "pt": 6.17
         }
       },
       "era_dsp_scores": {
-        "pneuma": 100.0,
-        "vicarious": 86.9,
-        "patient": 91.1
+        "pn": 100.0,
+        "vc": 86.9,
+        "pt": 91.1
       },
       "era_spec9_rmse": {
-        "pneuma": 1.76,
-        "vicarious": 3.5,
-        "patient": 5.21
+        "pn": 1.76,
+        "vc": 3.5,
+        "pt": 5.21
       },
       "band_deltas_db": {
         "Sub": -0.39,
@@ -23506,7 +23506,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -23514,7 +23514,7 @@
         "bt_v5_lcb": -6.4733
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -23579,34 +23579,34 @@
       "reaper_flags": [],
       "breed_score": 65.39,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 100.0,
-          "vicarious": 87.5,
-          "patient": 91.4
+          "pn": 100.0,
+          "vc": 87.5,
+          "pt": 91.4
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.92,
-          "vicarious": 3.68,
-          "patient": 5.36
+          "pn": 1.92,
+          "vc": 3.68,
+          "pt": 5.36
         },
         "era_combined_dist": {
-          "pneuma": 3.15,
-          "vicarious": 5.42,
-          "patient": 6.38
+          "pn": 3.15,
+          "vc": 5.42,
+          "pt": 6.38
         }
       },
       "era_dsp_scores": {
-        "pneuma": 100.0,
-        "vicarious": 87.5,
-        "patient": 91.4
+        "pn": 100.0,
+        "vc": 87.5,
+        "pt": 91.4
       },
       "era_spec9_rmse": {
-        "pneuma": 1.92,
-        "vicarious": 3.68,
-        "patient": 5.36
+        "pn": 1.92,
+        "vc": 3.68,
+        "pt": 5.36
       },
       "band_deltas_db": {
         "Sub": -0.84,
@@ -23927,7 +23927,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -23935,7 +23935,7 @@
         "bt_v5_lcb": -5.931
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -24000,34 +24000,34 @@
       "reaper_flags": [],
       "breed_score": 65.89,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 99.8,
-          "vicarious": 87.7,
-          "patient": 91.1
+          "pn": 99.8,
+          "vc": 87.7,
+          "pt": 91.1
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.88,
-          "vicarious": 3.43,
-          "patient": 5.22
+          "pn": 1.88,
+          "vc": 3.43,
+          "pt": 5.22
         },
         "era_combined_dist": {
-          "pneuma": 3.48,
-          "vicarious": 5.39,
-          "patient": 6.15
+          "pn": 3.48,
+          "vc": 5.39,
+          "pt": 6.15
         }
       },
       "era_dsp_scores": {
-        "pneuma": 99.8,
-        "vicarious": 87.7,
-        "patient": 91.1
+        "pn": 99.8,
+        "vc": 87.7,
+        "pt": 91.1
       },
       "era_spec9_rmse": {
-        "pneuma": 1.88,
-        "vicarious": 3.43,
-        "patient": 5.22
+        "pn": 1.88,
+        "vc": 3.43,
+        "pt": 5.22
       },
       "band_deltas_db": {
         "Sub": -0.36,
@@ -24348,7 +24348,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -24356,7 +24356,7 @@
         "bt_v5_lcb": -5.8388
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -24421,34 +24421,34 @@
       "reaper_flags": [],
       "breed_score": 65.68,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 99.8,
-          "vicarious": 87.6,
-          "patient": 91.2
+          "pn": 99.8,
+          "vc": 87.6,
+          "pt": 91.2
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.9,
-          "vicarious": 3.63,
-          "patient": 5.37
+          "pn": 1.9,
+          "vc": 3.63,
+          "pt": 5.37
         },
         "era_combined_dist": {
-          "pneuma": 2.99,
-          "vicarious": 5.27,
-          "patient": 6.38
+          "pn": 2.99,
+          "vc": 5.27,
+          "pt": 6.38
         }
       },
       "era_dsp_scores": {
-        "pneuma": 99.8,
-        "vicarious": 87.6,
-        "patient": 91.2
+        "pn": 99.8,
+        "vc": 87.6,
+        "pt": 91.2
       },
       "era_spec9_rmse": {
-        "pneuma": 1.9,
-        "vicarious": 3.63,
-        "patient": 5.37
+        "pn": 1.9,
+        "vc": 3.63,
+        "pt": 5.37
       },
       "band_deltas_db": {
         "Sub": -0.48,
@@ -24769,7 +24769,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -24777,7 +24777,7 @@
         "bt_v5_lcb": -5.8054
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -24842,34 +24842,34 @@
       "reaper_flags": [],
       "breed_score": 66.91,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 98.0,
-          "vicarious": 88.2,
-          "patient": 92.3
+          "pn": 98.0,
+          "vc": 88.2,
+          "pt": 92.3
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.41,
-          "vicarious": 3.72,
-          "patient": 4.93
+          "pn": 1.41,
+          "vc": 3.72,
+          "pt": 4.93
         },
         "era_combined_dist": {
-          "pneuma": 2.38,
-          "vicarious": 5.25,
-          "patient": 5.98
+          "pn": 2.38,
+          "vc": 5.25,
+          "pt": 5.98
         }
       },
       "era_dsp_scores": {
-        "pneuma": 98.0,
-        "vicarious": 88.2,
-        "patient": 92.3
+        "pn": 98.0,
+        "vc": 88.2,
+        "pt": 92.3
       },
       "era_spec9_rmse": {
-        "pneuma": 1.41,
-        "vicarious": 3.72,
-        "patient": 4.93
+        "pn": 1.41,
+        "vc": 3.72,
+        "pt": 4.93
       },
       "band_deltas_db": {
         "Sub": -2.2,
@@ -25190,7 +25190,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -25198,7 +25198,7 @@
         "bt_v5_lcb": -5.867
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -25261,38 +25261,38 @@
       },
       "reaper_ops_count": 76,
       "reaper_flags": [
-        "Spectral vs 02 - Pneuma.flac: Sub -3.0 dB"
+        "Spectral vs 02 - pn.flac: Sub -3.0 dB"
       ],
       "breed_score": 58.16,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 98.9,
-          "vicarious": 84.0,
-          "patient": 89.3
+          "pn": 98.9,
+          "vc": 84.0,
+          "pt": 89.3
         },
         "era_spec9_rmse_db": {
-          "pneuma": 2.22,
-          "vicarious": 4.41,
-          "patient": 5.64
+          "pn": 2.22,
+          "vc": 4.41,
+          "pt": 5.64
         },
         "era_combined_dist": {
-          "pneuma": 3.67,
-          "vicarious": 6.54,
-          "patient": 7.21
+          "pn": 3.67,
+          "vc": 6.54,
+          "pt": 7.21
         }
       },
       "era_dsp_scores": {
-        "pneuma": 98.9,
-        "vicarious": 84.0,
-        "patient": 89.3
+        "pn": 98.9,
+        "vc": 84.0,
+        "pt": 89.3
       },
       "era_spec9_rmse": {
-        "pneuma": 2.22,
-        "vicarious": 4.41,
-        "patient": 5.64
+        "pn": 2.22,
+        "vc": 4.41,
+        "pt": 5.64
       },
       "band_deltas_db": {
         "Sub": -2.99,
@@ -25613,7 +25613,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -25621,7 +25621,7 @@
         "bt_v5_lcb": -6.1272
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -25686,34 +25686,34 @@
       "reaper_flags": [],
       "breed_score": 61.96,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 99.7,
-          "vicarious": 85.9,
-          "patient": 91.0
+          "pn": 99.7,
+          "vc": 85.9,
+          "pt": 91.0
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.85,
-          "vicarious": 3.96,
-          "patient": 5.28
+          "pn": 1.85,
+          "vc": 3.96,
+          "pt": 5.28
         },
         "era_combined_dist": {
-          "pneuma": 3.02,
-          "vicarious": 5.81,
-          "patient": 6.7
+          "pn": 3.02,
+          "vc": 5.81,
+          "pt": 6.7
         }
       },
       "era_dsp_scores": {
-        "pneuma": 99.7,
-        "vicarious": 85.9,
-        "patient": 91.0
+        "pn": 99.7,
+        "vc": 85.9,
+        "pt": 91.0
       },
       "era_spec9_rmse": {
-        "pneuma": 1.85,
-        "vicarious": 3.96,
-        "patient": 5.28
+        "pn": 1.85,
+        "vc": 3.96,
+        "pt": 5.28
       },
       "band_deltas_db": {
         "Sub": -2.46,
@@ -26034,7 +26034,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -26042,7 +26042,7 @@
         "bt_v5_lcb": -5.9611
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -26107,34 +26107,34 @@
       "reaper_flags": [],
       "breed_score": 61.52,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 100.0,
-          "vicarious": 86.6,
-          "patient": 91.3
+          "pn": 100.0,
+          "vc": 86.6,
+          "pt": 91.3
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.71,
-          "vicarious": 3.6,
-          "patient": 5.05
+          "pn": 1.71,
+          "vc": 3.6,
+          "pt": 5.05
         },
         "era_combined_dist": {
-          "pneuma": 2.94,
-          "vicarious": 5.5,
-          "patient": 6.39
+          "pn": 2.94,
+          "vc": 5.5,
+          "pt": 6.39
         }
       },
       "era_dsp_scores": {
-        "pneuma": 100.0,
-        "vicarious": 86.6,
-        "patient": 91.3
+        "pn": 100.0,
+        "vc": 86.6,
+        "pt": 91.3
       },
       "era_spec9_rmse": {
-        "pneuma": 1.71,
-        "vicarious": 3.6,
-        "patient": 5.05
+        "pn": 1.71,
+        "vc": 3.6,
+        "pt": 5.05
       },
       "band_deltas_db": {
         "Sub": -2.0,
@@ -26455,7 +26455,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -26463,7 +26463,7 @@
         "bt_v5_lcb": -6.3146
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -26526,38 +26526,38 @@
       },
       "reaper_ops_count": 77,
       "reaper_flags": [
-        "Spectral vs 02 - Pneuma.flac: Sub -2.5 dB"
+        "Spectral vs 02 - pn.flac: Sub -2.5 dB"
       ],
       "breed_score": 59.52,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 99.5,
-          "vicarious": 83.6,
-          "patient": 88.6
+          "pn": 99.5,
+          "vc": 83.6,
+          "pt": 88.6
         },
         "era_spec9_rmse_db": {
-          "pneuma": 2.11,
-          "vicarious": 4.32,
-          "patient": 5.64
+          "pn": 2.11,
+          "vc": 4.32,
+          "pt": 5.64
         },
         "era_combined_dist": {
-          "pneuma": 3.55,
-          "vicarious": 6.45,
-          "patient": 7.1
+          "pn": 3.55,
+          "vc": 6.45,
+          "pt": 7.1
         }
       },
       "era_dsp_scores": {
-        "pneuma": 99.5,
-        "vicarious": 83.6,
-        "patient": 88.6
+        "pn": 99.5,
+        "vc": 83.6,
+        "pt": 88.6
       },
       "era_spec9_rmse": {
-        "pneuma": 2.11,
-        "vicarious": 4.32,
-        "patient": 5.64
+        "pn": 2.11,
+        "vc": 4.32,
+        "pt": 5.64
       },
       "band_deltas_db": {
         "Sub": -2.5,
@@ -26878,7 +26878,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -26886,7 +26886,7 @@
         "bt_v5_lcb": -6.1157
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -26953,34 +26953,34 @@
       ],
       "breed_score": 56.43,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 95.5,
-          "vicarious": 85.4,
-          "patient": 88.6
+          "pn": 95.5,
+          "vc": 85.4,
+          "pt": 88.6
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.79,
-          "vicarious": 3.81,
-          "patient": 5.18
+          "pn": 1.79,
+          "vc": 3.81,
+          "pt": 5.18
         },
         "era_combined_dist": {
-          "pneuma": 2.79,
-          "vicarious": 5.49,
-          "patient": 6.73
+          "pn": 2.79,
+          "vc": 5.49,
+          "pt": 6.73
         }
       },
       "era_dsp_scores": {
-        "pneuma": 95.5,
-        "vicarious": 85.4,
-        "patient": 88.6
+        "pn": 95.5,
+        "vc": 85.4,
+        "pt": 88.6
       },
       "era_spec9_rmse": {
-        "pneuma": 1.79,
-        "vicarious": 3.81,
-        "patient": 5.18
+        "pn": 1.79,
+        "vc": 3.81,
+        "pt": 5.18
       },
       "band_deltas_db": {
         "Sub": -2.21,
@@ -27301,7 +27301,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -27309,7 +27309,7 @@
         "bt_v5_lcb": -6.0587
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -27374,34 +27374,34 @@
       "reaper_flags": [],
       "breed_score": 63.88,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 99.9,
-          "vicarious": 85.9,
-          "patient": 90.9
+          "pn": 99.9,
+          "vc": 85.9,
+          "pt": 90.9
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.86,
-          "vicarious": 4.02,
-          "patient": 5.36
+          "pn": 1.86,
+          "vc": 4.02,
+          "pt": 5.36
         },
         "era_combined_dist": {
-          "pneuma": 3.19,
-          "vicarious": 6.04,
-          "patient": 6.86
+          "pn": 3.19,
+          "vc": 6.04,
+          "pt": 6.86
         }
       },
       "era_dsp_scores": {
-        "pneuma": 99.9,
-        "vicarious": 85.9,
-        "patient": 90.9
+        "pn": 99.9,
+        "vc": 85.9,
+        "pt": 90.9
       },
       "era_spec9_rmse": {
-        "pneuma": 1.86,
-        "vicarious": 4.02,
-        "patient": 5.36
+        "pn": 1.86,
+        "vc": 4.02,
+        "pt": 5.36
       },
       "band_deltas_db": {
         "Sub": -2.33,
@@ -27722,7 +27722,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -27730,7 +27730,7 @@
         "bt_v5_lcb": -5.6929
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -27795,34 +27795,34 @@
       "reaper_flags": [],
       "breed_score": 60.21,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 99.7,
-          "vicarious": 86.2,
-          "patient": 91.1
+          "pn": 99.7,
+          "vc": 86.2,
+          "pt": 91.1
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.45,
-          "vicarious": 3.49,
-          "patient": 4.89
+          "pn": 1.45,
+          "vc": 3.49,
+          "pt": 4.89
         },
         "era_combined_dist": {
-          "pneuma": 2.87,
-          "vicarious": 5.58,
-          "patient": 6.33
+          "pn": 2.87,
+          "vc": 5.58,
+          "pt": 6.33
         }
       },
       "era_dsp_scores": {
-        "pneuma": 99.7,
-        "vicarious": 86.2,
-        "patient": 91.1
+        "pn": 99.7,
+        "vc": 86.2,
+        "pt": 91.1
       },
       "era_spec9_rmse": {
-        "pneuma": 1.45,
-        "vicarious": 3.49,
-        "patient": 4.89
+        "pn": 1.45,
+        "vc": 3.49,
+        "pt": 4.89
       },
       "band_deltas_db": {
         "Sub": -1.78,
@@ -28143,7 +28143,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -28151,7 +28151,7 @@
         "bt_v5_lcb": -6.3506
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -28216,34 +28216,34 @@
       "reaper_flags": [],
       "breed_score": 59.9,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 98.5,
-          "vicarious": 88.1,
-          "patient": 91.4
+          "pn": 98.5,
+          "vc": 88.1,
+          "pt": 91.4
         },
         "era_spec9_rmse_db": {
-          "pneuma": 2.01,
-          "vicarious": 4.13,
-          "patient": 5.51
+          "pn": 2.01,
+          "vc": 4.13,
+          "pt": 5.51
         },
         "era_combined_dist": {
-          "pneuma": 3.01,
-          "vicarious": 5.8,
-          "patient": 7.22
+          "pn": 3.01,
+          "vc": 5.8,
+          "pt": 7.22
         }
       },
       "era_dsp_scores": {
-        "pneuma": 98.5,
-        "vicarious": 88.1,
-        "patient": 91.4
+        "pn": 98.5,
+        "vc": 88.1,
+        "pt": 91.4
       },
       "era_spec9_rmse": {
-        "pneuma": 2.01,
-        "vicarious": 4.13,
-        "patient": 5.51
+        "pn": 2.01,
+        "vc": 4.13,
+        "pt": 5.51
       },
       "band_deltas_db": {
         "Sub": -2.26,
@@ -28564,7 +28564,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -28572,7 +28572,7 @@
         "bt_v5_lcb": -4.9526
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -28637,34 +28637,34 @@
       "reaper_flags": [],
       "breed_score": 62.61,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 99.5,
-          "vicarious": 87.3,
-          "patient": 91.5
+          "pn": 99.5,
+          "vc": 87.3,
+          "pt": 91.5
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.9,
-          "vicarious": 3.98,
-          "patient": 5.37
+          "pn": 1.9,
+          "vc": 3.98,
+          "pt": 5.37
         },
         "era_combined_dist": {
-          "pneuma": 3.07,
-          "vicarious": 5.82,
-          "patient": 6.98
+          "pn": 3.07,
+          "vc": 5.82,
+          "pt": 6.98
         }
       },
       "era_dsp_scores": {
-        "pneuma": 99.5,
-        "vicarious": 87.3,
-        "patient": 91.5
+        "pn": 99.5,
+        "vc": 87.3,
+        "pt": 91.5
       },
       "era_spec9_rmse": {
-        "pneuma": 1.9,
-        "vicarious": 3.98,
-        "patient": 5.37
+        "pn": 1.9,
+        "vc": 3.98,
+        "pt": 5.37
       },
       "band_deltas_db": {
         "Sub": -2.27,
@@ -28985,7 +28985,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -28993,7 +28993,7 @@
         "bt_v5_lcb": -5.3977
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -29058,34 +29058,34 @@
       "reaper_flags": [],
       "breed_score": 65.05,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 99.4,
-          "vicarious": 87.1,
-          "patient": 91.3
+          "pn": 99.4,
+          "vc": 87.1,
+          "pt": 91.3
         },
         "era_spec9_rmse_db": {
-          "pneuma": 2.0,
-          "vicarious": 4.15,
-          "patient": 5.52
+          "pn": 2.0,
+          "vc": 4.15,
+          "pt": 5.52
         },
         "era_combined_dist": {
-          "pneuma": 3.26,
-          "vicarious": 6.08,
-          "patient": 6.92
+          "pn": 3.26,
+          "vc": 6.08,
+          "pt": 6.92
         }
       },
       "era_dsp_scores": {
-        "pneuma": 99.4,
-        "vicarious": 87.1,
-        "patient": 91.3
+        "pn": 99.4,
+        "vc": 87.1,
+        "pt": 91.3
       },
       "era_spec9_rmse": {
-        "pneuma": 2.0,
-        "vicarious": 4.15,
-        "patient": 5.52
+        "pn": 2.0,
+        "vc": 4.15,
+        "pt": 5.52
       },
       "band_deltas_db": {
         "Sub": -2.3,
@@ -29406,7 +29406,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -29414,7 +29414,7 @@
         "bt_v5_lcb": -5.9885
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -29479,34 +29479,34 @@
       "reaper_flags": [],
       "breed_score": 63.45,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 100.0,
-          "vicarious": 85.9,
-          "patient": 90.7
+          "pn": 100.0,
+          "vc": 85.9,
+          "pt": 90.7
         },
         "era_spec9_rmse_db": {
-          "pneuma": 1.99,
-          "vicarious": 4.01,
-          "patient": 5.44
+          "pn": 1.99,
+          "vc": 4.01,
+          "pt": 5.44
         },
         "era_combined_dist": {
-          "pneuma": 3.29,
-          "vicarious": 5.98,
-          "patient": 6.9
+          "pn": 3.29,
+          "vc": 5.98,
+          "pt": 6.9
         }
       },
       "era_dsp_scores": {
-        "pneuma": 100.0,
-        "vicarious": 85.9,
-        "patient": 90.7
+        "pn": 100.0,
+        "vc": 85.9,
+        "pt": 90.7
       },
       "era_spec9_rmse": {
-        "pneuma": 1.99,
-        "vicarious": 4.01,
-        "patient": 5.44
+        "pn": 1.99,
+        "vc": 4.01,
+        "pt": 5.44
       },
       "band_deltas_db": {
         "Sub": -2.17,
@@ -29827,7 +29827,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -29835,7 +29835,7 @@
         "bt_v5_lcb": -5.6392
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -29900,34 +29900,34 @@
       "reaper_flags": [],
       "breed_score": 67.76,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 99.9,
-          "vicarious": 87.2,
-          "patient": 91.5
+          "pn": 99.9,
+          "vc": 87.2,
+          "pt": 91.5
         },
         "era_spec9_rmse_db": {
-          "pneuma": 2.04,
-          "vicarious": 3.94,
-          "patient": 5.45
+          "pn": 2.04,
+          "vc": 3.94,
+          "pt": 5.45
         },
         "era_combined_dist": {
-          "pneuma": 3.23,
-          "vicarious": 5.81,
-          "patient": 7.03
+          "pn": 3.23,
+          "vc": 5.81,
+          "pt": 7.03
         }
       },
       "era_dsp_scores": {
-        "pneuma": 99.9,
-        "vicarious": 87.2,
-        "patient": 91.5
+        "pn": 99.9,
+        "vc": 87.2,
+        "pt": 91.5
       },
       "era_spec9_rmse": {
-        "pneuma": 2.04,
-        "vicarious": 3.94,
-        "patient": 5.45
+        "pn": 2.04,
+        "vc": 3.94,
+        "pt": 5.45
       },
       "band_deltas_db": {
         "Sub": -2.11,
@@ -30248,7 +30248,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -30256,7 +30256,7 @@
         "bt_v5_lcb": -4.7497
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -30321,34 +30321,34 @@
       "reaper_flags": [],
       "breed_score": 64.54,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 100.0,
-          "vicarious": 86.9,
-          "patient": 91.4
+          "pn": 100.0,
+          "vc": 86.9,
+          "pt": 91.4
         },
         "era_spec9_rmse_db": {
-          "pneuma": 2.12,
-          "vicarious": 3.93,
-          "patient": 5.46
+          "pn": 2.12,
+          "vc": 3.93,
+          "pt": 5.46
         },
         "era_combined_dist": {
-          "pneuma": 3.29,
-          "vicarious": 5.78,
-          "patient": 7.13
+          "pn": 3.29,
+          "vc": 5.78,
+          "pt": 7.13
         }
       },
       "era_dsp_scores": {
-        "pneuma": 100.0,
-        "vicarious": 86.9,
-        "patient": 91.4
+        "pn": 100.0,
+        "vc": 86.9,
+        "pt": 91.4
       },
       "era_spec9_rmse": {
-        "pneuma": 2.12,
-        "vicarious": 3.93,
-        "patient": 5.46
+        "pn": 2.12,
+        "vc": 3.93,
+        "pt": 5.46
       },
       "band_deltas_db": {
         "Sub": -2.03,
@@ -30669,7 +30669,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -30677,7 +30677,7 @@
         "bt_v5_lcb": -5.1562
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -30742,34 +30742,34 @@
       "reaper_flags": [],
       "breed_score": 66.64,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 100.0,
-          "vicarious": 87.1,
-          "patient": 91.5
+          "pn": 100.0,
+          "vc": 87.1,
+          "pt": 91.5
         },
         "era_spec9_rmse_db": {
-          "pneuma": 2.14,
-          "vicarious": 3.92,
-          "patient": 5.46
+          "pn": 2.14,
+          "vc": 3.92,
+          "pt": 5.46
         },
         "era_combined_dist": {
-          "pneuma": 3.29,
-          "vicarious": 5.75,
-          "patient": 7.11
+          "pn": 3.29,
+          "vc": 5.75,
+          "pt": 7.11
         }
       },
       "era_dsp_scores": {
-        "pneuma": 100.0,
-        "vicarious": 87.1,
-        "patient": 91.5
+        "pn": 100.0,
+        "vc": 87.1,
+        "pt": 91.5
       },
       "era_spec9_rmse": {
-        "pneuma": 2.14,
-        "vicarious": 3.92,
-        "patient": 5.46
+        "pn": 2.14,
+        "vc": 3.92,
+        "pt": 5.46
       },
       "band_deltas_db": {
         "Sub": -2.0,
@@ -31090,7 +31090,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -31098,7 +31098,7 @@
         "bt_v5_lcb": -4.8363
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -31163,34 +31163,34 @@
       "reaper_flags": [],
       "breed_score": 65.92,
       "era_affinity": {
-        "closest_spectral_era": "pneuma",
-        "closest_dsp_era": "pneuma",
-        "closest_overall_era": "pneuma",
+        "closest_spectral_era": "pn",
+        "closest_dsp_era": "pn",
+        "closest_overall_era": "pn",
         "era_dsp_scores": {
-          "pneuma": 100.0,
-          "vicarious": 87.1,
-          "patient": 91.5
+          "pn": 100.0,
+          "vc": 87.1,
+          "pt": 91.5
         },
         "era_spec9_rmse_db": {
-          "pneuma": 2.1,
-          "vicarious": 3.87,
-          "patient": 5.41
+          "pn": 2.1,
+          "vc": 3.87,
+          "pt": 5.41
         },
         "era_combined_dist": {
-          "pneuma": 3.25,
-          "vicarious": 5.69,
-          "patient": 7.03
+          "pn": 3.25,
+          "vc": 5.69,
+          "pt": 7.03
         }
       },
       "era_dsp_scores": {
-        "pneuma": 100.0,
-        "vicarious": 87.1,
-        "patient": 91.5
+        "pn": 100.0,
+        "vc": 87.1,
+        "pt": 91.5
       },
       "era_spec9_rmse": {
-        "pneuma": 2.1,
-        "vicarious": 3.87,
-        "patient": 5.41
+        "pn": 2.1,
+        "vc": 3.87,
+        "pt": 5.41
       },
       "band_deltas_db": {
         "Sub": -2.08,
@@ -31511,7 +31511,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -31519,7 +31519,7 @@
         "bt_v5_lcb": -5.1706
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -32931,14 +32931,14 @@
       "breed_score": 27.92,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 68.4,
-        "vicarious": 70.7,
-        "patient": 70.3
+        "pn": 68.4,
+        "vc": 70.7,
+        "pt": 70.3
       },
       "era_spec9_rmse": {
-        "pneuma": 4.86,
-        "vicarious": 3.99,
-        "patient": 3.47
+        "pn": 4.86,
+        "vc": 3.99,
+        "pt": 3.47
       },
       "band_deltas_db": {
         "Sub": -3.11,
@@ -33259,7 +33259,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -33267,7 +33267,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -33333,14 +33333,14 @@
       "breed_score": 72.05,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 92.5,
-        "vicarious": 84.9,
-        "patient": 90.8
+        "pn": 92.5,
+        "vc": 84.9,
+        "pt": 90.8
       },
       "era_spec9_rmse": {
-        "pneuma": 2.22,
-        "vicarious": 3.87,
-        "patient": 3.94
+        "pn": 2.22,
+        "vc": 3.87,
+        "pt": 3.94
       },
       "band_deltas_db": {
         "Sub": -3.51,
@@ -33661,7 +33661,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -33669,7 +33669,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -33735,14 +33735,14 @@
       "breed_score": 69.39,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 88.5,
-        "vicarious": 87.1,
-        "patient": 88.7
+        "pn": 88.5,
+        "vc": 87.1,
+        "pt": 88.7
       },
       "era_spec9_rmse": {
-        "pneuma": 2.6,
-        "vicarious": 4.12,
-        "patient": 4.11
+        "pn": 2.6,
+        "vc": 4.12,
+        "pt": 4.11
       },
       "band_deltas_db": {
         "Sub": -3.57,
@@ -34063,7 +34063,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -34071,7 +34071,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -34137,14 +34137,14 @@
       "breed_score": 77.42,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 94.8,
-        "vicarious": 84.7,
-        "patient": 90.5
+        "pn": 94.8,
+        "vc": 84.7,
+        "pt": 90.5
       },
       "era_spec9_rmse": {
-        "pneuma": 1.89,
-        "vicarious": 3.61,
-        "patient": 4.18
+        "pn": 1.89,
+        "vc": 3.61,
+        "pt": 4.18
       },
       "band_deltas_db": {
         "Sub": -2.98,
@@ -34465,7 +34465,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -34473,7 +34473,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -34539,14 +34539,14 @@
       "breed_score": 84.04,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 96.0,
-        "vicarious": 85.6,
-        "patient": 90.8
+        "pn": 96.0,
+        "vc": 85.6,
+        "pt": 90.8
       },
       "era_spec9_rmse": {
-        "pneuma": 1.69,
-        "vicarious": 3.21,
-        "patient": 4.12
+        "pn": 1.69,
+        "vc": 3.21,
+        "pt": 4.12
       },
       "band_deltas_db": {
         "Sub": -2.44,
@@ -34867,7 +34867,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -34875,7 +34875,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -34941,14 +34941,14 @@
       "breed_score": 87.35,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 96.5,
-        "vicarious": 86.4,
-        "patient": 91.3
+        "pn": 96.5,
+        "vc": 86.4,
+        "pt": 91.3
       },
       "era_spec9_rmse": {
-        "pneuma": 1.62,
-        "vicarious": 3.04,
-        "patient": 4.05
+        "pn": 1.62,
+        "vc": 3.04,
+        "pt": 4.05
       },
       "band_deltas_db": {
         "Sub": -2.35,
@@ -35269,7 +35269,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -35277,7 +35277,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -35343,14 +35343,14 @@
       "breed_score": 89.11,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 98.0,
-        "vicarious": 86.9,
-        "patient": 91.2
+        "pn": 98.0,
+        "vc": 86.9,
+        "pt": 91.2
       },
       "era_spec9_rmse": {
-        "pneuma": 1.58,
-        "vicarious": 2.84,
-        "patient": 4.22
+        "pn": 1.58,
+        "vc": 2.84,
+        "pt": 4.22
       },
       "band_deltas_db": {
         "Sub": -1.92,
@@ -35671,7 +35671,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -35679,7 +35679,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -35745,14 +35745,14 @@
       "breed_score": 91.43,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 97.9,
-        "vicarious": 88.1,
-        "patient": 91.1
+        "pn": 97.9,
+        "vc": 88.1,
+        "pt": 91.1
       },
       "era_spec9_rmse": {
-        "pneuma": 1.64,
-        "vicarious": 2.77,
-        "patient": 4.3
+        "pn": 1.64,
+        "vc": 2.77,
+        "pt": 4.3
       },
       "band_deltas_db": {
         "Sub": -1.72,
@@ -36073,7 +36073,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -36081,7 +36081,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -36147,14 +36147,14 @@
       "breed_score": 86.19,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 97.0,
-        "vicarious": 89.6,
-        "patient": 91.4
+        "pn": 97.0,
+        "vc": 89.6,
+        "pt": 91.4
       },
       "era_spec9_rmse": {
-        "pneuma": 1.78,
-        "vicarious": 2.62,
-        "patient": 4.23
+        "pn": 1.78,
+        "vc": 2.62,
+        "pt": 4.23
       },
       "band_deltas_db": {
         "Sub": -1.68,
@@ -36475,7 +36475,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -36483,7 +36483,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -36549,14 +36549,14 @@
       "breed_score": 78.22,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 96.6,
-        "vicarious": 86.8,
-        "patient": 91.4
+        "pn": 96.6,
+        "vc": 86.8,
+        "pt": 91.4
       },
       "era_spec9_rmse": {
-        "pneuma": 1.98,
-        "vicarious": 2.23,
-        "patient": 3.38
+        "pn": 1.98,
+        "vc": 2.23,
+        "pt": 3.38
       },
       "band_deltas_db": {
         "Sub": -0.33,
@@ -36877,7 +36877,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -36885,7 +36885,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -36951,14 +36951,14 @@
       "breed_score": 76.22,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 96.8,
-        "vicarious": 87.1,
-        "patient": 91.9
+        "pn": 96.8,
+        "vc": 87.1,
+        "pt": 91.9
       },
       "era_spec9_rmse": {
-        "pneuma": 1.97,
-        "vicarious": 2.3,
-        "patient": 3.36
+        "pn": 1.97,
+        "vc": 2.3,
+        "pt": 3.36
       },
       "band_deltas_db": {
         "Sub": -0.52,
@@ -37279,7 +37279,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -37287,7 +37287,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -37353,14 +37353,14 @@
       "breed_score": 81.85,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 94.7,
-        "vicarious": 85.2,
-        "patient": 91.0
+        "pn": 94.7,
+        "vc": 85.2,
+        "pt": 91.0
       },
       "era_spec9_rmse": {
-        "pneuma": 2.07,
-        "vicarious": 3.18,
-        "patient": 3.64
+        "pn": 2.07,
+        "vc": 3.18,
+        "pt": 3.64
       },
       "band_deltas_db": {
         "Sub": -1.7,
@@ -37681,7 +37681,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -37689,7 +37689,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -37755,14 +37755,14 @@
       "breed_score": 83.83,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 95.5,
-        "vicarious": 86.0,
-        "patient": 91.4
+        "pn": 95.5,
+        "vc": 86.0,
+        "pt": 91.4
       },
       "era_spec9_rmse": {
-        "pneuma": 1.9,
-        "vicarious": 2.91,
-        "patient": 3.56
+        "pn": 1.9,
+        "vc": 2.91,
+        "pt": 3.56
       },
       "band_deltas_db": {
         "Sub": -1.24,
@@ -38083,7 +38083,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -38091,7 +38091,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -38157,14 +38157,14 @@
       "breed_score": 83.47,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 95.8,
-        "vicarious": 86.2,
-        "patient": 91.5
+        "pn": 95.8,
+        "vc": 86.2,
+        "pt": 91.5
       },
       "era_spec9_rmse": {
-        "pneuma": 1.87,
-        "vicarious": 2.78,
-        "patient": 3.53
+        "pn": 1.87,
+        "vc": 2.78,
+        "pt": 3.53
       },
       "band_deltas_db": {
         "Sub": -1.02,
@@ -38485,7 +38485,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -38493,7 +38493,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -38559,14 +38559,14 @@
       "breed_score": 94.22,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 98.9,
-        "vicarious": 88.3,
-        "patient": 92.0
+        "pn": 98.9,
+        "vc": 88.3,
+        "pt": 92.0
       },
       "era_spec9_rmse": {
-        "pneuma": 1.45,
-        "vicarious": 2.5,
-        "patient": 3.93
+        "pn": 1.45,
+        "vc": 2.5,
+        "pt": 3.93
       },
       "band_deltas_db": {
         "Sub": -1.48,
@@ -38887,7 +38887,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -38895,7 +38895,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -38961,14 +38961,14 @@
       "breed_score": 90.85,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 98.6,
-        "vicarious": 88.4,
-        "patient": 92.6
+        "pn": 98.6,
+        "vc": 88.4,
+        "pt": 92.6
       },
       "era_spec9_rmse": {
-        "pneuma": 1.5,
-        "vicarious": 2.33,
-        "patient": 3.64
+        "pn": 1.5,
+        "vc": 2.33,
+        "pt": 3.64
       },
       "band_deltas_db": {
         "Sub": -1.07,
@@ -39289,7 +39289,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -39297,7 +39297,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -39363,14 +39363,14 @@
       "breed_score": 93.65,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 98.5,
-        "vicarious": 88.5,
-        "patient": 92.1
+        "pn": 98.5,
+        "vc": 88.5,
+        "pt": 92.1
       },
       "era_spec9_rmse": {
-        "pneuma": 1.56,
-        "vicarious": 2.41,
-        "patient": 3.86
+        "pn": 1.56,
+        "vc": 2.41,
+        "pt": 3.86
       },
       "band_deltas_db": {
         "Sub": -1.35,
@@ -39691,7 +39691,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -39699,7 +39699,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -39765,14 +39765,14 @@
       "breed_score": 92.65,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 98.9,
-        "vicarious": 88.3,
-        "patient": 92.0
+        "pn": 98.9,
+        "vc": 88.3,
+        "pt": 92.0
       },
       "era_spec9_rmse": {
-        "pneuma": 1.43,
-        "vicarious": 2.52,
-        "patient": 3.94
+        "pn": 1.43,
+        "vc": 2.52,
+        "pt": 3.94
       },
       "band_deltas_db": {
         "Sub": -1.43,
@@ -40093,7 +40093,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -40101,7 +40101,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -40167,14 +40167,14 @@
       "breed_score": 93.54,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 98.4,
-        "vicarious": 88.3,
-        "patient": 91.9
+        "pn": 98.4,
+        "vc": 88.3,
+        "pt": 91.9
       },
       "era_spec9_rmse": {
-        "pneuma": 1.54,
-        "vicarious": 2.53,
-        "patient": 3.94
+        "pn": 1.54,
+        "vc": 2.53,
+        "pt": 3.94
       },
       "band_deltas_db": {
         "Sub": -1.42,
@@ -40495,7 +40495,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -40503,7 +40503,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -40569,14 +40569,14 @@
       "breed_score": 94.31,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 98.4,
-        "vicarious": 88.5,
-        "patient": 92.0
+        "pn": 98.4,
+        "vc": 88.5,
+        "pt": 92.0
       },
       "era_spec9_rmse": {
-        "pneuma": 1.55,
-        "vicarious": 2.44,
-        "patient": 3.88
+        "pn": 1.55,
+        "vc": 2.44,
+        "pt": 3.88
       },
       "band_deltas_db": {
         "Sub": -1.3,
@@ -40897,7 +40897,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -40905,7 +40905,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -40971,14 +40971,14 @@
       "breed_score": 93.57,
       "era_affinity": {},
       "era_dsp_scores": {
-        "pneuma": 99.3,
-        "vicarious": 88.1,
-        "patient": 91.3
+        "pn": 99.3,
+        "vc": 88.1,
+        "pt": 91.3
       },
       "era_spec9_rmse": {
-        "pneuma": 1.59,
-        "vicarious": 2.49,
-        "patient": 4.13
+        "pn": 1.59,
+        "vc": 2.49,
+        "pt": 4.13
       },
       "band_deltas_db": {
         "Sub": -0.67,
@@ -41299,7 +41299,7 @@
         }
       },
       "neural": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,
@@ -41307,7 +41307,7 @@
         "bt_v5_lcb": null
       },
       "neural_scores": {
-        "fx_pneuma_cos": null,
+        "fx_pn_cos": null,
         "fx_tool_cos": null,
         "afx_mid_cos": null,
         "afx_side_cos": null,

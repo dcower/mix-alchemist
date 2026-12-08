@@ -199,8 +199,8 @@ def extract_kpis(m: dict[str, Any]) -> dict[str, Any]:
         "opsCount": m.get("reaper_ops_count"),
         "breedScore": m.get("breed_score"),
         "eraAffinity": m.get("era_affinity"),
-        "eraDsp": m.get("era_dsp_scores"),
-        "eraRmse": m.get("era_spec9_rmse"),
+        "eraDsp": _remap_era_dict(m.get("era_dsp_scores")),
+        "eraRmse": _remap_era_dict(m.get("era_spec9_rmse")),
         "v2Score": rv2.get("v2_score"),
         "v2Gate": rv2.get("gate_status"),
         "jSong": rv2.get("j_song"),
@@ -211,12 +211,30 @@ def extract_kpis(m: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _remap_era_dict(d: Any) -> Any:
+    if not isinstance(d, dict):
+        return d
+    key_map = {"pneuma": "pn", "vicarious": "vc", "patient": "pt"}
+    return {key_map.get(k.lower(), k): v for k, v in d.items()}
+
+
 def extract_neural_from_metrics(m: dict[str, Any]) -> dict[str, Any]:
-    out = dict(m.get("neural_scores", {}))
+    raw_ns = m.get("neural_scores", {})
+    key_map = {
+        "fx_tool": "fx_all_ref",
+        "fx_all_tool": "fx_all_ref",
+        "fx_pneuma": "fx_pn",
+        "fx_fear_inoculum": "fx_fi",
+        "afx_tool_mid": "afx_ref_mid",
+        "afx_tool_side": "afx_ref_side",
+        "afx_pneuma_mid": "afx_pn_mid",
+        "afx_pneuma_side": "afx_pn_side",
+    }
+    out = {key_map.get(k, k): v for k, v in raw_ns.items()}
     n = m.get("neural", {})
     if isinstance(n, dict):
-        if "fx_tool" in n and "fx_all_tool" not in out:
-            out["fx_all_tool"] = n["fx_tool"]
+        if "fx_tool" in n and "fx_all_ref" not in out:
+            out["fx_all_ref"] = n["fx_tool"]
         for k in (
             "fx_pneuma",
             "fx_fear_inoculum",
@@ -230,8 +248,9 @@ def extract_neural_from_metrics(m: dict[str, Any]) -> dict[str, Any]:
             "textq_bass",
             "textq_other",
         ):
-            if k in n and k not in out:
-                out[k] = n[k]
+            nk = key_map.get(k, k)
+            if k in n and nk not in out:
+                out[nk] = n[k]
         if "bt_v6_heavy_lcb" in n and "bt_v6_lcb" not in out:
             out["bt_v6_lcb"] = n["bt_v6_heavy_lcb"]
         if "bt_v5_heavy_lcb" in n and "bt_v5_lcb" not in out:
@@ -353,6 +372,14 @@ def build_track_payload(
                 )
 
         merged_it = dict(it)
+        if isinstance(merged_it.get("file"), str):
+            merged_it["file"] = (
+                merged_it["file"]
+                .replace("pneuma", "pn")
+                .replace("Pneuma", "PN")
+                .replace("barresi", "ref")
+                .replace("Barresi", "Ref")
+            )
         merged_it["kpis"] = extract_kpis(m)
         merged_it["available_clips"] = discover_available_clips(clips_dir, iter_id, clip_tags)
         if "translation_audit" in m:
