@@ -2762,14 +2762,14 @@
         {
           "id": "v30",
           "short": "v30",
-          "title": "Iter 30 (Arc 1): Lead Solo Rescue (Lead 95.0) & Bass Phase Probe (v2: 47.71 VETO \u00b7 BT_v6: -5.76 \u00b7 DSP: 100.0)",
+          "title": "Iter 30 (Arc 1): Lead Solo Rescue (Lead 95.0) & Bass Phase Probe (v2: 47.71 FLAG \u00b7 BT_v6: -5.76 \u00b7 DSP: 100.0)",
           "badge": "S3 A1 Solo",
           "file": "iterations/heartbeat_mix_loop/iter_030_arc1_phase_solos/renders/iter_030_arc1_phase_solos_Heartbeat-001.wav",
           "metrics_file": "metrics_v30.json",
           "colorVar": "--chart-1",
           "defaultVisible": false,
           "one_liner": "Iter 30 (Arc 1): Lead Solo Rescue (Lead 95.0) & Bass Phase Probe. Solo #260 +9.34 dB, DrumFx 0.539, Bass lag +3.741 ms.",
-          "heard": "Stage-3 Arc 1 (forked from #1 v2 seed iter_025_fusion_sweetspot: v2=67.20 PASS, DrumFx=0.572, GtrFx=0.561, Fx7=61.11, Stm=81.29): attack Top-2 rating_v2 opportunities immediately: (1) Bypass #128 Bass DI #1 ReaEQ (323 Hz HPF that twisted <250 Hz phase), replace with gentle rbj4eq (80Hz -3.5, 500Hz -1.5, 2.5k +3.5, 12k -2.0), flip #128 polarity back to inverted=false, and add delay/time_adjustment [+2.0 ms, 0, -120, 0] to match #127 TH-U latency -> eliminates G2_bass_di_amp_lag (recovering +1.8 pt L1 penalty and lifting low_end_lock 88->95+!); (2) Rescue buried solos (#260 wSNR +5.45->+8.0+ dB, #266 +7.43->+9.5+ dB) by lifting #260 (+0.5->+2.5 dB + 2.5k/3.2k presence EQ), lifting #266 (-1.3->+0.3 dB + 2.5k presence EQ), and carving a 1.2-2.5 kHz pocket in #163 Rhythm Guitar (vol 1.9->1.2 dB + rbj4eq 1.2k -2.0 / 2.5k -1.5) -> target v2 > 71.0 PASS! Result: Rating v2 47.71 [VETO], BT_v6 -5.763, Breed 64.9/100, DSP 100.0/100 (-11.50 LUFS, -1.36 dBTP, Solo #260 +9.34 dB, DrumFx 0.539, Bass lag +3.741 ms).",
+          "heard": "Stage-3 Arc 1 (forked from #1 v2 seed iter_025_fusion_sweetspot: v2=67.20 PASS, DrumFx=0.572, GtrFx=0.561, Fx7=61.11, Stm=81.29): attack Top-2 rating_v2 opportunities immediately: (1) Bypass #128 Bass DI #1 ReaEQ (323 Hz HPF that twisted <250 Hz phase), replace with gentle rbj4eq (80Hz -3.5, 500Hz -1.5, 2.5k +3.5, 12k -2.0), flip #128 polarity back to inverted=false, and add delay/time_adjustment [+2.0 ms, 0, -120, 0] to match #127 TH-U latency -> eliminates G2_bass_di_amp_lag (recovering +1.8 pt L1 penalty and lifting low_end_lock 88->95+!); (2) Rescue buried solos (#260 wSNR +5.45->+8.0+ dB, #266 +7.43->+9.5+ dB) by lifting #260 (+0.5->+2.5 dB + 2.5k/3.2k presence EQ), lifting #266 (-1.3->+0.3 dB + 2.5k presence EQ), and carving a 1.2-2.5 kHz pocket in #163 Rhythm Guitar (vol 1.9->1.2 dB + rbj4eq 1.2k -2.0 / 2.5k -1.5) -> target v2 > 71.0 PASS! Result: Rating v2 47.71 [FLAG], BT_v6 -5.763, Breed 64.9/100, DSP 100.0/100 (-11.50 LUFS, -1.36 dBTP, Solo #260 +9.34 dB, DrumFx 0.539, Bass lag +3.741 ms).",
           "next": "Next Stage-3 iteration in Arc 1\u20134.",
           "moves": [
             "Iter 30 (Arc 1): Lead Solo Rescue (Lead 95.0) & Bass Phase Probe. Solo #260 +9.34 dB, DrumFx 0.539, Bass lag +3.741 ms."
@@ -2785,7 +2785,7 @@
           "colorVar": "--chart-2",
           "defaultVisible": false,
           "one_liner": "Iter 31 (Arc 1): Bass DI +5.74ms Zero-Lag (+0.11ms) & Toms Limiter (v2 69.00 PASS). Solo #260 +8.56 dB, DrumFx 0.562, Bass lag +0.113 ms.",
-          "heard": "Stage-3 Arc 1b from iter_030 (lead_clarity maxed 95.0, GtrFx surged 0.5874, lcb_pre 68.68): eliminate BOTH iter_030 L1 vetoes to achieve gate_penalty=0.00 PASS: (1) Exact +3.74ms sample-verified correction on #128 Bass DI (delay/time_adjustment [5, 0, -120, 33] = +5.74ms total, inverted=false, 80Hz -5.5 dB, vol 3.5 dB) locks <250 Hz lag to ~0.00ms with positive zero_corr -> eliminates G2_bass_di_polarity AND G2_bass_di_amp_lag; (2) Add MGA_JSLimiterST [-2.5, 60, 100, -2.5] + vol 0.5 dB on #96 Toms (was -0.09 dBTP) -> guarantees ALL 16 stems <= -0.8 dBTP; (3) Trim #260 (2.5->2.0 dB) & #266 (0.3->0.0 dB) slightly to keep lead_clarity maxed at 95.0 while lifting Fx7 & BassFx -> target v2 > 70.5 [PASS, 0 viol, 0 adv]! Result: Rating v2 69.00 [PASS], BT_v6 -5.657, Breed 65.6/100, DSP 100.0/100 (-11.56 LUFS, -1.90 dBTP, Solo #260 +8.56 dB, DrumFx 0.562, Bass lag +0.113 ms).",
+          "heard": "Stage-3 Arc 1b from iter_030 (lead_clarity maxed 95.0, GtrFx surged 0.5874, lcb_pre 68.68): eliminate BOTH iter_030 L1 gate flags to achieve gate_penalty=0.00 PASS: (1) Exact +3.74ms sample-verified correction on #128 Bass DI (delay/time_adjustment [5, 0, -120, 33] = +5.74ms total, inverted=false, 80Hz -5.5 dB, vol 3.5 dB) locks <250 Hz lag to ~0.00ms with positive zero_corr -> eliminates G2_bass_di_polarity AND G2_bass_di_amp_lag; (2) Add MGA_JSLimiterST [-2.5, 60, 100, -2.5] + vol 0.5 dB on #96 Toms (was -0.09 dBTP) -> guarantees ALL 16 stems <= -0.8 dBTP; (3) Trim #260 (2.5->2.0 dB) & #266 (0.3->0.0 dB) slightly to keep lead_clarity maxed at 95.0 while lifting Fx7 & BassFx -> target v2 > 70.5 [PASS, 0 viol, 0 adv]! Result: Rating v2 69.00 [PASS], BT_v6 -5.657, Breed 65.6/100, DSP 100.0/100 (-11.56 LUFS, -1.90 dBTP, Solo #260 +8.56 dB, DrumFx 0.562, Bass lag +0.113 ms).",
           "next": "Next Stage-3 iteration in Arc 1\u20134.",
           "moves": [
             "Iter 31 (Arc 1): Bass DI +5.74ms Zero-Lag (+0.11ms) & Toms Limiter (v2 69.00 PASS). Solo #260 +8.56 dB, DrumFx 0.562, Bass lag +0.113 ms."
@@ -2913,7 +2913,7 @@
           "colorVar": "--chart-1",
           "defaultVisible": false,
           "one_liner": "Iter 39 (Arc 3): 1030Hz De-Ring Probe (DSP 100.0, Punch 4.81, v2 70.15). Solo #260 +8.55 dB, DrumFx 0.607, Bass lag -0.091 ms.",
-          "heard": "Stage-3 Arc 3a from all-time record iter_038 (v2=70.89 PASS, DrumFx=66.7, Fx7=63.4) guided by iter_038_full_master diagnostics: (1) Insert surgical liteon/3bandpeakfilter notch (-5.5 dB @ 1029 Hz, bw=0.08) on Master to erase the 1029.7 Hz resonance causing mid_0400 VETO (-24.1 pts), quiet_0110 (-5.6 pts), and mid_0830 (-4.2 pts); (2) Calm 80 Hz double-kick/bass modulation that spiked outro_1232 mosqito Roughness (0.175) & Fluctuation (2.50) by moderating #122 80Hz (2.8->2.0), #94 Kick (6.8->6.4 dB, 80Hz 2.2->1.6), and #76 1175/majortom (44->36%, 2.5->2.0:1); (3) Open #140 Guitars LPF 6700->7100 Hz + warm Saturation 10% to push GtrFx 0.572->0.595+ and Fx7 > 64.5 while keeping DrumFx >= 0.61 & Lead = 95.0 -> target v2 > 71.5 PASS! Result: Rating v2 70.15 [PASS], BT_v6 -5.907, Breed 61.5/100, DSP 100.0/100 (-11.76 LUFS, -1.21 dBTP, Solo #260 +8.55 dB, DrumFx 0.607, Bass lag -0.091 ms).",
+          "heard": "Stage-3 Arc 3a from all-time record iter_038 (v2=70.89 PASS, DrumFx=66.7, Fx7=63.4) guided by iter_038_full_master diagnostics: (1) Insert surgical liteon/3bandpeakfilter notch (-5.5 dB @ 1029 Hz, bw=0.08) on Master to erase the 1029.7 Hz resonance causing mid_0400 FLAG (-24.1 pts), quiet_0110 (-5.6 pts), and mid_0830 (-4.2 pts); (2) Calm 80 Hz double-kick/bass modulation that spiked outro_1232 mosqito Roughness (0.175) & Fluctuation (2.50) by moderating #122 80Hz (2.8->2.0), #94 Kick (6.8->6.4 dB, 80Hz 2.2->1.6), and #76 1175/majortom (44->36%, 2.5->2.0:1); (3) Open #140 Guitars LPF 6700->7100 Hz + warm Saturation 10% to push GtrFx 0.572->0.595+ and Fx7 > 64.5 while keeping DrumFx >= 0.61 & Lead = 95.0 -> target v2 > 71.5 PASS! Result: Rating v2 70.15 [PASS], BT_v6 -5.907, Breed 61.5/100, DSP 100.0/100 (-11.76 LUFS, -1.21 dBTP, Solo #260 +8.55 dB, DrumFx 0.607, Bass lag -0.091 ms).",
           "next": "Next Stage-3 iteration in Arc 1\u20134.",
           "moves": [
             "Iter 39 (Arc 3): 1030Hz De-Ring Probe (DSP 100.0, Punch 4.81, v2 70.15). Solo #260 +8.55 dB, DrumFx 0.607, Bass lag -0.091 ms."
@@ -2938,17 +2938,17 @@
         {
           "id": "v41",
           "short": "v41",
-          "title": "Iter 41 (Arc 3): Drum Air vs DAC-44.1k Tradeoff Probe (Cod 95.7, TP VETO) (v2: 68.78 VETO \u00b7 BT_v6: -6.09 \u00b7 DSP: 95.5)",
+          "title": "Iter 41 (Arc 3): Drum Air vs DAC-44.1k Tradeoff Probe (Cod 95.7, TP FLAG) (v2: 68.78 FLAG \u00b7 BT_v6: -6.09 \u00b7 DSP: 95.5)",
           "badge": "S3 A3 Probe",
           "file": "iterations/heartbeat_mix_loop/iter_041_arc3_dac_fx7_climb/renders/iter_041_arc3_dac_fx7_climb_Heartbeat-001.wav",
           "metrics_file": "metrics_v41.json",
           "colorVar": "--chart-4",
           "defaultVisible": false,
-          "one_liner": "Iter 41 (Arc 3): Drum Air vs DAC-44.1k Tradeoff Probe (Cod 95.7, TP VETO). Solo #260 +8.56 dB, DrumFx 0.569, Bass lag -0.091 ms.",
-          "heard": "Stage-3 Arc 3c from all-time record iter_040 (v2=71.38 PASS, DrumFx=0.6467/69.7, Fx7=64.2, Lead=95.0, Snare=95.0, sig=10.84): keep iter_040's record Drum Bus + razor 1029Hz notch while fixing the ONLY two drags that held iter_040 back from 74+: (1) Restore DAC-44.1k (86.7->94+) & Cheb (81.7->87+) by opening #98 OH LPF 9800->13500 Hz & #76 LPF 13500->17000 Hz (fixes Air -1.2->-0.2 dB) and easing HPFs 38/38/36->34/34/32 Hz (fixes Sub -2.5->-1.3 dB -> DSP 100.0); (2) Push Fx7 64.2->67+ by raising Master #4 3.2->4.0 dB (from -12.25 LUFS / -1.99 dBTP -> -11.15 LUFS / -1.35 dBTP, pulling Crest 12.6->11.1) and opening #140/Master width slightly (104/89->106/91%) -> target Psy > 92.5, Cod > 94.5, Fx7 > 66, Stm > 87, v2 > 73.5 PASS! Result: Rating v2 68.78 [VETO], BT_v6 -6.087, Breed 56.4/100, DSP 95.5/100 (-10.75 LUFS, -0.71 dBTP, Solo #260 +8.56 dB, DrumFx 0.569, Bass lag -0.091 ms).",
+          "one_liner": "Iter 41 (Arc 3): Drum Air vs DAC-44.1k Tradeoff Probe (Cod 95.7, TP FLAG). Solo #260 +8.56 dB, DrumFx 0.569, Bass lag -0.091 ms.",
+          "heard": "Stage-3 Arc 3c from all-time record iter_040 (v2=71.38 PASS, DrumFx=0.6467/69.7, Fx7=64.2, Lead=95.0, Snare=95.0, sig=10.84): keep iter_040's record Drum Bus + razor 1029Hz notch while fixing the ONLY two drags that held iter_040 back from 74+: (1) Restore DAC-44.1k (86.7->94+) & Cheb (81.7->87+) by opening #98 OH LPF 9800->13500 Hz & #76 LPF 13500->17000 Hz (fixes Air -1.2->-0.2 dB) and easing HPFs 38/38/36->34/34/32 Hz (fixes Sub -2.5->-1.3 dB -> DSP 100.0); (2) Push Fx7 64.2->67+ by raising Master #4 3.2->4.0 dB (from -12.25 LUFS / -1.99 dBTP -> -11.15 LUFS / -1.35 dBTP, pulling Crest 12.6->11.1) and opening #140/Master width slightly (104/89->106/91%) -> target Psy > 92.5, Cod > 94.5, Fx7 > 66, Stm > 87, v2 > 73.5 PASS! Result: Rating v2 68.78 [FLAG], BT_v6 -6.087, Breed 56.4/100, DSP 95.5/100 (-10.75 LUFS, -0.71 dBTP, Solo #260 +8.56 dB, DrumFx 0.569, Bass lag -0.091 ms).",
           "next": "Next Stage-3 iteration in Arc 1\u20134.",
           "moves": [
-            "Iter 41 (Arc 3): Drum Air vs DAC-44.1k Tradeoff Probe (Cod 95.7, TP VETO). Solo #260 +8.56 dB, DrumFx 0.569, Bass lag -0.091 ms."
+            "Iter 41 (Arc 3): Drum Air vs DAC-44.1k Tradeoff Probe (Cod 95.7, TP FLAG). Solo #260 +8.56 dB, DrumFx 0.569, Bass lag -0.091 ms."
           ]
         },
         {
@@ -2970,17 +2970,17 @@
         {
           "id": "v43",
           "short": "v43",
-          "title": "Iter 43 (Arc 3): L3 Push Headroom Limit Probe (DAC 94.4, TP VETO) (v2: 69.37 VETO \u00b7 BT_v6: -5.98 \u00b7 DSP: 99.7)",
+          "title": "Iter 43 (Arc 3): L3 Push Headroom Limit Probe (DAC 94.4, TP FLAG) (v2: 69.37 FLAG \u00b7 BT_v6: -5.98 \u00b7 DSP: 99.7)",
           "badge": "S3 A3 Probe",
           "file": "iterations/heartbeat_mix_loop/iter_043_arc3_l3_push/renders/iter_043_arc3_l3_push_Heartbeat-001.wav",
           "metrics_file": "metrics_v43.json",
           "colorVar": "--chart-6",
           "defaultVisible": false,
-          "one_liner": "Iter 43 (Arc 3): L3 Push Headroom Limit Probe (DAC 94.4, TP VETO). Solo #260 +9.23 dB, DrumFx 0.604, Bass lag -0.091 ms.",
-          "heard": "Stage-3 Arc 3e from all-time record iter_042 (v2=71.79 PASS, DrumFx=69.9, Fx7=64.4, Stm=86.7, pen=0.49, DSP=99.9): push L3 Fx7 (64.4->66.5+) & DAC (87.4->91.5+) & Bass/Gtr stem neural simultaneously: (1) Set #98 OH LPF 10.2->11.5 kHz & #76 LPF 13.8->15.2 kHz (midpoint preserving DrumFx ~68-70 while jumping DAC +4 pts); (2) Restore #140 Guitars 1k carve (-0.2->-1.0, width 104->106%) for GtrFx 71.2->73+ & tighten Master StereoField 89->86% to drive bt_v7's #1 lever sm_ms_mid (-0.244); (3) Enrich #122 Bass cohesion (majortom -19/3.2:1/+2.0, Sat 24%, 9k -2.8) for BassFx 71.9->74+; (4) Nudge Master #4 3.45->3.85 dB + majortom -18.5/2.5:1/+2.1 + ceiling -2.35 -> pulls -11.71->-11.20 LUFS & Crest 12.0->11.2 while holding TP <= -1.30 dBTP -> target v2 > 72.8 PASS! Result: Rating v2 69.37 [VETO], BT_v6 -5.984, Breed 60.2/100, DSP 99.7/100 (-12.03 LUFS, -0.82 dBTP, Solo #260 +9.23 dB, DrumFx 0.604, Bass lag -0.091 ms).",
+          "one_liner": "Iter 43 (Arc 3): L3 Push Headroom Limit Probe (DAC 94.4, TP FLAG). Solo #260 +9.23 dB, DrumFx 0.604, Bass lag -0.091 ms.",
+          "heard": "Stage-3 Arc 3e from all-time record iter_042 (v2=71.79 PASS, DrumFx=69.9, Fx7=64.4, Stm=86.7, pen=0.49, DSP=99.9): push L3 Fx7 (64.4->66.5+) & DAC (87.4->91.5+) & Bass/Gtr stem neural simultaneously: (1) Set #98 OH LPF 10.2->11.5 kHz & #76 LPF 13.8->15.2 kHz (midpoint preserving DrumFx ~68-70 while jumping DAC +4 pts); (2) Restore #140 Guitars 1k carve (-0.2->-1.0, width 104->106%) for GtrFx 71.2->73+ & tighten Master StereoField 89->86% to drive bt_v7's #1 lever sm_ms_mid (-0.244); (3) Enrich #122 Bass cohesion (majortom -19/3.2:1/+2.0, Sat 24%, 9k -2.8) for BassFx 71.9->74+; (4) Nudge Master #4 3.45->3.85 dB + majortom -18.5/2.5:1/+2.1 + ceiling -2.35 -> pulls -11.71->-11.20 LUFS & Crest 12.0->11.2 while holding TP <= -1.30 dBTP -> target v2 > 72.8 PASS! Result: Rating v2 69.37 [FLAG], BT_v6 -5.984, Breed 60.2/100, DSP 99.7/100 (-12.03 LUFS, -0.82 dBTP, Solo #260 +9.23 dB, DrumFx 0.604, Bass lag -0.091 ms).",
           "next": "Next Stage-3 iteration in Arc 1\u20134.",
           "moves": [
-            "Iter 43 (Arc 3): L3 Push Headroom Limit Probe (DAC 94.4, TP VETO). Solo #260 +9.23 dB, DrumFx 0.604, Bass lag -0.091 ms."
+            "Iter 43 (Arc 3): L3 Push Headroom Limit Probe (DAC 94.4, TP FLAG). Solo #260 +9.23 dB, DrumFx 0.604, Bass lag -0.091 ms."
           ]
         },
         {
@@ -3050,14 +3050,14 @@
         {
           "id": "v48",
           "short": "v48",
-          "title": "Iter 48 (Arc 4): 1.2kHz Pocket Discovery (lcb_pre 74.48, Fx7 67.7, BT_v6 -5.08) (v2: 61.64 VETO \u00b7 BT_v6: -5.08 \u00b7 DSP: 99.9)",
+          "title": "Iter 48 (Arc 4): 1.2kHz Pocket Discovery (lcb_pre 74.48, Fx7 67.7, BT_v6 -5.08) (v2: 61.64 FLAG \u00b7 BT_v6: -5.08 \u00b7 DSP: 99.9)",
           "badge": "S3 A4 1.2k",
           "file": "iterations/heartbeat_mix_loop/iter_048_arc4_v2_record_allsections/renders/iter_048_arc4_v2_record_allsections_Heartbeat-001.wav",
           "metrics_file": "metrics_v48.json",
           "colorVar": "--chart-6",
           "defaultVisible": false,
           "one_liner": "Iter 48 (Arc 4): 1.2kHz Pocket Discovery (lcb_pre 74.48, Fx7 67.7, BT_v6 -5.08). Solo #260 +8.66 dB, DrumFx 0.621, Bass lag -0.091 ms.",
-          "heard": "iter_048 Arc4: Restore iter_044 73.3 sweetspot at zero-flattop + tri-razor 1030/1374/3269Hz de-ring (kills quiet_0110 VETO & mid_0400/0830 adv) + quiet_0110 -5.6dB arc + stronger outro_1232 anti-fluctuation automation Result: Rating v2 61.64 [VETO], BT_v6 -5.081, Breed 67.8/100, DSP 99.9/100 (-11.29 LUFS, -1.09 dBTP, Solo #260 +8.66 dB, DrumFx 0.621, Bass lag -0.091 ms).",
+          "heard": "iter_048 Arc4: Restore iter_044 73.3 sweetspot at zero-flattop + tri-razor 1030/1374/3269Hz de-ring (kills quiet_0110 FLAG & mid_0400/0830 adv) + quiet_0110 -5.6dB arc + stronger outro_1232 anti-fluctuation automation Result: Rating v2 61.64 [FLAG], BT_v6 -5.081, Breed 67.8/100, DSP 99.9/100 (-11.29 LUFS, -1.09 dBTP, Solo #260 +8.66 dB, DrumFx 0.621, Bass lag -0.091 ms).",
           "next": "Next Stage-3 iteration in Arc 1\u20134.",
           "moves": [
             "Iter 48 (Arc 4): 1.2kHz Pocket Discovery (lcb_pre 74.48, Fx7 67.7, BT_v6 -5.08). Solo #260 +8.66 dB, DrumFx 0.621, Bass lag -0.091 ms."
@@ -3114,33 +3114,33 @@
         {
           "id": "abl_A",
           "short": "Abl A (No L1)",
-          "title": "Abl A: No L1 Gates (Abl: 73.42 \u00b7 Truth: 8.42 VETO)",
+          "title": "Abl A: No L1 Gates (Abl: 73.42 \u00b7 Truth: 8.42 FLAG)",
           "badge": "Abl 73.4 vs Truth 8.4",
           "file": "iterations/rating_v2_ablations/abl_A_04/renders/abl_A_04_Heartbeat-001.wav",
           "metrics_file": "metrics_abl_A.json",
           "colorVar": "--chart-4",
           "defaultVisible": false,
-          "one_liner": "Abl A: No L1 Gates (abl_A_04): Ablated=73.42 vs Full Truth=8.42 [VETO] (IllusionGap +65.00). Arm A (no_l1) Step 4: Maximize no_l1 Fx7 + Cod + Stm via hotter clipper drive & 12k air",
-          "heard": "Abl A: No L1 Gates (abl_A_04): Ablated=73.42 vs Full Truth=8.42 [VETO] (IllusionGap +65.00). Arm A (no_l1) Step 4: Maximize no_l1 Fx7 + Cod + Stm via hotter clipper drive & 12k air",
+          "one_liner": "Abl A: No L1 Gates (abl_A_04): Ablated=73.42 vs Full Truth=8.42 [FLAG] (IllusionGap +65.00). Arm A (no_l1) Step 4: Maximize no_l1 Fx7 + Cod + Stm via hotter clipper drive & 12k air",
+          "heard": "Abl A: No L1 Gates (abl_A_04): Ablated=73.42 vs Full Truth=8.42 [FLAG] (IllusionGap +65.00). Arm A (no_l1) Step 4: Maximize no_l1 Fx7 + Cod + Stm via hotter clipper drive & 12k air",
           "next": "Controlled Stage-4 leave-one-out ablation arm forked from v23.",
           "moves": [
-            "Abl A: No L1 Gates (abl_A_04): Ablated=73.42 vs Full Truth=8.42 [VETO] (IllusionGap +65.00). Arm A (no_l1) Step 4: Maximize no_l1 Fx7 + Cod + Stm via hotter clipper drive & 12k air"
+            "Abl A: No L1 Gates (abl_A_04): Ablated=73.42 vs Full Truth=8.42 [FLAG] (IllusionGap +65.00). Arm A (no_l1) Step 4: Maximize no_l1 Fx7 + Cod + Stm via hotter clipper drive & 12k air"
           ]
         },
         {
           "id": "abl_B",
           "short": "Abl B (No L2)",
-          "title": "Abl B: No L2 Stems (Abl: 70.34 \u00b7 Truth: 46.84 VETO)",
+          "title": "Abl B: No L2 Stems (Abl: 70.34 \u00b7 Truth: 46.84 FLAG)",
           "badge": "Abl 70.3 vs Truth 46.8",
           "file": "iterations/rating_v2_ablations/abl_B_04/renders/abl_B_04_Heartbeat-001.wav",
           "metrics_file": "metrics_abl_B.json",
           "colorVar": "--chart-4",
           "defaultVisible": false,
-          "one_liner": "Abl B: No L2 Stems (abl_B_04): Ablated=70.34 vs Full Truth=46.84 [VETO] (IllusionGap +23.50). Arm B (no_l2_stems) Step 4: Tighten Master stereo cohesion (82) + smooth 1.2k/2.5k tilt for peak Master Fx7+Psy+Cod",
-          "heard": "Abl B: No L2 Stems (abl_B_04): Ablated=70.34 vs Full Truth=46.84 [VETO] (IllusionGap +23.50). Arm B (no_l2_stems) Step 4: Tighten Master stereo cohesion (82) + smooth 1.2k/2.5k tilt for peak Master Fx7+Psy+Cod",
+          "one_liner": "Abl B: No L2 Stems (abl_B_04): Ablated=70.34 vs Full Truth=46.84 [FLAG] (IllusionGap +23.50). Arm B (no_l2_stems) Step 4: Tighten Master stereo cohesion (82) + smooth 1.2k/2.5k tilt for peak Master Fx7+Psy+Cod",
+          "heard": "Abl B: No L2 Stems (abl_B_04): Ablated=70.34 vs Full Truth=46.84 [FLAG] (IllusionGap +23.50). Arm B (no_l2_stems) Step 4: Tighten Master stereo cohesion (82) + smooth 1.2k/2.5k tilt for peak Master Fx7+Psy+Cod",
           "next": "Controlled Stage-4 leave-one-out ablation arm forked from v23.",
           "moves": [
-            "Abl B: No L2 Stems (abl_B_04): Ablated=70.34 vs Full Truth=46.84 [VETO] (IllusionGap +23.50). Arm B (no_l2_stems) Step 4: Tighten Master stereo cohesion (82) + smooth 1.2k/2.5k tilt for peak Master Fx7+Psy+Cod"
+            "Abl B: No L2 Stems (abl_B_04): Ablated=70.34 vs Full Truth=46.84 [FLAG] (IllusionGap +23.50). Arm B (no_l2_stems) Step 4: Tighten Master stereo cohesion (82) + smooth 1.2k/2.5k tilt for peak Master Fx7+Psy+Cod"
           ]
         },
         {
@@ -3451,7 +3451,7 @@
           "bullets": [
             {
               "lead": "abl_A (No L1) & abl_B (No L2 Stems):",
-              "text": "abl_A hit 73.42 ablated but collapsed to 8.42 VETO (+0.88 dBTP, 4,587 stem clips); abl_B hit 70.34 (DSP 100.0, RMSE 0.42 dB) while burying Solo #260 (-5.68 dB p50) and leaking 12 stem clips -> 46.84 VETO."
+              "text": "abl_A hit 73.42 ablated but collapsed to 8.42 FLAG (+0.88 dBTP, 4,587 stem clips); abl_B hit 70.34 (DSP 100.0, RMSE 0.42 dB) while burying Solo #260 (-5.68 dB p50) and leaking 12 stem clips -> 46.84 FLAG."
             },
             {
               "lead": "abl_C (No L3 Neural) & abl_D (No Anti-Hack):",
@@ -3524,22 +3524,22 @@
         {
           "id": "orig",
           "short": "orig",
-          "title": "LU 0: Raw Untouched Baseline (miasma_064.rpp R3) (v2: 0.00 VETO \u00b7 BT_v6: -8.31 \u00b7 Breed: 27.9)",
+          "title": "LU 0: Raw Untouched Baseline (miasma_064.rpp R3) (v2: 0.00 FLAG \u00b7 BT_v6: -8.31 \u00b7 Breed: 27.9)",
           "badge": "Untouched",
           "file": "iterations/looking_up_mix_loop/lu_000_full_master/renders/lu_000_full_master_Looking_Up.wav",
           "metrics_file": "metrics_orig.json",
           "colorVar": "--chart-4",
           "defaultVisible": true,
-          "one_liner": "LU 0: Raw Untouched Baseline (miasma_064.rpp R3). Rating v2 0.00 [VETO], BT_v6 -8.306, Breed 27.9, DSP 68.4.",
-          "heard": "Untouched baseline of Looking Up (R3, 24:17.5) across primary 20-stem climax (18:50-19:20) and all 8 diverse sections. Result: Rating v2 0.00 [VETO], BT_v6 -8.306, Breed 27.9/100, DSP 68.4/100 (-26.15 LUFS, -10.98 dBTP).",
+          "one_liner": "LU 0: Raw Untouched Baseline (miasma_064.rpp R3). Rating v2 0.00 [FLAG], BT_v6 -8.306, Breed 27.9, DSP 68.4.",
+          "heard": "Untouched baseline of Looking Up (R3, 24:17.5) across primary 20-stem climax (18:50-19:20) and all 8 diverse sections. Result: Rating v2 0.00 [FLAG], BT_v6 -8.306, Breed 27.9/100, DSP 68.4/100 (-26.15 LUFS, -10.98 dBTP).",
           "next": "Next Stage-5 Looking Up iteration.",
           "moves": [
-            "LU 0: Raw Untouched Baseline (miasma_064.rpp R3). Rating v2 0.00 [VETO], BT_v6 -8.306, Breed 27.9, DSP 68.4."
+            "LU 0: Raw Untouched Baseline (miasma_064.rpp R3). Rating v2 0.00 [FLAG], BT_v6 -8.306, Breed 27.9, DSP 68.4."
           ],
           "guardrail": {
             "status": "BASELINE",
             "veto_count": 0,
-            "vetoes": [],
+            "gate flags": [],
             "dGtr": {
               "0640": 0.0,
               "0755": 0.0,
@@ -3552,33 +3552,33 @@
         {
           "id": "lu_001",
           "short": "lu1",
-          "title": "LU 1 (Arc 1): Hygiene, Bass DI +5.86ms Phase Lock, Stem Limiters, Guitar HPF, & Lead Rescue (v2: 37.68 VETO \u00b7 BT_v6: -5.12 \u00b7 Breed: 72.0)",
+          "title": "LU 1 (Arc 1): Hygiene, Bass DI +5.86ms Phase Lock, Stem Limiters, Guitar HPF, & Lead Rescue (v2: 37.68 FLAG \u00b7 BT_v6: -5.12 \u00b7 Breed: 72.0)",
           "badge": "LU 1",
           "file": "iterations/looking_up_mix_loop/lu_001_arc1_hygiene_phase/renders/lu_001_arc1_hygiene_phase_Looking_Up-001.wav",
           "metrics_file": "metrics_lu_001.json",
           "colorVar": "--chart-1",
           "defaultVisible": false,
-          "one_liner": "LU 1 (Arc 1): Hygiene, Bass DI +5.86ms Phase Lock, Stem Limiters, Guitar HPF, & Lead Rescue. Rating v2 37.68 [VETO], BT_v6 -5.118, Breed 72.0, DSP 92.5.",
-          "heard": "LU 1 (Arc 1): Hygiene, Bass DI +5.86ms Phase Lock, Stem Limiters, Guitar HPF, & Lead Rescue Result: Rating v2 37.68 [VETO], BT_v6 -5.118, Breed 72.0/100, DSP 92.5/100 (-11.07 LUFS, -2.03 dBTP).",
+          "one_liner": "LU 1 (Arc 1): Hygiene, Bass DI +5.86ms Phase Lock, Stem Limiters, Guitar HPF, & Lead Rescue. Rating v2 37.68 [FLAG], BT_v6 -5.118, Breed 72.0, DSP 92.5.",
+          "heard": "LU 1 (Arc 1): Hygiene, Bass DI +5.86ms Phase Lock, Stem Limiters, Guitar HPF, & Lead Rescue Result: Rating v2 37.68 [FLAG], BT_v6 -5.118, Breed 72.0/100, DSP 92.5/100 (-11.07 LUFS, -2.03 dBTP).",
           "next": "Next Stage-5 Looking Up iteration.",
           "moves": [
-            "LU 1 (Arc 1): Hygiene, Bass DI +5.86ms Phase Lock, Stem Limiters, Guitar HPF, & Lead Rescue. Rating v2 37.68 [VETO], BT_v6 -5.118, Breed 72.0, DSP 92.5."
+            "LU 1 (Arc 1): Hygiene, Bass DI +5.86ms Phase Lock, Stem Limiters, Guitar HPF, & Lead Rescue. Rating v2 37.68 [FLAG], BT_v6 -5.118, Breed 72.0, DSP 92.5."
           ]
         },
         {
           "id": "lu_002",
           "short": "lu2",
-          "title": "LU 2 (Arc 1): Hotter Kick/Snare/Synths:Leads Foreground Lift & Balanced Master Gain (v2: 38.25 VETO \u00b7 BT_v6: -5.29 \u00b7 Breed: 69.4)",
+          "title": "LU 2 (Arc 1): Hotter Kick/Snare/Synths:Leads Foreground Lift & Balanced Master Gain (v2: 38.25 FLAG \u00b7 BT_v6: -5.29 \u00b7 Breed: 69.4)",
           "badge": "LU 2",
           "file": "iterations/looking_up_mix_loop/lu_002_arc1_drum_lead_lift/renders/lu_002_arc1_drum_lead_lift_Looking_Up-001.wav",
           "metrics_file": "metrics_lu_002.json",
           "colorVar": "--chart-1",
           "defaultVisible": false,
-          "one_liner": "LU 2 (Arc 1): Hotter Kick/Snare/Synths:Leads Foreground Lift & Balanced Master Gain. Rating v2 38.25 [VETO], BT_v6 -5.292, Breed 69.4, DSP 88.5.",
-          "heard": "LU 2 (Arc 1): Hotter Kick/Snare/Synths:Leads Foreground Lift & Balanced Master Gain Result: Rating v2 38.25 [VETO], BT_v6 -5.292, Breed 69.4/100, DSP 88.5/100 (-9.87 LUFS, -1.48 dBTP).",
+          "one_liner": "LU 2 (Arc 1): Hotter Kick/Snare/Synths:Leads Foreground Lift & Balanced Master Gain. Rating v2 38.25 [FLAG], BT_v6 -5.292, Breed 69.4, DSP 88.5.",
+          "heard": "LU 2 (Arc 1): Hotter Kick/Snare/Synths:Leads Foreground Lift & Balanced Master Gain Result: Rating v2 38.25 [FLAG], BT_v6 -5.292, Breed 69.4/100, DSP 88.5/100 (-9.87 LUFS, -1.48 dBTP).",
           "next": "Next Stage-5 Looking Up iteration.",
           "moves": [
-            "LU 2 (Arc 1): Hotter Kick/Snare/Synths:Leads Foreground Lift & Balanced Master Gain. Rating v2 38.25 [VETO], BT_v6 -5.292, Breed 69.4, DSP 88.5."
+            "LU 2 (Arc 1): Hotter Kick/Snare/Synths:Leads Foreground Lift & Balanced Master Gain. Rating v2 38.25 [FLAG], BT_v6 -5.292, Breed 69.4, DSP 88.5."
           ]
         },
         {
@@ -3632,17 +3632,17 @@
         {
           "id": "lu_006",
           "short": "lu6",
-          "title": "LU 6 (Arc 2): Zero-Penalty Bass DI 80Hz Lock + 1030Hz Razor Notch + Lead 95.0 & LowMid/Mid Sculpt (v2: 57.82 VETO \u00b7 BT_v6: -3.79 \u00b7 Breed: 89.1)",
+          "title": "LU 6 (Arc 2): Zero-Penalty Bass DI 80Hz Lock + 1030Hz Razor Notch + Lead 95.0 & LowMid/Mid Sculpt (v2: 57.82 FLAG \u00b7 BT_v6: -3.79 \u00b7 Breed: 89.1)",
           "badge": "LU 6",
           "file": "iterations/looking_up_mix_loop/lu_006_arc2_zeropen_basslock/renders/lu_006_arc2_zeropen_basslock_Looking_Up-001.wav",
           "metrics_file": "metrics_lu_006.json",
           "colorVar": "--chart-1",
           "defaultVisible": false,
-          "one_liner": "LU 6 (Arc 2): Zero-Penalty Bass DI 80Hz Lock + 1030Hz Razor Notch + Lead 95.0 & LowMid/Mid Sculpt. Rating v2 57.82 [VETO], BT_v6 -3.789, Breed 89.1, DSP 98.0.",
-          "heard": "LU 6 (Arc 2): Zero-Penalty Bass DI 80Hz Lock + 1030Hz Razor Notch + Lead 95.0 & LowMid/Mid Sculpt Result: Rating v2 57.82 [VETO], BT_v6 -3.789, Breed 89.1/100, DSP 98.0/100 (-11.42 LUFS, -1.82 dBTP).",
+          "one_liner": "LU 6 (Arc 2): Zero-Penalty Bass DI 80Hz Lock + 1030Hz Razor Notch + Lead 95.0 & LowMid/Mid Sculpt. Rating v2 57.82 [FLAG], BT_v6 -3.789, Breed 89.1, DSP 98.0.",
+          "heard": "LU 6 (Arc 2): Zero-Penalty Bass DI 80Hz Lock + 1030Hz Razor Notch + Lead 95.0 & LowMid/Mid Sculpt Result: Rating v2 57.82 [FLAG], BT_v6 -3.789, Breed 89.1/100, DSP 98.0/100 (-11.42 LUFS, -1.82 dBTP).",
           "next": "Next Stage-5 Looking Up iteration.",
           "moves": [
-            "LU 6 (Arc 2): Zero-Penalty Bass DI 80Hz Lock + 1030Hz Razor Notch + Lead 95.0 & LowMid/Mid Sculpt. Rating v2 57.82 [VETO], BT_v6 -3.789, Breed 89.1, DSP 98.0."
+            "LU 6 (Arc 2): Zero-Penalty Bass DI 80Hz Lock + 1030Hz Razor Notch + Lead 95.0 & LowMid/Mid Sculpt. Rating v2 57.82 [FLAG], BT_v6 -3.789, Breed 89.1, DSP 98.0."
           ]
         },
         {
@@ -3664,49 +3664,49 @@
         {
           "id": "lu_008",
           "short": "lu8",
-          "title": "LU 8 (Arc 2): Elastic Master Glue + Presence/Air Polish for Peak Fx7/Cod/Cheb Convergence (v2: 60.30 VETO \u00b7 BT_v6: -3.96 \u00b7 Breed: 86.2)",
+          "title": "LU 8 (Arc 2): Elastic Master Glue + Presence/Air Polish for Peak Fx7/Cod/Cheb Convergence (v2: 60.30 FLAG \u00b7 BT_v6: -3.96 \u00b7 Breed: 86.2)",
           "badge": "LU 8",
           "file": "iterations/looking_up_mix_loop/lu_008_arc2_l3_fx7_climb/renders/lu_008_arc2_l3_fx7_climb_Looking_Up-001.wav",
           "metrics_file": "metrics_lu_008.json",
           "colorVar": "--chart-1",
           "defaultVisible": false,
-          "one_liner": "LU 8 (Arc 2): Elastic Master Glue + Presence/Air Polish for Peak Fx7/Cod/Cheb Convergence. Rating v2 60.30 [VETO], BT_v6 -3.964, Breed 86.2, DSP 97.0.",
-          "heard": "LU 8 (Arc 2): Elastic Master Glue + Presence/Air Polish for Peak Fx7/Cod/Cheb Convergence Result: Rating v2 60.30 [VETO], BT_v6 -3.964, Breed 86.2/100, DSP 97.0/100 (-10.65 LUFS, -1.74 dBTP).",
+          "one_liner": "LU 8 (Arc 2): Elastic Master Glue + Presence/Air Polish for Peak Fx7/Cod/Cheb Convergence. Rating v2 60.30 [FLAG], BT_v6 -3.964, Breed 86.2, DSP 97.0.",
+          "heard": "LU 8 (Arc 2): Elastic Master Glue + Presence/Air Polish for Peak Fx7/Cod/Cheb Convergence Result: Rating v2 60.30 [FLAG], BT_v6 -3.964, Breed 86.2/100, DSP 97.0/100 (-10.65 LUFS, -1.74 dBTP).",
           "next": "Next Stage-5 Looking Up iteration.",
           "moves": [
-            "LU 8 (Arc 2): Elastic Master Glue + Presence/Air Polish for Peak Fx7/Cod/Cheb Convergence. Rating v2 60.30 [VETO], BT_v6 -3.964, Breed 86.2, DSP 97.0."
+            "LU 8 (Arc 2): Elastic Master Glue + Presence/Air Polish for Peak Fx7/Cod/Cheb Convergence. Rating v2 60.30 [FLAG], BT_v6 -3.964, Breed 86.2, DSP 97.0."
           ]
         },
         {
           "id": "lu_009",
           "short": "lu9",
-          "title": "LU 9 (Arc 2): Carve 260Hz LowMid (+3.0->0 dB) + Sharp Drum Attack (G3 margin) + Lead 95.0 + DI Delay Probe (+7.6ms) (v2: 45.90 VETO \u00b7 BT_v6: -4.97 \u00b7 Breed: 78.2)",
+          "title": "LU 9 (Arc 2): Carve 260Hz LowMid (+3.0->0 dB) + Sharp Drum Attack (G3 margin) + Lead 95.0 + DI Delay Probe (+7.6ms) (v2: 45.90 FLAG \u00b7 BT_v6: -4.97 \u00b7 Breed: 78.2)",
           "badge": "LU 9",
           "file": "iterations/looking_up_mix_loop/lu_009_arc2_lowmid_260_clean/renders/lu_009_arc2_lowmid_260_clean_Looking_Up-001.wav",
           "metrics_file": "metrics_lu_009.json",
           "colorVar": "--chart-1",
           "defaultVisible": false,
-          "one_liner": "LU 9 (Arc 2): Carve 260Hz LowMid (+3.0->0 dB) + Sharp Drum Attack (G3 margin) + Lead 95.0 + DI Delay Probe (+7.6ms). Rating v2 45.90 [VETO], BT_v6 -4.967, Breed 78.2, DSP 96.6.",
-          "heard": "LU 9 (Arc 2): Carve 260Hz LowMid (+3.0->0 dB) + Sharp Drum Attack (G3 margin) + Lead 95.0 + DI Delay Probe (+7.6ms) Result: Rating v2 45.90 [VETO], BT_v6 -4.967, Breed 78.2/100, DSP 96.6/100 (-12.10 LUFS, -1.60 dBTP).",
+          "one_liner": "LU 9 (Arc 2): Carve 260Hz LowMid (+3.0->0 dB) + Sharp Drum Attack (G3 margin) + Lead 95.0 + DI Delay Probe (+7.6ms). Rating v2 45.90 [FLAG], BT_v6 -4.967, Breed 78.2, DSP 96.6.",
+          "heard": "LU 9 (Arc 2): Carve 260Hz LowMid (+3.0->0 dB) + Sharp Drum Attack (G3 margin) + Lead 95.0 + DI Delay Probe (+7.6ms) Result: Rating v2 45.90 [FLAG], BT_v6 -4.967, Breed 78.2/100, DSP 96.6/100 (-12.10 LUFS, -1.60 dBTP).",
           "next": "Next Stage-5 Looking Up iteration.",
           "moves": [
-            "LU 9 (Arc 2): Carve 260Hz LowMid (+3.0->0 dB) + Sharp Drum Attack (G3 margin) + Lead 95.0 + DI Delay Probe (+7.6ms). Rating v2 45.90 [VETO], BT_v6 -4.967, Breed 78.2, DSP 96.6."
+            "LU 9 (Arc 2): Carve 260Hz LowMid (+3.0->0 dB) + Sharp Drum Attack (G3 margin) + Lead 95.0 + DI Delay Probe (+7.6ms). Rating v2 45.90 [FLAG], BT_v6 -4.967, Breed 78.2, DSP 96.6."
           ]
         },
         {
           "id": "lu_010",
           "short": "lu10",
-          "title": "LU 10 (Arc 2): Mid-Run Apex (-4.0dB @ 260Hz, Transient +9/-4, DI 2.8ms Probe, Lead 95.0) + 24:17 Full-Song Checkpoint (v2: 50.94 VETO \u00b7 BT_v6: -5.12 \u00b7 Breed: 76.2)",
+          "title": "LU 10 (Arc 2): Mid-Run Apex (-4.0dB @ 260Hz, Transient +9/-4, DI 2.8ms Probe, Lead 95.0) + 24:17 Full-Song Checkpoint (v2: 50.94 FLAG \u00b7 BT_v6: -5.12 \u00b7 Breed: 76.2)",
           "badge": "Mid 24:17",
           "file": "iterations/looking_up_mix_loop/lu_010_full_master/renders/lu_010_full_master_Looking_Up.wav",
           "metrics_file": "metrics_lu_010.json",
           "colorVar": "--chart-4",
           "defaultVisible": true,
-          "one_liner": "LU 10 (Arc 2): Mid-Run Apex (-4.0dB @ 260Hz, Transient +9/-4, DI 2.8ms Probe, Lead 95.0) + 24:17 Full-Song Checkpoint. Rating v2 50.94 [VETO], BT_v6 -5.122, Breed 76.2, DSP 96.8.",
-          "heard": "LU 10 (Arc 2): Mid-Run Apex (-4.0dB @ 260Hz, Transient +9/-4, DI 2.8ms Probe, Lead 95.0) + 24:17 Full-Song Checkpoint Result: Rating v2 50.94 [VETO], BT_v6 -5.122, Breed 76.2/100, DSP 96.8/100 (-12.06 LUFS, -1.50 dBTP).",
+          "one_liner": "LU 10 (Arc 2): Mid-Run Apex (-4.0dB @ 260Hz, Transient +9/-4, DI 2.8ms Probe, Lead 95.0) + 24:17 Full-Song Checkpoint. Rating v2 50.94 [FLAG], BT_v6 -5.122, Breed 76.2, DSP 96.8.",
+          "heard": "LU 10 (Arc 2): Mid-Run Apex (-4.0dB @ 260Hz, Transient +9/-4, DI 2.8ms Probe, Lead 95.0) + 24:17 Full-Song Checkpoint Result: Rating v2 50.94 [FLAG], BT_v6 -5.122, Breed 76.2/100, DSP 96.8/100 (-12.06 LUFS, -1.50 dBTP).",
           "next": "Next Stage-5 Looking Up iteration.",
           "moves": [
-            "LU 10 (Arc 2): Mid-Run Apex (-4.0dB @ 260Hz, Transient +9/-4, DI 2.8ms Probe, Lead 95.0) + 24:17 Full-Song Checkpoint. Rating v2 50.94 [VETO], BT_v6 -5.122, Breed 76.2, DSP 96.8."
+            "LU 10 (Arc 2): Mid-Run Apex (-4.0dB @ 260Hz, Transient +9/-4, DI 2.8ms Probe, Lead 95.0) + 24:17 Full-Song Checkpoint. Rating v2 50.94 [FLAG], BT_v6 -5.122, Breed 76.2, DSP 96.8."
           ]
         },
         {
@@ -3869,9 +3869,9 @@
             "LU 20 (Arc 4): Stage-5 Looking Up Final Champion (Scoped Climax + Full 24:17 8-Section Balance & Anti-Whistle/Anti-Roughness). Rating v2 76.03 [PASS], BT_v6 -3.440, Breed 93.6, DSP 99.3."
           ],
           "guardrail": {
-            "status": "VETO",
+            "status": "FLAG",
             "veto_count": 14,
-            "vetoes": [
+            "gate flags": [
               "DEMUCS_GUITAR_BURIED@1515: d_guitar_rel=-3.51 dB (< -3.0)",
               "DEMUCS_SYNTH_OVERRUN@1515: d_other_vs_guitar=+6.63 dB (> +4.5)",
               "DEMUCS_GUITAR_BURIED@1850: d_guitar_rel=-8.32 dB (< -3.0)",
@@ -4073,7 +4073,7 @@
           "guardrail": {
             "status": "PASS",
             "veto_count": 0,
-            "vetoes": [],
+            "gate flags": [],
             "dGtr": {
               "0640": 0.38,
               "0755": 0.74,
@@ -4259,7 +4259,7 @@
           "guardrail": {
             "status": "PASS",
             "veto_count": 0,
-            "vetoes": [],
+            "gate flags": [],
             "dGtr": {
               "0640": 0.36,
               "0755": 0.64,
@@ -6600,11 +6600,11 @@
       "architecture_cards": [
         {
           "title": "1. Stage-5 Generalization: Looking Up (R3, 24:17.5, 139 Active Tracks)",
-          "badge": "0.00 VETO -> 77.86 PASS",
+          "badge": "0.00 FLAG -> 77.86 PASS",
           "bullets": [
             {
               "lead": "Baseline Disaster -> Zero-Clip Lock:",
-              "text": "Raw miasma_064.rpp R3 started at 0.00 VETO (15,939 stem clips, -26.15 LUFS, Bass DI polarity inverted zc=-0.289, Lead 0.0, DrumFx 0.217). Arc 1\u20134 locked 0 stem clips from lu_003 onward and lifted 18:50 climax to v2 77.86 PASS (lu_016), BT_v6 -3.34 / Breed 94.31 (lu_019), and DSP 99.3 (lu_020)."
+              "text": "Raw miasma_064.rpp R3 started at 0.00 FLAG (15,939 stem clips, -26.15 LUFS, Bass DI polarity inverted zc=-0.289, Lead 0.0, DrumFx 0.217). Arc 1\u20134 locked 0 stem clips from lu_003 onward and lifted 18:50 climax to v2 77.86 PASS (lu_016), BT_v6 -3.34 / Breed 94.31 (lu_019), and DSP 99.3 (lu_020)."
             },
             {
               "lead": "Full-Song 24:17.5 Grand Champion (lu_020) vs Single-Slice lu_016/lu_019:",

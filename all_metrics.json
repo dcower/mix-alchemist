@@ -9953,7 +9953,7 @@
       },
       "rating_v2": {
         "v2_score": 0.0,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 68.55,
         "lcb_sigma": 22.1,
         "bt_v7_lcb": -3.6982,
@@ -10378,7 +10378,7 @@
       },
       "rating_v2": {
         "v2_score": 0.0,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 73.05,
         "lcb_sigma": 19.88,
         "bt_v7_lcb": -3.4846,
@@ -10802,7 +10802,7 @@
       },
       "rating_v2": {
         "v2_score": 14.62,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 75.2,
         "lcb_sigma": 18.12,
         "bt_v7_lcb": -3.2706,
@@ -11225,7 +11225,7 @@
       },
       "rating_v2": {
         "v2_score": 33.19,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 74.49,
         "lcb_sigma": 18.02,
         "bt_v7_lcb": -3.3308,
@@ -11645,7 +11645,7 @@
       },
       "rating_v2": {
         "v2_score": 40.32,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 74.76,
         "lcb_sigma": 17.01,
         "bt_v7_lcb": -3.3322,
@@ -12065,7 +12065,7 @@
       },
       "rating_v2": {
         "v2_score": 56.41,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 75.41,
         "lcb_sigma": 16.61,
         "bt_v7_lcb": -3.5884,
@@ -12906,7 +12906,7 @@
       },
       "rating_v2": {
         "v2_score": 43.6,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 76.74,
         "lcb_sigma": 15.47,
         "bt_v7_lcb": -2.81,
@@ -13328,7 +13328,7 @@
       },
       "rating_v2": {
         "v2_score": 40.06,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 78.57,
         "lcb_sigma": 14.38,
         "bt_v7_lcb": -2.826,
@@ -13749,7 +13749,7 @@
       },
       "rating_v2": {
         "v2_score": 0.19,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 74.34,
         "lcb_sigma": 17.57,
         "bt_v7_lcb": -3.4307,
@@ -14170,7 +14170,7 @@
       },
       "rating_v2": {
         "v2_score": 54.67,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 78.0,
         "lcb_sigma": 13.71,
         "bt_v7_lcb": -2.4996,
@@ -14588,7 +14588,7 @@
       },
       "rating_v2": {
         "v2_score": 56.77,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 78.68,
         "lcb_sigma": 13.85,
         "bt_v7_lcb": -2.6393,
@@ -15008,7 +15008,7 @@
       },
       "rating_v2": {
         "v2_score": 54.6,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 78.97,
         "lcb_sigma": 15.79,
         "bt_v7_lcb": -2.9598,
@@ -15426,7 +15426,7 @@
       },
       "rating_v2": {
         "v2_score": 46.13,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 77.9,
         "lcb_sigma": 13.64,
         "bt_v7_lcb": -2.5874,
@@ -15855,7 +15855,7 @@
       },
       "rating_v2": {
         "v2_score": 30.21,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 77.97,
         "lcb_sigma": 16.62,
         "bt_v7_lcb": -3.298,
@@ -16710,7 +16710,7 @@
       },
       "rating_v2": {
         "v2_score": 56.92,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 79.47,
         "lcb_sigma": 14.08,
         "bt_v7_lcb": -2.7415,
@@ -17138,7 +17138,7 @@
       },
       "rating_v2": {
         "v2_score": 56.03,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 79.24,
         "lcb_sigma": 15.13,
         "bt_v7_lcb": -2.9683,
@@ -17564,7 +17564,7 @@
       },
       "rating_v2": {
         "v2_score": 56.76,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 80.09,
         "lcb_sigma": 14.47,
         "bt_v7_lcb": -2.6574,
@@ -17992,7 +17992,7 @@
       },
       "rating_v2": {
         "v2_score": 56.09,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 80.22,
         "lcb_sigma": 15.14,
         "bt_v7_lcb": -2.7721,
@@ -18418,7 +18418,7 @@
       },
       "rating_v2": {
         "v2_score": 57.12,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 80.07,
         "lcb_sigma": 14.28,
         "bt_v7_lcb": -2.6942,
@@ -18845,7 +18845,7 @@
       },
       "rating_v2": {
         "v2_score": 57.76,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 80.31,
         "lcb_sigma": 14.65,
         "bt_v7_lcb": -2.7372,
@@ -19272,7 +19272,7 @@
       },
       "rating_v2": {
         "v2_score": 57.8,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 81.56,
         "lcb_sigma": 14.29,
         "bt_v7_lcb": -2.6889,
@@ -20128,7 +20128,7 @@
       },
       "rating_v2": {
         "v2_score": 57.57,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 81.62,
         "lcb_sigma": 12.54,
         "bt_v7_lcb": -2.31,
@@ -20982,7 +20982,7 @@
       },
       "rating_v2": {
         "v2_score": 57.19,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 81.01,
         "lcb_sigma": 14.96,
         "bt_v7_lcb": -2.7951,
@@ -22263,7 +22263,7 @@
       },
       "rating_v2": {
         "v2_score": 51.91,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 81.8,
         "lcb_sigma": 13.91,
         "bt_v7_lcb": -2.4987,
@@ -22684,7 +22684,7 @@
       "lra_lu": 2.0,
       "rating_v2": {
         "v2_score": 47.71,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 81.94,
         "lcb_sigma": 13.26,
         "bt_v7_lcb": -2.4341,
@@ -26920,7 +26920,7 @@
       "track": "heartbeat_stems",
       "version": "v41",
       "iteration_name": "iter_041_arc3_dac_fx7_climb",
-      "label": "Iter 41 (Arc 3): Drum Air vs DAC-44.1k Tradeoff Probe (Cod 95.7, TP VETO)",
+      "label": "Iter 41 (Arc 3): Drum Air vs DAC-44.1k Tradeoff Probe (Cod 95.7, TP FLAG)",
       "scorer_arm": "v2_new",
       "duration_s": 30.0,
       "bpm_est": 120.0,
@@ -27321,7 +27321,7 @@
       "lra_lu": 2.0,
       "rating_v2": {
         "v2_score": 68.78,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 84.11,
         "lcb_sigma": 12.74,
         "bt_v7_lcb": -1.9693,
@@ -27764,7 +27764,7 @@
       "track": "heartbeat_stems",
       "version": "v43",
       "iteration_name": "iter_043_arc3_l3_push",
-      "label": "Iter 43 (Arc 3): L3 Push Headroom Limit Probe (DAC 94.4, TP VETO)",
+      "label": "Iter 43 (Arc 3): L3 Push Headroom Limit Probe (DAC 94.4, TP FLAG)",
       "scorer_arm": "v2_new",
       "duration_s": 30.0,
       "bpm_est": 120.0,
@@ -28163,7 +28163,7 @@
       "lra_lu": 2.0,
       "rating_v2": {
         "v2_score": 69.37,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 83.8,
         "lcb_sigma": 13.06,
         "bt_v7_lcb": -2.0772,
@@ -30268,7 +30268,7 @@
       "lra_lu": 2.0,
       "rating_v2": {
         "v2_score": 61.64,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 84.28,
         "lcb_sigma": 9.8,
         "bt_v7_lcb": -1.6084,
@@ -31806,7 +31806,7 @@
       "lra_lu": 2.0,
       "rating_v2": {
         "v2_score": 8.42,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 83.65,
         "lcb_sigma": 10.23,
         "j_song": null,
@@ -32075,7 +32075,7 @@
       "lra_lu": 2.0,
       "rating_v2": {
         "v2_score": 46.84,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 79.6,
         "lcb_sigma": 12.68,
         "j_song": null,
@@ -33279,7 +33279,7 @@
       "lra_lu": 2.0,
       "rating_v2": {
         "v2_score": 0.0,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 55.98,
         "lcb_sigma": 29.23,
         "bt_v7_lcb": -4.168,
@@ -33681,7 +33681,7 @@
       "lra_lu": 2.0,
       "rating_v2": {
         "v2_score": 37.68,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 78.63,
         "lcb_sigma": 11.47,
         "bt_v7_lcb": -1.8734,
@@ -34083,7 +34083,7 @@
       "lra_lu": 2.0,
       "rating_v2": {
         "v2_score": 38.25,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 79.67,
         "lcb_sigma": 10.68,
         "bt_v7_lcb": -1.6902,
@@ -35691,7 +35691,7 @@
       "lra_lu": 2.0,
       "rating_v2": {
         "v2_score": 57.82,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 83.74,
         "lcb_sigma": 4.88,
         "bt_v7_lcb": -0.5066,
@@ -36495,7 +36495,7 @@
       "lra_lu": 2.0,
       "rating_v2": {
         "v2_score": 60.3,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 83.71,
         "lcb_sigma": 4.35,
         "bt_v7_lcb": -0.4318,
@@ -36897,7 +36897,7 @@
       "lra_lu": 2.0,
       "rating_v2": {
         "v2_score": 45.9,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 74.9,
         "lcb_sigma": 9.98,
         "bt_v7_lcb": -1.4809,
@@ -37299,7 +37299,7 @@
       "lra_lu": 2.0,
       "rating_v2": {
         "v2_score": 50.94,
-        "gate_status": "VETO",
+        "gate_status": "FLAG",
         "lcb_mu": 76.39,
         "lcb_sigma": 8.33,
         "bt_v7_lcb": -1.4721,
@@ -41341,7 +41341,7 @@
       "track": "looking_up_stems",
       "version": "lu_022",
       "iteration_name": "lu_022_guitar_restored",
-      "label": "LU 22: Guitar-Restored 0-Veto Champion (12-Section Guardrail PASS)",
+      "label": "LU 22: Guitar-Restored 0-flag Champion (12-Section Guardrail PASS)",
       "scorer_arm": "v2_new",
       "duration_s": 30.0,
       "bpm_est": 120.0,
