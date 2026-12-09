@@ -3481,7 +3481,7 @@
         "reference_label": "Target Profile PN Target (metrics only)",
         "page_title": "Mix Alchemist \u2014 Looking Up (20-Stem REAPER + Rating v2)",
         "headline": "Looking Up (24:17): Zero-Shot Rating v2 Generalization Across 139 Tracks",
-        "subtitle": "37 REAPER 20-stem mix & mastering passes (orig\u2013lu_044, 24:17, 139 active tracks) across 13 song sections (00:15\u201323:45). LU 37 leads MixScore_v1 (77.10), while LU 44 clears all 5 technical targets (2.43 dB pump, 0 clips).",
+        "subtitle": "38 REAPER 20-stem mix & mastering passes (orig\u2013lu_045, 24:17, 139 active tracks) across 13 song sections (00:15\u201323:45). LU 37 leads MixScore_v1 (77.10), while LU 45 hits 75.51 with best 4-system translation (-0.268 dPQ).",
         "workspace_root": "/Users/dcower/musicmix/iterations/looking_up_mix_loop",
         "duration_label": "24:17.5",
         "bpm_label": "120 BPM",
@@ -6917,6 +6917,208 @@
             "Replaced sub sidechain with 110-240 Hz palm-mute clamp and pre-glue master headroom",
             "Added console bus saturation on drum, bass, guitar, and master buses",
             "Added phase-matched elliptical M/S filter and 10-band residual micro-EQ"
+          ]
+        },
+        {
+          "id": "lu_045",
+          "short": "lu45",
+          "title": "LU 45: Warmth & Kick-Punch Restoration",
+          "badge": "",
+          "file": "iterations/looking_up_mix_loop/lu_045_full_master/renders/lu_045_full_master_Looking_Up.wav",
+          "metrics_file": "metrics_lu_045.json",
+          "colorVar": "--chart-3",
+          "defaultVisible": true,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": 0.3,
+              "0755": 0.17,
+              "1515": -0.58,
+              "1700": -0.14,
+              "1850": 0.11,
+              "2345": 0.69
+            },
+            "ms_ratio_db": -4.83,
+            "pq_mean": 7.011,
+            "lufs": -11.42,
+            "tp": -1.39,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": 3.69,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.69,
+                "delta_net_db": 0.15,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec08b-09 Dual Solo Build & Climax Guitar Focus (16:15-20:00)",
+                    "gain_db": 1.01,
+                    "wet_range": [
+                      2402.67,
+                      2627.67
+                    ]
+                  },
+                  {
+                    "name": "Sec08 15:15 Guitar Balance Lift (+0.6dB)",
+                    "gain_db": 0.6,
+                    "wet_range": [
+                      2327.67,
+                      2402.67
+                    ]
+                  },
+                  {
+                    "name": "Sec08b (17:00) Ascending-Arc Headroom Trim Before 18:50 Climax",
+                    "gain_db": -0.8,
+                    "wet_range": [
+                      2430.0,
+                      2500.0
+                    ]
+                  }
+                ]
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": -0.49,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.49,
+                "delta_net_db": -0.49,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": -0.96,
+                "cand_net_db": -0.96,
+                "delta_net_db": -0.96,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -4.2,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -4.2,
+                "delta_net_db": -4.2,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.48,
+                "cand_net_db": 0.48,
+                "delta_net_db": -0.93,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec04 Drone Bass Smooth Trim (07:20-09:00)",
+                    "gain_db": -1.65,
+                    "wet_range": [
+                      1867.67,
+                      1967.67
+                    ]
+                  },
+                  {
+                    "name": "Sec06 Heavy Riff Bass Tightening (12:45-13:45)",
+                    "gain_db": -1.5,
+                    "wet_range": [
+                      2192.67,
+                      2252.67
+                    ]
+                  },
+                  {
+                    "name": "Sec10 Outro Bass Polish (22:30-24:15)",
+                    "gain_db": -1.76,
+                    "wet_range": [
+                      2777.67,
+                      2882.67
+                    ]
+                  },
+                  {
+                    "name": "Sec03b (06:40) Bass Balance Trim (-2.2dB: Unlocks Stereo Width)",
+                    "gain_db": -1.6,
+                    "wet_range": [
+                      1815.0,
+                      1875.0
+                    ]
+                  }
+                ]
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 0.55,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.55,
+                "delta_net_db": -3.47,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec10b 8-String Djent Outro Drum Punch Lift (+0.6dB)",
+                    "gain_db": 0.6,
+                    "wet_range": [
+                      2835.0,
+                      2885.0
+                    ]
+                  }
+                ]
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.27,
+                "cand_net_db": 0.27,
+                "delta_net_db": -2.25,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 1.85,
+                "cand_net_db": 1.85,
+                "delta_net_db": 1.68,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -0.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.5,
+                "delta_net_db": 2.15,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec08 Tabla Passage Presence (15:00-16:15)",
+                    "gain_db": 3.75,
+                    "wet_range": [
+                      2327.67,
+                      2402.67
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "one_liner": "Restores 100-250 Hz chest warmth, opens the kick/snare micro-clip ceilings, and restores all original creative track FX; achieves 0.69 dB guitar balance, 0.964 sub mono, 7.011 PQ, and best-ever 4-system translation consistency (-0.268 dPQ).",
+          "heard": "Fuller low-mid weight and cleaner wah/synth transitions with zero clipping across all 13 sections, sitting at -11.42 LUFS.",
+          "next": "",
+          "moves": [
+            "Opened kick and snare bus saturation ceilings so kick transients breathe naturally",
+            "Restored 100-250 Hz low-mid warmth while keeping palm-mute clamping focused on 23:45",
+            "Restored all original creative track FX on wah guitar and bridge synth"
           ]
         }
       ],
