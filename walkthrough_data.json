@@ -2223,11 +2223,11 @@
         "reference_label": "Target Profile PN Target (metrics only)",
         "page_title": "Mix Alchemist \u2014 RATAN: Heartbeat (REAPER Stems)",
         "headline": "RATAN \u2014 \u201cHeartbeat\u201d (10:30\u201311:00) \u2014 19-Stem REAPER Closed-Loop Mix",
-        "subtitle": "52 real closed-loop REAPER stem mix & mastering iterations (orig\u2013v51, Master + 16 stems via Aqua Rosetta REAPER on 192.168.86.217) comparing Stage-1 Old-Scorer Champion v23 (v2 65.89, J_song 51.05) against Stage-3 New-Scorer Top Pass v51 (v2 73.82 PASS, peak 74.40 on v49, J_song 69.34 +18.29, Arc 91.63, Solo #260 wSNR +8.57 dB, Bass lag -0.091 ms, 0 clips across all 12 sections & all 17 WAVs)!",
+        "subtitle": "53 closed-loop REAPER stem mix & mastering passes (orig\u2013v52, 14:02.7). v52 (iter_052) transfers LU 58's clean low-end architecture for 7.369 PQ (7.827 climax), +0.464 dPQ 4-system translation, 15.57 dB dynamic arc, 0 seams, 0 crackle, and 0 clips.",
         "workspace_root": "/Users/dcower/musicmix",
         "duration_label": "14:02",
         "bpm_label": "120 BPM",
-        "default_iteration": "v51",
+        "default_iteration": "v52",
         "default_clip": "1030",
         "default_section_idx": 1,
         "track_duration_sec": 30,
@@ -2246,7 +2246,8 @@
           "abl_B",
           "abl_C",
           "abl_D",
-          "abl_E"
+          "abl_E",
+          "v52"
         ]
       },
       "iterations": [
@@ -3109,6 +3110,24 @@
           "next": "Frozen Stage-3 Rating System v2 Top Pass (v51, J_song 69.34, 0 clips across all 12 sections & 17 WAVs)!",
           "moves": [
             "Iter 51 (Arc 4): Stage-3 Top Pass (10:30 v2 74.3+ PASS & Full-Song 5/5 PASS). Solo #260 +8.57 dB, DrumFx 0.628, Bass lag -0.091 ms."
+          ]
+        },
+        {
+          "id": "v52",
+          "short": "v52",
+          "title": "v52 (iter_052): LU 58 Transfer (PQ 7.37 \u00b7 +0.464 dPQ \u00b7 0 Crackle)",
+          "badge": "Best",
+          "file": "iterations/heartbeat_mix_loop/iter_052_full_master/renders/iter_052_full_master_Heartbeat.wav",
+          "metrics_file": "metrics_v52.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": true,
+          "one_liner": "Transfers LU 58's clean low-end bus architecture onto Heartbeat (14:02.7); lifts Audiobox PQ across all 5 sections (7.369 mean, 7.827 climax) and all 4 playback systems (+0.464 dPQ, Phone 7.021) with 15.57 dB dynamic arc, -4.65 dB stereo width, 0.890 sub mono, 0 seams, 0 crackle, and 0 clips.",
+          "heard": "Wider, more natural dynamic breathing (+5.32 dB wider M/S and +7.30 dB wider dynamic arc vs v51) with clean low-end weight and crisp phone/car translation.",
+          "next": "",
+          "moves": [
+            "Applied LU 58's centered drum/bass gain staging, 160 Hz all-pass alignment, and pure lookahead limiting",
+            "Preserved all Heartbeat creative track FX while cutting integrity flags by 87% vs v51 (0 seams, 0 crackle)",
+            "Lifted 5-section Audiobox PQ to 7.369 (7.827 climax) and 4-system translation to +0.464 dPQ"
           ]
         },
         {
