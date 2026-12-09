@@ -190,7 +190,7 @@
       color: var(--dim);
       white-space: nowrap;
       flex-shrink: 0;
-      min-width: 34px;
+      min-width: 38px;
     }
 
     .ver-strip {
@@ -433,47 +433,27 @@
       border-color: var(--hairline-strong);
     }
 
-    /* Single-Row Scrollable Clip Ribbon */
+    /* All-Visible Wrapped Clip Selector */
     .clip-ribbon-row {
       display: flex;
-      align-items: center;
-      gap: 5px;
+      align-items: flex-start;
+      gap: 6px;
       min-width: 0;
     }
-    .icon-step-btn {
-      appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: var(--radius-sm);
-      background: var(--well);
-      border: 1px solid var(--hairline);
-      color: var(--muted);
-      font-family: var(--font-mono);
-      font-size: 13px;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: color var(--ease), border-color var(--ease);
+    .clip-ribbon-row > .console-label {
+      padding-top: 3.5px;
     }
-    .icon-step-btn:hover { color: var(--fg); border-color: var(--hairline-strong); }
 
     .clip-ribbon {
       display: flex;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       align-items: center;
       gap: 4px;
-      overflow-x: auto;
-      scrollbar-width: none;
+      overflow: visible;
       flex: 1 1 auto;
       min-width: 0;
-      padding: 0 5px;
-      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
-      mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+      padding: 0;
     }
-    .clip-ribbon::-webkit-scrollbar { display: none; }
 
     .clip-pill {
       appearance: none;
@@ -482,12 +462,12 @@
       color: var(--muted);
       font-family: var(--font-sans);
       font-size: 11px;
-      padding: 1.5px 7px;
+      padding: 2px 7px;
       border-radius: var(--radius-sm);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4.5px;
       flex: 0 0 auto;
       white-space: nowrap;
       transition: border-color var(--ease), color var(--ease), background var(--ease), opacity var(--ease);
@@ -727,31 +707,67 @@
     table.cmp-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12px;
+      font-size: 11.5px;
     }
     table.cmp-table th {
       text-align: right;
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
       color: var(--dim);
-      padding: 7px 10px;
+      padding: 6px 5px;
       border-bottom: 1px solid var(--hairline);
       white-space: nowrap;
       cursor: pointer;
       user-select: none;
       transition: color var(--ease);
     }
+    table.cmp-table th:first-child { padding-left: 8px; }
+    table.cmp-table th:last-child { padding-right: 8px; }
     table.cmp-table th:hover { color: var(--fg); }
     table.cmp-table th[data-sorted="true"] { color: var(--accent); }
-    .sort-ind { display: inline-block; margin-left: 3px; font-size: 9px; opacity: 0.9; }
+    .th-inner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+    }
+    table.cmp-table th:first-child .th-inner { justify-content: flex-start; }
+    .th-help {
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: transparent;
+      color: var(--dim);
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 600;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color var(--ease), border-color var(--ease), background var(--ease);
+    }
+    .th-help:hover,
+    .th-help[data-pinned="true"],
+    table.cmp-table th:hover .th-help {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .sort-ind { display: inline-block; font-size: 8.5px; opacity: 0.9; }
     table.cmp-table th:first-child,
     table.cmp-table td:first-child { text-align: left; }
     table.cmp-table td {
       text-align: right;
-      padding: 7px 10px;
+      padding: 6px 5px;
       border-bottom: 1px solid var(--hairline);
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
@@ -759,10 +775,12 @@
       white-space: nowrap;
     }
     table.cmp-table td:first-child {
+      padding-left: 8px;
       font-family: var(--font-mono);
       color: var(--fg);
       font-weight: 500;
     }
+    table.cmp-table td:last-child { padding-right: 8px; }
     table.cmp-table tbody tr {
       cursor: pointer;
       transition: background 90ms ease;
@@ -772,15 +790,82 @@
     table.cmp-table tbody tr[data-active="true"] td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
     .tbl-sub {
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 9.5px;
       color: var(--dim);
-      margin-left: 7px;
+      margin-left: 5px;
       font-weight: 400;
     }
+    .t-sep { color: var(--dim); margin: 0 1px; }
     .val-best { color: var(--ok) !important; font-weight: 600; }
     .val-mid { color: var(--fg-2) !important; }
     .val-warn { color: var(--warn) !important; }
     .val-bad { color: var(--bad) !important; }
+
+    /* Metric Header Explanation Popover */
+    .metric-popover {
+      position: fixed;
+      z-index: 95;
+      width: 276px;
+      max-width: calc(100vw - 20px);
+      background: rgba(12, 15, 22, 0.97);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .metric-popover::before {
+      content: "";
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      left: var(--caret-x, 50%);
+      background: rgba(12, 15, 22, 0.97);
+      border-left: 1px solid var(--hairline-strong);
+      border-top: 1px solid var(--hairline-strong);
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .metric-popover[data-place="bottom"]::before { top: -5px; }
+    .metric-popover[data-place="top"]::before {
+      bottom: -5px;
+      transform: translateX(-50%) rotate(225deg);
+    }
+    .mp-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mp-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg);
+      line-height: 1.25;
+    }
+    .mp-unit {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .mp-body {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--fg-2);
+    }
+    .mp-target {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      padding-top: 4px;
+      border-top: 1px solid var(--hairline);
+    }
 
     /* ---------- COLLAPSED-BY-DEFAULT TECHNICAL DETAILS DRAWER ---------- */
     .tech-drawer {
@@ -1081,6 +1166,18 @@
     }
 
     /* ---------- RESPONSIVE BREAKPOINTS ---------- */
+    @media (max-width: 1160px) {
+      table.cmp-table th:first-child,
+      table.cmp-table td:first-child {
+        position: sticky;
+        left: 0;
+        background: var(--surface);
+        z-index: 2;
+        box-shadow: 4px 0 8px rgba(0, 0, 0, 0.35);
+      }
+      table.cmp-table tbody tr[data-active="true"] td:first-child { background: #1b1815; }
+    }
+
     @media (max-width: 960px) {
       .topbar { flex-wrap: wrap; }
       .console { position: static; }
@@ -1106,6 +1203,9 @@
       .transport-sep { display: none; }
       .mon-seg { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .mon-btn { text-align: center; }
+      .clip-ribbon-row { flex-direction: column; align-items: stretch; gap: 4px; }
+      .clip-ribbon-row > .console-label { padding-top: 0; }
+      .clip-pill { font-size: 10.5px; padding: 2px 6px; gap: 4px; }
       .rta-canvas { height: 230px; }
       .tech-preview { display: none; }
       #chart-mode-group, #tech-tab-group {
@@ -1115,15 +1215,6 @@
       }
       #chart-mode-group::-webkit-scrollbar,
       #tech-tab-group::-webkit-scrollbar { display: none; }
-      table.cmp-table th:first-child,
-      table.cmp-table td:first-child {
-        position: sticky;
-        left: 0;
-        background: var(--surface);
-        z-index: 2;
-        box-shadow: 4px 0 8px rgba(0, 0, 0, 0.35);
-      }
-      table.cmp-table tbody tr[data-active="true"] td:first-child { background: #1b1815; }
     }
   </style>
 </head>
@@ -1193,10 +1284,8 @@
         </div>
 
         <div class="clip-ribbon-row">
-          <span class="console-label">CLIP</span>
-          <button id="clip-prev" class="icon-step-btn" type="button" title="Previous clip ([)" aria-label="Previous clip">&#8249;</button>
+          <span class="console-label">CLIPS</span>
           <div id="clip-strip" class="clip-ribbon" role="listbox" aria-label="Song sections"></div>
-          <button id="clip-next" class="icon-step-btn" type="button" title="Next clip (])" aria-label="Next clip">&#8250;</button>
         </div>
 
         <div id="audio-error" class="audio-error hidden"></div>
@@ -1273,6 +1362,8 @@
 
     </div>
   </div>
+
+  <div id="metric-popover" class="metric-popover hidden" role="tooltip" aria-live="polite"></div>
 
   <script>
     window.WALKTHROUGH_DATA = /*__DATA__*/{};
@@ -1885,12 +1976,11 @@
         updateReplayGainUI(activeIter);
       }
 
-      function renderClipStrip(scrollSmooth = false) {
+      function renderClipStrip() {
         const strip = document.getElementById("clip-strip");
         strip.innerHTML = "";
         const cur = ITERATIONS.find(i => i.id === activeIter) || finalIter;
         const availSet = (cur && Array.isArray(cur.available_clips) && cur.available_clips.length > 0) ? new Set(cur.available_clips) : null;
-        let activeBtn = null;
         CLIPS.forEach(c => {
           const btn = document.createElement("button");
           btn.type = "button"; btn.className = "clip-pill";
@@ -1907,9 +1997,7 @@
             selectClipTag(c.tag, true);
           };
           strip.appendChild(btn);
-          if (isAct) activeBtn = btn;
         });
-        if (activeBtn) { try { activeBtn.scrollIntoView({ inline: "nearest", block: "nearest", behavior: scrollSmooth ? "smooth" : "auto" }); } catch (_) {} }
       }
 
       // ---------- RENDER: QUIET 5-NUMBER METER STRIP ----------
@@ -2521,64 +2609,422 @@
           : "Section loudness comparison";
       }
 
-      // ---------- CLEAN 7-COLUMN PASS TABLE ----------
-      function getTableSchema() {
+      // ---------- PASS COMPARISON TABLE + HEADER METRIC EXPLANATIONS ----------
+      const METRIC_GLOSSARY = {
+        mixscore: {
+          title: "MixScore",
+          unit: "0–100",
+          desc: "Composite mastering score weighting 35% perceptual quality, 25% tonal balance, 25% full-song consistency, and 15% dynamics.",
+          target: "Higher is better."
+        },
+        score: {
+          title: "Mix Score",
+          unit: "0–100",
+          desc: "Overall psychoacoustic and spectral mix quality rating across the rendered track.",
+          target: "Higher is better."
+        },
+        blind: {
+          title: "Blind Score",
+          unit: "0–10",
+          desc: "Blind perceptual A/B listening rating judged without seeing pass names.",
+          target: "Higher is better."
+        },
+        pq: {
+          title: "Production Quality (PQ)",
+          unit: "1–10",
+          desc: "Audiobox Aesthetics perceptual audio production quality averaged across song sections.",
+          target: "Higher is better (7.0+ is clean studio grade)."
+        },
+        v2: {
+          title: "Psychoacoustic Score (v2)",
+          unit: "0–100",
+          desc: "Full-song psychoacoustic rating measuring instrument separation, balance, clarity, and dynamics across all 13 sections.",
+          target: "Higher is better."
+        },
+        eratriplet: {
+          title: "Reference Profiles (PN / VC / PT)",
+          unit: "0–100 each",
+          desc: "Spectral and tonal match against three calibrated progressive-rock mastering targets: warm modern (PN), punchy forward (VC), and dynamic classic (PT).",
+          target: "Higher is better (85–95 balanced across all three)."
+        },
+        lufs: {
+          title: "Integrated Loudness",
+          unit: "LUFS",
+          desc: "Full-track perceived loudness measured to ITU-R BS.1770.",
+          target: "Target around -11 to -10 LUFS for heavy rock mastering."
+        },
+        tp: {
+          title: "True Peak",
+          unit: "dBTP",
+          desc: "Maximum inter-sample peak level after oversampled reconstruction to prevent streaming codec distortion.",
+          target: "Target <= -1.0 dBTP (0 clips)."
+        },
+        crest: {
+          title: "Dynamics (Crest Factor)",
+          unit: "dB",
+          desc: "Peak-to-RMS dynamic headroom measuring transient breathing room versus compression density.",
+          target: "10–13 dB preserves weight without sounding squashed."
+        },
+        lra: {
+          title: "Loudness Range (LRA)",
+          unit: "LU",
+          desc: "Macro-dynamic contrast between quiet passages and full-intensity climaxes across the song.",
+          target: "Preserves natural song-level dynamic arc."
+        },
+        punch: {
+          title: "Transient Punch",
+          unit: "dB",
+          desc: "Short-term kick and snare attack impact relative to surrounding sustain energy.",
+          target: "Higher is punchier (target >= 2.2 dB)."
+        },
+        ms: {
+          title: "Stereo Width (M/S Ratio)",
+          unit: "dB",
+          desc: "Side-to-Mid energy ratio measuring stereo spread across the mix.",
+          target: "Target >= -5.5 dB for wide stereo with solid center weight."
+        },
+        corr: {
+          title: "Stereo Correlation",
+          unit: "-1 to +1",
+          desc: "Broadband left/right phase coherence across the full frequency spectrum.",
+          target: "+0.30 to +0.85 stays wide and mono-safe."
+        },
+        sub: {
+          title: "Sub-Bass Mono Correlation",
+          unit: "-1 to +1",
+          desc: "Left/right phase coherence below 150 Hz so kick and sub-bass stay centered and tight.",
+          target: "Target >= +0.85 (closer to +1.00 is tighter)."
+        },
+        pump: {
+          title: "Kick Pumping",
+          unit: "dB",
+          desc: "Low-end bus gain modulation caused by kick hits ducking surrounding instruments.",
+          target: "Lower is cleaner (target <= 2.5 dB)."
+        },
+        gtr: {
+          title: "Guitar Balance Drift (Gtr Δ)",
+          unit: "dB",
+          desc: "Maximum section-to-section rhythm guitar level deviation relative to the artist's raw mix.",
+          target: "Lower is truer to raw balance (target <= 1.5 dB)."
+        },
+        phonedpq: {
+          title: "Phone Translation (Phone Δ)",
+          unit: "PQ Δ",
+          desc: "Perceptual quality shift on a small mono phone speaker relative to the studio reference.",
+          target: "Closer to 0.00 is better small-speaker translation."
+        },
+        specrmse: {
+          title: "Spectral Error",
+          unit: "dB RMSE",
+          desc: "Root-mean-square tonal deviation across frequency bands relative to the target curve.",
+          target: "Lower is closer to tonal target."
+        },
+        sterrmse: {
+          title: "Stereo Profile Error",
+          unit: "dB RMSE",
+          desc: "Mid/Side stereo width deviation across mid-to-high frequencies relative to the target profile.",
+          target: "Lower is closer to target stereo width."
+        },
+        mono: {
+          title: "Mono Fold-Down Drop",
+          unit: "dB",
+          desc: "Loudness loss when stereo channels are summed to mono, indicating phase cancellation.",
+          target: "Closer to 0.0 dB is more mono-compatible."
+        }
+      };
+
+      const metricPopEl = document.getElementById("metric-popover");
+      let pinnedHelpKey = null;
+      let activeHelpAnchor = null;
+      let helpHideTimer = null;
+
+      function positionMetricPopover(anchor) {
+        if (!anchor || metricPopEl.classList.contains("hidden")) return;
+        const rect = anchor.getBoundingClientRect();
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const pw = metricPopEl.offsetWidth || 276;
+        const ph = metricPopEl.offsetHeight || 110;
+        const placeBottom = (rect.bottom + ph + 14 <= vh) || (rect.top < ph + 14);
+        const top = placeBottom ? Math.min(vh - ph - 8, rect.bottom + 8) : Math.max(8, rect.top - ph - 8);
+        const centerX = rect.left + rect.width / 2;
+        const left = Math.max(10, Math.min(vw - pw - 10, centerX - pw / 2));
+        const caretX = Math.max(14, Math.min(pw - 14, centerX - left));
+        metricPopEl.dataset.place = placeBottom ? "bottom" : "top";
+        metricPopEl.style.left = left.toFixed(1) + "px";
+        metricPopEl.style.top = top.toFixed(1) + "px";
+        metricPopEl.style.setProperty("--caret-x", caretX.toFixed(1) + "px");
+      }
+
+      function syncHelpButtonStates() {
+        document.querySelectorAll(".th-help[data-help-key]").forEach(btn => {
+          const isPinned = pinnedHelpKey === btn.dataset.helpKey;
+          btn.dataset.pinned = String(isPinned);
+          btn.setAttribute("aria-expanded", String(isPinned));
+        });
+      }
+
+      function showMetricPopover(key, anchor) {
+        const info = METRIC_GLOSSARY[key];
+        if (!info || !anchor) return;
+        if (helpHideTimer) { clearTimeout(helpHideTimer); helpHideTimer = null; }
+        activeHelpAnchor = anchor;
+        metricPopEl.innerHTML = `
+          <div class="mp-head">
+            <span class="mp-title">${escHtml(info.title)}</span>
+            <span class="mp-unit">${escHtml(info.unit)}</span>
+          </div>
+          <p class="mp-body">${escHtml(info.desc)}</p>
+          <div class="mp-target">${escHtml(info.target)}</div>`;
+        metricPopEl.classList.remove("hidden");
+        positionMetricPopover(anchor);
+      }
+
+      function closeMetricPopover() {
+        if (helpHideTimer) { clearTimeout(helpHideTimer); helpHideTimer = null; }
+        pinnedHelpKey = null;
+        activeHelpAnchor = null;
+        metricPopEl.classList.add("hidden");
+        syncHelpButtonStates();
+      }
+
+      function scheduleHidePopover() {
+        if (pinnedHelpKey) return;
+        if (helpHideTimer) clearTimeout(helpHideTimer);
+        helpHideTimer = setTimeout(() => {
+          if (!pinnedHelpKey) {
+            activeHelpAnchor = null;
+            metricPopEl.classList.add("hidden");
+          }
+        }, 120);
+      }
+
+      metricPopEl.addEventListener("mouseenter", () => { if (helpHideTimer) { clearTimeout(helpHideTimer); helpHideTimer = null; } });
+      metricPopEl.addEventListener("mouseleave", scheduleHidePopover);
+      document.addEventListener("click", e => {
+        if (!pinnedHelpKey) return;
+        if (e.target.closest("#metric-popover") || e.target.closest(".th-help")) return;
+        closeMetricPopover();
+      });
+      window.addEventListener("scroll", () => {
+        if (metricPopEl.classList.contains("hidden")) return;
+        if (pinnedHelpKey && activeHelpAnchor && document.body.contains(activeHelpAnchor)) {
+          const r = activeHelpAnchor.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > window.innerHeight) closeMetricPopover();
+          else positionMetricPopover(activeHelpAnchor);
+        } else {
+          closeMetricPopover();
+        }
+      }, { passive: true });
+      window.addEventListener("resize", () => {
+        if (pinnedHelpKey && activeHelpAnchor && !metricPopEl.classList.contains("hidden")) positionMetricPopover(activeHelpAnchor);
+      });
+      const tableWrapEl = document.querySelector(".table-wrap");
+      if (tableWrapEl) {
+        tableWrapEl.addEventListener("scroll", () => {
+          if (!metricPopEl.classList.contains("hidden")) closeMetricPopover();
+        }, { passive: true });
+      }
+
+      function getCandidateSchema() {
         if (hasMixScoreTrack()) {
           return [
-            { key: "version",  label: "Pass",         defaultDir: "asc"  },
-            { key: "mixscore", label: "MixScore",     defaultDir: "desc" },
-            { key: "lufs",     label: "LUFS",         defaultDir: "desc" },
-            { key: "tp",       label: "True Peak",    defaultDir: "asc"  },
-            { key: "punch",    label: "Punch",        defaultDir: "desc" },
-            { key: "ms",       label: "Stereo (M/S)", defaultDir: "desc" },
-            { key: "sub",      label: "Sub Mono",     defaultDir: "desc" }
+            { key: "version",    label: "Pass",      defaultDir: "asc"  },
+            { key: "mixscore",   label: "MixScore",  defaultDir: "desc" },
+            { key: "pq",         label: "PQ",        defaultDir: "desc" },
+            { key: "v2",         label: "v2",        defaultDir: "desc" },
+            { key: "eratriplet", label: "PN/VC/PT",  defaultDir: "desc" },
+            { key: "lufs",       label: "LUFS",      defaultDir: "desc" },
+            { key: "tp",         label: "TP",        defaultDir: "asc"  },
+            { key: "crest",      label: "Dyn",       defaultDir: "desc" },
+            { key: "punch",      label: "Punch",     defaultDir: "desc" },
+            { key: "ms",         label: "M/S",       defaultDir: "desc" },
+            { key: "sub",        label: "Sub",       defaultDir: "desc" },
+            { key: "pump",       label: "Pump",      defaultDir: "asc"  },
+            { key: "gtr",        label: "Gtr Δ",     defaultDir: "asc"  },
+            { key: "phonedpq",   label: "Phone Δ",   defaultDir: "desc" }
           ];
         }
         if (isReaperStemTrack()) {
           return [
-            { key: "version", label: "Pass",      defaultDir: "asc"  },
-            { key: "score",   label: "Score",     defaultDir: "desc" },
-            { key: "lufs",    label: "LUFS",      defaultDir: "desc" },
-            { key: "tp",      label: "True Peak", defaultDir: "asc"  },
-            { key: "crest",   label: "Crest",     defaultDir: "desc" },
-            { key: "corr",    label: "Stereo",    defaultDir: "desc" },
-            { key: "sub",     label: "Sub Mono",  defaultDir: "desc" }
+            { key: "version",    label: "Pass",      defaultDir: "asc"  },
+            { key: "score",      label: "Score",     defaultDir: "desc" },
+            { key: "eratriplet", label: "PN/VC/PT",  defaultDir: "desc" },
+            { key: "lufs",       label: "LUFS",      defaultDir: "desc" },
+            { key: "tp",         label: "TP",        defaultDir: "asc"  },
+            { key: "crest",      label: "Dyn",       defaultDir: "desc" },
+            { key: "lra",        label: "LRA",       defaultDir: "desc" },
+            { key: "punch",      label: "Punch",     defaultDir: "desc" },
+            { key: "corr",       label: "Corr",      defaultDir: "desc" },
+            { key: "sub",        label: "Sub",       defaultDir: "desc" },
+            { key: "specrmse",   label: "Spec",      defaultDir: "asc"  },
+            { key: "mono",       label: "Mono Δ",    defaultDir: "desc" }
           ];
         }
         return [
-          { key: "version", label: "Pass",   defaultDir: "asc"  },
-          { key: "blind",   label: "Blind",  defaultDir: "desc" },
-          { key: "lufs",    label: "LUFS",   defaultDir: "desc" },
-          { key: "crest",   label: "Crest",  defaultDir: "desc" },
-          { key: "lra",     label: "LRA",    defaultDir: "desc" },
-          { key: "corr",    label: "Stereo", defaultDir: "desc" },
-          { key: "mono",    label: "Mono",   defaultDir: "desc" }
+          { key: "version",  label: "Pass",    defaultDir: "asc"  },
+          { key: "blind",    label: "Blind",   defaultDir: "desc" },
+          { key: "pq",       label: "PQ",      defaultDir: "desc" },
+          { key: "lufs",     label: "LUFS",    defaultDir: "desc" },
+          { key: "tp",       label: "TP",      defaultDir: "asc"  },
+          { key: "crest",    label: "Dyn",     defaultDir: "desc" },
+          { key: "lra",      label: "LRA",     defaultDir: "desc" },
+          { key: "corr",     label: "Corr",    defaultDir: "desc" },
+          { key: "specrmse", label: "Spec",    defaultDir: "asc"  },
+          { key: "sterrmse", label: "Stereo",  defaultDir: "asc"  },
+          { key: "mono",     label: "Mono Δ",  defaultDir: "desc" }
         ];
       }
 
+      function getEraTriplet(it) {
+        const ed = (it.kpis && it.kpis.eraDsp) || null;
+        if (!ed || typeof ed !== "object") return null;
+        const pn = typeof ed.pn === "number" && isFinite(ed.pn) ? ed.pn : null;
+        const vc = typeof ed.vc === "number" && isFinite(ed.vc) ? ed.vc : null;
+        const pt = typeof ed.pt === "number" && isFinite(ed.pt) ? ed.pt : null;
+        if (pn === null && vc === null && pt === null) return null;
+        return { pn, vc, pt };
+      }
+
       function getSortVal(it, idx, key) {
-        const k = it.kpis || {}, ms = it.mix_score || {};
+        const k = it.kpis || {}, ms = it.mix_score || {}, ns = it.neural_scores || {};
+        const tr = it.translation || {};
         const num = v => (typeof v === "number" && isFinite(v)) ? v : null;
         switch (key) {
-          case "version":  return idx;
-          case "mixscore": return num(ms.score);
-          case "score":    return num(k.v2Score) ?? num(k.reaperScore);
-          case "blind":    return it.blind ? num(it.blind.score) : null;
-          case "lufs":     return num(ms.lufs) ?? num(k.lufs);
-          case "tp":       return num(ms.tp_dbtp) ?? num(k.tp);
-          case "punch":    return num(ms.punch_db) ?? num(k.punch);
-          case "crest":    return num(k.crest);
-          case "lra":      return num(k.lra);
-          case "ms":       return num(ms.ms_ratio_db);
-          case "corr":     return num(k.corr);
-          case "sub":      return num(ms.sub_mono_150hz) ?? num(k.subCorr);
-          case "mono":     return num(k.transMonoDrop) ?? num(k.monoDrop) ?? num(it.translation_audit && it.translation_audit.mono_sum_drop_db);
-          default:         return idx;
+          case "version":    return idx;
+          case "mixscore":   return num(ms.score);
+          case "score":      return num(k.v2Score) ?? num(k.reaperScore);
+          case "blind":      return it.blind ? num(it.blind.score) : null;
+          case "pq":         return num(ms.pq_mean) ?? num(ns.audiobox_pq);
+          case "v2":         return num(ms.v2_13) ?? num(k.v2Score);
+          case "eratriplet": {
+            const t = getEraTriplet(it);
+            if (!t) return num(ms.era_mean);
+            const vals = [t.pn, t.vc, t.pt].filter(v => v !== null);
+            return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+          }
+          case "lufs":       return num(ms.lufs) ?? num(k.lufs);
+          case "tp":         return num(ms.tp_dbtp) ?? num(k.tp);
+          case "crest":      return num(k.crest);
+          case "lra":        return num(k.lra);
+          case "punch":      return num(ms.punch_db) ?? num(k.punch);
+          case "ms":         return num(ms.ms_ratio_db);
+          case "corr":       return num(k.corr);
+          case "sub":        return num(ms.sub_mono_150hz) ?? num(k.subCorr);
+          case "pump":       return num(ms.kick_pump_db) ?? num(k.kickPump);
+          case "gtr":        return num(ms.max_abs_dgtr) ?? num(k.dGtrMax);
+          case "phonedpq":   return num(tr.phone_mono && tr.phone_mono.delta_pq) ?? num(k.dPqPhone);
+          case "specrmse":   return num(k.specRmse);
+          case "sterrmse":   return num(k.sterRmse);
+          case "mono":       return num(k.transMonoDrop) ?? num(k.monoDrop) ?? num(it.translation_audit && it.translation_audit.mono_sum_drop_db);
+          default:           return idx;
+        }
+      }
+
+      function renderMetricCell(it, colKey, isOrig, isBest) {
+        const k = it.kpis || {}, ms = it.mix_score || {}, ns = it.neural_scores || {};
+        const tr = it.translation || {};
+        const num = v => (typeof v === "number" && isFinite(v)) ? v : null;
+
+        switch (colKey) {
+          case "version": {
+            const tag = isOrig ? "Raw" : (isBest ? "Best" : "");
+            return `<td>${escHtml(it.short)}${tag ? `<span class="tbl-sub">${tag}</span>` : ""}</td>`;
+          }
+          case "mixscore": {
+            const v = num(ms.score);
+            const cls = isBest ? "val-best" : (isOrig ? "val-bad" : (v != null && v >= 75 ? "val-mid" : ""));
+            return `<td class="${cls}">${v != null ? v.toFixed(1) : "—"}</td>`;
+          }
+          case "score": {
+            const v = num(k.v2Score) ?? num(k.reaperScore);
+            const cls = isBest ? "val-best" : (isOrig ? "val-bad" : "val-mid");
+            return `<td class="${cls}">${v != null ? v.toFixed(1) : "—"}</td>`;
+          }
+          case "blind": {
+            const v = it.blind ? num(it.blind.score) : null;
+            const cls = isBest ? "val-best" : (isOrig ? "val-bad" : "val-mid");
+            return `<td class="${cls}">${v != null ? v.toFixed(2) : "—"}</td>`;
+          }
+          case "pq": {
+            const v = num(ms.pq_mean) ?? num(ns.audiobox_pq);
+            return `<td>${v != null ? v.toFixed(2) : "—"}</td>`;
+          }
+          case "v2": {
+            const v = num(ms.v2_13) ?? num(k.v2Score);
+            return `<td>${v != null ? v.toFixed(1) : "—"}</td>`;
+          }
+          case "eratriplet": {
+            const t = getEraTriplet(it);
+            if (!t) return `<td>—</td>`;
+            const f = v => v != null ? String(Math.round(v)) : "—";
+            return `<td>${f(t.pn)}<span class="t-sep">/</span>${f(t.vc)}<span class="t-sep">/</span>${f(t.pt)}</td>`;
+          }
+          case "lufs": {
+            const v = num(ms.lufs) ?? num(k.lufs);
+            return `<td>${v != null ? v.toFixed(1) : "—"}</td>`;
+          }
+          case "tp": {
+            const v = num(ms.tp_dbtp) ?? num(k.tp);
+            const cls = v != null && v >= 0 ? "val-bad" : (v != null && v > -0.5 ? "val-warn" : "");
+            return `<td class="${cls}">${v != null ? (v >= 0 ? "+" : "") + v.toFixed(2) : "—"}</td>`;
+          }
+          case "crest": {
+            const v = num(k.crest);
+            return `<td>${v != null ? v.toFixed(1) : "—"}</td>`;
+          }
+          case "lra": {
+            const v = num(k.lra);
+            return `<td>${v != null ? v.toFixed(1) : "—"}</td>`;
+          }
+          case "punch": {
+            const v = num(ms.punch_db) ?? num(k.punch);
+            return `<td>${v != null ? v.toFixed(2) : "—"}</td>`;
+          }
+          case "ms": {
+            const v = num(ms.ms_ratio_db);
+            return `<td>${v != null ? v.toFixed(2) : "—"}</td>`;
+          }
+          case "corr": {
+            const v = num(k.corr);
+            return `<td>${v != null ? (v >= 0 ? "+" : "") + v.toFixed(2) : "—"}</td>`;
+          }
+          case "sub": {
+            const v = num(ms.sub_mono_150hz) ?? num(k.subCorr);
+            return `<td>${v != null ? (v >= 0 ? "+" : "") + v.toFixed(2) : "—"}</td>`;
+          }
+          case "pump": {
+            const v = num(ms.kick_pump_db) ?? num(k.kickPump);
+            const cls = v != null && v <= 2.5 ? "val-best" : "";
+            return `<td class="${cls}">${v != null ? v.toFixed(2) : "—"}</td>`;
+          }
+          case "gtr": {
+            const v = num(ms.max_abs_dgtr) ?? num(k.dGtrMax);
+            const cls = v != null && !isOrig && v <= 1.5 ? "val-best" : "";
+            return `<td class="${cls}">${v != null ? v.toFixed(2) : "—"}</td>`;
+          }
+          case "phonedpq": {
+            const v = num(tr.phone_mono && tr.phone_mono.delta_pq) ?? num(k.dPqPhone);
+            return `<td>${v != null ? (v >= 0 ? "+" : "") + v.toFixed(2) : "—"}</td>`;
+          }
+          case "specrmse": {
+            const v = num(k.specRmse);
+            return `<td>${v != null ? v.toFixed(2) : "—"}</td>`;
+          }
+          case "sterrmse": {
+            const v = num(k.sterRmse);
+            return `<td>${v != null ? v.toFixed(2) : "—"}</td>`;
+          }
+          case "mono": {
+            const v = num(k.transMonoDrop) ?? num(k.monoDrop) ?? num(it.translation_audit && it.translation_audit.mono_sum_drop_db);
+            return `<td>${v != null ? v.toFixed(2) : "—"}</td>`;
+          }
+          default:
+            return `<td>—</td>`;
         }
       }
 
       function renderComparisonTable() {
-        const schema = getTableSchema();
+        closeMetricPopover();
         const msMode = hasMixScoreTrack();
         const toggleBtn = document.getElementById("btn-toggle-passes");
 
@@ -2588,25 +3034,56 @@
           toggleBtn.textContent = showAllPasses ? `Key passes (${keyCount})` : `Show all ${ITERATIONS.length}`;
         } else { toggleBtn.classList.add("hidden"); }
 
+        let indexed = ITERATIONS.map((it, idx) => ({ it, idx }));
+        if (msMode && !showAllPasses) indexed = indexed.filter(({ it }) => Boolean(it.mix_score) || it.id === activeIter);
+
+        // Auto-omit any metric column that is completely empty across visible rows
+        const schema = getCandidateSchema().filter(col =>
+          col.key === "version" || indexed.some(({ it, idx }) => getSortVal(it, idx, col.key) !== null)
+        );
+
         const thead = document.getElementById("cmp-thead");
         thead.innerHTML = `<tr>${schema.map(col => {
           const isSorted = tableSort.key === col.key && Boolean(tableSort.dir);
           const arrow = isSorted ? (tableSort.dir === "asc" ? "▲" : "▼") : "";
-          return `<th data-sort="${col.key}" data-default-dir="${col.defaultDir}" data-sorted="${String(isSorted)}">${escHtml(col.label)}<span class="sort-ind">${arrow}</span></th>`;
+          const hasHelp = Boolean(METRIC_GLOSSARY[col.key]);
+          return `<th data-sort="${col.key}" data-default-dir="${col.defaultDir}" data-sorted="${String(isSorted)}"${hasHelp ? ` data-tip-key="${col.key}"` : ""}><span class="th-inner"><span>${escHtml(col.label)}</span>${hasHelp ? `<button type="button" class="th-help" data-help-key="${col.key}" aria-label="Explain ${escHtml(col.label)}" aria-expanded="false">?</button>` : ""}${arrow ? `<span class="sort-ind">${arrow}</span>` : ""}</span></th>`;
         }).join("")}</tr>`;
 
         thead.querySelectorAll("th[data-sort]").forEach(th => {
-          th.addEventListener("click", () => {
-            const key = th.dataset.sort, defDir = th.dataset.defaultDir || "desc";
+          const key = th.dataset.sort;
+          const tipKey = th.dataset.tipKey || null;
+          th.addEventListener("click", e => {
+            if (e.target.closest(".th-help")) return;
+            const defDir = th.dataset.defaultDir || "desc";
             if (tableSort.key !== key) tableSort = (key === "version" && tableSort.key !== null) ? { key: null, dir: null } : { key, dir: defDir };
             else if (tableSort.dir === defDir) tableSort = { key, dir: defDir === "desc" ? "asc" : "desc" };
             else tableSort = { key: null, dir: null };
             saveTrackState(); renderComparisonTable();
           });
+          if (tipKey) {
+            th.addEventListener("mouseenter", () => {
+              if (!pinnedHelpKey) showMetricPopover(tipKey, th.querySelector(".th-help") || th);
+            });
+            th.addEventListener("mouseleave", scheduleHidePopover);
+          }
         });
 
-        let indexed = ITERATIONS.map((it, idx) => ({ it, idx }));
-        if (msMode && !showAllPasses) indexed = indexed.filter(({ it }) => Boolean(it.mix_score) || it.id === activeIter);
+        thead.querySelectorAll(".th-help[data-help-key]").forEach(btn => {
+          btn.addEventListener("click", e => {
+            e.stopPropagation();
+            e.preventDefault();
+            const key = btn.dataset.helpKey;
+            if (pinnedHelpKey === key) {
+              closeMetricPopover();
+            } else {
+              pinnedHelpKey = key;
+              syncHelpButtonStates();
+              showMetricPopover(key, btn);
+            }
+          });
+        });
+
         if (tableSort.key && tableSort.dir) {
           const key = tableSort.key, mult = tableSort.dir === "asc" ? 1 : -1;
           indexed.sort((a, b) => {
@@ -2618,7 +3095,7 @@
           });
         }
 
-        // Identify the single Best pass (strictly ONLY "Raw" on orig and "Best" on the single top pass!)
+        // Identify the single Best pass (strictly ONLY "Raw" on orig and "Best" on the single top pass)
         let bestId = null;
         if (msMode) bestId = META.mix_score_champion_id || finalIter.id;
         else if (isReaperStemTrack()) {
@@ -2631,54 +3108,8 @@
 
         const tbody = document.getElementById("cmp-tbody");
         tbody.innerHTML = indexed.map(({ it }) => {
-          const k = it.kpis || {}, ms = it.mix_score || null;
           const isOrig = it.id === baselineIter.id, isBest = it.id === bestId;
-          const tag = isOrig ? "Raw" : (isBest ? "Best" : "");
-
-          if (msMode) {
-            const sc = ms && ms.score != null ? ms.score.toFixed(1) : "—";
-            const scCls = isBest ? "val-best" : (isOrig ? "val-bad" : (ms && ms.score >= 75 ? "val-mid" : ""));
-            const lufs = (ms && ms.lufs != null) ? ms.lufs : k.lufs;
-            const tp = (ms && ms.tp_dbtp != null) ? ms.tp_dbtp : k.tp;
-            const punch = (ms && ms.punch_db != null) ? ms.punch_db : k.punch;
-            const msDb = ms ? ms.ms_ratio_db : null;
-            const sub = (ms && ms.sub_mono_150hz != null) ? ms.sub_mono_150hz : k.subCorr;
-            return `
-              <tr data-iter="${escHtml(it.id)}" data-active="${String(it.id === activeIter)}">
-                <td>${escHtml(it.short)}${tag ? `<span class="tbl-sub">${tag}</span>` : ""}</td>
-                <td class="${scCls}">${sc}</td>
-                <td>${lufs != null ? lufs.toFixed(2) : "—"}</td>
-                <td class="${tp != null && tp > -0.5 ? "val-warn" : ""}">${tp != null ? (tp >= 0 ? "+" : "") + tp.toFixed(2) : "—"}</td>
-                <td>${punch != null ? punch.toFixed(2) : "—"}</td>
-                <td>${msDb != null ? msDb.toFixed(2) : "—"}</td>
-                <td>${sub != null ? "+" + sub.toFixed(2) : "—"}</td>
-              </tr>`;
-          }
-          if (isReaperStemTrack()) {
-            const sc = getSortVal(it, 0, "score");
-            return `
-              <tr data-iter="${escHtml(it.id)}" data-active="${String(it.id === activeIter)}">
-                <td>${escHtml(it.short)}${tag ? `<span class="tbl-sub">${tag}</span>` : ""}</td>
-                <td class="${isBest ? "val-best" : (isOrig ? "val-bad" : "val-mid")}">${sc != null ? sc.toFixed(1) : "—"}</td>
-                <td>${k.lufs != null ? k.lufs.toFixed(2) : "—"}</td>
-                <td>${k.tp != null ? (k.tp >= 0 ? "+" : "") + k.tp.toFixed(2) : "—"}</td>
-                <td>${k.crest != null ? k.crest.toFixed(2) : "—"}</td>
-                <td>${k.corr != null ? k.corr.toFixed(2) : "—"}</td>
-                <td>${k.subCorr != null ? "+" + k.subCorr.toFixed(2) : "—"}</td>
-              </tr>`;
-          }
-          const bVal = it.blind && typeof it.blind.score === "number" ? it.blind.score : null;
-          const monoVal = k.monoDrop ?? (it.translation_audit && it.translation_audit.mono_sum_drop_db);
-          return `
-            <tr data-iter="${escHtml(it.id)}" data-active="${String(it.id === activeIter)}">
-              <td>${escHtml(it.short)}${tag ? `<span class="tbl-sub">${tag}</span>` : ""}</td>
-              <td class="${isBest ? "val-best" : (isOrig ? "val-bad" : "val-mid")}">${bVal != null ? bVal.toFixed(2) : "—"}</td>
-              <td>${k.lufs != null ? k.lufs.toFixed(2) : "—"}</td>
-              <td>${k.crest != null ? k.crest.toFixed(2) : "—"}</td>
-              <td>${k.lra != null ? k.lra.toFixed(1) : "—"}</td>
-              <td>${k.corr != null ? k.corr.toFixed(2) : "—"}</td>
-              <td>${monoVal != null ? monoVal.toFixed(2) : "—"}</td>
-            </tr>`;
+          return `<tr data-iter="${escHtml(it.id)}" data-active="${String(it.id === activeIter)}">${schema.map(col => renderMetricCell(it, col.key, isOrig, isBest)).join("")}</tr>`;
         }).join("");
 
         tbody.querySelectorAll("tr").forEach(tr => tr.onclick = () => selectVersion(tr.dataset.iter, true));
@@ -2976,8 +3407,6 @@
         const ci = CLIPS.findIndex(c => c.tag === activeClip);
         selectClipTag(CLIPS[(ci + dir + CLIPS.length) % CLIPS.length].tag, true);
       }
-      document.getElementById("clip-prev").addEventListener("click", () => stepClip(-1));
-      document.getElementById("clip-next").addEventListener("click", () => stepClip(1));
 
       const scrubWrap = document.getElementById("scrub-wrap"), scrubTip = document.getElementById("scrub-tip");
       function updateScrubTip(clientX) {
@@ -3052,8 +3481,9 @@
         btn.addEventListener("click", () => { activeTechTab = btn.dataset.techtab; renderTechDrawer(); });
       });
 
-      // Silent Keyboard Shortcuts (Space, ←/→, 1–6, M, R, L, [ / ])
+      // Silent Keyboard Shortcuts (Space, ←/→, 1–6, M, R, L, [ / ], Esc)
       window.addEventListener("keydown", e => {
+        if (e.key === "Escape") { closeMetricPopover(); return; }
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
         if (tag === "input" || tag === "textarea" || tag === "select") return;
         if (e.metaKey || e.ctrlKey || e.altKey) return;
