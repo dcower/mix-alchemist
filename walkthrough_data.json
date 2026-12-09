@@ -217,7 +217,7 @@
           "short": "v4",
           "title": "v4 \u2014 Static PN Spectral Lock (R5 MUSHRA #4: 7.0 / 10)",
           "badge": "R5 MUSHRA: 7.0/10",
-          "file": "iterations/v4_final_pneuma_matched_master.wav",
+          "file": "iterations/v4_final_pn_matched_master.wav",
           "metrics_file": "metrics_v4.json",
           "colorVar": "--chart-5",
           "defaultVisible": false,
@@ -449,7 +449,7 @@
           "short": "v9",
           "title": "v9 \u2014 CMA-ES Neural & Stem-Evolved Mix (Blind R3: 7.9 / 10)",
           "badge": "R3 #3 (7.9/10)",
-          "file": "iterations/v9_cmaes_evolved_pneuma_stems.wav",
+          "file": "iterations/v9_cmaes_evolved_pn_stems.wav",
           "metrics_file": "metrics_v9.json",
           "colorVar": "--chart-4",
           "defaultVisible": false,
@@ -1619,7 +1619,7 @@
           "next": "Final release-ready Heartbeat master exported to workspace root! All 3 evolved passes (v3 Objective #1 / Prod 8.1, v1 R2 Blind #1 8.00 / Warm Sub, v2 R2 Skeptic #1 7.9 / Crisp Low-Mids) are one-click ReplayGain-matched in the Quick A/B bar!",
           "moves": [
             "Wide 3D Center-Anchored Crossover (81 CMA-ES mixes on Dual BT_v5 + BT_v4): relaxed guit_mid_side_scale & center_carve -> sm_ms_mid = -6.18 dB (0.02 dB from Reference -6.20 dB!), AFx-Rep M/S 0.880/0.631 (#1!), MonoDrop -0.70 dB (0 anti-phase secs).",
-            "Ultra-Clean Bass Rescue (bass_growl_mix 0.004, zero bass LPF/shelf -> Bass AFx_Mid 0.823, B-G -2.20 dB, D-G +0.94 dB) + No-LPF analog high-shelves -> Sizzle -15.32 dB, Rough 0.687, Fx_Pneuma 0.655 (#1!), Fx_Tool 0.694.",
+            "Ultra-Clean Bass Rescue (bass_growl_mix 0.004, zero bass LPF/shelf -> Bass AFx_Mid 0.823, B-G -2.20 dB, D-G +0.94 dB) + No-LPF analog high-shelves -> Sizzle -15.32 dB, Rough 0.687, Fx_pn 0.655 (#1!), Fx_Tool 0.694.",
             "All-Time Heartbeat Sweep: BT_v5 -5.831 (#1; 08:30 Climax -3.777!), BT_v4 -6.098 (#1), zero-shot BT_v3 -5.039 (#1), Audiobox PQ 7.413 (#1 across BOTH songs!) / CE 6.981, epic LRA 12.17 LU, TP -1.04 dBTP."
           ],
           "blind": {
@@ -1680,7 +1680,7 @@
           "short": "v5",
           "title": "v5 \u2014 Reference Engineer De-Masking (BT v5: -3.98 / PQ: 7.451 / R3 Blind: 7.30)",
           "badge": "BTv5 -3.98 / R3: 7.30",
-          "file": "iterations/heartbeat/v5_barresi_demask_FINAL.wav",
+          "file": "iterations/heartbeat/v5_ref_demask_FINAL.wav",
           "metrics_file": "metrics_v5.json",
           "colorVar": "--chart-1",
           "defaultVisible": false,
@@ -2522,8 +2522,8 @@
           "metrics_file": "metrics_v15.json",
           "colorVar": "--chart-5",
           "defaultVisible": false,
-          "one_liner": "Target Profile PT single-era parent: hit #1 PT DSP (93.4), wide AFx_Side (-0.03 gap to PT), and strong 3-Era Convergence (24.7) with Bottrill organic warmth and natural PLR breathing room.",
-          "heard": "Phase A Parent 2 \u2014 PT ( Reference Profile): trim <45 Hz sub bloat toward Profile PT tightness, clean 250-500 Hz, open organic 1k-5k midrange/presence (+2.4/+2.6 dB on #140 & #95 Snare), lift woody #99 Drum Room (+0.8 dB), shape Bottrill panoramic 1k-6k width (#140 StereoField 104% + 8.2 kHz LPF, #98 OH 52% + 14% Sat for Rough <= 0.68), and preserve open breathing room (gentle 1.6:1 Master glue, soft_clipper +0.5 dB, PLR ~11.2, Cr1s ~11.8, 0 clips across all 17 WAVs). Result: BT_v6 -6.792, Breed 55.5/100, 3-Era DSP (Pn/Vc/Pt) 95.3/88.2/93.4 (-11.61 LUFS, -0.95 dBTP, <150 Hz +0.872, RMSE 2.57 dB).",
+          "one_liner": "Target Profile PT single-era parent: hit #1 PT DSP (93.4), wide AFx_Side (-0.03 gap to PT), and strong 3-Era Convergence (24.7) with ref organic warmth and natural PLR breathing room.",
+          "heard": "Phase A Parent 2 \u2014 PT ( Reference Profile): trim <45 Hz sub bloat toward Profile PT tightness, clean 250-500 Hz, open organic 1k-5k midrange/presence (+2.4/+2.6 dB on #140 & #95 Snare), lift woody #99 Drum Room (+0.8 dB), shape ref panoramic 1k-6k width (#140 StereoField 104% + 8.2 kHz LPF, #98 OH 52% + 14% Sat for Rough <= 0.68), and preserve open breathing room (gentle 1.6:1 Master glue, soft_clipper +0.5 dB, PLR ~11.2, Cr1s ~11.8, 0 clips across all 17 WAVs). Result: BT_v6 -6.792, Breed 55.5/100, 3-Era DSP (Pn/Vc/Pt) 95.3/88.2/93.4 (-11.61 LUFS, -0.95 dBTP, <150 Hz +0.872, RMSE 2.57 dB).",
           "next": "Evolve the Target Profile PN lineage past v11 in v16 before breeding all 3 parents together in v17\u2013v20.",
           "moves": [
             "Single-Era Parent targeting Reference \u2014 PT (Profile PT, 2001): organic low-mid warmth, woody drum room, smooth non-fatiguing highs (Rough 0.694), and open Stereo M/S (-0.03 AFx_Side gap).",
@@ -3481,7 +3481,7 @@
         "reference_label": "Target Profile PN Target (metrics only)",
         "page_title": "Mix Alchemist \u2014 Looking Up (20-Stem REAPER + Rating v2)",
         "headline": "Looking Up (24:17): Zero-Shot Rating v2 Generalization Across 139 Tracks",
-        "subtitle": "32 real closed-loop Aqua REAPER 20-stem mix & mastering iterations (orig\u2013lu_037, Region R3 24:17.5, 139 active tracks) with all 13 song-section clips (00:15\u201323:45 8-String Djent Outro): lu_037 (All 6 Custom JSFX + xo24_refine) hits NEW #1 MixScore_v1 (77.10), v2_13=39.58, Punch 2.52 dB, SUB MONO +0.956, PN 91.6, -10.80 LUFS / -1.12 dBTP / 0 clips.",
+        "subtitle": "35 real closed-loop Aqua REAPER 20-stem mix & mastering iterations (orig\u2013lu_040, Region R3 24:17.5, 139 active tracks) with all 13 song-section clips (00:15\u201323:45 8-String Djent Outro): lu_037 holds #1 MixScore_v1 (77.10), lu_038 holds #1 all-time PQ (7.033), lu_039 adds 8 custom JSFX (#1 QuietArc 11.36), and lu_040 achieves #1 Phone Translation (-0.180 dPQ, 0 clips).",
         "workspace_root": "/Users/dcower/musicmix/iterations/looking_up_mix_loop",
         "duration_label": "24:17.5",
         "bpm_label": "120 BPM",
@@ -3514,7 +3514,9 @@
           "lu_030",
           "lu_034",
           "lu_036",
-          "lu_037"
+          "lu_037",
+          "lu_038",
+          "lu_040"
         ],
         "region_start_s": 1427.5
       },
@@ -5960,6 +5962,564 @@
             "Merged all 6 custom JSFX (lu_036) with 150-candidate literal-JSFX sweep winner (xo_24_refine) sliders & Master rbj7eq",
             "Master Headroom -4.20 dB + T140 118% -> -10.80 LUFS, TP -1.12 dBTP, Crest1s 11.75 dB, Punch 2.52 dB, SUB MONO +0.956",
             "NEW #1 MixScore_v1 77.10, v2_13 39.58, PN 91.6, 18:50 v2 54.45 PASS, ConsMean -0.336, 0 clips"
+          ]
+        },
+        {
+          "id": "lu_038",
+          "short": "lu38",
+          "title": "LU 38: All-Time PQ 7.033 + Phone -0.187 dPQ (MixScore 76.37 \u00b7 M/S -5.29 dB \u00b7 -10.51 LUFS)",
+          "badge": "#1 PQ (7.033)",
+          "file": "iterations/looking_up_mix_loop/lu_038_full_master/renders/lu_038_full_master_Looking_Up.wav",
+          "metrics_file": "metrics_lu_038.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": true,
+          "guardrail": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": -0.22,
+              "0755": 0.0,
+              "1515": -1.74,
+              "1700": -0.4,
+              "1850": -0.18,
+              "2345": 0.52
+            },
+            "ms_ratio_db": -5.29,
+            "pq_mean": 7.033,
+            "lufs": -10.51,
+            "tp": -0.9,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": 3.9,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.9,
+                "delta_net_db": 0.36,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec08b-09 Dual Solo Build & Climax Guitar Focus (16:15-20:00)",
+                    "gain_db": 1.01,
+                    "wet_range": [
+                      2402.67,
+                      2627.67
+                    ]
+                  },
+                  {
+                    "name": "Sec08 All Guitars Balance Lift (+0.5dB, 15:00-16:15)",
+                    "gain_db": 0.5,
+                    "wet_range": [
+                      2327.67,
+                      2402.67
+                    ]
+                  }
+                ]
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": -0.49,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.49,
+                "delta_net_db": -0.49,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": -0.96,
+                "cand_net_db": -0.96,
+                "delta_net_db": -0.96,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -4.2,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -4.2,
+                "delta_net_db": -4.2,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.36,
+                "cand_net_db": 0.36,
+                "delta_net_db": -1.05,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec04 Drone Bass Smooth Trim (07:20-09:00)",
+                    "gain_db": -1.65,
+                    "wet_range": [
+                      1867.67,
+                      1967.67
+                    ]
+                  },
+                  {
+                    "name": "Sec06 Heavy Riff Bass Tightening (12:45-13:45)",
+                    "gain_db": -1.5,
+                    "wet_range": [
+                      2192.67,
+                      2252.67
+                    ]
+                  },
+                  {
+                    "name": "Sec10 Outro Bass Polish (22:30-24:15)",
+                    "gain_db": -1.76,
+                    "wet_range": [
+                      2777.67,
+                      2882.67
+                    ]
+                  }
+                ]
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 0.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.5,
+                "delta_net_db": -3.52,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec10b 8-String Djent Outro Drum Punch Lift (+0.6dB)",
+                    "gain_db": 0.6,
+                    "wet_range": [
+                      2835.0,
+                      2885.0
+                    ]
+                  }
+                ]
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.27,
+                "cand_net_db": 0.27,
+                "delta_net_db": -2.25,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 1.85,
+                "cand_net_db": 1.85,
+                "delta_net_db": 1.68,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -0.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.5,
+                "delta_net_db": 2.15,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec08 Tabla Passage Presence (15:00-16:15)",
+                    "gain_db": 3.75,
+                    "wet_range": [
+                      2327.67,
+                      2402.67
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "one_liner": "LU 38 opens ms_multiband_glue (phase_guard 0.14, High Side Air +1.80 dB) + T140 124% + Scheps 32% + T94->T81 -6 dB: achieves all-time highest PQ_mean (7.033), ConsMean -0.295, dPQ_Phn -0.187, MixScore_v1 76.37, M/S -5.29 dB, Punch 2.45 dB, SUB MONO +0.949, -10.51 LUFS / -0.90 dBTP / 0 clips.",
+          "heard": "Sweetest midrange clarity and highest Audiobox PQ (7.033) with effortless phone translation (-0.187 dPQ).",
+          "next": "Combine lu_038's stereo openness with spectral_unmask & upward_arc_comp in lu_039/lu_040.",
+          "moves": [
+            "ms_multiband_glue phase_guard 0.24->0.14, High Side Air +0.65->+1.80 dB, T140 124%, Scheps 32%",
+            "T94 Kick -> T81 Parallel Drum Bus send -6.0 dB + sub_pocket_sc 1.8 dB / 18 ms",
+            "All-time PQ_mean 7.033, ConsMean -0.295, dPQ_Phn -0.187, MixScore_v1 76.37, 0 clips"
+          ]
+        },
+        {
+          "id": "lu_039",
+          "short": "lu39",
+          "title": "LU 39: All 8 Custom JSFX (MixScore 76.54 \u00b7 #1 QuietArc 11.36 \u00b7 spectral_unmask + upward_arc_comp)",
+          "badge": "8-JSFX Wave-3 (#2)",
+          "file": "iterations/looking_up_mix_loop/lu_039_full_master/renders/lu_039_full_master_Looking_Up.wav",
+          "metrics_file": "metrics_lu_039.json",
+          "colorVar": "--chart-5",
+          "defaultVisible": false,
+          "guardrail": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": -0.15,
+              "0755": 0.06,
+              "1515": -1.75,
+              "1700": -0.43,
+              "1850": -0.18,
+              "2345": 0.56
+            },
+            "ms_ratio_db": -5.23,
+            "pq_mean": 6.996,
+            "lufs": -10.53,
+            "tp": -1.01,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": 3.9,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.9,
+                "delta_net_db": 0.36,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec08b-09 Dual Solo Build & Climax Guitar Focus (16:15-20:00)",
+                    "gain_db": 1.01,
+                    "wet_range": [
+                      2402.67,
+                      2627.67
+                    ]
+                  },
+                  {
+                    "name": "Sec08 15:15 Guitar Balance Lift (+0.6dB)",
+                    "gain_db": 0.6,
+                    "wet_range": [
+                      2327.67,
+                      2402.67
+                    ]
+                  }
+                ]
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": -0.49,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.49,
+                "delta_net_db": -0.49,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": -0.96,
+                "cand_net_db": -0.96,
+                "delta_net_db": -0.96,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -4.2,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -4.2,
+                "delta_net_db": -4.2,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.36,
+                "cand_net_db": 0.36,
+                "delta_net_db": -1.05,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec04 Drone Bass Smooth Trim (07:20-09:00)",
+                    "gain_db": -1.65,
+                    "wet_range": [
+                      1867.67,
+                      1967.67
+                    ]
+                  },
+                  {
+                    "name": "Sec06 Heavy Riff Bass Tightening (12:45-13:45)",
+                    "gain_db": -1.5,
+                    "wet_range": [
+                      2192.67,
+                      2252.67
+                    ]
+                  },
+                  {
+                    "name": "Sec10 Outro Bass Polish (22:30-24:15)",
+                    "gain_db": -1.76,
+                    "wet_range": [
+                      2777.67,
+                      2882.67
+                    ]
+                  }
+                ]
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 0.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.5,
+                "delta_net_db": -3.52,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec10b 8-String Djent Outro Drum Punch Lift (+0.6dB)",
+                    "gain_db": 0.6,
+                    "wet_range": [
+                      2835.0,
+                      2885.0
+                    ]
+                  }
+                ]
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.27,
+                "cand_net_db": 0.27,
+                "delta_net_db": -2.25,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 1.85,
+                "cand_net_db": 1.85,
+                "delta_net_db": 1.68,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -0.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.5,
+                "delta_net_db": 2.15,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec08 Tabla Passage Presence (15:00-16:15)",
+                    "gain_db": 3.75,
+                    "wet_range": [
+                      2327.67,
+                      2402.67
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "one_liner": "LU 39 adds 2 new Wave-3 JSFX (alchemist/spectral_unmask 6-send Solo/Tabla->Rhythm STFT ducker + alchemist/upward_arc_comp ISO-226 quiet lift): MixScore_v1 76.54 (#2 overall), #1 all-time QuietArc (11.36 dB), v2_13=38.48, M/S -5.23 dB, SUB MONO +0.948, -10.53 LUFS / -1.01 dBTP / 0 clips.",
+          "heard": "Solos and tabla carve a 3D center pocket out of Rhythm Guitars via spectral_unmask, while ambient passages (00:15/04:30) breathe cleanly with zero climax impact.",
+          "next": "Graft spectral_unmask + upward_arc_comp onto lu_037's core in lu_040 grand finale.",
+          "moves": [
+            "Added alchemist/spectral_unmask on T163 (6 ch 3/4 sidechain sends from Solos + Tabla)",
+            "Added alchemist/upward_arc_comp on T0 Master (+4.2 dB quiet lift, bit-exact 0.00 dB bypass on heavy)",
+            "MixScore_v1 76.54 (#2), #1 QuietArc 11.36 dB, v2_13 38.48, M/S -5.23 dB, 0 clips"
+          ]
+        },
+        {
+          "id": "lu_040",
+          "short": "lu40",
+          "title": "LU 40: Grand Finale 8-JSFX (MixScore 76.47 \u00b7 #1 Phone -0.180 dPQ \u00b7 v2_13 38.76 \u00b7 ConsMean -0.298)",
+          "badge": "8-JSFX Finale (#1 Phone)",
+          "file": "iterations/looking_up_mix_loop/lu_040_full_master/renders/lu_040_full_master_Looking_Up.wav",
+          "metrics_file": "metrics_lu_040.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": true,
+          "guardrail": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": -0.14,
+              "0755": -0.05,
+              "1515": -1.92,
+              "1700": -0.47,
+              "1850": -0.3,
+              "2345": 0.45
+            },
+            "ms_ratio_db": -5.45,
+            "pq_mean": 6.986,
+            "lufs": -10.61,
+            "tp": -1.09,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": 3.9,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.9,
+                "delta_net_db": 0.36,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec08b-09 Dual Solo Build & Climax Guitar Focus (16:15-20:00)",
+                    "gain_db": 1.01,
+                    "wet_range": [
+                      2402.67,
+                      2627.67
+                    ]
+                  },
+                  {
+                    "name": "Sec08 15:15 Guitar Balance Lift (+0.6dB)",
+                    "gain_db": 0.6,
+                    "wet_range": [
+                      2327.67,
+                      2402.67
+                    ]
+                  }
+                ]
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": -0.49,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.49,
+                "delta_net_db": -0.49,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": -0.96,
+                "cand_net_db": -0.96,
+                "delta_net_db": -0.96,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -4.2,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -4.2,
+                "delta_net_db": -4.2,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.36,
+                "cand_net_db": 0.36,
+                "delta_net_db": -1.05,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec04 Drone Bass Smooth Trim (07:20-09:00)",
+                    "gain_db": -1.65,
+                    "wet_range": [
+                      1867.67,
+                      1967.67
+                    ]
+                  },
+                  {
+                    "name": "Sec06 Heavy Riff Bass Tightening (12:45-13:45)",
+                    "gain_db": -1.5,
+                    "wet_range": [
+                      2192.67,
+                      2252.67
+                    ]
+                  },
+                  {
+                    "name": "Sec10 Outro Bass Polish (22:30-24:15)",
+                    "gain_db": -1.76,
+                    "wet_range": [
+                      2777.67,
+                      2882.67
+                    ]
+                  }
+                ]
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 0.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.5,
+                "delta_net_db": -3.52,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec10b 8-String Djent Outro Drum Punch Lift (+0.6dB)",
+                    "gain_db": 0.6,
+                    "wet_range": [
+                      2835.0,
+                      2885.0
+                    ]
+                  }
+                ]
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.27,
+                "cand_net_db": 0.27,
+                "delta_net_db": -2.25,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 1.85,
+                "cand_net_db": 1.85,
+                "delta_net_db": 1.68,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -0.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.5,
+                "delta_net_db": 2.15,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec08 Tabla Passage Presence (15:00-16:15)",
+                    "gain_db": 3.75,
+                    "wet_range": [
+                      2327.67,
+                      2402.67
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "one_liner": "LU 40 synthesizes lu_037's core + lu_038's sweet-spot M/S (+1.35 dB Side Air, T140 122%) + lu_039's spectral_unmask & upward_arc_comp (all 8 custom JSFX): MixScore_v1 76.47, #1 all-time Phone Translation (dPQ_Phn -0.180), ConsMean -0.298, QuietArc 11.50, v2_13=38.76 (j=31.32), 18:50 v2=54.38 PASS, Punch 2.47 dB, -10.61 LUFS / -1.09 dBTP / 0 clips.",
+          "heard": "Best consumer phone translation (-0.180 dPQ) and widest dynamic arc (11.50 dB) across all 8 custom JSFX with zero clipping across 97\u00d715s rolling windows.",
+          "next": "Frozen 8-JSFX Grand Finale alongside #1 MixScore_v1 lu_037 (77.10) and #1 PQ lu_038 (7.033).",
+          "moves": [
+            "Synthesized lu_037 core + lu_038 sweet-spot M/S (phase_guard 0.16, High Side Air +1.35 dB, T140 122%) + T81 -6 dB",
+            "All 8 custom JSFX including spectral_unmask (6-send Solo/Tabla->T163) & upward_arc_comp",
+            "#1 Phone dPQ_Phn -0.180, ConsMean -0.298, QuietArc 11.50, MixScore_v1 76.47, v2_13 38.76, 0 clips"
           ]
         }
       ],
