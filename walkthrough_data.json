@@ -3481,11 +3481,11 @@
         "reference_label": "Target Profile PN Target (metrics only)",
         "page_title": "Mix Alchemist \u2014 Looking Up (20-Stem REAPER + Rating v2)",
         "headline": "Looking Up (24:17): Zero-Shot Rating v2 Generalization Across 139 Tracks",
-        "subtitle": "49 REAPER 20-stem mix & mastering passes (orig\u2013lu_057, 24:17, 139 active tracks) across 13 song sections (00:15\u201323:45). LU 57 is the promoted default champion (5/5 targets, 2.07 dB pump, -5.04 dB M/S, 0 >8 kHz crackle).",
+        "subtitle": "50 REAPER 20-stem mix & mastering passes (orig\u2013lu_058, 24:17, 139 active tracks) across 13 song sections (00:15\u201323:45). LU 58 is the promoted default champion (MixScore 76.25, 5/5 targets, PQ 7.050, -0.024 dPQ translation, 0 critical flags).",
         "workspace_root": "/Users/dcower/musicmix/iterations/looking_up_mix_loop",
         "duration_label": "24:17.5",
         "bpm_label": "120 BPM",
-        "default_iteration": "lu_057",
+        "default_iteration": "lu_058",
         "default_clip": "1850",
         "default_section_idx": 0,
         "track_duration_sec": 1457.5,
@@ -3522,7 +3522,8 @@
           "lu_054",
           "lu_055",
           "lu_056",
-          "lu_057"
+          "lu_057",
+          "lu_058"
         ],
         "region_start_s": 1427.5
       },
@@ -9017,7 +9018,7 @@
           "id": "lu_057",
           "short": "lu57",
           "title": "LU 57: Presence, Width & Zero-Crackle Champion (74.52, 5/5 Targets)",
-          "badge": "Best",
+          "badge": "",
           "file": "iterations/looking_up_mix_loop/lu_057_full_master/renders/lu_057_full_master_Looking_Up.wav",
           "metrics_file": "metrics_lu_057.json",
           "colorVar": "--chart-2",
@@ -9137,6 +9138,132 @@
             "Opened 2.5-14 kHz presence and air across overhead, guitar, and master EQs while easing de-essing",
             "Rebalanced bass (-1.8 dB) and guitars (+0.6 dB, 114% width) for -5.04 dB M/S and 0.70 dB balance",
             "Cleared all 5 targets with all-time lowest kick pump (2.07 dB) and zero >8 kHz digital crackle"
+          ]
+        },
+        {
+          "id": "lu_058",
+          "short": "lu58",
+          "title": "LU 58: Low-End Arsenal & Translation Champion (76.25, 5/5 Targets)",
+          "badge": "Best",
+          "file": "iterations/looking_up_mix_loop/lu_058_full_master/renders/lu_058_full_master_Looking_Up.wav",
+          "metrics_file": "metrics_lu_058.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": true,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": 0.1,
+              "0755": -0.12,
+              "1515": -0.8,
+              "1700": 0.53,
+              "1850": 0.36,
+              "2345": 0.9
+            },
+            "ms_ratio_db": -5.22,
+            "pq_mean": 7.05,
+            "lufs": -11.75,
+            "tp": -0.86,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": -3.2,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -3.2,
+                "delta_net_db": -6.74,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": -0.3,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.3,
+                "delta_net_db": -0.3,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -7.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -7.5,
+                "delta_net_db": -7.5,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -7.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -7.5,
+                "delta_net_db": -7.5,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": -2.5,
+                "cand_pre_lim_db": -6.0,
+                "cand_net_db": -8.5,
+                "delta_net_db": -9.91,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": -6.2,
+                "cand_net_db": -6.2,
+                "delta_net_db": -10.22,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 3.0,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.0,
+                "delta_net_db": 0.48,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 0.17,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.17,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -1.15,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -1.15,
+                "delta_net_db": 1.5,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "Reclaims mono kick and clean sub DI headroom alongside low-only bass inflation and all-pass kick/bass alignment; sets all-time highs in Audiobox PQ (7.050), Era balance (89.53), and 4-system translation (-0.024 dPQ, +0.242 phone) while clearing all 5 targets (2.20 dB pump, 0 critical flags).",
+          "heard": "Deep, focused kick/sub weight without 19:20 solo bass fuzz or >8 kHz crackle, wide stereo guitars (-5.22 dB M/S), and a natural 20.35 dB dynamic arc.",
+          "next": "",
+          "moves": [
+            "Reclaimed clean sub DI, bass, and kick headroom with 160 Hz all-pass phase alignment and low-only bass inflation",
+            "Kept parallel drum bus high-passed and sculpted drum bus carve/air cleanly (+0.60 dB sub, +0.91 dB bass vs LU 57)",
+            "Achieved all-time highs in PQ (7.050), Era (89.53), and 4-system translation (-0.024 dPQ) with zero critical flags"
           ]
         }
       ],
