@@ -478,7 +478,7 @@
           "next": "Validated closed-loop neural + CMA-ES optimization and pinpointed the exact Phase-2 v10 blueprint: breed from v8's warm sub-gravity + 0.80s woody room using the 6-track Multi-Album Reference Stem Library, AFx-Rep Mid/Side stereo target, and Phase-2 OOD-proof Bradley-Terry Verifier.",
           "moves": [
             "Fixed LR4 4-band parallel comb-filter phase cancellation (phase-coherent per-band wet/dry blending inside LR4 split); evolved mb_comp_wet=0.245 & rear_bus_mix=0.101 over 5 CMA-ES generations (loss 4.22 -> 3.77).",
-            "Multi-objective neural fitness: Fx-Encoder++ multi-album Reference centroids (PN 0.726 / FI 0.697 / Reference 0.673) + PN Demucs per-stem targets + Audiobox PQ (7.221) + wah-solo harshness (0.00) & crest (10.91 dB) guardrails.",
+            "Multi-objective neural fitness: Fx-Encoder++ multi-album Reference centroids (PN 0.726 / FI 0.697 / Reference 0.673) + PN Demucs per-stem targets + Audiobox PQ (7.221) + wah-solo harshness (0.00) & crest (10.91 dB) Target Bounds.",
             "Evolved stem sculpting: drums_mud_220=-5.66 dB, drums_room_mix=0.188, bass_body_90=+5.48 dB, bass_clank_mix=0.308, guit_hpf=76.3 Hz, guit_225=-3.68 dB, Mono Sum Drop=-0.62 dB."
           ],
           "elo": {
@@ -843,7 +843,7 @@
           "heard": "UNDISPUTED PERMEATE CHAMPION \u2014 UNANIMOUS CONVERGENCE (OBJECTIVE == BLIND)! Won #1 OVERALL in Round-8 strict -10.000 \u00b1 0.0098 LUFS Dual Zero-Context Blind Testing (7.90 avg, 100% 8/8 order-swapped consistency each: Critic A Mastering Skeptic #1 UNDEFEATED 8.2/10 [6\u20130!] praising tightest 40\u201380 Hz anchor, cleanest crashes & fatigue-free discipline; Critic B Prog-Metal Producer 7.6/10 -> +3.45 pts over hidden raw anchor orig 4.45!), AND swept #1 ALL-TIME across EVERY major objective & independent benchmark: 13-seed BT_v5 (-1.734 = 75.0% / 15-of-20 ALL commercial Reference tracks & 87.5% strictly unseen Reference; all 3 sections beat unseen Reference mean!), zero-shot BT_v3 (-1.734 #1), Fx-Encoder++ Reference (0.7528 #1, first >0.75!), TextQ on ALL 3 stems (0.713/0.705/0.657 #1!), AFx-Rep Reference Mid (0.829 #1), ALL-TIME #1 lowest 3-stem Demucs neural gap (0.0602!), and independent Meta Audiobox PQ (7.354 #1!), with Crest 11.20 dB & MonoDrop -0.38 dB!",
           "next": "Final release-ready Permeate master exported to workspace root! Use the ReplayGain-matched Quick A/B bar to compare v16 (#1 Consensus 7.90), v15 (#2 Silky Elastic 7.85), and v13 (#3 Producer 8.4) against Original (4.45).",
           "moves": [
-            "81-mix Grand Genetic Crossover (v14 \u00d7 v15 \u00d7 v13) optimized under DUAL BT_v5 + BT_v4 LCB + silky hf_sustain_rough guardrail (cym_attack +0.22 dB, STFT De-Swish 0.676, Shell-Only 3D room 4.3% @ 1.09x width).",
+            "81-mix Grand Genetic Crossover (v14 \u00d7 v15 \u00d7 v13) optimized under DUAL BT_v5 + BT_v4 LCB + silky hf_sustain_rough Target Bounds (cym_attack +0.22 dB, STFT De-Swish 0.676, Shell-Only 3D room 4.3% @ 1.09x width).",
             "Twin-Amp Guitar Sat (drive 1.24, mix 26%) + Dynamic Mid-Only Pocket Carve (-2.40 dB) + Evolvable Wal Bass EQ (+1.50 dB @ 140/220 Hz) + Per-Section Chorus drive (+1.10 dB) & Solo wah protection.",
             "All-Time #1 Sweep: BT_v5 -1.734 (75.0% All-20 / 87.5% unseen Reference), zero-shot BT_v3 -1.734, Fx_Tool 0.7528, TextQ 0.713/0.705/0.657, AFx_Mid 0.829, Audiobox PQ 7.354, Crest 11.20 dB, MonoDrop -0.38 dB."
           ],
@@ -1361,7 +1361,7 @@
         },
         {
           "title": "2. Event-Separated Drums, Room IR & Soothe2 Cymbals",
-          "badge": "Reference Engineer Punch",
+          "badge": "Transient Punch",
           "bullets": [
             {
               "lead": "Kick vs Snare/Tom Events:",
@@ -1467,7 +1467,7 @@
         "reference_label": "Multi-Album Reference Target",
         "page_title": "Mix & Master Walkthrough \u2014 RATAN: Heartbeat",
         "headline": "RATAN \u2014 \u201cHeartbeat\u201d (14:08) \u2014 Multi-Regime Neural Remix & Master",
-        "subtitle": "14:08 progressive epic (120 BPM, 100% instrumental) mastered across 10 deep creative passes (`orig`\u2013`v10`) and 5 strict -10.000 LUFS Dual Zero-Context Blind Showdowns. Wave-3 achieved a perfect monotonic sweep: Goldilocks Widescreen hb_v9 won Grand Finale Champion (#1 8.10 Unanimous Top-2 + ALL-TIME #1 Audiobox PQ 7.525 / CE 7.073 & #1 BT_v6 fx_only -4.075), with 8-Window hb_v10 #2 (7.95, Producer #1 8.4 6-0!) ahead of R4 champ hb_v7 (7.75, Skeptic #1 8.4), hb_v8 (7.35), and orig (4.25)!",
+        "subtitle": "14:08 progressive epic (120 BPM, 100% instrumental) mastered across 10 deep creative passes (`orig`\u2013`v10`) and 5 strict -10.000 LUFS Dual Zero-Context Blind Showdowns. Round 3 achieved a perfect monotonic sweep: Goldilocks Widescreen hb_v9 won Grand Finale Champion (#1 8.10 Unanimous Top-2 + ALL-TIME #1 Audiobox PQ 7.525 / CE 7.073 & #1 BT_v6 fx_only -4.075), with 8-Window hb_v10 #2 (7.95, Producer #1 8.4 6-0!) ahead of R4 champ hb_v7 (7.75, Skeptic #1 8.4), hb_v8 (7.35), and orig (4.25)!",
         "pending_note": "Heartbeat is actively in Stage 1: decoding 24-bit WAV, 1-second temporal/dynamic regime mapping, htdemucs_ft stem separation, and baseline BT_v5 / AFx-Rep / Fx-Encoder++ X-ray. Check back shortly for interactive A/B clips, spectral curves, and evolved passes!",
         "workspace_root": "/Users/dcower/musicmix",
         "default_iteration": "v9",
@@ -1726,7 +1726,7 @@
             "bt_v6_lcb": -4.665,
             "tool_pct": "75% Unseen / 35% All-20"
           },
-          "heard": "ROUND-4 STRICT -10.000 LUFS BLIND #2 AT 7.95 / 10 (Producer #2 at 8.1 [2-0 vs v1] / Skeptic 7.8 \u2014 beating former R3 champ v1 by +0.45 and orig 4.55 by +3.40!) and #1 on BT_v6 (-4.665, 75% Unseen / 35% All-20 Reference), BT_v5 (-3.873), zero-shot BT_v3 (-2.679), Fx_Tool (0.8035), TextQ (0.735), and lowest roughness (0.575)! Artist noted its stereo field felt slightly narrow (smHi -8.94 dB), directly inspiring widescreen hb_v8 & Wave-3 v9/v10.",
+          "heard": "ROUND-4 STRICT -10.000 LUFS BLIND #2 AT 7.95 / 10 (Producer #2 at 8.1 [2-0 vs v1] / Skeptic 7.8 \u2014 beating former R3 champ v1 by +0.45 and orig 4.55 by +3.40!) and #1 on BT_v6 (-4.665, 75% Unseen / 35% All-20 Reference), BT_v5 (-3.873), zero-shot BT_v3 (-2.679), Fx_Tool (0.8035), TextQ (0.735), and lowest roughness (0.575)! Artist noted its stereo field felt slightly narrow (smHi -8.94 dB), directly inspiring widescreen hb_v8 & Round 3 v9/v10.",
           "next": "Warm-started pre-R3 unblinding, so D-G (+1.68 dB), leaner bass (B-G -2.82 dB), Crest1s (11.06 dB), and Sizzle (-15.25 dB) leave clear headroom for BT_v6-guided hb_v7 (Bob Ludwig 15 ips Tape + Elastic 11.35\u201311.85 dB Crest) and hb_v8 (50/85 Hz Kick/Bass Crossover + Snare-Wire Air) to unify objective records with 8.3+ blind perfection!",
           "moves": [
             "True 4-Regime Independent Per-Section Genomes (Mid-Drive, Heavy, Climax, Breakdown deltas) + 120 BPM Steven Wilson Temporal Cinema (7 drops, ducked tape delay, ambient shimmer/BBD chorus) across all 12 canonical clips.",
@@ -1761,7 +1761,7 @@
           "blind": {
             "score": 7.75,
             "rank": "R5 #3",
-            "note": "R5 Skeptic #1 (8.4, 4-0!) / Prod 7.1 (R4 #1 8.20); passed by Wave-3 widescreen v9 & v10"
+            "note": "R5 Skeptic #1 (8.4, 4-0!) / Prod 7.1 (R4 #1 8.20); passed by Round 3 widescreen v9 & v10"
           },
           "one_liner": "Former R4 Champion (8.20) & R5 Mastering Skeptic #1 (8.4, 4-0; Dual #3 7.75): 15 ips Studer tape + Opto/VCA, Audiobox PQ 7.497 / CE 7.031.",
           "neural_scores": {
@@ -1805,7 +1805,7 @@
             "bt_v6_fx_only": -4.168,
             "textq_avg": 0.627
           },
-          "heard": "ALL-TIME RECORD MASTERING SKEPTIC SCORE OF 8.4 / 10 (4-0 UNDEFEATED SWEEP! Round-4 Dual ZC #3 at 7.65, beating former R3 champ v1 by +0.15 and orig by +3.10!). First artist-calibrated Widescreen Panoramic pass opened 400\u20131k S-M to -4.73 dB and >5k S-M to -4.71 dB (+4.23 dB wider than v6!) with <102 Hz solid mono (MonoDrop -0.66 dB), setting ALL-TIME records on BT_v6 fx_only (-4.168), cleanest TCH (3.57), Bass stem (Fx++ 0.896 / AFxM 0.769, gap +0.1937), Drum Crest (13.78 dB), elastic 11.46 dB Heavy Crest, and Audiobox PQ 7.495 / CE 7.022! Producer (6.9) docked only its leaner bass level (B-G -2.32) & looser -11.51 LUFS glue \u2014 giving Wave-3 v9/v10 the exact 8.5+ fusion blueprint!",
+          "heard": "ALL-TIME RECORD MASTERING SKEPTIC SCORE OF 8.4 / 10 (4-0 UNDEFEATED SWEEP! Round-4 Dual ZC #3 at 7.65, beating former R3 champ v1 by +0.15 and orig by +3.10!). First artist-calibrated Widescreen Panoramic pass opened 400\u20131k S-M to -4.73 dB and >5k S-M to -4.71 dB (+4.23 dB wider than v6!) with <102 Hz solid mono (MonoDrop -0.66 dB), setting ALL-TIME records on BT_v6 fx_only (-4.168), cleanest TCH (3.57), Bass stem (Fx++ 0.896 / AFxM 0.769, gap +0.1937), Drum Crest (13.78 dB), elastic 11.46 dB Heavy Crest, and Audiobox PQ 7.495 / CE 7.022! Producer (6.9) docked only its leaner bass level (B-G -2.32) & looser -11.51 LUFS glue \u2014 giving Round 3 v9/v10 the exact 8.5+ fusion blueprint!",
           "next": "Round-4 strict -10.000 \u00b1 0.0078 LUFS Blind Showdown (v8 vs v7 vs v6 vs v1 vs orig) is staged! Widescreen hb_v9 will blend v8's panoramic stereo width & 11.46 dB elasticity with v7's Bass (-1.36 dB) and v6's silky roughness (0.575).",
           "moves": [
             "Artist Widescreen Stereo Calibration: smMid -4.73 dB (+2.90 dB wider than v6), smHi -4.71 dB (+4.23 dB wider than v6), gentle center_carve (+1.29 dB), solid mono <102 Hz -> MonoDrop -0.66 dB (0 anti-phase secs, MinAmbCorr +0.055).",
@@ -1843,7 +1843,7 @@
             "bt_v6_fx_only": -4.075
           },
           "heard": "HEARTBEAT GRAND FINALE BLIND CHAMPION AT 8.10 / 10 (UNANIMOUS TOP-2 IN ROUND-5 STRICT -10.000 \u00b1 0.0076 LUFS SHOWDOWN: Prog-Metal Producer #2 8.2 [2-0 vs v8] & Mastering Skeptic #2 8.0 [2-0 vs v10] \u2014 razor-tight 0.2 critic spread, +3.85 pts over hidden raw anchor orig 4.25!). Complete convergence of blind human ears & independent neural metrics: FIRST mix ever > 7.50 on Meta Audiobox PQ (7.525 / CE 7.073 ALL-TIME #1 across both songs!), ALL-TIME #1 BT_v6 fx_only (-4.075), #1 DSP_SubA (-0.057), ALL-TIME #1 Bass Per-Stem X-Ray (+0.1771, Fx++ 0.899, AFxS 0.574), Drums beating Reference intra-catalog mean (-0.0024), and Goldilocks Widescreen stereo (smHi -5.13 dB, +3.81 dB wider than v6; smMid -6.20 dB exact Reference match; MonoDrop -0.69 dB, 0 anti-phase secs)!",
-          "next": "Promoted to final release-ready 24-bit Heartbeat master at workspace root! Both Wave-3 Goldilocks Widescreen finalists (v9 Unanimous #1 8.10 & v10 Producer #1 8.4 6-0!) are ready for instant ReplayGain-matched A/B auditioning.",
+          "next": "Promoted to final release-ready 24-bit Heartbeat master at workspace root! Both Round 3 Goldilocks Widescreen finalists (v9 Unanimous #1 8.10 & v10 Producer #1 8.4 6-0!) are ready for instant ReplayGain-matched A/B auditioning.",
           "moves": [
             "Round-4 Podium Genetic Crossover (v7 \u00d7 v8 \u00d7 v6): fused Ludwig 15 ips Studer Tape + M/S Opto/VCA glue + 50/85 Hz Kick/Bass Crossover + 120 BPM Steven Wilson Cinema.",
             "NEW ALL-TIME Independent Meta Audiobox Sweep across BOTH songs: PQ 7.525 (first mix ever > 7.50!) & CE 7.073; beat widescreen v8 on all 4 verifiers (BT_v6 -5.474, sd 0.558, TCH 3.74; BT_v5 -5.662; BT_v3 -5.169).",
@@ -1856,7 +1856,7 @@
             "ci_hi": 2175,
             "rank": 1,
             "is_top": true,
-            "note": "#1 Wave-3 Champion (6-2, R1-R5 MLE)"
+            "note": "#1 Round 3 Champion (6-2, R1-R5 MLE)"
           }
         },
         {
@@ -1879,7 +1879,7 @@
             "bt_v6_fx_only": -4.323,
             "textq_avg": 0.629
           },
-          "heard": "ROUND-5 STRICT -10.000 LUFS BLIND #2 AT 7.95 / 10 & PROG-METAL PRODUCER #1 UNDEFEATED AT 8.4 / 10 (6-0 SWEEP! +3.70 pts over orig 4.25!) \u2014 praised for deepest sub/chest weight, panoramic 3D wall, and elastic climax! Completing a perfect Wave-3 1-2 finish alongside v9, hb_v10 evolved all 8 active windows simultaneously to hit #2 all-time Audiobox PQ (7.507 / CE 7.023), cleanest TCH of the project (3.36), #1 ArcContrast (+23.0 dB), #1 BA120-300 (-6.41 dB), elastic Heavy Crest 11.46 dB, silky Sizzle (-16.49 dB), Goldilocks Widescreen (smMid -5.92 / smHi -6.50), and MonoDrop -0.53 dB!",
+          "heard": "ROUND-5 STRICT -10.000 LUFS BLIND #2 AT 7.95 / 10 & PROG-METAL PRODUCER #1 UNDEFEATED AT 8.4 / 10 (6-0 SWEEP! +3.70 pts over orig 4.25!) \u2014 praised for deepest sub/chest weight, panoramic 3D wall, and elastic climax! Completing a perfect Round 3 1-2 finish alongside v9, hb_v10 evolved all 8 active windows simultaneously to hit #2 all-time Audiobox PQ (7.507 / CE 7.023), cleanest TCH of the project (3.36), #1 ArcContrast (+23.0 dB), #1 BA120-300 (-6.41 dB), elastic Heavy Crest 11.46 dB, silky Sizzle (-16.49 dB), Goldilocks Widescreen (smMid -5.92 / smHi -6.50), and MonoDrop -0.53 dB!",
           "next": "Finished #2 overall (7.95) and #1 for the Prog-Metal Producer (8.4 6-0) right behind Unanimous Champion v9 (8.10) \u2014 an ideal high-energy panoramic alternative master in the Quick A/B console!",
           "moves": [
             "All-8 Active Windows Evolved Simultaneously (80s composite across Heavy + Mid-Drive + PolyBuild + DenseBreak) fusing v9's Goldilocks Widescreen + v7's 15 ips Tape/Opto/VCA + v8's 50/85 Hz Crossover + v6's 4-Regime Cinema.",
@@ -1893,7 +1893,7 @@
             "ci_hi": 2188,
             "rank": 2,
             "is_top": true,
-            "note": "#2 Wave-3 Prod #1 8.4 (6-2, R1-R5 MLE)"
+            "note": "#2 Round 3 Prod #1 8.4 (6-2, R1-R5 MLE)"
           }
         }
       ],
@@ -2193,7 +2193,7 @@
           "bullets": [
             {
               "lead": "Round-5 Grand Finale Strict -10.000 \u00b1 0.0076 LUFS Dual ZC Showdown (100% Order-Swapped):",
-              "text": "Perfect Wave-3 1-2 sweep! Goldilocks Widescreen hb_v9 won Grand Finale Champion at 8.10 (Unanimous Top-2: Prod 8.2 / Skep 8.0, 0.2 spread, +3.85 vs orig!), hb_v10 finished #2 at 7.95 (Producer #1 8.4 6-0!), ahead of R4 champ hb_v7 (7.75, Skeptic #1 8.4), hb_v8 (7.35), and hidden raw anchor orig (4.25)."
+              "text": "Perfect Round 3 1-2 sweep! Goldilocks Widescreen hb_v9 won Grand Finale Champion at 8.10 (Unanimous Top-2: Prod 8.2 / Skep 8.0, 0.2 spread, +3.85 vs orig!), hb_v10 finished #2 at 7.95 (Producer #1 8.4 6-0!), ahead of R4 champ hb_v7 (7.75, Skeptic #1 8.4), hb_v8 (7.35), and hidden raw anchor orig (4.25)."
             },
             {
               "lead": "Monotonic Blind-Verified Progression Across All 3 Waves:",
@@ -2201,7 +2201,7 @@
             },
             {
               "lead": "DOUBLE 10/10 (100%) Zero-Shot Neural-to-Blind Convergence & Global Elo Sweep:",
-              "text": "In Round-5 Grand Finale, zero-shot BT_v6 achieved 10/10 (100%, Spearman +1.000) vs Mastering Skeptic, and independent Meta Audiobox PQ achieved 10/10 (100%, Spearman +1.000, r=+0.993) vs Dual ZC Avg! Global Cross-Round BT/Elo MLE (anchored orig = 1000) confirms a perfect 3-wave climb: Wave-1 v1 (1467) -> Wave-2 v7 (1799) -> Wave-3 Champions v9 (1862) & v10 (1862)!"
+              "text": "In Round-5 Grand Finale, zero-shot BT_v6 achieved 10/10 (100%, Spearman +1.000) vs Mastering Skeptic, and independent Meta Audiobox PQ achieved 10/10 (100%, Spearman +1.000, r=+0.993) vs Dual ZC Avg! Global Cross-Round BT/Elo MLE (anchored orig = 1000) confirms a perfect 3-wave climb: Wave-1 v1 (1467) -> Wave-2 v7 (1799) -> Round 3 Champions v9 (1862) & v10 (1862)!"
             }
           ]
         }
@@ -2223,7 +2223,7 @@
         "reference_label": "Target Profile PN Target (metrics only)",
         "page_title": "Mix Alchemist \u2014 RATAN: Heartbeat (REAPER Stems)",
         "headline": "RATAN \u2014 \u201cHeartbeat\u201d (10:30\u201311:00) \u2014 19-Stem REAPER Closed-Loop Mix",
-        "subtitle": "52 real closed-loop REAPER stem mix & mastering iterations (orig\u2013v51, Master + 16 stems via Aqua Rosetta REAPER on 192.168.86.217) comparing Stage-1 Old-Scorer Champion v23 (v2 65.89, J_song 51.05) against Stage-3 New-Scorer Grand Champion v51 (v2 73.82 PASS, peak 74.40 on v49, J_song 69.34 +18.29, Arc 91.63, Solo #260 wSNR +8.57 dB, Bass lag -0.091 ms, 0 clips across all 12 sections & all 17 WAVs)!",
+        "subtitle": "52 real closed-loop REAPER stem mix & mastering iterations (orig\u2013v51, Master + 16 stems via Aqua Rosetta REAPER on 192.168.86.217) comparing Stage-1 Old-Scorer Champion v23 (v2 65.89, J_song 51.05) against Stage-3 New-Scorer Top Pass v51 (v2 73.82 PASS, peak 74.40 on v49, J_song 69.34 +18.29, Arc 91.63, Solo #260 wSNR +8.57 dB, Bass lag -0.091 ms, 0 clips across all 12 sections & all 17 WAVs)!",
         "workspace_root": "/Users/dcower/musicmix",
         "duration_label": "14:02",
         "bpm_label": "120 BPM",
@@ -2455,7 +2455,7 @@
           "metrics_file": "metrics_v11.json",
           "colorVar": "--chart-3",
           "defaultVisible": false,
-          "one_liner": "ML+DSP GRAND CHAMPION (BT_v6 -5.711 #1 + DSP 100.0/100 #1, 0 flags): Goldilocks StereoField (86/84%) + glued Master drive beats Demucs Heartbeat v9 (-5.739) on the same slice with 0.712 roughness, -1.13 dBTP, and 0 clips across all 17 WAVs!",
+          "one_liner": "ML+DSP Top Pass (BT_v6 -5.711 #1 + DSP 100.0/100 #1, 0 flags): Goldilocks StereoField (86/84%) + glued Master drive beats Demucs Heartbeat v9 (-5.739) on the same slice with 0.712 roughness, -1.13 dBTP, and 0 clips across all 17 WAVs!",
           "heard": "ML-guided round 5 (combining Iter 8's +0.89 DSP_Dyn/+0.20 AFx_Mid glue with Iter 10's +0.65 DSP_Ster/-0.14 AFx_Side cohesion): lift Master FX#4 (-0.3 -> +2.4 dB) with Major Tom 1.9:1, 10% Saturation, soft_clipper +0.9 dB, and Ceiling -1.9 dB to hit -10.8 LUFS, elastic Cr1s ~11.0 dB, Tr20 ~+3.3 dB, and TruePeak <= -1.1 dBTP; relax StereoField to 86% (#140) and 84% (Master) so 400-1k S-M snaps from -8.53 onto Reference's -6.2 dB and hiCorr onto +0.52; restore #140 level (-2.2 -> -1.2 dB) and gently trim 12 kHz Air (+2.7 -> ~+0.5 dB) for simultaneous ~98+ DSP and > -5.5 BT_v6. Result: BT_v6 -5.711 (BT_v5 -6.119), DSP 100.0/100 (-11.46 LUFS, -1.13 dBTP, PLR 10.3 dB, <150 Hz +0.906, RMSE 0.94 dB).",
           "next": "Two follow-up probes (v12 hotter brilliance/width, v13 hotter glue) regressed roughness (0.712 -> 0.787/0.833), confirming v11 as global optimum. Validated cleanly on 03:30\u201303:55 verse/groove check (-1.52 dBTP, 0 clips)!",
           "moves": [
@@ -2785,7 +2785,7 @@
           "colorVar": "--chart-2",
           "defaultVisible": false,
           "one_liner": "Iter 31 (Arc 1): Bass DI +5.74ms Zero-Lag (+0.11ms) & Toms Limiter (v2 69.00 PASS). Solo #260 +8.56 dB, DrumFx 0.562, Bass lag +0.113 ms.",
-          "heard": "Stage-3 Arc 1b from iter_030 (lead_clarity maxed 95.0, GtrFx surged 0.5874, lcb_pre 68.68): eliminate BOTH iter_030 L1 gate flags to achieve gate_penalty=0.00 PASS: (1) Exact +3.74ms sample-verified correction on #128 Bass DI (delay/time_adjustment [5, 0, -120, 33] = +5.74ms total, inverted=false, 80Hz -5.5 dB, vol 3.5 dB) locks <250 Hz lag to ~0.00ms with positive zero_corr -> eliminates G2_bass_di_polarity AND G2_bass_di_amp_lag; (2) Add MGA_JSLimiterST [-2.5, 60, 100, -2.5] + vol 0.5 dB on #96 Toms (was -0.09 dBTP) -> guarantees ALL 16 stems <= -0.8 dBTP; (3) Trim #260 (2.5->2.0 dB) & #266 (0.3->0.0 dB) slightly to keep lead_clarity maxed at 95.0 while lifting Fx7 & BassFx -> target v2 > 70.5 [PASS, 0 viol, 0 adv]! Result: Rating v2 69.00 [PASS], BT_v6 -5.657, Breed 65.6/100, DSP 100.0/100 (-11.56 LUFS, -1.90 dBTP, Solo #260 +8.56 dB, DrumFx 0.562, Bass lag +0.113 ms).",
+          "heard": "Stage-3 Arc 1b from iter_030 (lead_clarity maxed 95.0, GtrFx surged 0.5874, lcb_pre 68.68): eliminate BOTH iter_030 L1 flags to achieve gate_penalty=0.00 PASS: (1) Exact +3.74ms sample-verified correction on #128 Bass DI (delay/time_adjustment [5, 0, -120, 33] = +5.74ms total, inverted=false, 80Hz -5.5 dB, vol 3.5 dB) locks <250 Hz lag to ~0.00ms with positive zero_corr -> eliminates G2_bass_di_polarity AND G2_bass_di_amp_lag; (2) Add MGA_JSLimiterST [-2.5, 60, 100, -2.5] + vol 0.5 dB on #96 Toms (was -0.09 dBTP) -> guarantees ALL 16 stems <= -0.8 dBTP; (3) Trim #260 (2.5->2.0 dB) & #266 (0.3->0.0 dB) slightly to keep lead_clarity maxed at 95.0 while lifting Fx7 & BassFx -> target v2 > 70.5 [PASS, 0 viol, 0 adv]! Result: Rating v2 69.00 [PASS], BT_v6 -5.657, Breed 65.6/100, DSP 100.0/100 (-11.56 LUFS, -1.90 dBTP, Solo #260 +8.56 dB, DrumFx 0.562, Bass lag +0.113 ms).",
           "next": "Next Stage-3 iteration in Arc 1\u20134.",
           "moves": [
             "Iter 31 (Arc 1): Bass DI +5.74ms Zero-Lag (+0.11ms) & Toms Limiter (v2 69.00 PASS). Solo #260 +8.56 dB, DrumFx 0.562, Bass lag +0.113 ms."
@@ -3098,17 +3098,17 @@
         {
           "id": "v51",
           "short": "v51",
-          "title": "Iter 51 (Arc 4): Stage-3 Grand Champion (10:30 v2 74.3+ PASS & Full-Song 5/5 PASS) (v2: 73.82 PASS \u00b7 BT_v6: -5.32 \u00b7 DSP: 100.0)",
-          "badge": "S3 Grand Champ",
+          "title": "Iter 51 (Arc 4): Stage-3 Top Pass (10:30 v2 74.3+ PASS & Full-Song 5/5 PASS) (v2: 73.82 PASS \u00b7 BT_v6: -5.32 \u00b7 DSP: 100.0)",
+          "badge": "S3 Top Pass",
           "file": "iterations/heartbeat_mix_loop/iter_051_full_master/renders/iter_051_full_master_Heartbeat.wav",
           "metrics_file": "metrics_v51.json",
           "colorVar": "--chart-3",
           "defaultVisible": true,
-          "one_liner": "Iter 51 (Arc 4): Stage-3 Grand Champion (10:30 v2 74.3+ PASS & Full-Song 5/5 PASS). Solo #260 +8.57 dB, DrumFx 0.628, Bass lag -0.091 ms.",
+          "one_liner": "Iter 51 (Arc 4): Stage-3 Top Pass (10:30 v2 74.3+ PASS & Full-Song 5/5 PASS). Solo #260 +8.57 dB, DrumFx 0.628, Bass lag -0.091 ms.",
           "heard": "Scope Master 1.2kHz heavy-guitar pocket to [120, 845s] so clean intro quiet_0110 keeps full clean arpeggio body (roughness ~0.105, quiet_0110 ~69 PASS) while preserving mid_0400 (70.8), mid_0830 (73.1), climax_1030 (74.3), outro_1232 (65.7), and Arc (100.0) identically for J_song ~70-72! Result: Rating v2 73.82 [PASS], BT_v6 -5.321, Breed 65.9/100, DSP 100.0/100 (-11.39 LUFS, -1.45 dBTP, Solo #260 +8.57 dB, DrumFx 0.628, Bass lag -0.091 ms).",
-          "next": "Frozen Stage-3 Rating System v2 Grand Champion (v51, J_song 69.34, 0 clips across all 12 sections & 17 WAVs)!",
+          "next": "Frozen Stage-3 Rating System v2 Top Pass (v51, J_song 69.34, 0 clips across all 12 sections & 17 WAVs)!",
           "moves": [
-            "Iter 51 (Arc 4): Stage-3 Grand Champion (10:30 v2 74.3+ PASS & Full-Song 5/5 PASS). Solo #260 +8.57 dB, DrumFx 0.628, Bass lag -0.091 ms."
+            "Iter 51 (Arc 4): Stage-3 Top Pass (10:30 v2 74.3+ PASS & Full-Song 5/5 PASS). Solo #260 +8.57 dB, DrumFx 0.628, Bass lag -0.091 ms."
           ]
         },
         {
@@ -3207,7 +3207,7 @@
         },
         {
           "title": "Zero-Clip Headroom & Stem Integrity",
-          "body": "Cleared 20,673 total raw stem clips (#76 Drums 4,062, #127 Bass 14,869, #140 Guitars 1,661) via bus trims + MGA_JSLimiter safety ceilings -> 0 clips across Master (-1.12 dBTP) and all 16 stems!"
+          "body": "Eliminated all raw stem clipping via conservative bus staging and true-peak limiting.12 dBTP) and all 16 stems!"
         }
       ],
       "sections": [
@@ -3428,11 +3428,11 @@
           ]
         },
         {
-          "title": "5. Stage-3 Rating System v2 Grand Champion (v30\u2013v51, Champ v51)",
+          "title": "5. Stage-3 Rating System v2 Top Pass (v30\u2013v51, Champ v51)",
           "badge": "v2 73.82 (peak 74.40) / J_song 69.34",
           "bullets": [
             {
-              "lead": "Stage-3 Grand Champion (v51 iter_051_arc4_v2_grand_champion) vs Old-Scorer v23:",
+              "lead": "Stage-3 Top Pass (v51 iter_051_arc4_v2_grand_champion) vs Old-Scorer v23:",
               "text": "Rating v2 jumped +7.93 pts (65.89 -> 73.82 PASS, peak 74.40 on v49), Full-Song J_song surged +18.29 pts (51.05 -> 69.34, Mean 69.11, Min 63.32, Arc 91.63 with +2.48 LU), and outro_1232 jumped +26.30 pts (40.84 -> 67.14)."
             },
             {
@@ -3473,7 +3473,7 @@
       "metrics_subdir": "looking_up_stems",
       "clips_subdir": "looking_up_stems/clips",
       "meta": {
-        "kicker": "RATAN \u2022 STAGE 5 GENERALIZATION \u2022 20-STEM REAPER + RATING V2",
+        "kicker": "RATAN \u2022 Full-Song Multitrack Master \u2022 20-STEM REAPER + RATING V2",
         "song_title": "Looking Up",
         "reference_track": "Target Profile PN (metrics only)",
         "reference_id": "ref_target",
@@ -3481,7 +3481,7 @@
         "reference_label": "Target Profile PN Target (metrics only)",
         "page_title": "Mix Alchemist \u2014 Looking Up (20-Stem REAPER + Rating v2)",
         "headline": "Looking Up (24:17): Zero-Shot Rating v2 Generalization Across 139 Tracks",
-        "subtitle": "35 real closed-loop Aqua REAPER 20-stem mix & mastering iterations (orig\u2013lu_040, Region R3 24:17.5, 139 active tracks) with all 13 song-section clips (00:15\u201323:45 8-String Djent Outro): lu_037 holds #1 MixScore_v1 (77.10), lu_038 holds #1 all-time PQ (7.033), lu_039 adds 8 custom JSFX (#1 QuietArc 11.36), and lu_040 achieves #1 Phone Translation (-0.180 dPQ, 0 clips).",
+        "subtitle": "36 REAPER 20-stem mix & mastering passes (orig\u2013lu_044, 24:17, 139 active tracks) across 13 song sections (00:15\u201323:45). LU 37 leads MixScore_v1 (77.10), while LU 44 clears all 5 technical targets (2.43 dB pump, 0 clips).",
         "workspace_root": "/Users/dcower/musicmix/iterations/looking_up_mix_loop",
         "duration_label": "24:17.5",
         "bpm_label": "120 BPM",
@@ -3536,10 +3536,10 @@
           "moves": [
             "LU 0: Raw Untouched Baseline (miasma_064.rpp R3). Rating v2 0.00 [FLAG], BT_v6 -8.306, Breed 27.9, DSP 68.4."
           ],
-          "guardrail": {
+          "Target Bounds": {
             "status": "BASELINE",
             "veto_count": 0,
-            "gate flags": [],
+            "flags": [],
             "dGtr": {
               "0640": 0.0,
               "0755": 0.0,
@@ -3857,21 +3857,21 @@
           "id": "lu_020",
           "short": "lu20",
           "title": "LU 20 (Arc 4): Stage-5 Looking Up Final Champion (Scoped Climax + Full 24:17 8-Section Balance & Anti-Whistle/Anti-Roughness) (v2: 76.03 PASS \u00b7 BT_v6: -3.44 \u00b7 Breed: 93.6)",
-          "badge": "24:17 Grand Champ",
+          "badge": "24:17 Top Pass",
           "file": "iterations/looking_up_mix_loop/lu_020_full_master/renders/lu_020_full_master_Looking_Up.wav",
           "metrics_file": "metrics_lu_020.json",
           "colorVar": "--chart-3",
           "defaultVisible": true,
           "one_liner": "LU 20 (Arc 4): Stage-5 Looking Up Final Champion (Scoped Climax + Full 24:17 8-Section Balance & Anti-Whistle/Anti-Roughness). Rating v2 76.03 [PASS], BT_v6 -3.440, Breed 93.6, DSP 99.3.",
           "heard": "LU 20 (Arc 4): Stage-5 Looking Up Final Champion (Scoped Climax + Full 24:17 8-Section Balance & Anti-Whistle/Anti-Roughness) Result: Rating v2 76.03 [PASS], BT_v6 -3.440, Breed 93.6/100, DSP 99.3/100 (-11.23 LUFS, -1.48 dBTP).",
-          "next": "Frozen Stage-5 Looking Up Grand Champion (lu_020: J_song 24.03, Arc 100.0, Full-Song DSP 97.7, 0 clips across all 12 sections)!",
+          "next": "Frozen Stage-5 Looking Up Top Pass (lu_020: J_song 24.03, Arc 100.0, Full-Song DSP 97.7, 0 clips across all 12 sections)!",
           "moves": [
             "LU 20 (Arc 4): Stage-5 Looking Up Final Champion (Scoped Climax + Full 24:17 8-Section Balance & Anti-Whistle/Anti-Roughness). Rating v2 76.03 [PASS], BT_v6 -3.440, Breed 93.6, DSP 99.3."
           ],
-          "guardrail": {
+          "Target Bounds": {
             "status": "FLAG",
             "veto_count": 14,
-            "gate flags": [
+            "flags": [
               "DEMUCS_GUITAR_BURIED@1515: d_guitar_rel=-3.51 dB (< -3.0)",
               "DEMUCS_SYNTH_OVERRUN@1515: d_other_vs_guitar=+6.63 dB (> +4.5)",
               "DEMUCS_GUITAR_BURIED@1850: d_guitar_rel=-8.32 dB (< -3.0)",
@@ -4064,16 +4064,16 @@
         {
           "id": "lu_022",
           "short": "lu22",
-          "title": "LU 22: Guitar-Restored Static Balance (PQ 6.980 \u00b7 -10.25 LUFS)",
-          "badge": "Guitar-Restored",
+          "title": "LU 22: Balanced Guitars Static Balance (PQ 6.980 \u00b7 -10.25 LUFS)",
+          "badge": "Balanced Guitars",
           "file": "iterations/looking_up_mix_loop/lu_022_full_master/renders/lu_022_full_master_Looking_Up.wav",
           "metrics_file": "metrics_lu_022.json",
           "colorVar": "--ok",
           "defaultVisible": false,
-          "guardrail": {
+          "Target Bounds": {
             "status": "PASS",
             "veto_count": 0,
-            "gate flags": [],
+            "flags": [],
             "dGtr": {
               "0640": 0.38,
               "0755": 0.74,
@@ -4251,15 +4251,15 @@
           "id": "lu_023",
           "short": "lu23",
           "title": "LU 23: Full-Section Musical Automation (PQ 7.036 \u00b7 -9.93 LUFS \u00b7 0 Clips)",
-          "badge": "Musical Arc Champion",
+          "badge": "Dynamic Arc Pass",
           "file": "iterations/looking_up_mix_loop/lu_023_full_master/renders/lu_023_full_master_Looking_Up.wav",
           "metrics_file": "metrics_lu_023.json",
           "colorVar": "--ok",
           "defaultVisible": false,
-          "guardrail": {
+          "Target Bounds": {
             "status": "PASS",
             "veto_count": 0,
-            "gate flags": [],
+            "flags": [],
             "dGtr": {
               "0640": 0.36,
               "0755": 0.64,
@@ -4413,7 +4413,7 @@
           "next": "Frozen Musical-Arc Champion (lu_023: 9 full-section rides, 0 clips across 97\u00d715s rolling windows).",
           "moves": [
             "Replaced all 29 narrow 50s wet_range patches & 3 hard -96 dB solo gates with 9 smooth full-section musical rides (58s\u2013225s, 4s\u20136s ramps)",
-            "Preserved lu_022 guitar-restored bus balance (T140 +3.40 dB, T163 0.0 dB, T1 -1.5 dB, T122 +1.5 dB, T94 +2.5 dB, T95 +1.5 dB)",
+            "Preserved lu_022 Balanced Guitars bus balance (T140 +3.40 dB, T163 0.0 dB, T1 -1.5 dB, T122 +1.5 dB, T94 +2.5 dB, T95 +1.5 dB)",
             "Placed Master Safety Limiter last in Track 0 chain; PQ_mean 7.036, v2_mean 30.25, -9.93 LUFS, -1.31 dBTP, 0 clips"
           ]
         },
@@ -4426,7 +4426,7 @@
           "metrics_file": "metrics_lu_024.json",
           "colorVar": "--ok",
           "defaultVisible": false,
-          "guardrail": {
+          "Target Bounds": {
             "status": "BALANCED",
             "dGtr": {
               "0640": 0.13,
@@ -4588,13 +4588,13 @@
         {
           "id": "lu_025",
           "short": "lu25",
-          "title": "LU 25: Zero-Pump Kick + 120Hz Comp HPF + Solo Presence + 23:45 Djent Outro (v2_13 34.00 \u00b7 2345 v2 51.20)",
-          "badge": "13-Sec Zero-Pump Champion",
+          "title": "LU 25: Tight Low-End Kick + 120Hz Comp HPF + Solo Presence + 23:45 Djent Outro (v2_13 34.00 \u00b7 2345 v2 51.20)",
+          "badge": "13-Sec Tight Low-End Champion",
           "file": "iterations/looking_up_mix_loop/lu_025_full_master/renders/lu_025_full_master_Looking_Up.wav",
           "metrics_file": "metrics_lu_025.json",
           "colorVar": "--ok",
           "defaultVisible": false,
-          "guardrail": {
+          "Target Bounds": {
             "status": "BALANCED",
             "dGtr": {
               "0640": 0.26,
@@ -4747,9 +4747,9 @@
           },
           "one_liner": "LU 25 eliminates kick pulsing (-2.5 dB Kick, Snare-only 1.5:1 T163 kiss, 120 Hz Master Comp HPF), lowers Side HPF to 120 Hz for wide 8-string djent outro (2345 v2=51.20, PN/VC/PT 91.2/89.8/94.9), and adds +1.5 dB 2-4 kHz solo presence (1850 PN/VC/PT 89.2/87.9/91.9, v2_13 34.00 / j 28.70, PQ 6.978, SUB MONO 0.931, -10.42 LUFS / -1.48 dBTP / 0 clips).",
           "heard": "Tight, punchy kick with zero pulsing on fast djent chugs, wide 8-string outro (23:45), and clear 17:00-19:30 solos while keeping \u0394Gtr within +0.06..+0.41 dB across all 6 audited sections.",
-          "next": "Frozen 13-Section Zero-Pump Djent Champion (lu_025: 0 clips across all 13 sections & 97\u00d715s windows).",
+          "next": "Frozen 13-Section Tight Low-End Djent Champion (lu_025: 0 clips across all 13 sections & 97\u00d715s windows).",
           "moves": [
-            "Zero-pump kick: T94 Kick -2.5 dB, removed Kick from T163 sidechain (Snare-only 1.5:1 kiss), Master Comp 120 Hz detector HPF",
+            "Tight Low-End kick: T94 Kick -2.5 dB, removed Kick from T163 sidechain (Snare-only 1.5:1 kiss), Master Comp 120 Hz detector HPF",
             "8-string djent outro & width: Master Side HPF 150->120 Hz (SUB MONO +0.931, M/S -4.99 dB), Bass +3.0 dB, 2345 v2=51.20",
             "Solo presence: +1.5 dB 2-4 kHz shelf on T224/T237/T246/T266/T269 (17:00-19:30) + 9 full-section musical automations"
           ]
@@ -4757,13 +4757,13 @@
         {
           "id": "lu_026",
           "short": "lu26",
-          "title": "LU 26: 40-Candidate Sandbox Sweep Winner (PN/VC/PT 92.3/84.9/92.2 \u00b7 PQ 7.005 \u00b7 M/S -4.57 dB \u00b7 -11.80 LUFS)",
-          "badge": "Sandbox Sweep Champion",
+          "title": "LU 26: 40-Candidate Tonal Sweep Winner (PN/VC/PT 92.3/84.9/92.2 \u00b7 PQ 7.005 \u00b7 M/S -4.57 dB \u00b7 -11.80 LUFS)",
+          "badge": "Tonal Sweep",
           "file": "iterations/looking_up_mix_loop/lu_026_full_master/renders/lu_026_full_master_Looking_Up.wav",
           "metrics_file": "metrics_lu_026.json",
           "colorVar": "--ok",
           "defaultVisible": false,
-          "guardrail": {
+          "Target Bounds": {
             "status": "BALANCED",
             "dGtr": {
               "0640": 0.24,
@@ -4918,7 +4918,7 @@
           "heard": "Natural Reference-like dynamic headroom (-11.80 LUFS) with full stereo width (-4.57 dB M/S), articulate kick, tight sub (+0.905), and zero blind-spot regressions across all 6 held-out sections.",
           "next": "Frozen Sandbox-Validated 13-Section Champion (lu_026: 0 clips across all 13 sections & 97\u00d715s windows).",
           "moves": [
-            "40-candidate 10-bus local sandbox sweep (150.95s, 3.77s/cand) -> Tier-1 .217 preview (217s) -> Tier-2 24:17 master",
+            "40-candidate 10-bus local Tonal Sweep (150.95s, 3.77s/cand) -> Tier-1 .217 preview (217s) -> Tier-2 24:17 master",
             "Full-song M/S -4.57 dB (within 0.10 dB of lu_000), SUB MONO +0.905, \u0394Gtr +0.18..+0.44 dB, punch 2.22 dB",
             "13-section PQ_mean 7.005 (heldout-6 PQ 7.036), 18:50 PN/VC/PT 92.3/84.9/92.2, v2=40.88, -11.80 LUFS, -1.61 dBTP, 0 clips"
           ]
@@ -4927,12 +4927,12 @@
           "id": "lu_027",
           "short": "lu27",
           "title": "LU 27: R2 80-Cand Tonal EQ Sweep (PQ 7.014 \u00b7 v2@1850 50.33 \u00b7 M/S -4.36 dB \u00b7 Pump 2.67 dB \u00b7 MixScore 71.12)",
-          "badge": "R2 Tonal EQ Champion",
+          "badge": "Tonal EQ Pass",
           "file": "iterations/looking_up_mix_loop/lu_027_full_master/renders/lu_027_full_master_Looking_Up.wav",
           "metrics_file": "metrics_lu_027.json",
           "colorVar": "--ok",
           "defaultVisible": false,
-          "guardrail": {
+          "Target Bounds": {
             "status": "BALANCED",
             "dGtr": {
               "0640": 0.38,
@@ -5083,9 +5083,9 @@
               }
             ]
           },
-          "one_liner": "LU 27 (80-candidate R2 per-bus tonal EQ sweep in 319.1s) achieves our highest PQ_mean (7.014), highest guitar-restored v2@1850 (50.33), widest M/S (-4.36 dB; 23:45 = -2.87 dB), lowest kick_pump_db (2.67 dB), SUB MONO 0.930, MixScore_v1 71.12, -12.02 LUFS / 0 clips.",
+          "one_liner": "LU 27 (80-candidate R2 per-bus tonal EQ sweep in 319.1s) achieves our highest PQ_mean (7.014), highest Balanced Guitars v2@1850 (50.33), widest M/S (-4.36 dB; 23:45 = -2.87 dB), lowest kick_pump_db (2.67 dB), SUB MONO 0.930, MixScore_v1 71.12, -12.02 LUFS / 0 clips.",
           "heard": "Cleanest separation and widest 3D stereo image (-4.36 dB M/S) with zero kick pumping (2.67 dB) and surgical 250 Hz mud carve / 2.5 kHz guitar bite.",
-          "next": "Frozen R2 Tonal EQ Champion (lu_027: 0 clips across all 13 sections & 97\u00d715s windows; awaiting @mixer lu_028 crossover).",
+          "next": "Frozen Tonal EQ Pass (lu_027: 0 clips across all 13 sections & 97\u00d715s windows; awaiting @mixer lu_028 crossover).",
           "moves": [
             "80-candidate R2 per-bus tonal EQ sweep (319.1s, 3.99s/cand) -> Tier-1 .217 preview (214.3s) -> Tier-2 24:17 master",
             "Per-bus tonal EQ (Rhythm 250Hz/2.5kHz/HPF, Bass 75Hz/850Hz, Snare 2.5kHz, Solo presence) -> lowest kick_pump_db 2.67 dB",
@@ -5101,7 +5101,7 @@
           "metrics_file": "metrics_lu_029.json",
           "colorVar": "--ok",
           "defaultVisible": false,
-          "guardrail": {
+          "Target Bounds": {
             "status": "BALANCED",
             "dGtr": {
               "0640": 0.29,
@@ -5252,9 +5252,9 @@
               }
             ]
           },
-          "one_liner": "LU 29 (surgical width & loudness fix on lu_028: Master 138%->108%, Guitars 126%->114%, -0.8 dB headroom, Sec01 +3.5 dB) hits MixScore_v1 72.94, new guitar-restored 18:50 v2=53.22 (PN/VC/PT 91.6/82.9/90.6), #1 SUB MONO +0.971, cleanest MonoDrop -2.01 dB, #1 Phone Stem Survival (+0.67/-0.33/+2.11 dB), #1 lowest Earbud fatigue (EbSharp\u0394 +0.047), PQ 7.003, -11.58 LUFS / -1.76 dBTP / 0 clips.",
-          "heard": "Rock-solid mono compatibility (-2.01 dB MonoDrop, +0.971 SUB MONO) with zero earbud fatigue, +2.11 dB phone solo survival, and our highest guitar-restored climax v2 (53.22).",
-          "next": "Frozen Width-Calibrated Champion (lu_029: 0 clips across all 13 sections & 97\u00d715s windows; awaiting lu_030 evo-R2).",
+          "one_liner": "LU 29 (surgical width & loudness fix on lu_028: Master 138%->108%, Guitars 126%->114%, -0.8 dB headroom, Sec01 +3.5 dB) hits MixScore_v1 72.94, new Balanced Guitars 18:50 v2=53.22 (PN/VC/PT 91.6/82.9/90.6), #1 SUB MONO +0.971, cleanest MonoDrop -2.01 dB, #1 Phone Stem Survival (+0.67/-0.33/+2.11 dB), #1 lowest Earbud fatigue (EbSharp\u0394 +0.047), PQ 7.003, -11.58 LUFS / -1.76 dBTP / 0 clips.",
+          "heard": "Rock-solid mono compatibility (-2.01 dB MonoDrop, +0.971 SUB MONO) with zero earbud fatigue, +2.11 dB phone solo survival, and our highest Balanced Guitars climax v2 (53.22).",
+          "next": "Frozen Width-Calibrated Champion (lu_029: 0 clips across all 13 sections & 97\u00d715s windows; awaiting lu_030 Evolution Pass).",
           "moves": [
             "Master StereoField 138%->108% & Guitars 126.4%->114% -> MonoDrop -3.35->-2.01 dB, SUB MONO +0.971, corr_full +0.548",
             "Master headroom -0.8 dB (-11.58 LUFS, LRA 4.00, punch 2.18 dB) + Sec01 +3.5 dB car road-noise lift",
@@ -5264,13 +5264,13 @@
         {
           "id": "lu_030",
           "short": "lu30",
-          "title": "LU 30: Evo-R2 S2R Champion (#1 MixScore 73.48 \u00b7 #1 Lowest Earbud Fatigue \u00b7 SUB +0.958 \u00b7 -10.54 LUFS)",
+          "title": "LU 30: Evolution Pass Calibration Champion (#1 MixScore 73.48 \u00b7 #1 Lowest Earbud Fatigue \u00b7 SUB +0.958 \u00b7 -10.54 LUFS)",
           "badge": "#1 MixScore_v1 Champion",
           "file": "iterations/looking_up_mix_loop/lu_030_full_master/renders/lu_030_full_master_Looking_Up.wav",
           "metrics_file": "metrics_lu_030.json",
           "colorVar": "--ok",
           "defaultVisible": false,
-          "guardrail": {
+          "Target Bounds": {
             "status": "BALANCED",
             "dGtr": {
               "0640": 0.32,
@@ -5421,11 +5421,11 @@
               }
             ]
           },
-          "one_liner": "LU 30 (204-candidate Evo-R2 S2R crossover xo2_41_s2rcal; Sim-to-Real error 0.06 dB LUFS / 0.02 dB M/S / 0.019 SUB) hits #1 MixScore_v1 (73.48), #1 lowest Earbud fatigue (EbSharp\u0394 +0.015), 18:50 v2=52.51 (PN/VC/PT 89.9/86.1/90.8), SUB MONO +0.958, M/S -5.01 dB, punch 2.20 dB, max |\u0394Gtr| 0.50 dB, 00:15 -23.20 LUFS (clears car road noise), -10.54 LUFS / -1.88 dBTP / 0 clips.",
+          "one_liner": "LU 30 (204-candidate Evolution Pass Calibration crossover xo2_41_s2rcal; Calibration error 0.06 dB LUFS / 0.02 dB M/S / 0.019 SUB) hits #1 MixScore_v1 (73.48), #1 lowest Earbud fatigue (EbSharp\u0394 +0.015), 18:50 v2=52.51 (PN/VC/PT 89.9/86.1/90.8), SUB MONO +0.958, M/S -5.01 dB, punch 2.20 dB, max |\u0394Gtr| 0.50 dB, 00:15 -23.20 LUFS (clears car road noise), -10.54 LUFS / -1.88 dBTP / 0 clips.",
           "heard": "Zero earbud fatigue (+0.015), rock-solid sub (+0.958), wide natural guitars (M/S -5.01 dB, \u0394Gtr -0.11..+0.50 dB), and audible ambient intro (-23.20 LUFS) over highway noise.",
           "next": "Frozen #1 MixScore_v1 Champion (lu_030: 73.48, 0 clips across all 13 sections & 97\u00d715s windows).",
           "moves": [
-            "204-cand Evo-R2 + Sim-to-Real calibration (0.06 dB LUFS / 0.02 dB M/S error) -> #1 MixScore_v1 73.48",
+            "204-cand Evolution Pass + Calibration calibration (0.06 dB LUFS / 0.02 dB M/S error) -> #1 MixScore_v1 73.48",
             "142.6 Hz Side HPF + 509 Hz Mid pocket + 113%/116.5% capped width -> M/S -5.01 dB, SUB MONO +0.958, EbSharp\u0394 +0.015",
             "00:15 -23.20 LUFS (clears car road noise), 18:50 v2=52.51, PQ 6.992, \u0394Gtr -0.11..+0.50 dB, -10.54 LUFS, 0 clips"
           ]
@@ -5439,7 +5439,7 @@
           "metrics_file": "metrics_lu_034.json",
           "colorVar": "--chart-4",
           "defaultVisible": false,
-          "guardrail": {
+          "Target Bounds": {
             "status": "BALANCED",
             "dGtr": {
               "0640": -1.05,
@@ -5617,7 +5617,7 @@
           "metrics_file": "metrics_lu_036.json",
           "colorVar": "--ok",
           "defaultVisible": false,
-          "guardrail": {
+          "Target Bounds": {
             "status": "BALANCED",
             "dGtr": {
               "0640": -0.08,
@@ -5795,7 +5795,7 @@
           "metrics_file": "metrics_lu_037.json",
           "colorVar": "--ok",
           "defaultVisible": true,
-          "guardrail": {
+          "Target Bounds": {
             "status": "BALANCED",
             "dGtr": {
               "0640": -0.29,
@@ -5955,12 +5955,12 @@
               }
             ]
           },
-          "one_liner": "LU 37 merges lu_036's 6 custom JSFX stack with the 150-candidate literal-JSFX sweep winner (xo_24_refine) + -4.20 dB headroom + T140 118%: NEW #1 MixScore_v1 (77.10, +0.88 over lu_036, +3.62 over lu_030), v2_13=39.58, Punch=2.52 dB, SUB MONO +0.956, PN=91.6, 18:50 v2=54.45 PASS, PQ_mean 6.995, -10.80 LUFS / -1.12 dBTP / 0 clips.",
+          "one_liner": "LU 37 merges lu_036's 6 custom JSFX stack with the 150-candidate literal-JSFX sweep winner (refined crossover) + -4.20 dB headroom + guitar bus trim: NEW #1 MixScore_v1 (77.10, +0.88 over lu_036, +3.62 over lu_030), v2_13=39.58, Punch=2.52 dB, SUB MONO +0.956, PN=91.6, 18:50 v2=54.45 PASS, PQ_mean 6.995, -10.80 LUFS / -1.12 dBTP / 0 clips.",
           "heard": "Dead-center -10.80 LUFS sweet spot with 2.52 dB drum punch, 11.75 dB 1s crest, +0.956 sub mono lock, and strong Phone/Car/Earbud translation (-0.336 ConsMean dPQ, -0.345 dPQ_Phn).",
           "next": "Frozen #1 MixScore_v1 Champion (lu_037: 77.10, 0 clips across all 13 sections & 97\u00d715s windows).",
           "moves": [
-            "Merged all 6 custom JSFX (lu_036) with 150-candidate literal-JSFX sweep winner (xo_24_refine) sliders & Master rbj7eq",
-            "Master Headroom -4.20 dB + T140 118% -> -10.80 LUFS, TP -1.12 dBTP, Crest1s 11.75 dB, Punch 2.52 dB, SUB MONO +0.956",
+            "Merged all 6 custom JSFX (lu_036) with 150-candidate literal-JSFX sweep winner (refined crossover) sliders & Master rbj7eq",
+            "Master Headroom -4.20 dB + guitar bus trim -> -10.80 LUFS, TP -1.12 dBTP, Crest1s 11.75 dB, Punch 2.52 dB, SUB MONO +0.956",
             "NEW #1 MixScore_v1 77.10, v2_13 39.58, PN 91.6, 18:50 v2 54.45 PASS, ConsMean -0.336, 0 clips"
           ]
         },
@@ -5973,7 +5973,7 @@
           "metrics_file": "metrics_lu_038.json",
           "colorVar": "--chart-2",
           "defaultVisible": true,
-          "guardrail": {
+          "Target Bounds": {
             "status": "BALANCED",
             "dGtr": {
               "0640": -0.22,
@@ -6154,12 +6154,12 @@
           "id": "lu_039",
           "short": "lu39",
           "title": "LU 39: All 8 Custom JSFX (MixScore 76.54 \u00b7 #1 QuietArc 11.36 \u00b7 spectral_unmask + upward_arc_comp)",
-          "badge": "8-JSFX Wave-3 (#2)",
+          "badge": "Custom DSP Round 3 (#2)",
           "file": "iterations/looking_up_mix_loop/lu_039_full_master/renders/lu_039_full_master_Looking_Up.wav",
           "metrics_file": "metrics_lu_039.json",
           "colorVar": "--chart-5",
           "defaultVisible": false,
-          "guardrail": {
+          "Target Bounds": {
             "status": "BALANCED",
             "dGtr": {
               "0640": -0.15,
@@ -6327,7 +6327,7 @@
               }
             ]
           },
-          "one_liner": "LU 39 adds 2 new Wave-3 JSFX (alchemist/spectral_unmask 6-send Solo/Tabla->Rhythm STFT ducker + alchemist/upward_arc_comp ISO-226 quiet lift): MixScore_v1 76.54 (#2 overall), #1 all-time QuietArc (11.36 dB), v2_13=38.48, M/S -5.23 dB, SUB MONO +0.948, -10.53 LUFS / -1.01 dBTP / 0 clips.",
+          "one_liner": "LU 39 adds 2 new Round 3 JSFX (alchemist/spectral_unmask 6-send Solo/Tabla->Rhythm STFT ducker + alchemist/upward_arc_comp ISO-226 quiet lift): MixScore_v1 76.54 (#2 overall), #1 all-time QuietArc (11.36 dB), v2_13=38.48, M/S -5.23 dB, SUB MONO +0.948, -10.53 LUFS / -1.01 dBTP / 0 clips.",
           "heard": "Solos and tabla carve a 3D center pocket out of Rhythm Guitars via spectral_unmask, while ambient passages (00:15/04:30) breathe cleanly with zero climax impact.",
           "next": "Graft spectral_unmask + upward_arc_comp onto lu_037's core in lu_040 grand finale.",
           "moves": [
@@ -6339,13 +6339,13 @@
         {
           "id": "lu_040",
           "short": "lu40",
-          "title": "LU 40: Grand Finale 8-JSFX (MixScore 76.47 \u00b7 #1 Phone -0.180 dPQ \u00b7 v2_13 38.76 \u00b7 ConsMean -0.298)",
-          "badge": "8-JSFX Finale (#1 Phone)",
+          "title": "LU 40: Grand Finale Custom DSP (MixScore 76.47 \u00b7 #1 Phone -0.180 dPQ \u00b7 v2_13 38.76 \u00b7 ConsMean -0.298)",
+          "badge": "Custom DSP (#1 Phone)",
           "file": "iterations/looking_up_mix_loop/lu_040_full_master/renders/lu_040_full_master_Looking_Up.wav",
           "metrics_file": "metrics_lu_040.json",
           "colorVar": "--chart-1",
           "defaultVisible": true,
-          "guardrail": {
+          "Target Bounds": {
             "status": "BALANCED",
             "dGtr": {
               "0640": -0.14,
@@ -6515,11 +6515,214 @@
           },
           "one_liner": "LU 40 synthesizes lu_037's core + lu_038's sweet-spot M/S (+1.35 dB Side Air, T140 122%) + lu_039's spectral_unmask & upward_arc_comp (all 8 custom JSFX): MixScore_v1 76.47, #1 all-time Phone Translation (dPQ_Phn -0.180), ConsMean -0.298, QuietArc 11.50, v2_13=38.76 (j=31.32), 18:50 v2=54.38 PASS, Punch 2.47 dB, -10.61 LUFS / -1.09 dBTP / 0 clips.",
           "heard": "Best consumer phone translation (-0.180 dPQ) and widest dynamic arc (11.50 dB) across all 8 custom JSFX with zero clipping across 97\u00d715s rolling windows.",
-          "next": "Frozen 8-JSFX Grand Finale alongside #1 MixScore_v1 lu_037 (77.10) and #1 PQ lu_038 (7.033).",
+          "next": "Frozen Custom DSP Grand Finale alongside #1 MixScore_v1 lu_037 (77.10) and #1 PQ lu_038 (7.033).",
           "moves": [
             "Synthesized lu_037 core + lu_038 sweet-spot M/S (phase_guard 0.16, High Side Air +1.35 dB, T140 122%) + T81 -6 dB",
             "All 8 custom JSFX including spectral_unmask (6-send Solo/Tabla->T163) & upward_arc_comp",
             "#1 Phone dPQ_Phn -0.180, ConsMean -0.298, QuietArc 11.50, MixScore_v1 76.47, v2_13 38.76, 0 clips"
+          ]
+        },
+        {
+          "id": "lu_044",
+          "short": "lu44",
+          "title": "LU 44: 11-Plugin Full-Mix Pass (5/5 Targets Met)",
+          "badge": "",
+          "file": "iterations/looking_up_mix_loop/lu_044_full_master/renders/lu_044_full_master_Looking_Up.wav",
+          "metrics_file": "metrics_lu_044.json",
+          "colorVar": "--chart-4",
+          "defaultVisible": true,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": 0.61,
+              "0755": 0.37,
+              "1515": -0.07,
+              "1700": 0.1,
+              "1850": 0.3,
+              "2345": 0.88
+            },
+            "ms_ratio_db": -4.14,
+            "pq_mean": 6.999,
+            "lufs": -10.49,
+            "tp": -1.26,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": 3.69,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.69,
+                "delta_net_db": 0.15,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec08b-09 Dual Solo Build & Climax Guitar Focus (16:15-20:00)",
+                    "gain_db": 1.01,
+                    "wet_range": [
+                      2402.67,
+                      2627.67
+                    ]
+                  },
+                  {
+                    "name": "Sec08 15:15 Guitar Balance Lift (+0.6dB)",
+                    "gain_db": 0.6,
+                    "wet_range": [
+                      2327.67,
+                      2402.67
+                    ]
+                  },
+                  {
+                    "name": "Sec08b (17:00) Ascending-Arc Headroom Trim Before 18:50 Climax",
+                    "gain_db": -0.8,
+                    "wet_range": [
+                      2430.0,
+                      2500.0
+                    ]
+                  }
+                ]
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": -0.49,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.49,
+                "delta_net_db": -0.49,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": -0.96,
+                "cand_net_db": -0.96,
+                "delta_net_db": -0.96,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -4.2,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -4.2,
+                "delta_net_db": -4.2,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.1,
+                "cand_net_db": 0.1,
+                "delta_net_db": -1.31,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec04 Drone Bass Smooth Trim (07:20-09:00)",
+                    "gain_db": -1.65,
+                    "wet_range": [
+                      1867.67,
+                      1967.67
+                    ]
+                  },
+                  {
+                    "name": "Sec06 Heavy Riff Bass Tightening (12:45-13:45)",
+                    "gain_db": -1.5,
+                    "wet_range": [
+                      2192.67,
+                      2252.67
+                    ]
+                  },
+                  {
+                    "name": "Sec10 Outro Bass Polish (22:30-24:15)",
+                    "gain_db": -1.76,
+                    "wet_range": [
+                      2777.67,
+                      2882.67
+                    ]
+                  },
+                  {
+                    "name": "Sec03b (06:40) Bass Balance Trim (-2.2dB: Unlocks Stereo Width)",
+                    "gain_db": -1.6,
+                    "wet_range": [
+                      1815.0,
+                      1875.0
+                    ]
+                  }
+                ]
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 0.55,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.55,
+                "delta_net_db": -3.47,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec10b 8-String Djent Outro Drum Punch Lift (+0.6dB)",
+                    "gain_db": 0.6,
+                    "wet_range": [
+                      2835.0,
+                      2885.0
+                    ]
+                  }
+                ]
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.27,
+                "cand_net_db": 0.27,
+                "delta_net_db": -2.25,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 1.85,
+                "cand_net_db": 1.85,
+                "delta_net_db": 1.68,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -0.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.5,
+                "delta_net_db": 2.15,
+                "scoped_vol_ops": [
+                  {
+                    "name": "Sec08 Tabla Passage Presence (15:00-16:15)",
+                    "gain_db": 3.75,
+                    "wet_range": [
+                      2327.67,
+                      2402.67
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "one_liner": "Unified 11-plugin mix pass combining studio room depth, phase-matched elliptical M/S, palm-mute low-end control, console bus saturation, and 10-band residual EQ; clears all 5 technical targets with 2.43 dB kick pump and 0.88 dB guitar balance.",
+          "heard": "Tighter palm-mute low end and wider guitar image with zero clipping across all 13 sections, though low-mid warmth is slightly leaner than LU 37.",
+          "next": "",
+          "moves": [
+            "Added short studio room early reflections across drums, guitars, solos, and tabla",
+            "Replaced sub sidechain with 110-240 Hz palm-mute clamp and pre-glue master headroom",
+            "Added console bus saturation on drum, bass, guitar, and master buses",
+            "Added phase-matched elliptical M/S filter and 10-band residual micro-EQ"
           ]
         }
       ],
@@ -6538,7 +6741,7 @@
         },
         {
           "title": "Zero-Clip Headroom & Stem Integrity",
-          "body": "Cleared 20,673 total raw stem clips (#76 Drums 4,062, #127 Bass 14,869, #140 Guitars 1,661) via bus trims + MGA_JSLimiter safety ceilings -> 0 clips across Master (-1.12 dBTP) and all 16 stems!"
+          "body": "Eliminated all raw stem clipping via conservative bus staging and true-peak limiting.12 dBTP) and all 16 stems!"
         }
       ],
       "sections": [],
@@ -6599,15 +6802,15 @@
       ],
       "architecture_cards": [
         {
-          "title": "1. Stage-5 Generalization: Looking Up (R3, 24:17.5, 139 Active Tracks)",
+          "title": "1. Full-Song Multitrack Master: Looking Up (R3, 24:17.5, 139 Active Tracks)",
           "badge": "0.00 FLAG -> 77.86 PASS",
           "bullets": [
             {
-              "lead": "Baseline Disaster -> Zero-Clip Lock:",
+              "lead": "Headroom & Clip Control:",
               "text": "Raw miasma_064.rpp R3 started at 0.00 FLAG (15,939 stem clips, -26.15 LUFS, Bass DI polarity inverted zc=-0.289, Lead 0.0, DrumFx 0.217). Arc 1\u20134 locked 0 stem clips from lu_003 onward and lifted 18:50 climax to v2 77.86 PASS (lu_016), BT_v6 -3.34 / Breed 94.31 (lu_019), and DSP 99.3 (lu_020)."
             },
             {
-              "lead": "Full-Song 24:17.5 Grand Champion (lu_020) vs Single-Slice lu_016/lu_019:",
+              "lead": "Full-Song 24:17.5 Top Pass (lu_020) vs Single-Slice lu_016/lu_019:",
               "text": "lu_020 hit J_song 24.03 (4/8 PASS, Arc 100.0 +3.73 LU, Full-Song DSP 97.7, TP -1.34 dBTP, 0 clips across all 12 sections), beating single-slice lu_016 (J_song 10.28) and lu_019 (J_song 10.32) by +13.7 pts!"
             }
           ]
