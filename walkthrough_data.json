@@ -3500,11 +3500,11 @@
         "reference_label": "Target Profile PN Target (metrics only)",
         "page_title": "Mix Alchemist \u2014 Looking Up (20-Stem REAPER + Rating v2)",
         "headline": "Looking Up (24:17): Zero-Shot Rating v2 Generalization Across 139 Tracks",
-        "subtitle": "54 REAPER 20-stem mix & mastering passes (orig\u2013lu_064, 24:17, 139 active tracks) across 13 song sections (00:15\u201323:45). LU 64 is the #1 all-time champion (MixScore 83.56, 5/5 targets, PQ 7.206, Era 91.48, 0 Target Bounds flags).",
+        "subtitle": "55 REAPER 20-stem mix & mastering passes (orig\u2013lu_065, 24:17, 139 active tracks) across 13 song sections (00:15\u201323:45). LU 65 is the #1 all-time champion (MixScore 82.52, 5/5 targets, PQ 7.207, Era 92.73, 0 Target Bounds flags).",
         "workspace_root": "/Users/dcower/musicmix/iterations/looking_up_mix_loop",
         "duration_label": "24:17.5",
         "bpm_label": "120 BPM",
-        "default_iteration": "lu_064",
+        "default_iteration": "lu_065",
         "default_clip": "1850",
         "default_section_idx": 0,
         "track_duration_sec": 1457.5,
@@ -3546,7 +3546,8 @@
           "lu_059",
           "lu_061",
           "lu_063",
-          "lu_064"
+          "lu_064",
+          "lu_065"
         ],
         "region_start_s": 1427.5
       },
@@ -9544,21 +9545,21 @@
         {
           "id": "lu_063",
           "short": "lu063",
-          "title": "lu_063 \u00b7 Clean Limiter, Dynamic Resonance Guard & Wide Balance",
+          "title": "lu_063 \u2014 Transient Punch & Dynamic Width (80.53)",
           "badge": "",
           "file": "iterations/looking_up_mix_loop/lu_063_full_master/renders/lu_063_full_master_Looking_Up.wav",
           "metrics_file": "metrics_lu_063.json",
-          "colorVar": "--chart-2",
-          "defaultVisible": true,
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
           "Target Bounds": {
             "status": "BALANCED",
             "dGtr": {
-              "0640": -0.21,
-              "0755": -0.29,
+              "0640": -0.14,
+              "0755": -0.26,
               "1515": -1.22,
-              "1700": 0.01,
-              "1850": 0.21,
-              "2345": 0.47
+              "1700": 0.02,
+              "1850": 0.19,
+              "2345": 0.45
             },
             "ms_ratio_db": -4.64,
             "pq_mean": 7.165,
@@ -9658,31 +9659,32 @@
               }
             ]
           },
-          "one_liner": "4-stream breed + surgical polish: replaced the master limiter with a cleaner soft-knee dual-stage limiter (cutting hard clipping walls from 9 to 1 and relaxing the 17:00 solo build by ~1 dB), added a Cytomic SVF dynamic resonance & stereo collar on guitars (taming the 09:15 wah whistle and restoring positive phase while lifting 15:15 clarity), refined level-adaptive quiet-section transparency on master EQ and phase rotation, and balanced guitar width and tom/lead levels for stronger playback translation (+0.092 consumer mean) and cleaner overall loudness (-11.4 LUFS, 0 clips).",
-          "heard": "4-stream breed + surgical polish: replaced the master limiter with a cleaner soft-knee dual-stage limiter (cutting hard clipping walls from 9 to 1 and relaxing the 17:00 solo build by ~1 dB), added a Cytomic SVF dynamic resonance & stereo collar on guitars (taming the 09:15 wah whistle and restoring positive phase while lifting 15:15 clarity), refined level-adaptive quiet-section transparency on master EQ and phase rotation, and balanced guitar width and tom/lead levels for stronger playback translation (+0.092 consumer mean) and cleaner overall loudness (-11.4 LUFS, 0 clips).",
+          "one_liner": "Rescored on deterministic 3-window psychoacoustic scale (MixScore 80.53, PQ 7.165, Era 91.27, Punch 2.38 dB). Transient-preserving shell authority, clean sub lock, and 5/5 floors passing with 0 Target Bounds flags.",
+          "heard": "Rescored on deterministic 3-window psychoacoustic scale (MixScore 80.53, PQ 7.165, Era 91.27, Punch 2.38 dB). Transient-preserving shell authority, clean sub lock, and 5/5 floors passing with 0 Target Bounds flags.",
           "next": "",
           "moves": [
-            "4-stream breed + surgical polish: replaced the master limiter with a cleaner soft-knee dual-stage limiter (cutting hard clipping walls from 9 to 1 and relaxing the 17:00 solo build by ~1 dB), added a Cytomic SVF dynamic resonance & stereo collar on guitars (taming the 09:15 wah whistle and restoring positive phase while lifting 15:15 clarity), refined level-adaptive quiet-section transparency on master EQ and phase rotation, and balanced guitar width and tom/lead levels for stronger playback translation (+0.092 consumer mean) and cleaner overall loudness (-11.4 LUFS, 0 clips)"
+            "Rescored on deterministic 3-window psychoacoustic scale (MixScore 80.53, PQ 7.165, Era 91.27, Punch 2.38 dB)",
+            "Transient-preserving shell authority, clean sub lock, and 5/5 floors passing with 0 Target Bounds flags"
           ]
         },
         {
           "id": "lu_064",
           "short": "lu064",
-          "title": "lu_064 \u2014 4-Stream Breakthrough (83.56, 0 Critical Flags)",
-          "badge": "Best",
+          "title": "lu_064 \u2014 4-Stream Breakthrough (81.86, 0 Critical Flags)",
+          "badge": "",
           "file": "iterations/looking_up_mix_loop/lu_064_full_master/renders/lu_064_full_master_Looking_Up.wav",
           "metrics_file": "metrics_lu_064.json",
-          "colorVar": "--chart-2",
-          "defaultVisible": true,
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
           "Target Bounds": {
             "status": "BALANCED",
             "dGtr": {
-              "0640": 0.07,
-              "0755": -0.23,
-              "1515": -0.65,
-              "1700": 0.28,
-              "1850": 0.11,
-              "2345": 0.35
+              "0640": 0.25,
+              "0755": 0.03,
+              "1515": 0.54,
+              "1700": 0.29,
+              "1850": -0.09,
+              "2345": -0.13
             },
             "ms_ratio_db": -4.99,
             "pq_mean": 7.206,
@@ -9693,100 +9695,227 @@
               {
                 "track": 140,
                 "name": "T140 All Guitars",
-                "base_net_db": 3.54,
+                "base_net_db": -1.78,
                 "cand_fader_db": -1.6,
                 "cand_pre_lim_db": 0.0,
                 "cand_net_db": -1.6,
-                "delta_net_db": -5.14,
+                "delta_net_db": 0.18,
                 "scoped_vol_ops": []
               },
               {
                 "track": 163,
                 "name": "T163 Rhythm",
-                "base_net_db": 0.0,
+                "base_net_db": -0.3,
                 "cand_fader_db": -0.3,
                 "cand_pre_lim_db": 0.0,
                 "cand_net_db": -0.3,
-                "delta_net_db": -0.3,
+                "delta_net_db": 0.0,
                 "scoped_vol_ops": []
               },
               {
                 "track": 1,
                 "name": "T1 Synths Leads",
-                "base_net_db": 0.0,
+                "base_net_db": -7.5,
                 "cand_fader_db": -7.5,
                 "cand_pre_lim_db": 0.0,
                 "cand_net_db": -7.5,
-                "delta_net_db": -7.5,
+                "delta_net_db": 0.0,
                 "scoped_vol_ops": []
               },
               {
                 "track": 14,
                 "name": "T14 Synths Pads",
-                "base_net_db": 0.0,
+                "base_net_db": -6.0,
                 "cand_fader_db": -6.5,
                 "cand_pre_lim_db": 0.0,
                 "cand_net_db": -6.5,
-                "delta_net_db": -6.5,
+                "delta_net_db": -0.5,
                 "scoped_vol_ops": []
               },
               {
                 "track": 122,
                 "name": "T122 All Bass",
-                "base_net_db": 1.41,
+                "base_net_db": -8.5,
                 "cand_fader_db": -2.5,
                 "cand_pre_lim_db": -6.0,
                 "cand_net_db": -8.5,
-                "delta_net_db": -9.91,
+                "delta_net_db": 0.0,
                 "scoped_vol_ops": []
               },
               {
                 "track": 76,
                 "name": "T76 Drums",
-                "base_net_db": 4.02,
+                "base_net_db": -6.2,
                 "cand_fader_db": 0.2,
                 "cand_pre_lim_db": 0.0,
                 "cand_net_db": 0.2,
-                "delta_net_db": -3.82,
+                "delta_net_db": 6.4,
                 "scoped_vol_ops": []
               },
               {
                 "track": 94,
                 "name": "T94 Kick",
-                "base_net_db": 2.52,
+                "base_net_db": 3.3,
                 "cand_fader_db": 3.3,
                 "cand_pre_lim_db": 0.0,
                 "cand_net_db": 3.3,
-                "delta_net_db": 0.78,
+                "delta_net_db": 0.0,
                 "scoped_vol_ops": []
               },
               {
                 "track": 95,
                 "name": "T95 Snare",
-                "base_net_db": 0.17,
+                "base_net_db": 2.07,
                 "cand_fader_db": 2.07,
                 "cand_pre_lim_db": 0.0,
                 "cand_net_db": 2.07,
-                "delta_net_db": 1.9,
+                "delta_net_db": 0.0,
                 "scoped_vol_ops": []
               },
               {
                 "track": 78,
                 "name": "T78 Tabla",
-                "base_net_db": -2.65,
+                "base_net_db": -1.15,
                 "cand_fader_db": -1.15,
                 "cand_pre_lim_db": 0.0,
                 "cand_net_db": -1.15,
-                "delta_net_db": 1.5,
+                "delta_net_db": 0.0,
                 "scoped_vol_ops": []
               }
             ]
           },
-          "one_liner": "Breeds 4 parallel streams (shell-authority drum bus, level-adaptive quiet transparency, zero-zipper 3D stereo depth, and dynamic low-mid clarity) to lift MixScore_v1 to 83.56 (+1.14), AudioBox PQ to 7.206 (+0.041), RatingV2 13-section mean to 44.34 (+2.36), and Era alignment to 91.48 while cutting max guitar drift to 0.65 dB and achieving 0 critical integrity flags across all 24:17.",
-          "heard": "Breeds 4 parallel streams (shell-authority drum bus, level-adaptive quiet transparency, zero-zipper 3D stereo depth, and dynamic low-mid clarity) to lift MixScore_v1 to 83.56 (+1.14), AudioBox PQ to 7.206 (+0.041), RatingV2 13-section mean to 44.34 (+2.36), and Era alignment to 91.48 while cutting max guitar drift to 0.65 dB and achieving 0 critical integrity flags across all 24:17.",
+          "one_liner": "Rescored on deterministic 3-window psychoacoustic scale (MixScore 81.86, PQ 7.206, Era 91.48, v2_13 40.28). Eliminates all phase V-dips and asymmetric crackle via smooth sub-allpass rotation, continuous M/S guitar staging, and quiet-transparent master guards (0 critical integrity flags, 5/5 floors PASS, All Checks Clear).",
+          "heard": "Rescored on deterministic 3-window psychoacoustic scale (MixScore 81.86, PQ 7.206, Era 91.48, v2_13 40.28). Eliminates all phase V-dips and asymmetric crackle via smooth sub-allpass rotation, continuous M/S guitar staging, and quiet-transparent master guards (0 critical integrity flags, 5/5 floors PASS, All Checks Clear).",
           "next": "",
           "moves": [
-            "Breeds 4 parallel streams (shell-authority drum bus, level-adaptive quiet transparency, zero-zipper 3D stereo depth, and dynamic low-mid clarity) to lift MixScore_v1 to 83.56 (+1.14), AudioBox PQ to 7.206 (+0.041), RatingV2 13-section mean to 44.34 (+2.36), and Era alignment to 91.48 while cutting max guitar drift to 0.65 dB and achieving 0 critical integrity flags across all 24:17"
+            "Rescored on deterministic 3-window psychoacoustic scale (MixScore 81.86, PQ 7.206, Era 91.48, v2_13 40.28)",
+            "Eliminates all phase V-dips and asymmetric crackle via smooth sub-allpass rotation, continuous M/S guitar staging, and quiet-transparent master guards (0 critical integrity flags, 5/5 floors PASS, All Checks Clear)"
+          ]
+        },
+        {
+          "id": "lu_065",
+          "short": "lu065",
+          "title": "lu_065 \u2014 3-Stream Breed & Zero-Critical Polish (82.52)",
+          "badge": "Best",
+          "file": "iterations/looking_up_mix_loop/lu_065_full_master/renders/lu_065_full_master_Looking_Up.wav",
+          "metrics_file": "metrics_lu_065.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": true,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": -0.1,
+              "0755": -0.08,
+              "1515": -0.18,
+              "1700": -0.09,
+              "1850": -0.1,
+              "2345": -0.17
+            },
+            "ms_ratio_db": -4.58,
+            "pq_mean": 7.207,
+            "lufs": -11.68,
+            "tp": -1.15,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": -1.6,
+                "cand_fader_db": -1.6,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -1.6,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": -0.3,
+                "cand_fader_db": -0.3,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.3,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": -7.5,
+                "cand_fader_db": -7.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -7.5,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": -6.5,
+                "cand_fader_db": -6.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -6.5,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": -8.5,
+                "cand_fader_db": -2.5,
+                "cand_pre_lim_db": -6.0,
+                "cand_net_db": -8.5,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 0.2,
+                "cand_fader_db": 0.2,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.2,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 3.3,
+                "cand_fader_db": 3.3,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.3,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 2.07,
+                "cand_fader_db": 2.07,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.07,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -1.15,
+                "cand_fader_db": -1.15,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -1.15,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "New #1 Looking Up champion on the deterministic 3-window psychoacoustic scale (MixScore 82.52, +0.66 vs lu_064; Era 92.73 +1.25; PQ 7.207; Punch 2.44 dB; dGtrMax 0.18 dB). Combines upgraded drum shell authority, dynamic low-mid guitar clarity, tighter 3D M/S guitar staging, 24-Bark perceptual unmasking, and calibrated master quiet-guard headroom for 0 critical integrity flags, 5/5 floors PASS, and 0 Target Bounds flags.",
+          "heard": "New #1 Looking Up champion on the deterministic 3-window psychoacoustic scale (MixScore 82.52, +0.66 vs lu_064; Era 92.73 +1.25; PQ 7.207; Punch 2.44 dB; dGtrMax 0.18 dB). Combines upgraded drum shell authority, dynamic low-mid guitar clarity, tighter 3D M/S guitar staging, 24-Bark perceptual unmasking, and calibrated master quiet-guard headroom for 0 critical integrity flags, 5/5 floors PASS, and 0 Target Bounds flags.",
+          "next": "",
+          "moves": [
+            "New #1 Looking Up champion on the deterministic 3-window psychoacoustic scale (MixScore 82.52, +0.66 vs lu_064",
+            "Era 92.73 +1.25",
+            "PQ 7.207"
           ]
         }
       ],

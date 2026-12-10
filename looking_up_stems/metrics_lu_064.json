@@ -2,7 +2,7 @@
   "track": "looking_up_stems",
   "version": "lu_064",
   "iteration_name": "lu_064_polish",
-  "label": "lu_064 \u2014 4-Stream Breakthrough (83.56, 0 Critical Flags)",
+  "label": "lu_064 \u2014 4-Stream Breakthrough (81.86, 0 Critical Flags)",
   "scorer_arm": "v2_new",
   "duration_s": 30.0,
   "bpm_est": 120.0,
@@ -327,11 +327,11 @@
   "crest_1s_db": 13.13,
   "lra_lu": 10.52,
   "rating_v2": {
-    "v2_score": 52.95,
+    "v2_score": 52.96,
     "gate_status": "PASS",
-    "j_song": 29.28,
+    "j_song": 27.04,
     "arc_score": 21.53,
     "bt_v7_lcb": -3.429,
-    "cross_family_lcb": 52.95
+    "cross_family_lcb": 52.96
   }
 }

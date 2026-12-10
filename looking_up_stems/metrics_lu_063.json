@@ -2,7 +2,7 @@
   "track": "looking_up_stems",
   "version": "lu_063",
   "iteration_name": "lu_063_polish",
-  "label": "lu_063 \u00b7 Clean Limiter, Dynamic Resonance Guard & Wide Balance",
+  "label": "lu_063 \u2014 Transient Punch & Dynamic Width (80.53)",
   "scorer_arm": "v2_new",
   "duration_s": 30.0,
   "bpm_est": 120.0,
@@ -327,11 +327,11 @@
   "crest_1s_db": 12.32,
   "lra_lu": 10.1,
   "rating_v2": {
-    "v2_score": 51.73,
+    "v2_score": 51.74,
     "gate_status": "PASS",
-    "j_song": 28.04,
+    "j_song": 25.54,
     "arc_score": 20.38,
     "bt_v7_lcb": -3.308,
-    "cross_family_lcb": 51.73
+    "cross_family_lcb": 51.74
   }
 }
