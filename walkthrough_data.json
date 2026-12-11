@@ -3500,11 +3500,11 @@
         "reference_label": "Target Profile PN Target (metrics only)",
         "page_title": "Mix Alchemist \u2014 Looking Up (20-Stem REAPER + Rating v2)",
         "headline": "Looking Up (24:17): Zero-Shot Rating v2 Generalization Across 139 Tracks",
-        "subtitle": "55 REAPER 20-stem mix & mastering passes (orig\u2013lu_065, 24:17, 139 active tracks) across 13 song sections (00:15\u201323:45). LU 65 is the #1 all-time champion (MixScore 82.52, 5/5 targets, PQ 7.207, Era 92.73, 0 Target Bounds flags).",
+        "subtitle": "56 REAPER 20-stem mix & mastering passes (orig\u2013lu_066, 24:17, 139 active tracks) across 13 song sections (00:15\u201323:45). LU 66 is the #1 all-time champion (MixScore 83.16, 5/5 targets, PQ 7.218, Era 91.93, 0 Target Bounds flags).",
         "workspace_root": "/Users/dcower/musicmix/iterations/looking_up_mix_loop",
         "duration_label": "24:17.5",
         "bpm_label": "120 BPM",
-        "default_iteration": "lu_065",
+        "default_iteration": "lu_066",
         "default_clip": "1850",
         "default_section_idx": 0,
         "track_duration_sec": 1457.5,
@@ -3547,7 +3547,8 @@
           "lu_061",
           "lu_063",
           "lu_064",
-          "lu_065"
+          "lu_065",
+          "lu_066"
         ],
         "region_start_s": 1427.5
       },
@@ -9796,7 +9797,7 @@
           "id": "lu_065",
           "short": "lu065",
           "title": "lu_065 \u2014 3-Stream Breed & Zero-Critical Polish (82.52)",
-          "badge": "Best",
+          "badge": "",
           "file": "iterations/looking_up_mix_loop/lu_065_full_master/renders/lu_065_full_master_Looking_Up.wav",
           "metrics_file": "metrics_lu_065.json",
           "colorVar": "--chart-2",
@@ -9916,6 +9917,132 @@
             "New #1 Looking Up champion on the deterministic 3-window psychoacoustic scale (MixScore 82.52, +0.66 vs lu_064",
             "Era 92.73 +1.25",
             "PQ 7.207"
+          ]
+        },
+        {
+          "id": "lu_066",
+          "short": "lu066",
+          "title": "lu_066 \u2014 Climax Focus & Record PQ/v2 (83.16)",
+          "badge": "Best",
+          "file": "iterations/looking_up_mix_loop/lu_066_full_master/renders/lu_066_full_master_Looking_Up.wav",
+          "metrics_file": "metrics_lu_066.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": true,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": -0.03,
+              "0755": -0.16,
+              "1515": 0.1,
+              "1700": 0.06,
+              "1850": -0.19,
+              "2345": -0.31
+            },
+            "ms_ratio_db": -5.25,
+            "pq_mean": 7.218,
+            "lufs": -11.83,
+            "tp": -1.02,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": -1.6,
+                "cand_fader_db": -1.6,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -1.6,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": -0.3,
+                "cand_fader_db": -0.3,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.3,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": -7.5,
+                "cand_fader_db": -7.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -7.5,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": -6.5,
+                "cand_fader_db": -6.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -6.5,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": -8.5,
+                "cand_fader_db": -2.35,
+                "cand_pre_lim_db": -6.0,
+                "cand_net_db": -8.35,
+                "delta_net_db": 0.15,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 0.2,
+                "cand_fader_db": 0.2,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.2,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 3.3,
+                "cand_fader_db": 3.45,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.45,
+                "delta_net_db": 0.15,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 2.07,
+                "cand_fader_db": 2.07,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.07,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -1.15,
+                "cand_fader_db": -1.15,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -1.15,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "New #1 Looking Up champion on the deterministic 3-window psychoacoustic scale (MixScore 83.16, +0.64 vs lu_065; record PQ 7.218 +0.011; v2_13 42.60 +2.49; 18:50 v2 58.31 +6.84; 23:45 v2 54.38 +6.17; earbuds translation improved from -0.125 to -0.109, ConsMean 2x higher). Adds pre-IRC adaptive climax M/S focus, upgraded drum shell authority & onset punch, calibrated low-end inflator, and raised quiet-gate thresholds (-17/-18 dBFS) with 5/5 floors PASS and 0 Target Bounds flags.",
+          "heard": "New #1 Looking Up champion on the deterministic 3-window psychoacoustic scale (MixScore 83.16, +0.64 vs lu_065; record PQ 7.218 +0.011; v2_13 42.60 +2.49; 18:50 v2 58.31 +6.84; 23:45 v2 54.38 +6.17; earbuds translation improved from -0.125 to -0.109, ConsMean 2x higher). Adds pre-IRC adaptive climax M/S focus, upgraded drum shell authority & onset punch, calibrated low-end inflator, and raised quiet-gate thresholds (-17/-18 dBFS) with 5/5 floors PASS and 0 Target Bounds flags.",
+          "next": "",
+          "moves": [
+            "New #1 Looking Up champion on the deterministic 3-window psychoacoustic scale (MixScore 83.16, +0.64 vs lu_065",
+            "record PQ 7.218 +0.011",
+            "v2_13 42.60 +2.49"
           ]
         }
       ],
