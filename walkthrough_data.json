@@ -10420,6 +10420,130 @@
             "User-selected Bal1 Clean RC direction: cab/throat rhythm guitar EQ (tight 178/490 Hz, 740 Hz woody throat, 4 kHz presence, clean cab LPF), unburied distorted bass bite (+T127/T122 gain-stage & 1 kHz restore), warm 30-90 Hz foundation, 142 Hz/90% stereo chugs, fast Narrow->Wide release smoothing 11:00 entry, and quiet-guarded T0 tilt",
             "New climax v2 (58.82/59.40) and bt_v6 (-6.80/-7.13) highs with 0 Target Bounds flags"
           ]
+        },
+        {
+          "id": "lu_070",
+          "short": "lu070",
+          "title": "lu_070 \u2014 5/5-Floor Recovery on Calibrated Guitars & Distorted Bass Bite",
+          "badge": "",
+          "file": "iterations/looking_up_mix_loop/lu_070/renders/lu_070_Looking_Up.wav",
+          "metrics_file": "metrics_lu_070.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "FLAG",
+            "dGtr": {
+              "0640": -0.19,
+              "0755": -0.19,
+              "1515": -1.38,
+              "1700": -0.22,
+              "1850": -0.02,
+              "2345": -0.26
+            },
+            "ms_ratio_db": -5.09,
+            "pq_mean": 7.176,
+            "lufs": -11.59,
+            "tp": -1.15,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": -1.76,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -1.76,
+                "delta_net_db": -5.3,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.0,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -7.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -7.5,
+                "delta_net_db": -7.5,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -6.8,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -6.8,
+                "delta_net_db": -6.8,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": -6.48,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -6.48,
+                "delta_net_db": -7.89,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 0.47,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.47,
+                "delta_net_db": -3.55,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 5.52,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 5.52,
+                "delta_net_db": 3.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 3.85,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.85,
+                "delta_net_db": 3.68,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -1.15,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -1.15,
+                "delta_net_db": 1.5,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "Autonomous score- and floor-recovery pass on top of lu_069: restores 5/5 hard floors (KP3 2.98 -> 2.41, dGtrMax 2.36 -> 1.38, TP -1.15 dBTP, Clips 0, Sub 0.899, M/S -5.09) and lifts MixScore_v1 83.15 -> 84.30 (PQ 7.176, v2_13 45.63 / J 28.60, Integrity 27 -> 14) while preserving calibrated rhythm-guitar cab/throat EQ, unburied distorted bass bite, warm 30-90 Hz foundation, and smooth 11:00 entry.",
+          "heard": "Autonomous score- and floor-recovery pass on top of lu_069: restores 5/5 hard floors (KP3 2.98 -> 2.41, dGtrMax 2.36 -> 1.38, TP -1.15 dBTP, Clips 0, Sub 0.899, M/S -5.09) and lifts MixScore_v1 83.15 -> 84.30 (PQ 7.176, v2_13 45.63 / J 28.60, Integrity 27 -> 14) while preserving calibrated rhythm-guitar cab/throat EQ, unburied distorted bass bite, warm 30-90 Hz foundation, and smooth 11:00 entry.",
+          "next": "",
+          "moves": [
+            "Autonomous score- and floor-recovery pass on top of lu_069: restores 5/5 hard floors (KP3 2.98 -> 2.41, dGtrMax 2.36 -> 1.38, TP -1.15 dBTP, Clips 0, Sub 0.899, M/S -5.09) and lifts MixScore_v1 83.15 -> 84.30 (PQ 7.176, v2_13 45.63 / J 28.60, Integrity 27 -> 14) while preserving calibrated rhythm-guitar cab/throat EQ, unburied distorted bass bite, warm 30-90 Hz foundation, and smooth 11:00 entry"
+          ]
         }
       ],
       "spectral_notes": [
