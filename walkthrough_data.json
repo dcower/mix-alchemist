@@ -3500,11 +3500,11 @@
         "reference_label": "Target Profile PN Target (metrics only)",
         "page_title": "Mix Alchemist \u2014 Looking Up (20-Stem REAPER + Rating v2)",
         "headline": "Looking Up (24:17): Zero-Shot Rating v2 Generalization Across 139 Tracks",
-        "subtitle": "58 REAPER 20-stem mix & mastering passes (orig\u2013lu_068, 24:17, 139 active tracks) across 13 song sections (00:15\u201323:45). LU 68 is the #1 all-time champion (MixScore 85.76, 5/5 targets, PQ 7.239, Era 93.22, 0 Target Bounds flags).",
+        "subtitle": "61 REAPER 20-stem mix & mastering passes (orig\u2013lu_071, 24:17, 139 active tracks) across 13 song sections (00:15\u201323:45). LU 71 is the #1 all-time champion (MixScore 86.03, 5/5 targets, PQ 7.246, Era 92.93, 0 Target Bounds flags).",
         "workspace_root": "/Users/dcower/musicmix/iterations/looking_up_mix_loop",
         "duration_label": "24:17.5",
         "bpm_label": "120 BPM",
-        "default_iteration": "lu_068",
+        "default_iteration": "lu_071",
         "default_clip": "1850",
         "default_section_idx": 0,
         "track_duration_sec": 1457.5,
@@ -3550,7 +3550,8 @@
           "lu_065",
           "lu_066",
           "lu_067",
-          "lu_068"
+          "lu_068",
+          "lu_071"
         ],
         "region_start_s": 1427.5
       },
@@ -10175,7 +10176,7 @@
           "id": "lu_068",
           "short": "lu068",
           "title": "LU 68: New #1 champion (MixScore 85.76, +0.67 over... (85.76, 5/5 Targets)",
-          "badge": "Best",
+          "badge": "",
           "file": "iterations/looking_up_mix_loop/lu_068/renders/lu_068_Looking_Up.wav",
           "metrics_file": "metrics_lu_068.json",
           "colorVar": "--chart-2",
@@ -10543,6 +10544,130 @@
           "next": "",
           "moves": [
             "Autonomous score- and floor-recovery pass on top of lu_069: restores 5/5 hard floors (KP3 2.98 -> 2.41, dGtrMax 2.36 -> 1.38, TP -1.15 dBTP, Clips 0, Sub 0.899, M/S -5.09) and lifts MixScore_v1 83.15 -> 84.30 (PQ 7.176, v2_13 45.63 / J 28.60, Integrity 27 -> 14) while preserving calibrated rhythm-guitar cab/throat EQ, unburied distorted bass bite, warm 30-90 Hz foundation, and smooth 11:00 entry"
+          ]
+        },
+        {
+          "id": "lu_071",
+          "short": "lu071",
+          "title": "lu_071 \u2014 New 86+ Peak (86.03, 5/5 PASS): Full Cab/Throat Guitars, Distorted Bass Bite & Wider Air",
+          "badge": "Best",
+          "file": "iterations/looking_up_mix_loop/lu_071/renders/lu_071_Looking_Up.wav",
+          "metrics_file": "metrics_lu_071.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": true,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": -0.26,
+              "0755": -0.56,
+              "1515": -0.98,
+              "1700": 0.0,
+              "1850": -0.16,
+              "2345": -0.25
+            },
+            "ms_ratio_db": -4.74,
+            "pq_mean": 7.246,
+            "lufs": -11.53,
+            "tp": -1.16,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": -0.82,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.82,
+                "delta_net_db": -4.36,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": -0.92,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.92,
+                "delta_net_db": -0.92,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -7.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -7.5,
+                "delta_net_db": -7.5,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -6.8,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -6.8,
+                "delta_net_db": -6.8,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": -1.82,
+                "cand_pre_lim_db": -6.0,
+                "cand_net_db": -7.82,
+                "delta_net_db": -9.23,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 1.36,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.36,
+                "delta_net_db": -2.66,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 5.45,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 5.45,
+                "delta_net_db": 2.93,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 3.85,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.85,
+                "delta_net_db": 3.68,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -1.15,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -1.15,
+                "delta_net_db": 1.5,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "New Looking Up MixScore_v1 record (86.03, 5/5 hard floors PASS, 0 Target Bounds flags): ablation-driven breakthrough combining full T163 cab/throat rhythm-guitar voicing, unburied distorted bass bite (T127 gain-staging + 23% T122 mid-harmonic inflator without 2.15 kHz fizz), warm 30-90 Hz sub foundation, wider M/S stage (-4.74 dB), and smooth 11:00 entry \u2014 setting new highs in Audiobox PQ (7.246), guitar balance (dGtrMax 0.98 dB), kick clarity (KP3 2.30 dB), and translation (-0.073 worst).",
+          "heard": "New Looking Up MixScore_v1 record (86.03, 5/5 hard floors PASS, 0 Target Bounds flags): ablation-driven breakthrough combining full T163 cab/throat rhythm-guitar voicing, unburied distorted bass bite (T127 gain-staging + 23% T122 mid-harmonic inflator without 2.15 kHz fizz), warm 30-90 Hz sub foundation, wider M/S stage (-4.74 dB), and smooth 11:00 entry \u2014 setting new highs in Audiobox PQ (7.246), guitar balance (dGtrMax 0.98 dB), kick clarity (KP3 2.30 dB), and translation (-0.073 worst).",
+          "next": "",
+          "moves": [
+            "New Looking Up MixScore_v1 record (86.03, 5/5 hard floors PASS, 0 Target Bounds flags): ablation-driven breakthrough combining full T163 cab/throat rhythm-guitar voicing, unburied distorted bass bite (T127 gain-staging + 23% T122 mid-harmonic inflator without 2.15 kHz fizz), warm 30-90 Hz sub foundation, wider M/S stage (-4.74 dB), and smooth 11:00 entry \u2014 setting new highs in Audiobox PQ (7.246), guitar balance (dGtrMax 0.98 dB), kick clarity (KP3 2.30 dB), and translation (-0.073 worst)"
           ]
         }
       ],
