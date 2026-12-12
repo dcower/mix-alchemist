@@ -3500,11 +3500,11 @@
         "reference_label": "Target Profile PN Target (metrics only)",
         "page_title": "Mix Alchemist \u2014 Looking Up (20-Stem REAPER + Rating v2)",
         "headline": "Looking Up (24:17): Zero-Shot Rating v2 Generalization Across 139 Tracks",
-        "subtitle": "62 REAPER 20-stem mix & mastering passes (orig\u2013lu_072, 24:17, 139 active tracks) across 13 song sections (00:15\u201323:45). LU 72 is the #1 all-time champion (MixScore 86.20, 5/5 targets, PQ 7.246, Era 93.23, 0 Target Bounds flags).",
+        "subtitle": "63 REAPER 20-stem mix & mastering passes (orig\u2013lu_073, 24:17, 139 active tracks) across 13 song sections (00:15\u201323:45). LU 73 is the #1 all-time champion (MixScore 86.66, 5/5 targets, PQ 7.251, Era 93.25, 0 Target Bounds flags).",
         "workspace_root": "/Users/dcower/musicmix/iterations/looking_up_mix_loop",
         "duration_label": "24:17.5",
         "bpm_label": "120 BPM",
-        "default_iteration": "lu_072",
+        "default_iteration": "lu_073",
         "default_clip": "1850",
         "default_section_idx": 0,
         "track_duration_sec": 1457.5,
@@ -3552,7 +3552,8 @@
           "lu_067",
           "lu_068",
           "lu_071",
-          "lu_072"
+          "lu_072",
+          "lu_073"
         ],
         "region_start_s": 1427.5
       },
@@ -10675,7 +10676,7 @@
           "id": "lu_072",
           "short": "lu072",
           "title": "lu_072 \u2014 Source Amp Upgrade & Woody Snare (86.20, New Peak)",
-          "badge": "Best",
+          "badge": "",
           "file": "iterations/looking_up_mix_loop/lu_072/renders/lu_072_Looking_Up.wav",
           "metrics_file": "metrics_lu_072.json",
           "colorVar": "--chart-2",
@@ -10794,6 +10795,131 @@
           "moves": [
             "Upgraded rhythm-guitar amp/cab source stems (zero ambient comb mic, zero phase-offset mic distance, woody midrange voicing, fizz-free top end) paired with woody snare body/crack shaping, zero-ER clean side channel, and preserved dynamic headroom",
             "Reaches 86.20 MixScore_v1 (5/5 PASS, 0 Target Bounds flags, PQ 7.246, Era 93.23, v2 45.38, Punch 2.56, 23:45 climax v2 53.69) with tighter heavy-section guitar/full-mix balance vs Target"
+          ]
+        },
+        {
+          "id": "lu_073",
+          "short": "lu073",
+          "title": "lu_073 \u2014 Dual 4x12 Asymmetric Cabs & Intro Sub Stabilizer (86.66, New Peak)",
+          "badge": "Best",
+          "file": "iterations/looking_up_mix_loop/lu_073/renders/lu_073_Looking_Up.wav",
+          "metrics_file": "metrics_lu_073.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": true,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": -0.35,
+              "0755": -0.69,
+              "1515": -1.19,
+              "1700": -0.07,
+              "1850": -0.19,
+              "2345": -0.36
+            },
+            "ms_ratio_db": -4.85,
+            "pq_mean": 7.251,
+            "lufs": -11.45,
+            "tp": -1.14,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": -0.82,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.82,
+                "delta_net_db": -4.36,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.13,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.13,
+                "delta_net_db": 0.13,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -7.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -7.5,
+                "delta_net_db": -7.5,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -6.8,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -6.8,
+                "delta_net_db": -6.8,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": -1.82,
+                "cand_pre_lim_db": -6.0,
+                "cand_net_db": -7.82,
+                "delta_net_db": -9.23,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 1.36,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.36,
+                "delta_net_db": -2.66,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 5.45,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 5.45,
+                "delta_net_db": 2.93,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 2.95,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.95,
+                "delta_net_db": 2.78,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -1.15,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -1.15,
+                "delta_net_db": 1.5,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "Upgraded Left rhythm guitar source from 2x12 to zero-comb Pro 4x12 V30 paired asymmetrically with Right Modern 4x12 (gain-matched across all heavy sections), added spectral-ratio-gated intro sub stabilization (100% <175 Hz mono + 98% LFO stabilizer at 00:15, gentle -1.0 dB loud-pass pad tuck keeping climax guitars crisp), and calibrated master drive to -11.45 LUFS (Dyn 100). Reaches 86.66 MixScore_v1 (5/5 PASS, 0 Target Bounds flags, PQ 7.251, Era 93.25, v2_13 45.97, KP3 2.26 dB, 0 crackles) with best-ever guitar/full-mix balance vs Target.",
+          "heard": "Upgraded Left rhythm guitar source from 2x12 to zero-comb Pro 4x12 V30 paired asymmetrically with Right Modern 4x12 (gain-matched across all heavy sections), added spectral-ratio-gated intro sub stabilization (100% <175 Hz mono + 98% LFO stabilizer at 00:15, gentle -1.0 dB loud-pass pad tuck keeping climax guitars crisp), and calibrated master drive to -11.45 LUFS (Dyn 100). Reaches 86.66 MixScore_v1 (5/5 PASS, 0 Target Bounds flags, PQ 7.251, Era 93.25, v2_13 45.97, KP3 2.26 dB, 0 crackles) with best-ever guitar/full-mix balance vs Target.",
+          "next": "",
+          "moves": [
+            "Upgraded Left rhythm guitar source from 2x12 to zero-comb Pro 4x12 V30 paired asymmetrically with Right Modern 4x12 (gain-matched across all heavy sections), added spectral-ratio-gated intro sub stabilization (100% <175 Hz mono + 98% LFO stabilizer at 00:15, gentle -1.0 dB loud-pass pad tuck keeping climax guitars crisp), and calibrated master drive to -11.45 LUFS (Dyn 100)",
+            "Reaches 86.66 MixScore_v1 (5/5 PASS, 0 Target Bounds flags, PQ 7.251, Era 93.25, v2_13 45.97, KP3 2.26 dB, 0 crackles) with best-ever guitar/full-mix balance vs Target"
           ]
         }
       ],
