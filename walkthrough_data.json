@@ -10295,6 +10295,131 @@
             "New #1 champion (MixScore 85.76, +0.67 over lu_067, +2.60 over lu_066): spectral-dominance-gated T14 sub-LFO stabilizer unlocks 00:15 FLAG->PASS without losing 04:30/09:15 PQ",
             "Overhead/Room depth & >6 kHz Side cohesion recover +12 v2 on 07:55 and +2.9 on 23:45 (all-time high v2_13=44.50, Dyn=100.0 at -11.43 LUFS, 5/5 floors PASS, 0 crackle, 0 phase V-dips)"
           ]
+        },
+        {
+          "id": "lu_069",
+          "short": "lu069",
+          "title": "lu_069 \u2014 Cab/Throat Guitars + Bass Bite + 11:00 Smooth",
+          "badge": "",
+          "file": "iterations/looking_up_mix_loop/lu_069/renders/lu_069_Looking_Up.wav",
+          "metrics_file": "metrics_lu_069.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": -0.61,
+              "0755": -0.15,
+              "1515": -2.36,
+              "1700": -0.34,
+              "1850": -0.24,
+              "2345": -0.23
+            },
+            "ms_ratio_db": -5.4,
+            "pq_mean": 7.139,
+            "lufs": -11.09,
+            "tp": -1.27,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": -0.72,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.72,
+                "delta_net_db": -4.26,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.0,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -8.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -8.5,
+                "delta_net_db": -8.5,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -6.8,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -6.8,
+                "delta_net_db": -6.8,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": -3.55,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -3.55,
+                "delta_net_db": -4.96,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 1.45,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.45,
+                "delta_net_db": -2.57,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 5.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 5.5,
+                "delta_net_db": 2.98,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 3.85,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.85,
+                "delta_net_db": 3.68,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -1.15,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -1.15,
+                "delta_net_db": 1.5,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "User-selected Bal1 Clean RC direction: cab/throat rhythm guitar EQ (tight 178/490 Hz, 740 Hz woody throat, 4 kHz presence, clean cab LPF), unburied distorted bass bite (+T127/T122 gain-stage & 1 kHz restore), warm 30-90 Hz foundation, 142 Hz/90% stereo chugs, fast Narrow->Wide release smoothing 11:00 entry, and quiet-guarded T0 tilt. New climax v2 (58.82/59.40) and bt_v6 (-6.80/-7.13) highs with 0 Target Bounds flags.",
+          "heard": "User-selected Bal1 Clean RC direction: cab/throat rhythm guitar EQ (tight 178/490 Hz, 740 Hz woody throat, 4 kHz presence, clean cab LPF), unburied distorted bass bite (+T127/T122 gain-stage & 1 kHz restore), warm 30-90 Hz foundation, 142 Hz/90% stereo chugs, fast Narrow->Wide release smoothing 11:00 entry, and quiet-guarded T0 tilt. New climax v2 (58.82/59.40) and bt_v6 (-6.80/-7.13) highs with 0 Target Bounds flags.",
+          "next": "",
+          "moves": [
+            "User-selected Bal1 Clean RC direction: cab/throat rhythm guitar EQ (tight 178/490 Hz, 740 Hz woody throat, 4 kHz presence, clean cab LPF), unburied distorted bass bite (+T127/T122 gain-stage & 1 kHz restore), warm 30-90 Hz foundation, 142 Hz/90% stereo chugs, fast Narrow->Wide release smoothing 11:00 entry, and quiet-guarded T0 tilt",
+            "New climax v2 (58.82/59.40) and bt_v6 (-6.80/-7.13) highs with 0 Target Bounds flags"
+          ]
         }
       ],
       "spectral_notes": [
