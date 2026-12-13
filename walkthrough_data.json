@@ -11417,6 +11417,379 @@
           "moves": [
             "Autonomous mix + dynamic master with cured KP3 bias, 97.2% Stage-3B yield, and bit-exact arm64 REAPER render"
           ]
+        },
+        {
+          "id": "a2_camp_l",
+          "short": "a2_camp_l",
+          "title": "Alchemist 2.0 Camp L: SCBO + Ref Intelligence First Pass (81.36, 4/5 Targets)",
+          "badge": "",
+          "file": "iterations/hillclimber_lu_a2_camp_l/round_01/renders/looking_up_master.wav",
+          "metrics_file": "metrics_a2_camp_l.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "FLAG",
+            "dGtr": {
+              "0640": -0.9,
+              "0755": -0.35,
+              "1515": -1.56,
+              "1700": -1.42,
+              "1850": -0.31,
+              "2345": -0.35
+            },
+            "ms_ratio_db": -5.41,
+            "pq_mean": 7.174,
+            "lufs": -12.13,
+            "tp": -1.17,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": -0.93,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.93,
+                "delta_net_db": -4.47,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 2.06,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.06,
+                "delta_net_db": 2.06,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -4.56,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -4.56,
+                "delta_net_db": -4.56,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -4.98,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -4.98,
+                "delta_net_db": -4.98,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": -0.32,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.32,
+                "delta_net_db": -1.73,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 2.8,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.8,
+                "delta_net_db": -1.22,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 6.0,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 6.0,
+                "delta_net_db": 3.48,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 5.17,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 5.17,
+                "delta_net_db": 5.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": 3.85,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.85,
+                "delta_net_db": 6.5,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "First full-stack SCBO + Reference Intelligence pass (pre-bugfix diagnostic baseline)",
+          "heard": "First full-stack SCBO + Reference Intelligence pass (pre-bugfix diagnostic baseline)",
+          "next": "",
+          "moves": [
+            "First full-stack SCBO + Reference Intelligence pass (pre-bugfix diagnostic baseline)"
+          ]
+        },
+        {
+          "id": "a2_camp_l2",
+          "short": "a2_camp_l2",
+          "title": "Alchemist 2.0 Camp L2: Diagnostic REAPER Render (76.67, 4/5 Targets)",
+          "badge": "",
+          "file": "iterations/hillclimber_lu_a2_camp_l2/reaper_frozen_best/renders/camp_l2_best_Looking_Up.wav",
+          "metrics_file": "metrics_a2_camp_l2.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": 0.04,
+              "0755": 0.39,
+              "1515": -0.11,
+              "1700": 0.41,
+              "1850": 0.66,
+              "2345": 0.93
+            },
+            "ms_ratio_db": -5.6,
+            "pq_mean": 7.074,
+            "lufs": -10.32,
+            "tp": -1.44,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": 3.54,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.54,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.0,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.0,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.0,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": 1.41,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.41,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 4.02,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 4.02,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 2.52,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.52,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 0.17,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.17,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -2.65,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -2.65,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "Diagnostic arm64 REAPER render that exposed cascading HyperNet gain and RefBundle parity bugs",
+          "heard": "Diagnostic arm64 REAPER render that exposed cascading HyperNet gain and RefBundle parity bugs",
+          "next": "",
+          "moves": [
+            "Diagnostic arm64 REAPER render that exposed cascading HyperNet gain and RefBundle parity bugs"
+          ]
+        },
+        {
+          "id": "a2_camp_m",
+          "short": "a2_camp_m",
+          "title": "Alchemist 2.0 Camp M: Hardened Stack & Record Era 93.40 (83.00, 4/5 Targets)",
+          "badge": "",
+          "file": "iterations/hillclimber_lu_a2_camp_m/reaper_frozen_best/renders/camp_m_best_Looking_Up.wav",
+          "metrics_file": "metrics_a2_camp_m.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": -0.91,
+              "0755": -0.11,
+              "1515": -0.81,
+              "1700": -0.18,
+              "1850": -0.02,
+              "2345": 0.22
+            },
+            "ms_ratio_db": -4.86,
+            "pq_mean": 7.198,
+            "lufs": -12.08,
+            "tp": -1.34,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": 3.54,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.54,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.0,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.0,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.0,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": 1.41,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.41,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 4.02,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 4.02,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 2.52,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.52,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 0.17,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.17,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -2.65,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -2.65,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "Zero-silent-except hardened stack with 46-pool HyperNet; beats manual reference Era (93.40) and halves integrity flags (12/2c)",
+          "heard": "Zero-silent-except hardened stack with 46-pool HyperNet; beats manual reference Era (93.40) and halves integrity flags (12/2c)",
+          "next": "",
+          "moves": [
+            "Zero-silent-except hardened stack with 46-pool HyperNet",
+            "beats manual reference Era (93.40) and halves integrity flags (12/2c)"
+          ]
         }
       ],
       "spectral_notes": [
