@@ -11293,6 +11293,130 @@
           "moves": [
             "Autonomous mix graph + unlocked amp surrogate, clean 5/5 floors and Target Bounds pass"
           ]
+        },
+        {
+          "id": "a2_camp_k",
+          "short": "a2_camp_k",
+          "title": "Alchemist 2.0 Camp K: Track-0 Fixed Autonomous REAPER Render (84.41, 5/5 Targets)",
+          "badge": "",
+          "file": "iterations/hillclimber_lu_a2_camp_k/reaper_frozen_best/renders/camp_k_best_Looking_Up.wav",
+          "metrics_file": "metrics_a2_camp_k.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": -0.59,
+              "0755": 0.07,
+              "1515": -0.51,
+              "1700": 0.18,
+              "1850": 0.33,
+              "2345": 0.66
+            },
+            "ms_ratio_db": -5.28,
+            "pq_mean": 7.193,
+            "lufs": -11.56,
+            "tp": -1.39,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": 3.54,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.54,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.0,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.0,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.0,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": 1.41,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.41,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 4.02,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 4.02,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 2.52,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.52,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 0.17,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.17,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -2.65,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -2.65,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "Autonomous mix + dynamic master with cured KP3 bias, 97.2% Stage-3B yield, and bit-exact arm64 REAPER render",
+          "heard": "Autonomous mix + dynamic master with cured KP3 bias, 97.2% Stage-3B yield, and bit-exact arm64 REAPER render",
+          "next": "",
+          "moves": [
+            "Autonomous mix + dynamic master with cured KP3 bias, 97.2% Stage-3B yield, and bit-exact arm64 REAPER render"
+          ]
         }
       ],
       "spectral_notes": [
