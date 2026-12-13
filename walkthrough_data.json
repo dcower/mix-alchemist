@@ -11790,6 +11790,130 @@
             "Zero-silent-except hardened stack with 46-pool HyperNet",
             "beats manual reference Era (93.40) and halves integrity flags (12/2c)"
           ]
+        },
+        {
+          "id": "a2_camp_n",
+          "short": "a2_camp_n",
+          "title": "Alchemist 2.0 Camp N (Native ARM64)",
+          "badge": "",
+          "file": "iterations/hillclimber_lu_a2_camp_n/reaper_frozen_best/renders/camp_n_best_Looking_Up.wav",
+          "metrics_file": "metrics_a2_camp_n.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": -0.88,
+              "0755": -0.12,
+              "1515": -0.66,
+              "1700": -0.19,
+              "1850": -0.04,
+              "2345": 0.18
+            },
+            "ms_ratio_db": -4.77,
+            "pq_mean": 7.191,
+            "lufs": -12.13,
+            "tp": -1.35,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": -5.09,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -5.09,
+                "delta_net_db": -8.63,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 1.4,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.4,
+                "delta_net_db": 1.4,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -7.74,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -7.74,
+                "delta_net_db": -7.74,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -8.2,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -8.2,
+                "delta_net_db": -8.2,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": -2.62,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -2.62,
+                "delta_net_db": -4.03,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 4.02,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 4.02,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 2.52,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.52,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 2.86,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.86,
+                "delta_net_db": 2.69,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": 1.29,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.29,
+                "delta_net_db": 3.94,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "Alchemist 2.0 Campaign N (R1, 96 steps, SCBO, Drain HyperNet, native ARM64 REAPER render): MixScore_v1 82.80, PQ 7.191, Era 93.25, v2_13 44.60, Target Bounds PASS (All Checks Clear), 4/5 floors (KP3=2.76 dB).",
+          "heard": "Alchemist 2.0 Campaign N (R1, 96 steps, SCBO, Drain HyperNet, native ARM64 REAPER render): MixScore_v1 82.80, PQ 7.191, Era 93.25, v2_13 44.60, Target Bounds PASS (All Checks Clear), 4/5 floors (KP3=2.76 dB).",
+          "next": "",
+          "moves": [
+            "Alchemist 2.0 Campaign N (R1, 96 steps, SCBO, Drain HyperNet, native ARM64 REAPER render): MixScore_v1 82.80, PQ 7.191, Era 93.25, v2_13 44.60, Target Bounds PASS (All Checks Clear), 4/5 floors (KP3=2.76 dB)"
+          ]
         }
       ],
       "spectral_notes": [
