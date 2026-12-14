@@ -402,6 +402,7 @@
     }
   },
   "mix_score_v1": 62.1,
+  "mix_score_v2": 41.4,
   "mix_score": {
     "score": 62.1,
     "is_computed_estimate": true,
@@ -431,16 +432,15 @@
     },
     "rank": 53,
     "v2": 41.4,
-    "v3": 88.81,
-    "v3_source": "mix_score_v3.py"
+    "v3": 64.22,
+    "v3_source": "mix_score_v3.py (3/3)"
   },
-  "mix_score_v2": 41.4,
-  "mix_score_v3": 88.81,
+  "mix_score_v3": 64.22,
   "mix_score_v3_pillars": {
-    "p_percept": 86.027,
-    "p_tonal_dyn": 90.0,
-    "p_clarity": 90.0,
-    "p_translate": 90.0,
-    "p_macro_arc": 90.0
+    "p_percept": 71.762,
+    "p_tonal_dyn": 81.049,
+    "p_clarity": 36.236,
+    "p_translate": 87.515,
+    "p_macro_arc": 88.575
   }
 }

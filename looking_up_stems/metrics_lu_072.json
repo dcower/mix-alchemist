@@ -335,6 +335,7 @@
     "cross_family_lcb": 55.73
   },
   "mix_score_v1": 86.2,
+  "mix_score_v2": 86.85,
   "mix_score": {
     "score": 86.2,
     "is_computed_estimate": false,
@@ -364,16 +365,15 @@
     },
     "rank": 2,
     "v2": 86.85,
-    "v3": 85.71,
-    "v3_source": "mix_score_v3.py"
+    "v3": 89.18,
+    "v3_source": "mix_score_v3.py (3/3)"
   },
-  "mix_score_v2": 86.85,
-  "mix_score_v3": 85.71,
+  "mix_score_v3": 89.18,
   "mix_score_v3_pillars": {
-    "p_percept": 82.574,
-    "p_tonal_dyn": 90.782,
+    "p_percept": 92.473,
+    "p_tonal_dyn": 92.49,
     "p_clarity": 95.55,
     "p_translate": 85.694,
-    "p_macro_arc": 62.817
+    "p_macro_arc": 63.509
   }
 }

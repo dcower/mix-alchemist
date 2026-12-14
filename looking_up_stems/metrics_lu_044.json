@@ -333,35 +333,5 @@
     "arc_score": 15.34,
     "bt_v7_lcb": -3.222,
     "cross_family_lcb": 50.79
-  },
-  "mix_score_v1": 74.68,
-  "mix_score": {
-    "score": 74.68,
-    "is_computed_estimate": false,
-    "all_floors_pass": true,
-    "pq_mean": 6.999,
-    "pq_sub": 66.6,
-    "era_mean": 85.43,
-    "era_sub": 85.43,
-    "v2_13": 39.26,
-    "v2_sub": 65.43,
-    "punch_db": 2.05,
-    "lufs": -10.49,
-    "dyn_sub": 91.05,
-    "kick_pump_db": 2.43,
-    "max_abs_dgtr": 0.88,
-    "ms_ratio_db": -4.14,
-    "sub_mono_150hz": 0.958,
-    "j_song_v2": 30.88,
-    "tp_dbtp": -1.26,
-    "clips": 0,
-    "floors": {
-      "zero_clips": true,
-      "guitar_balance": true,
-      "sub_mono": true,
-      "ms_width": true,
-      "kick_pump": true
-    },
-    "rank": 38
   }
 }

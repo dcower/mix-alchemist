@@ -2612,21 +2612,9 @@
       // ---------- PASS COMPARISON TABLE + HEADER METRIC EXPLANATIONS ----------
       const METRIC_GLOSSARY = {
         mixscore: {
-          title: "MixScore v1 (MSv1)",
+          title: "MixScore",
           unit: "0–100",
-          desc: "Legacy weighted score: 35% perceptual quality, 25% tonal balance, 25% full-song consistency, and 15% dynamics.",
-          target: "Higher is better."
-        },
-        msv2: {
-          title: "MixScore v2 (MSv2)",
-          unit: "0–100",
-          desc: "Universal multi-genre score with loudness- and clip-conditioned perceptual quality, 4-system translation, dynamics, floor compliance, and 6-detector integrity penalty.",
-          target: "Higher is better."
-        },
-        msv3: {
-          title: "MixScore v3 (MSv3)",
-          unit: "0–100",
-          desc: "Anti-Goodharted firewalled held-out MERT + ECMA-418-2 score (32-band ERB corridor, HTDemucs-6s blind stem clarity, time-domain translation, and stratum-aware arc).",
+          desc: "Composite mastering score weighting 35% perceptual quality, 25% tonal balance, 25% full-song consistency, and 15% dynamics.",
           target: "Higher is better."
         },
         score: {
@@ -2841,9 +2829,7 @@
         if (hasMixScoreTrack()) {
           return [
             { key: "version",    label: "Pass",      defaultDir: "asc"  },
-            { key: "mixscore",   label: "MSv1",      defaultDir: "desc" },
-            { key: "msv2",       label: "MSv2",      defaultDir: "desc" },
-            { key: "msv3",       label: "MSv3",      defaultDir: "desc" },
+            { key: "mixscore",   label: "MixScore",  defaultDir: "desc" },
             { key: "pq",         label: "PQ",        defaultDir: "desc" },
             { key: "v2",         label: "v2",        defaultDir: "desc" },
             { key: "eratriplet", label: "PN/VC/PT",  defaultDir: "desc" },
@@ -2905,9 +2891,7 @@
         const num = v => (typeof v === "number" && isFinite(v)) ? v : null;
         switch (key) {
           case "version":    return idx;
-          case "mixscore":   return num(ms.score) ?? num(k.msv1);
-          case "msv2":       return num(ms.v2) ?? num(ms.mix_score_v2) ?? num(k.msv2);
-          case "msv3":       return num(ms.v3) ?? num(ms.mix_score_v3) ?? num(k.msv3);
+          case "mixscore":   return num(ms.score);
           case "score":      return num(k.v2Score) ?? num(k.reaperScore);
           case "blind":      return it.blind ? num(it.blind.score) : null;
           case "pq":         return num(ms.pq_mean) ?? num(ns.audiobox_pq);
@@ -2936,7 +2920,7 @@
         }
       }
 
-      function renderMetricCell(it, colKey, isOrig, isBest, colBests) {
+      function renderMetricCell(it, colKey, isOrig, isBest) {
         const k = it.kpis || {}, ms = it.mix_score || {}, ns = it.neural_scores || {};
         const tr = it.translation || {};
         const num = v => (typeof v === "number" && isFinite(v)) ? v : null;
@@ -2947,21 +2931,9 @@
             return `<td>${escHtml(it.short)}${tag ? `<span class="tbl-sub">${tag}</span>` : ""}</td>`;
           }
           case "mixscore": {
-            const v = num(ms.score) ?? num(k.msv1);
+            const v = num(ms.score);
             const cls = isBest ? "val-best" : (isOrig ? "val-bad" : (v != null && v >= 75 ? "val-mid" : ""));
-            return `<td class="${cls}">${v != null ? v.toFixed(2) : "—"}</td>`;
-          }
-          case "msv2": {
-            const v = num(ms.v2) ?? num(ms.mix_score_v2) ?? num(k.msv2);
-            const isTop = !isOrig && v != null && colBests && colBests.msv2 != null && Math.abs(v - colBests.msv2) < 1e-6;
-            const cls = isOrig ? "val-bad" : (isTop ? "val-best" : (v != null && v >= 78 ? "val-mid" : ""));
-            return `<td class="${cls}">${v != null ? v.toFixed(2) : "—"}</td>`;
-          }
-          case "msv3": {
-            const v = num(ms.v3) ?? num(ms.mix_score_v3) ?? num(k.msv3);
-            const isTop = !isOrig && v != null && colBests && colBests.msv3 != null && Math.abs(v - colBests.msv3) < 1e-6;
-            const cls = isTop ? "val-best" : (!isOrig && v != null && v >= 82 ? "val-mid" : "");
-            return `<td class="${cls}">${v != null ? v.toFixed(2) : "—"}</td>`;
+            return `<td class="${cls}">${v != null ? v.toFixed(1) : "—"}</td>`;
           }
           case "score": {
             const v = num(k.v2Score) ?? num(k.reaperScore);
@@ -3134,19 +3106,10 @@
           ITERATIONS.forEach(it => { const v = getSortVal(it, 0, "blind"); if (v != null && it.id !== baselineIter.id && v > bestV) { bestV = v; bestId = it.id; } });
         }
 
-        const colBests = { msv2: null, msv3: null };
-        ITERATIONS.forEach(it => {
-          if (it.id === baselineIter.id) return;
-          const v2 = getSortVal(it, 0, "msv2");
-          if (v2 != null && (colBests.msv2 === null || v2 > colBests.msv2)) colBests.msv2 = v2;
-          const v3 = getSortVal(it, 0, "msv3");
-          if (v3 != null && (colBests.msv3 === null || v3 > colBests.msv3)) colBests.msv3 = v3;
-        });
-
         const tbody = document.getElementById("cmp-tbody");
         tbody.innerHTML = indexed.map(({ it }) => {
           const isOrig = it.id === baselineIter.id, isBest = it.id === bestId;
-          return `<tr data-iter="${escHtml(it.id)}" data-active="${String(it.id === activeIter)}">${schema.map(col => renderMetricCell(it, col.key, isOrig, isBest, colBests)).join("")}</tr>`;
+          return `<tr data-iter="${escHtml(it.id)}" data-active="${String(it.id === activeIter)}">${schema.map(col => renderMetricCell(it, col.key, isOrig, isBest)).join("")}</tr>`;
         }).join("");
 
         tbody.querySelectorAll("tr").forEach(tr => tr.onclick = () => selectVersion(tr.dataset.iter, true));
