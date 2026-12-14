@@ -12659,6 +12659,132 @@
           "moves": [
             "Alchemist 2.0 release mix from scratch on Tier-3 deep-neutral frozen stems (--extended-bus-fx --polish-solver scbo --steps 96, -11.4 LUFS target, MSv1 74.52, MSv2 78.73, MSv3 93.48)."
           ]
+        },
+        {
+          "id": "a2_neutral_t3_bass_cut",
+          "short": "a2_neutral_t3_bass_cut",
+          "title": "Alchemist 2.0 Neutral T3 (Bass-Mid Cut)",
+          "badge": "",
+          "file": "iterations/neutral_exp/looking_up/t3_mix_bass_cut/renders/looking_up_master.wav",
+          "metrics_file": "metrics_a2_neutral_t3_bass_cut.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "FLAG",
+            "dGtr": {
+              "0640": -0.7,
+              "0755": -1.64,
+              "1515": -1.86,
+              "1700": -0.89,
+              "1850": -3.62,
+              "2345": -4.81
+            },
+            "ms_ratio_db": -7.93,
+            "pq_mean": 7.177,
+            "lufs": -12.25,
+            "tp": -1.6,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": 3.54,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.54,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.33,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.33,
+                "delta_net_db": 0.33,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -0.28,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.28,
+                "delta_net_db": -0.28,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -0.28,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.28,
+                "delta_net_db": -0.28,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": 0.3,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.3,
+                "delta_net_db": -1.11,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 1.69,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.69,
+                "delta_net_db": -2.33,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 2.52,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.52,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 0.37,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.37,
+                "delta_net_db": 0.2,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -0.82,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.82,
+                "delta_net_db": 1.83,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "Alchemist 2.0 release mix on Tier-3 deep-neutral stems with bass:mids:-1.0 critique (--extended-bus-fx --polish-solver scbo --steps 96, -11.4 LUFS target; T122 ReaEQ 250-1200 Hz carve -0.18 dB mean / -0.34 dB @ 778 Hz + T128 DI -0.12 dB; MSv1 78.66, MSv2 73.16, MSv3 93.51).",
+          "heard": "Alchemist 2.0 release mix on Tier-3 deep-neutral stems with bass:mids:-1.0 critique (--extended-bus-fx --polish-solver scbo --steps 96, -11.4 LUFS target; T122 ReaEQ 250-1200 Hz carve -0.18 dB mean / -0.34 dB @ 778 Hz + T128 DI -0.12 dB; MSv1 78.66, MSv2 73.16, MSv3 93.51).",
+          "next": "",
+          "moves": [
+            "Alchemist 2.0 release mix on Tier-3 deep-neutral stems with bass:mids:-1.0 critique (--extended-bus-fx --polish-solver scbo --steps 96, -11.4 LUFS target",
+            "T122 ReaEQ 250-1200 Hz carve -0.18 dB mean / -0.34 dB @ 778 Hz + T128 DI -0.12 dB",
+            "MSv1 78.66, MSv2 73.16, MSv3 93.51)"
+          ]
         }
       ],
       "spectral_notes": [
