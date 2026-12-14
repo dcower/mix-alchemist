@@ -11914,6 +11914,130 @@
           "moves": [
             "Alchemist 2.0 Campaign N (R1, 96 steps, SCBO, Drain HyperNet, native ARM64 REAPER render): MixScore_v1 82.80, PQ 7.191, Era 93.25, v2_13 44.60, Target Bounds PASS (All Checks Clear), 4/5 floors (KP3=2.76 dB)"
           ]
+        },
+        {
+          "id": "a2_camp_o",
+          "short": "a2_camp_o",
+          "title": "Alchemist 2.0 Camp O (Native ARM64)",
+          "badge": "",
+          "file": "iterations/hillclimber_lu_a2_camp_o/reaper_frozen_best/renders/camp_o_best_Looking_Up.wav",
+          "metrics_file": "metrics_a2_camp_o.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": -0.13,
+              "0755": 0.14,
+              "1515": -0.98,
+              "1700": 0.01,
+              "1850": 0.29,
+              "2345": 0.34
+            },
+            "ms_ratio_db": -4.61,
+            "pq_mean": 7.298,
+            "lufs": -11.73,
+            "tp": -1.38,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": 3.54,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.54,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.88,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.88,
+                "delta_net_db": 0.88,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.0,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.0,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -7.23,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -7.23,
+                "delta_net_db": -7.23,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": 1.41,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.41,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 0.3,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.3,
+                "delta_net_db": -3.72,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 3.78,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.78,
+                "delta_net_db": 1.26,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 1.29,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.29,
+                "delta_net_db": 1.12,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -2.15,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -2.15,
+                "delta_net_db": 0.5,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "Campaign O release pass with rank-4 neural control field, studio bus primitives, and sub LFO stabilizer (5/5 floors pass, Guard PASS, PQ 7.298)",
+          "heard": "Campaign O release pass with rank-4 neural control field, studio bus primitives, and sub LFO stabilizer (5/5 floors pass, Guard PASS, PQ 7.298)",
+          "next": "",
+          "moves": [
+            "Campaign O release pass with rank-4 neural control field, studio bus primitives, and sub LFO stabilizer (5/5 floors pass, Guard PASS, PQ 7.298)"
+          ]
         }
       ],
       "spectral_notes": [
