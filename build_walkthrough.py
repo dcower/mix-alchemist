@@ -30,7 +30,7 @@ INDEX_OUT = REPO_DIR / "index.html"
 
 DATA_PLACEHOLDER = "/*__DATA__*/{}"
 THEME_PLACEHOLDER = "<!--__STANDALONE_THEME__-->"
-SAFE_CLIP_RE = re.compile(r"^(orig|v\d+|abl_[A-E]|lu_\d+|a2_camp_[a-zA-Z0-9]+|a2_neutral_[a-zA-Z0-9_]+)_[0-9a-zA-Z_-]+\.mp3$")
+SAFE_CLIP_RE = re.compile(r"^(orig|orig_mix|t[23]_(?:raw|mix)|v\d+|abl_[A-E]|lu_\d+|a2_camp_[a-zA-Z0-9]+|a2_neutral_[a-zA-Z0-9_]+)_[0-9a-zA-Z_-]+\.mp3$")
 
 STANDALONE_THEME_CSS = """  <style>
     :root {
@@ -421,8 +421,12 @@ def build_track_payload(
         merged_iterations.append(merged_it)
 
     ms_iters = [it for it in merged_iterations if isinstance(it.get("mix_score"), dict) and it["mix_score"].get("score") is not None]
+    ms_key = "score"
+    if not ms_iters:
+        ms_iters = [it for it in merged_iterations if isinstance(it.get("mix_score"), dict) and it["mix_score"].get("v3") is not None]
+        ms_key = "v3"
     if ms_iters:
-        ranked = sorted(ms_iters, key=lambda x: float(x["mix_score"]["score"]), reverse=True)
+        ranked = sorted(ms_iters, key=lambda x: float(x["mix_score"][ms_key]), reverse=True)
         for rank_idx, it_obj in enumerate(ranked, start=1):
             it_obj["mix_score"]["rank"] = rank_idx
         best_ms = ranked[0]
@@ -431,7 +435,7 @@ def build_track_payload(
         meta["mix_score_best"] = {
             "id": best_ms["id"],
             "short": best_ms["short"],
-            "score": best_ms["mix_score"]["score"],
+            "score": best_ms["mix_score"][ms_key],
         }
 
     def _effective_lufs(it_obj: dict[str, Any]) -> float | None:

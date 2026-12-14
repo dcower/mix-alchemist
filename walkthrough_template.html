@@ -1395,7 +1395,9 @@
         permeate: "Permeate",
         heartbeat: "Heartbeat",
         heartbeat_stems: "Heartbeat Stems",
-        looking_up_stems: "Looking Up"
+        looking_up_stems: "Looking Up",
+        drain_08: "Drain",
+        drain_03: "Introspect"
       };
 
       // ---------- URL HASH ----------
@@ -1935,6 +1937,7 @@
       // ---------- RENDER: AUDIO BAR ----------
       function getPillScoreLabel(it) {
         if (it.mix_score && it.mix_score.score != null) return it.mix_score.score.toFixed(1);
+        if (it.mix_score && it.mix_score.v3 != null) return it.mix_score.v3.toFixed(1);
         if (it.blind && it.blind.score != null) return it.blind.score.toFixed(2);
         if (it.kpis && it.kpis.v2Score != null) return it.kpis.v2Score.toFixed(1);
         if (it.kpis && it.kpis.reaperScore != null) return it.kpis.reaperScore.toFixed(0);
@@ -2008,11 +2011,14 @@
 
         if (hasMixScoreTrack()) {
           const bestId = META.mix_score_champion_id || finalIter.id;
-          const scVal = ms && ms.score != null ? ms.score.toFixed(1) : "—";
+          const hasV1 = ms && ms.score != null;
+          const scPrimary = hasV1 ? ms.score : (ms && ms.v3 != null ? ms.v3 : null);
+          const scVal = scPrimary != null ? scPrimary.toFixed(1) : "—";
+          const scLabel = hasV1 ? "MixScore" : ((ms && ms.v3 != null) ? "MSv3" : "MixScore");
           const scCls = !ms ? "" : (cur.id === bestId ? "is-ok" : (cur.id === baselineIter.id ? "is-bad" : "is-accent"));
-          const scTip = ms
+          const scTip = !ms ? "Section probe" : (hasV1
             ? `PQ ${ms.pq_mean != null ? ms.pq_mean.toFixed(3) : "—"} · Target ${ms.era_mean != null ? ms.era_mean.toFixed(1) : "—"} · Full-Song ${ms.v2_13 != null ? ms.v2_13.toFixed(1) : "—"} · Dynamics ${ms.dyn_sub != null ? Math.round(ms.dyn_sub) : "—"}`
-            : "Section probe";
+            : `MSv3 ${ms.v3 != null ? ms.v3.toFixed(2) : "—"} · MSv2 ${ms.v2 != null ? ms.v2.toFixed(2) : "—"} · PQ ${ms.pq_mean != null ? ms.pq_mean.toFixed(3) : "—"}`);
           const lufs = (ms && ms.lufs != null) ? ms.lufs : k.lufs;
           const tp = (ms && ms.tp_dbtp != null) ? ms.tp_dbtp : k.tp;
           const clipsN = (ms && ms.clips != null) ? ms.clips : (k.clipsCount ?? 0);
@@ -2022,7 +2028,7 @@
           const sub = (ms && ms.sub_mono_150hz != null) ? ms.sub_mono_150hz : k.subCorr;
 
           cards = [
-            { label: "MixScore", val: scVal, cls: scCls, sub: ms ? "of 100" : "Section probe", tip: scTip },
+            { label: scLabel, val: scVal, cls: scCls, sub: ms ? "of 100" : "Section probe", tip: scTip },
             { label: "Loudness", val: lufs != null ? `${lufs.toFixed(1)} LUFS` : "—", cls: "", sub: "Integrated" },
             { label: "True Peak", val: tp != null ? `${tp >= 0 ? "+" : ""}${tp.toFixed(2)} dBTP` : "—", cls: tp != null && tp > -0.5 ? "is-bad" : "", sub: clipsN > 0 ? `${clipsN} clips` : "Ceiling" },
             { label: "Dynamics", val: crest != null ? `${crest.toFixed(1)} dB` : (punch != null ? `${punch.toFixed(2)} dB` : "—"), cls: "", sub: punch != null ? `Punch ${punch.toFixed(1)} dB` : "Crest" },
@@ -2429,8 +2435,16 @@
       }
 
       // ---------- CLEAN PROGRESS SVG CHART (ZERO ERA BANNERS OR CLUTTER!) ----------
+      function getProgressMetric(it) {
+        if (!it || !it.mix_score) return null;
+        if (it.mix_score.score != null) return { val: it.mix_score.score, label: "MixScore" };
+        if (it.mix_score.v3 != null) return { val: it.mix_score.v3, label: "MSv3" };
+        return null;
+      }
+
       function getProgressNodes() {
-        return ITERATIONS.filter(it => it.mix_score && it.mix_score.score != null);
+        const hasV1 = ITERATIONS.some(it => it.mix_score && it.mix_score.score != null);
+        return ITERATIONS.filter(it => it.mix_score && (hasV1 ? it.mix_score.score != null : it.mix_score.v3 != null));
       }
 
       function renderProgressSvg(svg, readout) {
@@ -2440,8 +2454,8 @@
 
         const W = 920, H = 280, pad = { l: 42, r: 22, t: 24, b: 34 };
         const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
-        const scores = nodes.map(n => n.mix_score.score);
-        const yMin = Math.min(40, Math.floor((Math.min(...scores) - 5) / 10) * 10), yMax = 100;
+        const scores = nodes.map(n => getProgressMetric(n).val);
+        const yMin = Math.max(0, Math.min(40, Math.floor((Math.min(...scores) - 5) / 10) * 10)), yMax = 100;
         const xOf = i => pad.l + (nodes.length > 1 ? (i / (nodes.length - 1)) * pw : pw / 2);
         const yOf = v => pad.t + (1 - (Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * ph;
 
@@ -2454,17 +2468,17 @@
           parts.push(`<text x="${pad.l - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#5d6678" font-family="ui-monospace,monospace" font-size="9.5">${yv}</text>`);
         }
 
-        const peakNode = nodes.reduce((a, b) => (b.mix_score.score > a.mix_score.score ? b : a), nodes[0]);
+        const peakNode = nodes.reduce((a, b) => (getProgressMetric(b).val > getProgressMetric(a).val ? b : a), nodes[0]);
         const labeledIds = new Set(["orig", "lu_020", "lu_025", "lu_030", "lu_036", peakNode.id, nodes[nodes.length - 1].id, activeIter]);
         nodes.forEach((n, i) => {
           const x = xOf(i);
-          if (labeledIds.has(n.id) || i === 0 || i === nodes.length - 1) {
+          if (labeledIds.has(n.id) || i === 0 || i === nodes.length - 1 || nodes.length <= 8) {
             const isAct = n.id === activeIter;
             parts.push(`<text x="${x.toFixed(1)}" y="${H - 11}" text-anchor="middle" fill="${isAct ? "#e8a23a" : "#8a93a3"}" font-weight="${isAct ? "600" : "400"}" font-family="ui-monospace,monospace" font-size="9.5">${escHtml(n.short)}</text>`);
           }
         });
 
-        const pts = nodes.map((n, i) => ({ x: xOf(i), y: yOf(n.mix_score.score), n }));
+        const pts = nodes.map((n, i) => ({ x: xOf(i), y: yOf(getProgressMetric(n).val), sc: getProgressMetric(n).val, n }));
         const dLine = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
         const dArea = `${dLine} L${pts[pts.length - 1].x.toFixed(1)},${(pad.t + ph).toFixed(1)} L${pts[0].x.toFixed(1)},${(pad.t + ph).toFixed(1)} Z`;
         parts.push(`<path d="${dArea}" fill="url(#progGrad)" />`);
@@ -2480,8 +2494,8 @@
           if (isAct) parts.push(`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="8.5" fill="none" stroke="#e8a23a" stroke-width="1.4" stroke-opacity="0.8" />`);
           const r = isHov ? 5.5 : (isAct || isPeak ? 4.5 : 3.4);
           parts.push(`<circle class="hc-node" data-iter="${escHtml(p.n.id)}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${isPeak ? "#2dd4a8" : "#e8a23a"}" stroke="#090b0f" stroke-width="1.5" />`);
-          if (callouts.has(p.n.id)) {
-            parts.push(`<text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" fill="${isPeak ? "#2dd4a8" : "#c5ccd8"}" font-weight="${isPeak ? "600" : "400"}" font-family="ui-monospace,monospace" font-size="9.5">${p.n.mix_score.score.toFixed(1)}</text>`);
+          if (callouts.has(p.n.id) || nodes.length <= 8) {
+            parts.push(`<text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" fill="${isPeak ? "#2dd4a8" : "#c5ccd8"}" font-weight="${isPeak ? "600" : "400"}" font-family="ui-monospace,monospace" font-size="9.5">${p.sc.toFixed(1)}</text>`);
           }
         });
 
@@ -2491,7 +2505,8 @@
 
         const fNode = (progHoverIdx >= 0 && progHoverIdx < nodes.length) ? nodes[progHoverIdx] : (nodes.find(n => n.id === activeIter) || peakNode);
         const fms = fNode.mix_score;
-        readout.innerHTML = `<strong>${escHtml(fNode.short)}</strong><span>MixScore <strong>${fms.score.toFixed(1)}</strong></span><span>${fms.lufs != null ? fms.lufs.toFixed(1) + " LUFS" : ""}</span><span>PQ <strong>${fms.pq_mean != null ? fms.pq_mean.toFixed(3) : "—"}</strong></span><span style="color:var(--dim);">Click any point to listen</span>`;
+        const fm = getProgressMetric(fNode);
+        readout.innerHTML = `<strong>${escHtml(fNode.short)}</strong><span>${escHtml(fm.label)} <strong>${fm.val.toFixed(1)}</strong></span><span>${fms.lufs != null ? fms.lufs.toFixed(1) + " LUFS" : ""}</span><span>PQ <strong>${fms.pq_mean != null ? fms.pq_mean.toFixed(3) : "—"}</strong></span><span style="color:var(--dim);">Click any point to listen</span>`;
       }
 
       // ---------- STATIC SVG ANALYZERS ----------

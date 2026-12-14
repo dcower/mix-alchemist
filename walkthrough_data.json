@@ -12751,6 +12751,342 @@
           ]
         }
       ]
+    },
+    {
+      "id": "drain_08",
+      "label": "Drain \u2014 \"Drain\"",
+      "subtitle_tag": "0:42 \u2022 Released Album \u2022 T3 MSv3 93.74 > Orig 91.36",
+      "status": "ready",
+      "metrics_subdir": "drain_08",
+      "clips_subdir": "drain_08/clips",
+      "meta": {
+        "kicker": "RATAN \u2022 Released Album \u2022 Neutral Stem Experiment",
+        "song_title": "RATAN \u2014 \"Drain\"",
+        "reference_track": "Target Profile PN (metrics only)",
+        "reference_id": "ref_target",
+        "reference_short": "PN Ref",
+        "reference_label": "Target Profile PN (metrics only)",
+        "page_title": "Mix Alchemist \u2014 Drain: \"Drain\" (Neutral Stems)",
+        "headline": "Drain \u2014 \"Drain\" (42s): Clean-Slate Neutral Stems Beat Released Album Master",
+        "subtitle": "Released album multitrack benchmark (42s heavy riff slice): Tier-2 (Bus-Neutral) and Tier-3 (Deep-Neutral) stripped stems mixed from scratch by Alchemist 2.0 (36-step SCBO). T3 Mix hits MSv3 93.74 (MSv2 74.41), beating T2 Mix (93.01) and the released album mix (91.36) while fixing +1.09 dBTP raw clipping.",
+        "duration_label": "0:42",
+        "bpm_label": "120 BPM",
+        "default_iteration": "t3_mix",
+        "default_clip": "0000",
+        "default_section_idx": 0,
+        "track_duration_sec": 42.0,
+        "ref_targets": {
+          "lufs": -10.92,
+          "crest": 11.29,
+          "corr": 0.728
+        },
+        "quick_ab_ids": [
+          "t2_raw",
+          "t2_mix",
+          "t3_raw",
+          "t3_mix",
+          "orig_mix"
+        ]
+      },
+      "clips": [
+        {
+          "tag": "0000",
+          "label": "00:00 Main Riff A (30s)"
+        },
+        {
+          "tag": "0012",
+          "label": "00:12 Main Riff B (30s)"
+        }
+      ],
+      "sections": [
+        {
+          "id": "drain_08_0000",
+          "name": "Riff A",
+          "range": "00:00 \u2013 00:30",
+          "t0": 0,
+          "t1": 30,
+          "metrics_key": "0000"
+        },
+        {
+          "id": "drain_08_0012",
+          "name": "Riff B",
+          "range": "00:12 \u2013 00:42",
+          "t0": 12,
+          "t1": 42,
+          "metrics_key": "0012"
+        }
+      ],
+      "spectral_notes": [
+        {
+          "title": "Tier-2 (Bus-Neutral) vs Tier-3 (Deep-Neutral)",
+          "body": "Tier-2 resets bus faders and bypasses bus/master mix FX; Tier-3 additionally strips leaf EQ, compression, and saturation while keeping sound-design, amps, and gates intact."
+        },
+        {
+          "title": "Clean-Slate Headroom & Clipping Recovery",
+          "body": "Raw unmixed stripped sums clip heavily (+0.05 to +1.09 dBTP, MSv3 13.97\u201317.01); Alchemist 2.0 solves global EQ, dynamics, and ceiling control with 0 clipped samples."
+        }
+      ],
+      "auto_lanes": [],
+      "architecture_cards": [],
+      "iterations": [
+        {
+          "id": "t2_raw",
+          "short": "T2 Raw",
+          "title": "Tier-2 Raw (Bus-Neutral Stripped)",
+          "badge": "",
+          "metrics_file": "metrics_t2_raw.json",
+          "colorVar": "--error",
+          "defaultVisible": true,
+          "heard": "Tier-2 Raw (Bus-Neutral Stripped) \u2014 MSv3 15.82 | MSv2 19.04 | Pillars: Percept 85.9, Tonal/Dyn 90.7, Clarity 95.5, Translate 89.8, Arc 92.3 | -6.29 LUFS, TP +0.40 dBTP, 21437 clips.",
+          "moves": [
+            "Tier-2 Raw (Bus-Neutral Stripped) \u2014 MSv3 15.82 | MSv2 19.04 | Pillars: Percept 85.9, Tonal/Dyn 90.7, Clarity 95.5, Translate 89.8, Arc 92.3 | -6.29 LUFS, TP +0.40 dBTP, 21437 clips."
+          ]
+        },
+        {
+          "id": "t2_mix",
+          "short": "T2 Mix",
+          "title": "Alchemist 2.0 T2 Mix (Bus-Neutral)",
+          "badge": "",
+          "metrics_file": "metrics_t2_mix.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "heard": "Alchemist 2.0 T2 Mix (Bus-Neutral) \u2014 MSv3 93.01 | MSv2 79.42 | Pillars: Percept 90.9, Tonal/Dyn 94.1, Clarity 95.5, Translate 91.3, Arc 94.0 | -11.19 LUFS, TP -1.59 dBTP, 0 clips.",
+          "moves": [
+            "Alchemist 2.0 T2 Mix (Bus-Neutral) \u2014 MSv3 93.01 | MSv2 79.42 | Pillars: Percept 90.9, Tonal/Dyn 94.1, Clarity 95.5, Translate 91.3, Arc 94.0 | -11.19 LUFS, TP -1.59 dBTP, 0 clips."
+          ],
+          "translation": {
+            "mono_sum_drop_db": -0.497,
+            "phone_mono": {
+              "score": 86.52
+            },
+            "car_cabin": {
+              "score": 24.79
+            },
+            "earbuds_harman": {
+              "score": 100.0
+            }
+          }
+        },
+        {
+          "id": "t3_raw",
+          "short": "T3 Raw",
+          "title": "Tier-3 Raw (Deep-Neutral Stripped)",
+          "badge": "",
+          "metrics_file": "metrics_t3_raw.json",
+          "colorVar": "--chart-6",
+          "defaultVisible": false,
+          "heard": "Tier-3 Raw (Deep-Neutral Stripped) \u2014 MSv3 17.01 | MSv2 18.68 | Pillars: Percept 86.5, Tonal/Dyn 91.9, Clarity 95.5, Translate 93.4, Arc 93.0 | -6.73 LUFS, TP +0.31 dBTP, 14906 clips.",
+          "moves": [
+            "Tier-3 Raw (Deep-Neutral Stripped) \u2014 MSv3 17.01 | MSv2 18.68 | Pillars: Percept 86.5, Tonal/Dyn 91.9, Clarity 95.5, Translate 93.4, Arc 93.0 | -6.73 LUFS, TP +0.31 dBTP, 14906 clips."
+          ]
+        },
+        {
+          "id": "t3_mix",
+          "short": "T3 Mix",
+          "title": "Alchemist 2.0 T3 Mix (Deep-Neutral)",
+          "badge": "Best",
+          "metrics_file": "metrics_t3_mix.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": true,
+          "heard": "Alchemist 2.0 T3 Mix (Deep-Neutral) \u2014 MSv3 93.74 | MSv2 74.41 | Pillars: Percept 91.9, Tonal/Dyn 95.0, Clarity 95.5, Translate 93.2, Arc 93.5 | -10.75 LUFS, TP -1.54 dBTP, 0 clips.",
+          "moves": [
+            "Alchemist 2.0 T3 Mix (Deep-Neutral) \u2014 MSv3 93.74 | MSv2 74.41 | Pillars: Percept 91.9, Tonal/Dyn 95.0, Clarity 95.5, Translate 93.2, Arc 93.5 | -10.75 LUFS, TP -1.54 dBTP, 0 clips."
+          ],
+          "translation": {
+            "mono_sum_drop_db": -0.544,
+            "phone_mono": {
+              "score": 86.23
+            },
+            "car_cabin": {
+              "score": 38.95
+            },
+            "earbuds_harman": {
+              "score": 100.0
+            }
+          }
+        },
+        {
+          "id": "orig_mix",
+          "short": "Orig Mix",
+          "title": "Original Album Mix (Released Baseline)",
+          "badge": "",
+          "metrics_file": "metrics_orig_mix.json",
+          "colorVar": "--chart-4",
+          "defaultVisible": true,
+          "heard": "Original Album Mix (Released Baseline) \u2014 MSv3 91.36 | Pillars: Percept 90.4, Tonal/Dyn 94.8, Clarity 95.5, Translate 88.5, Arc 90.5 | -8.74 LUFS, TP -0.00 dBTP, 0 clips.",
+          "moves": [
+            "Original Album Mix (Released Baseline) \u2014 MSv3 91.36 | Pillars: Percept 90.4, Tonal/Dyn 94.8, Clarity 95.5, Translate 88.5, Arc 90.5 | -8.74 LUFS, TP -0.00 dBTP, 0 clips."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drain_03",
+      "label": "Drain \u2014 \"Introspect\"",
+      "subtitle_tag": "0:42 \u2022 Released Album \u2022 T2 MSv3 83.23 vs Orig 88.53",
+      "status": "ready",
+      "metrics_subdir": "drain_03",
+      "clips_subdir": "drain_03/clips",
+      "meta": {
+        "kicker": "RATAN \u2022 Released Album \u2022 Neutral Stem Experiment",
+        "song_title": "RATAN \u2014 \"Introspect\"",
+        "reference_track": "Target Profile PN (metrics only)",
+        "reference_id": "ref_target",
+        "reference_short": "PN Ref",
+        "reference_label": "Target Profile PN (metrics only)",
+        "page_title": "Mix Alchemist \u2014 Drain: \"Introspect\" (Neutral Stems)",
+        "headline": "Drain \u2014 \"Introspect\" (42s): Bus-Neutral vs Deep-Neutral Clean-Slate Mixes",
+        "subtitle": "Released album multitrack benchmark (42s slice): Tier-2 (Bus-Neutral) and Tier-3 (Deep-Neutral) stripped stems mixed from scratch by Alchemist 2.0 (36-step SCBO). T2 Mix lifts MSv3 +67.70 pts (15.53 -> 83.23, MSv2 67.97) and T3 Mix +67.86 pts (13.97 -> 81.83) vs released album mix (88.53).",
+        "duration_label": "0:42",
+        "bpm_label": "120 BPM",
+        "default_iteration": "t2_mix",
+        "default_clip": "0000",
+        "default_section_idx": 0,
+        "track_duration_sec": 42.0,
+        "ref_targets": {
+          "lufs": -10.92,
+          "crest": 11.29,
+          "corr": 0.728
+        },
+        "quick_ab_ids": [
+          "t2_raw",
+          "t2_mix",
+          "t3_raw",
+          "t3_mix",
+          "orig_mix"
+        ]
+      },
+      "clips": [
+        {
+          "tag": "0000",
+          "label": "00:00 Main Riff A (30s)"
+        },
+        {
+          "tag": "0012",
+          "label": "00:12 Main Riff B (30s)"
+        }
+      ],
+      "sections": [
+        {
+          "id": "drain_03_0000",
+          "name": "Riff A",
+          "range": "00:00 \u2013 00:30",
+          "t0": 0,
+          "t1": 30,
+          "metrics_key": "0000"
+        },
+        {
+          "id": "drain_03_0012",
+          "name": "Riff B",
+          "range": "00:12 \u2013 00:42",
+          "t0": 12,
+          "t1": 42,
+          "metrics_key": "0012"
+        }
+      ],
+      "spectral_notes": [
+        {
+          "title": "Tier-2 (Bus-Neutral) vs Tier-3 (Deep-Neutral)",
+          "body": "Tier-2 resets bus faders and bypasses bus/master mix FX; Tier-3 additionally strips leaf EQ, compression, and saturation while keeping sound-design, amps, and gates intact."
+        },
+        {
+          "title": "Clean-Slate Headroom & Clipping Recovery",
+          "body": "Raw unmixed stripped sums clip heavily (+0.05 to +1.09 dBTP, MSv3 13.97\u201317.01); Alchemist 2.0 solves global EQ, dynamics, and ceiling control with 0 clipped samples."
+        }
+      ],
+      "auto_lanes": [],
+      "architecture_cards": [],
+      "iterations": [
+        {
+          "id": "t2_raw",
+          "short": "T2 Raw",
+          "title": "Tier-2 Raw (Bus-Neutral Stripped)",
+          "badge": "",
+          "metrics_file": "metrics_t2_raw.json",
+          "colorVar": "--error",
+          "defaultVisible": true,
+          "heard": "Tier-2 Raw (Bus-Neutral Stripped) \u2014 MSv3 15.53 | MSv2 17.82 | Pillars: Percept 44.7, Tonal/Dyn 72.2, Clarity 38.4, Translate 91.7, Arc 81.2 | -5.96 LUFS, TP +0.14 dBTP, 9013 clips.",
+          "moves": [
+            "Tier-2 Raw (Bus-Neutral Stripped) \u2014 MSv3 15.53 | MSv2 17.82 | Pillars: Percept 44.7, Tonal/Dyn 72.2, Clarity 38.4, Translate 91.7, Arc 81.2 | -5.96 LUFS, TP +0.14 dBTP, 9013 clips."
+          ]
+        },
+        {
+          "id": "t2_mix",
+          "short": "T2 Mix",
+          "title": "Alchemist 2.0 T2 Mix (Bus-Neutral)",
+          "badge": "",
+          "metrics_file": "metrics_t2_mix.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": true,
+          "heard": "Alchemist 2.0 T2 Mix (Bus-Neutral) \u2014 MSv3 83.22 | MSv2 67.97 | Pillars: Percept 79.9, Tonal/Dyn 84.7, Clarity 85.8, Translate 82.4, Arc 85.6 | -12.07 LUFS, TP -1.97 dBTP, 0 clips.",
+          "moves": [
+            "Alchemist 2.0 T2 Mix (Bus-Neutral) \u2014 MSv3 83.22 | MSv2 67.97 | Pillars: Percept 79.9, Tonal/Dyn 84.7, Clarity 85.8, Translate 82.4, Arc 85.6 | -12.07 LUFS, TP -1.97 dBTP, 0 clips."
+          ],
+          "translation": {
+            "mono_sum_drop_db": -0.222,
+            "phone_mono": {
+              "score": 64.52
+            },
+            "car_cabin": {
+              "score": 100.0
+            },
+            "earbuds_harman": {
+              "score": 100.0
+            }
+          }
+        },
+        {
+          "id": "t3_raw",
+          "short": "T3 Raw",
+          "title": "Tier-3 Raw (Deep-Neutral Stripped)",
+          "badge": "",
+          "metrics_file": "metrics_t3_raw.json",
+          "colorVar": "--chart-6",
+          "defaultVisible": false,
+          "heard": "Tier-3 Raw (Deep-Neutral Stripped) \u2014 MSv3 13.97 | MSv2 16.89 | Pillars: Percept 44.4, Tonal/Dyn 77.4, Clarity 40.7, Translate 95.3, Arc 86.5 | -6.27 LUFS, TP +0.24 dBTP, 13388 clips.",
+          "moves": [
+            "Tier-3 Raw (Deep-Neutral Stripped) \u2014 MSv3 13.97 | MSv2 16.89 | Pillars: Percept 44.4, Tonal/Dyn 77.4, Clarity 40.7, Translate 95.3, Arc 86.5 | -6.27 LUFS, TP +0.24 dBTP, 13388 clips."
+          ]
+        },
+        {
+          "id": "t3_mix",
+          "short": "T3 Mix",
+          "title": "Alchemist 2.0 T3 Mix (Deep-Neutral)",
+          "badge": "",
+          "metrics_file": "metrics_t3_mix.json",
+          "colorVar": "--chart-2",
+          "defaultVisible": false,
+          "heard": "Alchemist 2.0 T3 Mix (Deep-Neutral) \u2014 MSv3 81.83 | MSv2 59.40 | Pillars: Percept 73.7, Tonal/Dyn 84.5, Clarity 76.2, Translate 95.8, Arc 89.8 | -10.73 LUFS, TP -1.91 dBTP, 0 clips.",
+          "moves": [
+            "Alchemist 2.0 T3 Mix (Deep-Neutral) \u2014 MSv3 81.83 | MSv2 59.40 | Pillars: Percept 73.7, Tonal/Dyn 84.5, Clarity 76.2, Translate 95.8, Arc 89.8 | -10.73 LUFS, TP -1.91 dBTP, 0 clips."
+          ],
+          "translation": {
+            "mono_sum_drop_db": -0.245,
+            "phone_mono": {
+              "score": 53.09
+            },
+            "car_cabin": {
+              "score": 22.0
+            },
+            "earbuds_harman": {
+              "score": 100.0
+            }
+          }
+        },
+        {
+          "id": "orig_mix",
+          "short": "Orig Mix",
+          "title": "Original Album Mix (Released Baseline)",
+          "badge": "Best",
+          "metrics_file": "metrics_orig_mix.json",
+          "colorVar": "--chart-4",
+          "defaultVisible": true,
+          "heard": "Original Album Mix (Released Baseline) \u2014 MSv3 88.53 | Pillars: Percept 87.5, Tonal/Dyn 89.7, Clarity 95.5, Translate 85.4, Arc 88.1 | -9.18 LUFS, TP -0.01 dBTP, 0 clips.",
+          "moves": [
+            "Original Album Mix (Released Baseline) \u2014 MSv3 88.53 | Pillars: Percept 87.5, Tonal/Dyn 89.7, Clarity 95.5, Translate 85.4, Arc 88.1 | -9.18 LUFS, TP -0.01 dBTP, 0 clips."
+          ]
+        }
+      ]
     }
   ]
 }
