@@ -31132,7 +31132,7 @@
       "track": "heartbeat_stems",
       "version": "v51",
       "iteration_name": "iter_051_arc4_v2_grand_champion",
-      "label": "Iter 51 (Arc 4): Stage-3 Top Pass (10:30 v2 74.3+ PASS & Full-Song 5/5 PASS)",
+      "label": "Iter 51 (Arc 4): Stage-3 Grand Champion (10:30 v2 74.3+ PASS & Full-Song 5/5 PASS)",
       "scorer_arm": "v2_new",
       "duration_s": 30.0,
       "bpm_est": 120.0,
@@ -33606,6 +33606,48 @@
           "codec_audiobox": 92.38,
           "stem_16": 24.46
         }
+      },
+      "mix_score_v1": 62.1,
+      "mix_score": {
+        "score": 62.1,
+        "is_computed_estimate": true,
+        "all_floors_pass": false,
+        "pq_mean": 7.176,
+        "pq_sub": 78.4,
+        "era_mean": 68.75,
+        "era_sub": 68.75,
+        "v2_13": 21.15,
+        "v2_sub": 35.25,
+        "punch_db": 2.31,
+        "lufs": -26.91,
+        "dyn_sub": 57.75,
+        "kick_pump_db": 2.9,
+        "max_abs_dgtr": 0.0,
+        "ms_ratio_db": -4.47,
+        "sub_mono_150hz": 0.669,
+        "j_song_v2": 17.52,
+        "tp_dbtp": -8.49,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": false,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 53,
+        "v2": 41.4,
+        "v3": 88.81,
+        "v3_source": "mix_score_v3.py"
+      },
+      "mix_score_v2": 41.4,
+      "mix_score_v3": 88.81,
+      "mix_score_v3_pillars": {
+        "p_percept": 86.027,
+        "p_tonal_dyn": 90.0,
+        "p_clarity": 90.0,
+        "p_translate": 90.0,
+        "p_macro_arc": 90.0
       }
     },
     "lu_001": {
@@ -37626,6 +37668,36 @@
           "codec_audiobox": 89.59,
           "stem_16": 77.41
         }
+      },
+      "mix_score_v1": 47.67,
+      "mix_score": {
+        "score": 47.67,
+        "is_computed_estimate": true,
+        "all_floors_pass": false,
+        "pq_mean": 6.527,
+        "pq_sub": 35.13,
+        "era_mean": 91.48,
+        "era_sub": 91.48,
+        "v2_13": 7.63,
+        "v2_sub": 12.71,
+        "punch_db": 3.22,
+        "lufs": -13.39,
+        "dyn_sub": 62.2,
+        "kick_pump_db": 3.24,
+        "max_abs_dgtr": null,
+        "ms_ratio_db": -14.71,
+        "sub_mono_150hz": 0.968,
+        "j_song_v2": 7.7,
+        "tp_dbtp": -0.94,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": null,
+          "sub_mono": true,
+          "ms_width": false,
+          "kick_pump": false
+        },
+        "rank": 57
       }
     },
     "lu_011": {
@@ -40038,6 +40110,36 @@
           "codec_audiobox": 89.73,
           "stem_16": 83.22
         }
+      },
+      "mix_score_v1": 53.01,
+      "mix_score": {
+        "score": 53.01,
+        "is_computed_estimate": true,
+        "all_floors_pass": false,
+        "pq_mean": 6.504,
+        "pq_sub": 33.57,
+        "era_mean": 93.05,
+        "era_sub": 93.05,
+        "v2_13": 12.32,
+        "v2_sub": 20.53,
+        "punch_db": 3.35,
+        "lufs": -12.21,
+        "dyn_sub": 85.8,
+        "kick_pump_db": 3.9,
+        "max_abs_dgtr": null,
+        "ms_ratio_db": -14.92,
+        "sub_mono_150hz": 0.965,
+        "j_song_v2": 10.28,
+        "tp_dbtp": -1.16,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": null,
+          "sub_mono": true,
+          "ms_width": false,
+          "kick_pump": false
+        },
+        "rank": 56
       }
     },
     "lu_017": {
@@ -40842,6 +40944,36 @@
           "codec_audiobox": 91.48,
           "stem_16": 83.42
         }
+      },
+      "mix_score_v1": 54.44,
+      "mix_score": {
+        "score": 54.44,
+        "is_computed_estimate": true,
+        "all_floors_pass": false,
+        "pq_mean": 6.419,
+        "pq_sub": 27.91,
+        "era_mean": 93.05,
+        "era_sub": 93.05,
+        "v2_13": 20.86,
+        "v2_sub": 34.76,
+        "punch_db": 3.25,
+        "lufs": -12.26,
+        "dyn_sub": 84.8,
+        "kick_pump_db": 3.7,
+        "max_abs_dgtr": null,
+        "ms_ratio_db": -12.29,
+        "sub_mono_150hz": 0.948,
+        "j_song_v2": 21.47,
+        "tp_dbtp": -1.21,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": null,
+          "sub_mono": true,
+          "ms_width": false,
+          "kick_pump": false
+        },
+        "rank": 54
       }
     },
     "lu_019": {
@@ -41244,6 +41376,36 @@
           "codec_audiobox": 88.98,
           "stem_16": 83.42
         }
+      },
+      "mix_score_v1": 54.13,
+      "mix_score": {
+        "score": 54.13,
+        "is_computed_estimate": true,
+        "all_floors_pass": false,
+        "pq_mean": 6.532,
+        "pq_sub": 35.44,
+        "era_mean": 93.23,
+        "era_sub": 93.23,
+        "v2_13": 12.39,
+        "v2_sub": 20.65,
+        "punch_db": 3.32,
+        "lufs": -12.08,
+        "dyn_sub": 88.4,
+        "kick_pump_db": 3.88,
+        "max_abs_dgtr": null,
+        "ms_ratio_db": -14.29,
+        "sub_mono_150hz": 0.961,
+        "j_song_v2": 10.32,
+        "tp_dbtp": -1.12,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": null,
+          "sub_mono": true,
+          "ms_width": false,
+          "kick_pump": false
+        },
+        "rank": 55
       }
     },
     "lu_020": {
@@ -41646,13 +41808,43 @@
           "codec_audiobox": 90.43,
           "stem_16": 83.21
         }
+      },
+      "mix_score_v1": 68.61,
+      "mix_score": {
+        "score": 68.61,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 6.77,
+        "pq_sub": 51.33,
+        "era_mean": 91.32,
+        "era_sub": 91.32,
+        "v2_13": 32.49,
+        "v2_sub": 54.15,
+        "punch_db": 2.93,
+        "lufs": -11.74,
+        "dyn_sub": 95.2,
+        "kick_pump_db": 3.19,
+        "max_abs_dgtr": 8.13,
+        "ms_ratio_db": -10.42,
+        "sub_mono_150hz": 0.944,
+        "j_song_v2": 27.87,
+        "tp_dbtp": -1.34,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": false,
+          "sub_mono": true,
+          "ms_width": false,
+          "kick_pump": false
+        },
+        "rank": 52
       }
     },
     "lu_022": {
       "track": "looking_up_stems",
       "version": "lu_022",
       "iteration_name": "lu_022_guitar_restored",
-      "label": "LU 22: Balanced Guitars 0-flag Champion (12-Section Target Bounds PASS)",
+      "label": "LU 22: Guitar-Restored 0-flag Champion (12-Section Target Bounds PASS)",
       "scorer_arm": "v2_new",
       "duration_s": 30.0,
       "bpm_est": 120.0,
@@ -41982,6 +42174,36 @@
         "lcb": -6.793,
         "mu": -6.238,
         "sigma": 0.555
+      },
+      "mix_score_v1": 69.61,
+      "mix_score": {
+        "score": 69.61,
+        "is_computed_estimate": true,
+        "all_floors_pass": false,
+        "pq_mean": 6.98,
+        "pq_sub": 65.33,
+        "era_mean": 89.72,
+        "era_sub": 89.72,
+        "v2_13": 26.3,
+        "v2_sub": 43.83,
+        "punch_db": 2.16,
+        "lufs": -10.25,
+        "dyn_sub": 89.0,
+        "kick_pump_db": 3.19,
+        "max_abs_dgtr": 0.74,
+        "ms_ratio_db": -3.52,
+        "sub_mono_150hz": 0.709,
+        "j_song_v2": 23.82,
+        "tp_dbtp": -1.53,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": false,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 51
       }
     },
     "lu_023": {
@@ -42318,6 +42540,36 @@
         "lcb": -6.927,
         "mu": -6.094,
         "sigma": 0.834
+      },
+      "mix_score_v1": 70.67,
+      "mix_score": {
+        "score": 70.67,
+        "is_computed_estimate": true,
+        "all_floors_pass": false,
+        "pq_mean": 7.025,
+        "pq_sub": 68.33,
+        "era_mean": 87.13,
+        "era_sub": 87.13,
+        "v2_13": 30.02,
+        "v2_sub": 50.03,
+        "punch_db": 2.18,
+        "lufs": -9.93,
+        "dyn_sub": 83.1,
+        "kick_pump_db": 3.02,
+        "max_abs_dgtr": 0.64,
+        "ms_ratio_db": -3.86,
+        "sub_mono_150hz": 0.718,
+        "j_song_v2": 26.51,
+        "tp_dbtp": -1.31,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": false,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 49
       }
     },
     "lu_024": {
@@ -42654,13 +42906,43 @@
         "arc_score": 16.49,
         "bt_v7_lcb": -3.713,
         "cross_family_lcb": 52.66
+      },
+      "mix_score_v1": 73.84,
+      "mix_score": {
+        "score": 73.84,
+        "is_computed_estimate": true,
+        "all_floors_pass": false,
+        "pq_mean": 7.028,
+        "pq_sub": 68.53,
+        "era_mean": 91.45,
+        "era_sub": 91.45,
+        "v2_13": 28.77,
+        "v2_sub": 47.95,
+        "punch_db": 2.41,
+        "lufs": -11.44,
+        "dyn_sub": 100.0,
+        "kick_pump_db": 3.74,
+        "max_abs_dgtr": 0.31,
+        "ms_ratio_db": -5.54,
+        "sub_mono_150hz": 0.966,
+        "j_song_v2": 25.83,
+        "tp_dbtp": -1.58,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": false,
+          "kick_pump": false
+        },
+        "rank": 41
       }
     },
     "lu_025": {
       "track": "looking_up_stems",
       "version": "lu_025",
       "iteration_name": "lu_025_zero_pump_djent",
-      "label": "LU 25: Tight Low-End Kick + 120Hz Comp HPF + Solo Presence + 23:45 Djent Outro",
+      "label": "LU 25: Zero-Pump Kick + 120Hz Comp HPF + Solo Presence + 23:45 Djent Outro",
       "scorer_arm": "v2_new",
       "duration_s": 30.0,
       "bpm_est": 120.0,
@@ -42991,13 +43273,43 @@
         "arc_score": 18.98,
         "bt_v7_lcb": -3.237,
         "cross_family_lcb": 55.79
+      },
+      "mix_score_v1": 73.44,
+      "mix_score": {
+        "score": 73.44,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 6.978,
+        "pq_sub": 65.2,
+        "era_mean": 90.23,
+        "era_sub": 90.23,
+        "v2_13": 34.0,
+        "v2_sub": 56.67,
+        "punch_db": 2.17,
+        "lufs": -10.42,
+        "dyn_sub": 92.65,
+        "kick_pump_db": 2.86,
+        "max_abs_dgtr": 0.41,
+        "ms_ratio_db": -4.99,
+        "sub_mono_150hz": 0.931,
+        "j_song_v2": 28.7,
+        "tp_dbtp": -1.48,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 43
       }
     },
     "lu_026": {
       "track": "looking_up_stems",
       "version": "lu_026",
       "iteration_name": "lu_026_sandbox_winner",
-      "label": "LU 26: 40-Candidate Tonal Sweep Winner (PN/VC/PT 92.3/84.9/92.2 \u00b7 PQ 7.005 \u00b7 -11.80 LUFS)",
+      "label": "LU 26: 40-Candidate Sandbox Sweep Winner (PN/VC/PT 92.3/84.9/92.2 \u00b7 PQ 7.005 \u00b7 -11.80 LUFS)",
       "scorer_arm": "v2_new",
       "duration_s": 30.0,
       "bpm_est": 120.0,
@@ -43328,6 +43640,36 @@
         "arc_score": 17.29,
         "bt_v7_lcb": -3.856,
         "cross_family_lcb": 51.36
+      },
+      "mix_score_v1": 72.07,
+      "mix_score": {
+        "score": 72.07,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 7.005,
+        "pq_sub": 67.0,
+        "era_mean": 90.03,
+        "era_sub": 90.03,
+        "v2_13": 30.45,
+        "v2_sub": 50.75,
+        "punch_db": 2.22,
+        "lufs": -11.8,
+        "dyn_sub": 89.5,
+        "kick_pump_db": 2.97,
+        "max_abs_dgtr": 0.44,
+        "ms_ratio_db": -4.57,
+        "sub_mono_150hz": 0.905,
+        "j_song_v2": 26.75,
+        "tp_dbtp": -1.61,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 46
       }
     },
     "lu_027": {
@@ -43665,6 +44007,36 @@
         "arc_score": 18.11,
         "bt_v7_lcb": -3.629,
         "cross_family_lcb": 52.33
+      },
+      "mix_score_v1": 71.12,
+      "mix_score": {
+        "score": 71.12,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 7.014,
+        "pq_sub": 67.6,
+        "era_mean": 88.15,
+        "era_sub": 88.15,
+        "v2_13": 31.01,
+        "v2_sub": 51.68,
+        "punch_db": 2.15,
+        "lufs": -12.02,
+        "dyn_sub": 83.35,
+        "kick_pump_db": 2.67,
+        "max_abs_dgtr": 0.73,
+        "ms_ratio_db": -4.36,
+        "sub_mono_150hz": 0.93,
+        "j_song_v2": 27.05,
+        "tp_dbtp": -1.94,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 48
       }
     },
     "lu_029": {
@@ -44002,13 +44374,43 @@
         "arc_score": 15.65,
         "bt_v7_lcb": -3.209,
         "cross_family_lcb": 55.72
+      },
+      "mix_score_v1": 72.94,
+      "mix_score": {
+        "score": 72.94,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 7.003,
+        "pq_sub": 66.87,
+        "era_mean": 88.35,
+        "era_sub": 88.35,
+        "v2_13": 32.43,
+        "v2_sub": 54.05,
+        "punch_db": 2.18,
+        "lufs": -11.58,
+        "dyn_sub": 92.9,
+        "kick_pump_db": 2.9,
+        "max_abs_dgtr": 0.68,
+        "ms_ratio_db": -5.33,
+        "sub_mono_150hz": 0.971,
+        "j_song_v2": 27.83,
+        "tp_dbtp": -1.76,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 45
       }
     },
     "lu_030": {
       "track": "looking_up_stems",
       "version": "lu_030",
       "iteration_name": "lu_030_evo_r2",
-      "label": "LU 30: Evolution Pass Calibration Champion (#1 MixScore 73.48 \u00b7 #1 Lowest Earbud Fatigue \u00b7 SUB +0.958 \u00b7 -10.54 LUFS)",
+      "label": "LU 30: Evo-R2 S2R Champion (#1 MixScore 73.48 \u00b7 #1 Lowest Earbud Fatigue \u00b7 SUB +0.958 \u00b7 -10.54 LUFS)",
       "scorer_arm": "v2_new",
       "duration_s": 30.0,
       "bpm_est": 120.0,
@@ -44339,6 +44741,36 @@
         "arc_score": 13.78,
         "bt_v7_lcb": -3.269,
         "cross_family_lcb": 54.93
+      },
+      "mix_score_v1": 73.48,
+      "mix_score": {
+        "score": 73.48,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 6.992,
+        "pq_sub": 66.13,
+        "era_mean": 89.5,
+        "era_sub": 89.5,
+        "v2_13": 32.89,
+        "v2_sub": 54.82,
+        "punch_db": 2.2,
+        "lufs": -10.54,
+        "dyn_sub": 95.0,
+        "kick_pump_db": 2.8,
+        "max_abs_dgtr": 0.5,
+        "ms_ratio_db": -5.01,
+        "sub_mono_150hz": 0.958,
+        "j_song_v2": 28.09,
+        "tp_dbtp": -1.88,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 42
       }
     },
     "lu_034": {
@@ -44676,6 +45108,36 @@
         "arc_score": 17.51,
         "bt_v7_lcb": -1.953,
         "cross_family_lcb": 64.5
+      },
+      "mix_score_v1": 73.26,
+      "mix_score": {
+        "score": 73.26,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 6.97,
+        "pq_sub": 64.67,
+        "era_mean": 89.5,
+        "era_sub": 89.5,
+        "v2_13": 45.62,
+        "v2_sub": 76.03,
+        "punch_db": 2.45,
+        "lufs": -8.58,
+        "dyn_sub": 61.6,
+        "kick_pump_db": 3.1,
+        "max_abs_dgtr": 4.27,
+        "ms_ratio_db": -6.97,
+        "sub_mono_150hz": 0.951,
+        "j_song_v2": 33.19,
+        "tp_dbtp": -0.78,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": false,
+          "sub_mono": true,
+          "ms_width": false,
+          "kick_pump": false
+        },
+        "rank": 44
       }
     },
     "lu_036": {
@@ -45013,6 +45475,36 @@
         "arc_score": 15.88,
         "bt_v7_lcb": -2.95,
         "cross_family_lcb": 55.86
+      },
+      "mix_score_v1": 76.22,
+      "mix_score": {
+        "score": 76.22,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 7.016,
+        "pq_sub": 67.73,
+        "era_mean": 88.8,
+        "era_sub": 88.8,
+        "v2_13": 38.4,
+        "v2_sub": 64.0,
+        "punch_db": 2.37,
+        "lufs": -10.31,
+        "dyn_sub": 95.45,
+        "kick_pump_db": 3.22,
+        "max_abs_dgtr": 1.89,
+        "ms_ratio_db": -5.25,
+        "sub_mono_150hz": 0.93,
+        "j_song_v2": 31.03,
+        "tp_dbtp": -0.9,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": false,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 34
       }
     },
     "lu_037": {
@@ -45350,6 +45842,36 @@
         "arc_score": 16.73,
         "bt_v7_lcb": -3.17,
         "cross_family_lcb": 54.74
+      },
+      "mix_score_v1": 77.1,
+      "mix_score": {
+        "score": 77.1,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 6.995,
+        "pq_sub": 66.33,
+        "era_mean": 89.55,
+        "era_sub": 89.55,
+        "v2_13": 39.58,
+        "v2_sub": 65.97,
+        "punch_db": 2.52,
+        "lufs": -10.8,
+        "dyn_sub": 100.0,
+        "kick_pump_db": 3.53,
+        "max_abs_dgtr": 2.19,
+        "ms_ratio_db": -6.05,
+        "sub_mono_150hz": 0.956,
+        "j_song_v2": 31.09,
+        "tp_dbtp": -1.12,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": false,
+          "sub_mono": true,
+          "ms_width": false,
+          "kick_pump": false
+        },
+        "rank": 25
       }
     },
     "lu_038": {
@@ -45687,6 +46209,36 @@
         "arc_score": 15.5,
         "bt_v7_lcb": -3.087,
         "cross_family_lcb": 53.77
+      },
+      "mix_score_v1": 76.37,
+      "mix_score": {
+        "score": 76.37,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 7.033,
+        "pq_sub": 68.87,
+        "era_mean": 89.18,
+        "era_sub": 89.18,
+        "v2_13": 35.92,
+        "v2_sub": 59.87,
+        "punch_db": 2.45,
+        "lufs": -10.51,
+        "dyn_sub": 100.0,
+        "kick_pump_db": 3.44,
+        "max_abs_dgtr": 1.74,
+        "ms_ratio_db": -5.29,
+        "sub_mono_150hz": 0.949,
+        "j_song_v2": 29.75,
+        "tp_dbtp": -0.9,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": false,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 32
       }
     },
     "lu_039": {
@@ -46024,13 +46576,43 @@
         "arc_score": 12.29,
         "bt_v7_lcb": -3.148,
         "cross_family_lcb": 53.69
+      },
+      "mix_score_v1": 76.54,
+      "mix_score": {
+        "score": 76.54,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 6.996,
+        "pq_sub": 66.4,
+        "era_mean": 89.05,
+        "era_sub": 89.05,
+        "v2_13": 38.48,
+        "v2_sub": 64.13,
+        "punch_db": 2.44,
+        "lufs": -10.53,
+        "dyn_sub": 100.0,
+        "kick_pump_db": 3.47,
+        "max_abs_dgtr": 1.75,
+        "ms_ratio_db": -5.23,
+        "sub_mono_150hz": 0.948,
+        "j_song_v2": 31.16,
+        "tp_dbtp": -1.01,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": false,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 30
       }
     },
     "lu_040": {
       "track": "looking_up_stems",
       "version": "lu_040",
       "iteration_name": "lu_040_grand_finale",
-      "label": "LU 40: Grand Finale Custom DSP (MixScore 76.47 \u00b7 #1 Phone -0.180 dPQ \u00b7 v2_13 38.76 \u00b7 ConsMean -0.298)",
+      "label": "LU 40: Grand Finale 8-JSFX (MixScore 76.47 \u00b7 #1 Phone -0.180 dPQ \u00b7 v2_13 38.76 \u00b7 ConsMean -0.298)",
       "scorer_arm": "v2_new",
       "duration_s": 30.0,
       "bpm_est": 120.0,
@@ -46361,6 +46943,36 @@
         "arc_score": 12.49,
         "bt_v7_lcb": -3.088,
         "cross_family_lcb": 54.38
+      },
+      "mix_score_v1": 76.47,
+      "mix_score": {
+        "score": 76.47,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 6.986,
+        "pq_sub": 65.73,
+        "era_mean": 89.25,
+        "era_sub": 89.25,
+        "v2_13": 38.76,
+        "v2_sub": 64.6,
+        "punch_db": 2.47,
+        "lufs": -10.61,
+        "dyn_sub": 100.0,
+        "kick_pump_db": 3.48,
+        "max_abs_dgtr": 1.92,
+        "ms_ratio_db": -5.45,
+        "sub_mono_150hz": 0.95,
+        "j_song_v2": 31.32,
+        "tp_dbtp": -1.09,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": false,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 31
       }
     },
     "lu_043": {
@@ -46698,6 +47310,36 @@
         "arc_score": 16.19,
         "bt_v7_lcb": -3.009,
         "cross_family_lcb": 51.65
+      },
+      "mix_score_v1": 71.88,
+      "mix_score": {
+        "score": 71.88,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 6.969,
+        "pq_sub": 64.6,
+        "era_mean": 84.17,
+        "era_sub": 84.17,
+        "v2_13": 38.79,
+        "v2_sub": 64.65,
+        "punch_db": 2.01,
+        "lufs": -10.01,
+        "dyn_sub": 80.45,
+        "kick_pump_db": 2.69,
+        "max_abs_dgtr": 1.01,
+        "ms_ratio_db": -3.92,
+        "sub_mono_150hz": 0.963,
+        "j_song_v2": 30.01,
+        "tp_dbtp": -1.32,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 47
       }
     },
     "lu_044": {
@@ -47035,6 +47677,36 @@
         "arc_score": 15.34,
         "bt_v7_lcb": -3.222,
         "cross_family_lcb": 50.79
+      },
+      "mix_score_v1": 74.68,
+      "mix_score": {
+        "score": 74.68,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 6.999,
+        "pq_sub": 66.6,
+        "era_mean": 85.43,
+        "era_sub": 85.43,
+        "v2_13": 39.26,
+        "v2_sub": 65.43,
+        "punch_db": 2.05,
+        "lufs": -10.49,
+        "dyn_sub": 91.05,
+        "kick_pump_db": 2.43,
+        "max_abs_dgtr": 0.88,
+        "ms_ratio_db": -4.14,
+        "sub_mono_150hz": 0.958,
+        "j_song_v2": 30.88,
+        "tp_dbtp": -1.26,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 38
       }
     },
     "lu_045": {
@@ -47372,6 +48044,36 @@
         "arc_score": 14.77,
         "bt_v7_lcb": -3.313,
         "cross_family_lcb": 49.96
+      },
+      "mix_score_v1": 75.51,
+      "mix_score": {
+        "score": 75.51,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 7.011,
+        "pq_sub": 67.4,
+        "era_mean": 87.38,
+        "era_sub": 87.38,
+        "v2_13": 37.99,
+        "v2_sub": 63.32,
+        "punch_db": 2.2,
+        "lufs": -11.42,
+        "dyn_sub": 95.0,
+        "kick_pump_db": 2.67,
+        "max_abs_dgtr": 0.69,
+        "ms_ratio_db": -4.83,
+        "sub_mono_150hz": 0.964,
+        "j_song_v2": 30.65,
+        "tp_dbtp": -1.39,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 37
       }
     },
     "lu_046": {
@@ -47709,6 +48411,36 @@
         "arc_score": 15.06,
         "bt_v7_lcb": -3.295,
         "cross_family_lcb": 51.45
+      },
+      "mix_score_v1": 77.14,
+      "mix_score": {
+        "score": 77.14,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 7.065,
+        "pq_sub": 71.0,
+        "era_mean": 88.97,
+        "era_sub": 88.97,
+        "v2_13": 37.47,
+        "v2_sub": 62.45,
+        "punch_db": 2.25,
+        "lufs": -11.15,
+        "dyn_sub": 96.25,
+        "kick_pump_db": 2.8,
+        "max_abs_dgtr": 0.63,
+        "ms_ratio_db": -4.84,
+        "sub_mono_150hz": 0.967,
+        "j_song_v2": 30.11,
+        "tp_dbtp": -1.24,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 24
       }
     },
     "lu_047": {
@@ -48046,6 +48778,36 @@
         "arc_score": 15.17,
         "bt_v7_lcb": -3.295,
         "cross_family_lcb": 50.43
+      },
+      "mix_score_v1": 76.56,
+      "mix_score": {
+        "score": 76.56,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 7.019,
+        "pq_sub": 67.93,
+        "era_mean": 88.65,
+        "era_sub": 88.65,
+        "v2_13": 38.92,
+        "v2_sub": 64.87,
+        "punch_db": 2.24,
+        "lufs": -11.01,
+        "dyn_sub": 96.0,
+        "kick_pump_db": 2.66,
+        "max_abs_dgtr": 0.68,
+        "ms_ratio_db": -4.78,
+        "sub_mono_150hz": 0.967,
+        "j_song_v2": 30.95,
+        "tp_dbtp": -1.31,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 29
       }
     },
     "lu_049": {
@@ -48383,6 +49145,36 @@
         "arc_score": 14.88,
         "bt_v7_lcb": -3.203,
         "cross_family_lcb": 51.7
+      },
+      "mix_score_v1": 77.19,
+      "mix_score": {
+        "score": 77.19,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 7.029,
+        "pq_sub": 68.6,
+        "era_mean": 87.95,
+        "era_sub": 87.95,
+        "v2_13": 40.56,
+        "v2_sub": 67.6,
+        "punch_db": 2.21,
+        "lufs": -10.91,
+        "dyn_sub": 95.25,
+        "kick_pump_db": 2.91,
+        "max_abs_dgtr": 0.63,
+        "ms_ratio_db": -4.71,
+        "sub_mono_150hz": 0.964,
+        "j_song_v2": 31.98,
+        "tp_dbtp": -1.28,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 23
       }
     },
     "lu_050": {
@@ -48720,6 +49512,36 @@
         "arc_score": 16.73,
         "bt_v7_lcb": -3.172,
         "cross_family_lcb": 54.27
+      },
+      "mix_score_v1": 77.04,
+      "mix_score": {
+        "score": 77.04,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.01,
+        "pq_sub": 67.33,
+        "era_mean": 89.37,
+        "era_sub": 89.37,
+        "v2_13": 40.31,
+        "v2_sub": 67.18,
+        "punch_db": 2.23,
+        "lufs": -11.51,
+        "dyn_sub": 95.55,
+        "kick_pump_db": 2.48,
+        "max_abs_dgtr": 1.03,
+        "ms_ratio_db": -5.49,
+        "sub_mono_150hz": 0.966,
+        "j_song_v2": 31.83,
+        "tp_dbtp": -1.56,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 27
       }
     },
     "lu_051": {
@@ -49057,6 +49879,36 @@
         "arc_score": 12.71,
         "bt_v7_lcb": -3.011,
         "cross_family_lcb": 55.47
+      },
+      "mix_score_v1": 77.05,
+      "mix_score": {
+        "score": 77.05,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 7.002,
+        "pq_sub": 66.8,
+        "era_mean": 88.72,
+        "era_sub": 88.72,
+        "v2_13": 40.83,
+        "v2_sub": 68.05,
+        "punch_db": 2.26,
+        "lufs": -11.38,
+        "dyn_sub": 96.5,
+        "kick_pump_db": 2.68,
+        "max_abs_dgtr": 1.14,
+        "ms_ratio_db": -5.65,
+        "sub_mono_150hz": 0.969,
+        "j_song_v2": 32.46,
+        "tp_dbtp": -1.45,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": false,
+          "kick_pump": false
+        },
+        "rank": 26
       }
     },
     "lu_052": {
@@ -49394,6 +50246,36 @@
         "arc_score": 13.23,
         "bt_v7_lcb": -3.142,
         "cross_family_lcb": 53.76
+      },
+      "mix_score_v1": 75.84,
+      "mix_score": {
+        "score": 75.84,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 6.996,
+        "pq_sub": 66.4,
+        "era_mean": 88.33,
+        "era_sub": 88.33,
+        "v2_13": 39.04,
+        "v2_sub": 65.07,
+        "punch_db": 2.2,
+        "lufs": -10.97,
+        "dyn_sub": 95.0,
+        "kick_pump_db": 2.49,
+        "max_abs_dgtr": 0.87,
+        "ms_ratio_db": -4.98,
+        "sub_mono_150hz": 0.962,
+        "j_song_v2": 31.47,
+        "tp_dbtp": -1.21,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 35
       }
     },
     "lu_053": {
@@ -49731,13 +50613,43 @@
         "arc_score": 12.88,
         "bt_v7_lcb": -3.144,
         "cross_family_lcb": 53.48
+      },
+      "mix_score_v1": 75.8,
+      "mix_score": {
+        "score": 75.8,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 6.983,
+        "pq_sub": 65.53,
+        "era_mean": 88.67,
+        "era_sub": 88.67,
+        "v2_13": 40.01,
+        "v2_sub": 66.68,
+        "punch_db": 2.14,
+        "lufs": -11.31,
+        "dyn_sub": 93.5,
+        "kick_pump_db": 2.35,
+        "max_abs_dgtr": 0.72,
+        "ms_ratio_db": -4.63,
+        "sub_mono_150hz": 0.956,
+        "j_song_v2": 32.0,
+        "tp_dbtp": -1.31,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 36
       }
     },
     "lu_054": {
       "track": "looking_up_stems",
       "version": "lu_054",
       "iteration_name": "lu_054_final_crown",
-      "label": "LU 54: Top Pass (77.76, 5/5 Targets Met)",
+      "label": "LU 54: Grand Champion (77.76, 5/5 Targets Met)",
       "scorer_arm": "v2_new",
       "duration_s": 30.0,
       "bpm_est": 120.0,
@@ -50068,6 +50980,36 @@
         "arc_score": 13.35,
         "bt_v7_lcb": -3.194,
         "cross_family_lcb": 51.4
+      },
+      "mix_score_v1": 77.76,
+      "mix_score": {
+        "score": 77.76,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.024,
+        "pq_sub": 68.27,
+        "era_mean": 88.82,
+        "era_sub": 88.82,
+        "v2_13": 41.6,
+        "v2_sub": 69.33,
+        "punch_db": 2.22,
+        "lufs": -11.31,
+        "dyn_sub": 95.5,
+        "kick_pump_db": 2.45,
+        "max_abs_dgtr": 1.01,
+        "ms_ratio_db": -5.24,
+        "sub_mono_150hz": 0.964,
+        "j_song_v2": 32.88,
+        "tp_dbtp": -1.39,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 21
       }
     },
     "lu_055": {
@@ -50405,6 +51347,36 @@
         "arc_score": 24.61,
         "bt_v7_lcb": -3.765,
         "cross_family_lcb": 46.35
+      },
+      "mix_score_v1": 70.43,
+      "mix_score": {
+        "score": 70.43,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 6.952,
+        "pq_sub": 63.47,
+        "era_mean": 87.1,
+        "era_sub": 87.1,
+        "v2_13": 34.35,
+        "v2_sub": 57.25,
+        "punch_db": 2.13,
+        "lufs": -12.12,
+        "dyn_sub": 80.85,
+        "kick_pump_db": 2.09,
+        "max_abs_dgtr": 0.64,
+        "ms_ratio_db": -4.85,
+        "sub_mono_150hz": 0.856,
+        "j_song_v2": 22.51,
+        "tp_dbtp": -1.38,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 50
       }
     },
     "lu_056": {
@@ -50742,6 +51714,36 @@
         "arc_score": 21.43,
         "bt_v7_lcb": -3.683,
         "cross_family_lcb": 50.49
+      },
+      "mix_score_v1": 73.92,
+      "mix_score": {
+        "score": 73.92,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 6.955,
+        "pq_sub": 63.67,
+        "era_mean": 90.62,
+        "era_sub": 90.62,
+        "v2_13": 37.97,
+        "v2_sub": 63.28,
+        "punch_db": 2.35,
+        "lufs": -12.05,
+        "dyn_sub": 87.75,
+        "kick_pump_db": 2.17,
+        "max_abs_dgtr": 1.56,
+        "ms_ratio_db": -6.46,
+        "sub_mono_150hz": 0.89,
+        "j_song_v2": 25.44,
+        "tp_dbtp": -1.25,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": false,
+          "sub_mono": true,
+          "ms_width": false,
+          "kick_pump": true
+        },
+        "rank": 40
       }
     },
     "lu_057": {
@@ -51079,6 +52081,36 @@
         "arc_score": 22.28,
         "bt_v7_lcb": -3.789,
         "cross_family_lcb": 49.35
+      },
+      "mix_score_v1": 74.52,
+      "mix_score": {
+        "score": 74.52,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 6.942,
+        "pq_sub": 62.8,
+        "era_mean": 89.48,
+        "era_sub": 89.48,
+        "v2_13": 38.65,
+        "v2_sub": 64.42,
+        "punch_db": 2.15,
+        "lufs": -11.3,
+        "dyn_sub": 93.75,
+        "kick_pump_db": 2.07,
+        "max_abs_dgtr": 0.7,
+        "ms_ratio_db": -5.04,
+        "sub_mono_150hz": 0.855,
+        "j_song_v2": 25.59,
+        "tp_dbtp": -1.07,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 39
       }
     },
     "lu_058": {
@@ -51416,6 +52448,36 @@
         "arc_score": 22.68,
         "bt_v7_lcb": -3.572,
         "cross_family_lcb": 50.87
+      },
+      "mix_score_v1": 76.25,
+      "mix_score": {
+        "score": 76.25,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.05,
+        "pq_sub": 70.0,
+        "era_mean": 89.53,
+        "era_sub": 89.53,
+        "v2_13": 37.9,
+        "v2_sub": 63.17,
+        "punch_db": 2.22,
+        "lufs": -11.75,
+        "dyn_sub": 90.5,
+        "kick_pump_db": 2.2,
+        "max_abs_dgtr": 0.9,
+        "ms_ratio_db": -5.22,
+        "sub_mono_150hz": 0.886,
+        "j_song_v2": 25.05,
+        "tp_dbtp": -0.86,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 33
       }
     },
     "lu_059": {
@@ -51753,6 +52815,36 @@
         "arc_score": 22.6,
         "bt_v7_lcb": -3.661,
         "cross_family_lcb": 50.25
+      },
+      "mix_score_v1": 77.37,
+      "mix_score": {
+        "score": 77.37,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.072,
+        "pq_sub": 71.47,
+        "era_mean": 90.02,
+        "era_sub": 90.02,
+        "v2_13": 37.48,
+        "v2_sub": 62.47,
+        "punch_db": 2.26,
+        "lufs": -11.58,
+        "dyn_sub": 94.9,
+        "kick_pump_db": 2.21,
+        "max_abs_dgtr": 0.87,
+        "ms_ratio_db": -5.04,
+        "sub_mono_150hz": 0.893,
+        "j_song_v2": 24.76,
+        "tp_dbtp": -0.85,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 22
       }
     },
     "lu_061": {
@@ -52090,6 +53182,36 @@
         "arc_score": 22.59,
         "bt_v7_lcb": -3.349,
         "cross_family_lcb": 52.44
+      },
+      "mix_score_v1": 80.67,
+      "mix_score": {
+        "score": 80.67,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.118,
+        "pq_sub": 74.53,
+        "era_mean": 91.55,
+        "era_sub": 91.55,
+        "v2_13": 41.08,
+        "v2_sub": 68.47,
+        "punch_db": 2.36,
+        "lufs": -11.59,
+        "dyn_sub": 97.2,
+        "kick_pump_db": 2.31,
+        "max_abs_dgtr": 1.11,
+        "ms_ratio_db": -4.82,
+        "sub_mono_150hz": 0.901,
+        "j_song_v2": 26.97,
+        "tp_dbtp": -0.98,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 18
       }
     },
     "lu_063": {
@@ -52427,6 +53549,36 @@
         "arc_score": 20.38,
         "bt_v7_lcb": -3.308,
         "cross_family_lcb": 51.74
+      },
+      "mix_score_v1": 80.53,
+      "mix_score": {
+        "score": 80.53,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.165,
+        "pq_sub": 77.67,
+        "era_mean": 91.27,
+        "era_sub": 91.27,
+        "v2_13": 37.44,
+        "v2_sub": 62.4,
+        "punch_db": 2.38,
+        "lufs": -11.44,
+        "dyn_sub": 99.5,
+        "kick_pump_db": 2.25,
+        "max_abs_dgtr": 1.22,
+        "ms_ratio_db": -4.64,
+        "sub_mono_150hz": 0.891,
+        "j_song_v2": 25.54,
+        "tp_dbtp": -1.09,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 19
       }
     },
     "lu_064": {
@@ -52764,6 +53916,36 @@
         "arc_score": 21.53,
         "bt_v7_lcb": -3.429,
         "cross_family_lcb": 52.96
+      },
+      "mix_score_v1": 81.86,
+      "mix_score": {
+        "score": 81.86,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.206,
+        "pq_sub": 80.4,
+        "era_mean": 91.48,
+        "era_sub": 91.48,
+        "v2_13": 40.28,
+        "v2_sub": 67.13,
+        "punch_db": 2.36,
+        "lufs": -11.76,
+        "dyn_sub": 93.8,
+        "kick_pump_db": 2.31,
+        "max_abs_dgtr": 0.54,
+        "ms_ratio_db": -4.99,
+        "sub_mono_150hz": 0.898,
+        "j_song_v2": 27.04,
+        "tp_dbtp": -1.11,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 16
       }
     },
     "lu_065": {
@@ -53101,6 +54283,36 @@
         "arc_score": 21.42,
         "bt_v7_lcb": -3.694,
         "cross_family_lcb": 51.47
+      },
+      "mix_score_v1": 82.52,
+      "mix_score": {
+        "score": 82.52,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.207,
+        "pq_sub": 80.47,
+        "era_mean": 92.73,
+        "era_sub": 92.73,
+        "v2_13": 40.11,
+        "v2_sub": 66.85,
+        "punch_db": 2.44,
+        "lufs": -11.68,
+        "dyn_sub": 96.4,
+        "kick_pump_db": 2.22,
+        "max_abs_dgtr": 0.18,
+        "ms_ratio_db": -4.58,
+        "sub_mono_150hz": 0.888,
+        "j_song_v2": 26.75,
+        "tp_dbtp": -1.15,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 15
       }
     },
     "lu_066": {
@@ -53438,6 +54650,36 @@
         "arc_score": 21.28,
         "bt_v7_lcb": -3.021,
         "cross_family_lcb": 58.31
+      },
+      "mix_score_v1": 83.16,
+      "mix_score": {
+        "score": 83.16,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.218,
+        "pq_sub": 81.2,
+        "era_mean": 91.93,
+        "era_sub": 91.93,
+        "v2_13": 42.6,
+        "v2_sub": 71.0,
+        "punch_db": 2.42,
+        "lufs": -11.83,
+        "dyn_sub": 93.4,
+        "kick_pump_db": 2.33,
+        "max_abs_dgtr": 0.31,
+        "ms_ratio_db": -5.25,
+        "sub_mono_150hz": 0.887,
+        "j_song_v2": 28.47,
+        "tp_dbtp": -1.02,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 10
       }
     },
     "lu_067": {
@@ -53775,6 +55017,36 @@
         "arc_score": 23.66,
         "bt_v7_lcb": -3.465,
         "cross_family_lcb": 55.82
+      },
+      "mix_score_v1": 85.09,
+      "mix_score": {
+        "score": 85.09,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.259,
+        "pq_sub": 83.93,
+        "era_mean": 93.82,
+        "era_sub": 93.82,
+        "v2_13": 42.06,
+        "v2_sub": 70.1,
+        "punch_db": 2.62,
+        "lufs": -11.59,
+        "dyn_sub": 98.2,
+        "kick_pump_db": 2.5,
+        "max_abs_dgtr": 1.5,
+        "ms_ratio_db": -5.19,
+        "sub_mono_150hz": 0.904,
+        "j_song_v2": 26.65,
+        "tp_dbtp": -1.02,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 5
       }
     },
     "lu_068": {
@@ -54112,6 +55384,36 @@
         "arc_score": 25.13,
         "bt_v7_lcb": -3.394,
         "cross_family_lcb": 56.2
+      },
+      "mix_score_v1": 85.76,
+      "mix_score": {
+        "score": 85.76,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.239,
+        "pq_sub": 82.6,
+        "era_mean": 93.22,
+        "era_sub": 93.22,
+        "v2_13": 44.5,
+        "v2_sub": 74.17,
+        "punch_db": 2.49,
+        "lufs": -11.43,
+        "dyn_sub": 100.0,
+        "kick_pump_db": 2.4,
+        "max_abs_dgtr": 1.28,
+        "ms_ratio_db": -5.13,
+        "sub_mono_150hz": 0.903,
+        "j_song_v2": 27.98,
+        "tp_dbtp": -1.03,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 4
       }
     },
     "lu_069": {
@@ -54449,6 +55751,36 @@
         "arc_score": 26.57,
         "bt_v7_lcb": -2.534,
         "cross_family_lcb": 58.82
+      },
+      "mix_score_v1": 83.15,
+      "mix_score": {
+        "score": 83.15,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 7.139,
+        "pq_sub": 75.93,
+        "era_mean": 92.45,
+        "era_sub": 92.45,
+        "v2_13": 44.31,
+        "v2_sub": 73.85,
+        "punch_db": 2.46,
+        "lufs": -11.09,
+        "dyn_sub": 100.0,
+        "kick_pump_db": 2.98,
+        "max_abs_dgtr": 2.36,
+        "ms_ratio_db": -5.4,
+        "sub_mono_150hz": 0.909,
+        "j_song_v2": 27.87,
+        "tp_dbtp": -1.27,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": false,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 11
       }
     },
     "lu_070": {
@@ -54786,6 +56118,36 @@
         "arc_score": 25.01,
         "bt_v7_lcb": -3.172,
         "cross_family_lcb": 55.93
+      },
+      "mix_score_v1": 84.3,
+      "mix_score": {
+        "score": 84.3,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.176,
+        "pq_sub": 78.4,
+        "era_mean": 92.48,
+        "era_sub": 92.48,
+        "v2_13": 45.63,
+        "v2_sub": 76.05,
+        "punch_db": 2.46,
+        "lufs": -11.59,
+        "dyn_sub": 98.2,
+        "kick_pump_db": 2.41,
+        "max_abs_dgtr": 1.38,
+        "ms_ratio_db": -5.09,
+        "sub_mono_150hz": 0.899,
+        "j_song_v2": 28.6,
+        "tp_dbtp": -1.15,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 7
       }
     },
     "lu_071": {
@@ -55123,6 +56485,48 @@
         "arc_score": 25.13,
         "bt_v7_lcb": -3.505,
         "cross_family_lcb": 55.78
+      },
+      "mix_score_v1": 86.03,
+      "mix_score": {
+        "score": 86.03,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.246,
+        "pq_sub": 83.07,
+        "era_mean": 92.93,
+        "era_sub": 92.93,
+        "v2_13": 45.16,
+        "v2_sub": 75.27,
+        "punch_db": 2.49,
+        "lufs": -11.53,
+        "dyn_sub": 99.4,
+        "kick_pump_db": 2.3,
+        "max_abs_dgtr": 0.98,
+        "ms_ratio_db": -4.74,
+        "sub_mono_150hz": 0.897,
+        "j_song_v2": 28.34,
+        "tp_dbtp": -1.16,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 3,
+        "v2": 86.55,
+        "v3": 85.62,
+        "v3_source": "mix_score_v3.py"
+      },
+      "mix_score_v2": 86.55,
+      "mix_score_v3": 85.62,
+      "mix_score_v3_pillars": {
+        "p_percept": 82.351,
+        "p_tonal_dyn": 90.74,
+        "p_clarity": 95.55,
+        "p_translate": 85.619,
+        "p_macro_arc": 62.8
       }
     },
     "lu_072": {
@@ -55460,6 +56864,48 @@
         "arc_score": 25.02,
         "bt_v7_lcb": -3.458,
         "cross_family_lcb": 55.73
+      },
+      "mix_score_v1": 86.2,
+      "mix_score": {
+        "score": 86.2,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.246,
+        "pq_sub": 83.07,
+        "era_mean": 93.23,
+        "era_sub": 93.23,
+        "v2_13": 45.38,
+        "v2_sub": 75.63,
+        "punch_db": 2.56,
+        "lufs": -11.53,
+        "dyn_sub": 99.4,
+        "kick_pump_db": 2.35,
+        "max_abs_dgtr": 1.16,
+        "ms_ratio_db": -4.88,
+        "sub_mono_150hz": 0.898,
+        "j_song_v2": 28.46,
+        "tp_dbtp": -1.11,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 2,
+        "v2": 86.85,
+        "v3": 85.71,
+        "v3_source": "mix_score_v3.py"
+      },
+      "mix_score_v2": 86.85,
+      "mix_score_v3": 85.71,
+      "mix_score_v3_pillars": {
+        "p_percept": 82.574,
+        "p_tonal_dyn": 90.782,
+        "p_clarity": 95.55,
+        "p_translate": 85.694,
+        "p_macro_arc": 62.817
       }
     },
     "lu_073": {
@@ -55797,6 +57243,48 @@
         "arc_score": 23.98,
         "bt_v7_lcb": -3.365,
         "cross_family_lcb": 57.21
+      },
+      "mix_score_v1": 86.66,
+      "mix_score": {
+        "score": 86.66,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.251,
+        "pq_sub": 83.4,
+        "era_mean": 93.25,
+        "era_sub": 93.25,
+        "v2_13": 45.97,
+        "v2_sub": 76.62,
+        "punch_db": 2.56,
+        "lufs": -11.45,
+        "dyn_sub": 100.0,
+        "kick_pump_db": 2.26,
+        "max_abs_dgtr": 1.19,
+        "ms_ratio_db": -4.85,
+        "sub_mono_150hz": 0.898,
+        "j_song_v2": 29.02,
+        "tp_dbtp": -1.14,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 1,
+        "v2": 87.22,
+        "v3": 85.58,
+        "v3_source": "camp_o/mix_score_v3_h2h.json"
+      },
+      "mix_score_v2": 87.22,
+      "mix_score_v3": 85.58,
+      "mix_score_v3_pillars": {
+        "p_percept": 82.241,
+        "p_tonal_dyn": 90.504,
+        "p_clarity": 95.55,
+        "p_translate": 86.007,
+        "p_macro_arc": 62.704
       }
     },
     "a2_camp_h": {
@@ -56134,6 +57622,48 @@
         "arc_score": 23.17,
         "bt_v7_lcb": -3.561,
         "cross_family_lcb": 50.2
+      },
+      "mix_score_v1": 78.13,
+      "mix_score": {
+        "score": 78.13,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.098,
+        "pq_sub": 73.2,
+        "era_mean": 91.27,
+        "era_sub": 91.27,
+        "v2_13": 36.07,
+        "v2_sub": 60.12,
+        "punch_db": 2.31,
+        "lufs": -11.18,
+        "dyn_sub": 97.75,
+        "kick_pump_db": 2.27,
+        "max_abs_dgtr": 0.44,
+        "ms_ratio_db": -5.0,
+        "sub_mono_150hz": 0.914,
+        "j_song_v2": 23.97,
+        "tp_dbtp": -1.18,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 20,
+        "v2": 77.33,
+        "v3": 84.6,
+        "v3_source": "mix_score_v3.py"
+      },
+      "mix_score_v2": 77.33,
+      "mix_score_v3": 84.6,
+      "mix_score_v3_pillars": {
+        "p_percept": 78.824,
+        "p_tonal_dyn": 89.569,
+        "p_clarity": 95.55,
+        "p_translate": 88.096,
+        "p_macro_arc": 62.326
       }
     },
     "a2_camp_i": {
@@ -56471,6 +58001,48 @@
         "arc_score": 23.92,
         "bt_v7_lcb": -1.532,
         "cross_family_lcb": 62.09
+      },
+      "mix_score_v1": 83.42,
+      "mix_score": {
+        "score": 83.42,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.17,
+        "pq_sub": 78.0,
+        "era_mean": 90.28,
+        "era_sub": 90.28,
+        "v2_13": 44.53,
+        "v2_sub": 74.22,
+        "punch_db": 2.58,
+        "lufs": -10.91,
+        "dyn_sub": 100.0,
+        "kick_pump_db": 2.18,
+        "max_abs_dgtr": 0.88,
+        "ms_ratio_db": -5.34,
+        "sub_mono_150hz": 0.973,
+        "j_song_v2": 27.99,
+        "tp_dbtp": -1.17,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 9,
+        "v2": 81.27,
+        "v3": 85.03,
+        "v3_source": "mix_score_v3.py"
+      },
+      "mix_score_v2": 81.27,
+      "mix_score_v3": 85.03,
+      "mix_score_v3_pillars": {
+        "p_percept": 85.292,
+        "p_tonal_dyn": 83.201,
+        "p_clarity": 95.55,
+        "p_translate": 92.015,
+        "p_macro_arc": 59.749
       }
     },
     "a2_camp_j": {
@@ -56808,6 +58380,48 @@
         "arc_score": 22.48,
         "bt_v7_lcb": -2.541,
         "cross_family_lcb": 57.45
+      },
+      "mix_score_v1": 83.98,
+      "mix_score": {
+        "score": 83.98,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.194,
+        "pq_sub": 79.6,
+        "era_mean": 91.33,
+        "era_sub": 91.33,
+        "v2_13": 43.9,
+        "v2_sub": 73.17,
+        "punch_db": 2.54,
+        "lufs": -11.11,
+        "dyn_sub": 100.0,
+        "kick_pump_db": 1.99,
+        "max_abs_dgtr": 0.96,
+        "ms_ratio_db": -4.44,
+        "sub_mono_150hz": 0.887,
+        "j_song_v2": 27.64,
+        "tp_dbtp": -1.21,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 8,
+        "v2": 83.21,
+        "v3": 86.16,
+        "v3_source": "mix_score_v3.py"
+      },
+      "mix_score_v2": 83.21,
+      "mix_score_v3": 86.16,
+      "mix_score_v3_pillars": {
+        "p_percept": 85.613,
+        "p_tonal_dyn": 86.716,
+        "p_clarity": 95.55,
+        "p_translate": 90.468,
+        "p_macro_arc": 61.171
       }
     },
     "a2_camp_k": {
@@ -57145,6 +58759,48 @@
         "arc_score": 21.9,
         "bt_v7_lcb": -2.611,
         "cross_family_lcb": 57.0
+      },
+      "mix_score_v1": 84.41,
+      "mix_score": {
+        "score": 84.41,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.193,
+        "pq_sub": 79.53,
+        "era_mean": 92.2,
+        "era_sub": 92.2,
+        "v2_13": 44.9,
+        "v2_sub": 74.83,
+        "punch_db": 2.54,
+        "lufs": -11.56,
+        "dyn_sub": 98.8,
+        "kick_pump_db": 2.04,
+        "max_abs_dgtr": 0.66,
+        "ms_ratio_db": -5.28,
+        "sub_mono_150hz": 0.901,
+        "j_song_v2": 28.19,
+        "tp_dbtp": -1.39,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 6,
+        "v2": 83.02,
+        "v3": 85.26,
+        "v3_source": "camp_o/mix_score_v3_h2h.json"
+      },
+      "mix_score_v2": 83.02,
+      "mix_score_v3": 85.26,
+      "mix_score_v3_pillars": {
+        "p_percept": 85.601,
+        "p_tonal_dyn": 83.544,
+        "p_clarity": 95.55,
+        "p_translate": 90.648,
+        "p_macro_arc": 59.89
       }
     },
     "a2_camp_l": {
@@ -57482,6 +59138,48 @@
         "arc_score": 21.93,
         "bt_v7_lcb": -3.247,
         "cross_family_lcb": 52.18
+      },
+      "mix_score_v1": 81.36,
+      "mix_score": {
+        "score": 81.36,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 7.174,
+        "pq_sub": 78.27,
+        "era_mean": 91.93,
+        "era_sub": 91.93,
+        "v2_13": 42.89,
+        "v2_sub": 71.48,
+        "punch_db": 2.52,
+        "lufs": -12.13,
+        "dyn_sub": 87.4,
+        "kick_pump_db": 2.46,
+        "max_abs_dgtr": 1.56,
+        "ms_ratio_db": -5.41,
+        "sub_mono_150hz": 0.917,
+        "j_song_v2": 27.09,
+        "tp_dbtp": -1.17,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": false,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 17,
+        "v2": 83.43,
+        "v3": 87.87,
+        "v3_source": "mix_score_v3.py"
+      },
+      "mix_score_v2": 83.43,
+      "mix_score_v3": 87.87,
+      "mix_score_v3_pillars": {
+        "p_percept": 85.686,
+        "p_tonal_dyn": 91.642,
+        "p_clarity": 95.55,
+        "p_translate": 92.21,
+        "p_macro_arc": 63.165
       }
     },
     "a2_camp_l2": {
@@ -57819,6 +59517,48 @@
         "arc_score": 23.95,
         "bt_v7_lcb": -1.48,
         "cross_family_lcb": 63.58
+      },
+      "mix_score_v1": 76.67,
+      "mix_score": {
+        "score": 76.67,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 7.074,
+        "pq_sub": 71.6,
+        "era_mean": 88.78,
+        "era_sub": 88.78,
+        "v2_13": 37.69,
+        "v2_sub": 62.82,
+        "punch_db": 2.2,
+        "lufs": -10.32,
+        "dyn_sub": 91.4,
+        "kick_pump_db": 2.1,
+        "max_abs_dgtr": 0.93,
+        "ms_ratio_db": -5.6,
+        "sub_mono_150hz": 0.949,
+        "j_song_v2": 24.23,
+        "tp_dbtp": -1.44,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": false,
+          "kick_pump": true
+        },
+        "rank": 28,
+        "v2": 65.39,
+        "v3": 84.69,
+        "v3_source": "mix_score_v3.py"
+      },
+      "mix_score_v2": 65.39,
+      "mix_score_v3": 84.69,
+      "mix_score_v3_pillars": {
+        "p_percept": 77.764,
+        "p_tonal_dyn": 90.043,
+        "p_clarity": 95.55,
+        "p_translate": 89.928,
+        "p_macro_arc": 62.518
       }
     },
     "a2_camp_m": {
@@ -58156,6 +59896,48 @@
         "arc_score": 22.77,
         "bt_v7_lcb": -2.74,
         "cross_family_lcb": 55.88
+      },
+      "mix_score_v1": 83.0,
+      "mix_score": {
+        "score": 83.0,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 7.198,
+        "pq_sub": 79.87,
+        "era_mean": 93.4,
+        "era_sub": 93.4,
+        "v2_13": 44.24,
+        "v2_sub": 73.73,
+        "punch_db": 2.58,
+        "lufs": -12.08,
+        "dyn_sub": 88.4,
+        "kick_pump_db": 2.83,
+        "max_abs_dgtr": 0.91,
+        "ms_ratio_db": -4.86,
+        "sub_mono_150hz": 0.925,
+        "j_song_v2": 27.83,
+        "tp_dbtp": -1.34,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 12,
+        "v2": 81.61,
+        "v3": 86.96,
+        "v3_source": "mix_score_v3.py"
+      },
+      "mix_score_v2": 81.61,
+      "mix_score_v3": 86.96,
+      "mix_score_v3_pillars": {
+        "p_percept": 86.418,
+        "p_tonal_dyn": 90.457,
+        "p_clarity": 95.55,
+        "p_translate": 86.921,
+        "p_macro_arc": 62.686
       }
     },
     "a2_camp_n": {
@@ -58493,6 +60275,48 @@
         "arc_score": 22.28,
         "bt_v7_lcb": -2.77,
         "cross_family_lcb": 55.85
+      },
+      "mix_score_v1": 82.8,
+      "mix_score": {
+        "score": 82.8,
+        "is_computed_estimate": false,
+        "all_floors_pass": false,
+        "pq_mean": 7.191,
+        "pq_sub": 79.4,
+        "era_mean": 93.25,
+        "era_sub": 93.25,
+        "v2_13": 44.6,
+        "v2_sub": 74.33,
+        "punch_db": 2.6,
+        "lufs": -12.13,
+        "dyn_sub": 87.4,
+        "kick_pump_db": 2.76,
+        "max_abs_dgtr": 0.88,
+        "ms_ratio_db": -4.77,
+        "sub_mono_150hz": 0.916,
+        "j_song_v2": 28.03,
+        "tp_dbtp": -1.35,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": false
+        },
+        "rank": 14,
+        "v2": 81.48,
+        "v3": 87.0,
+        "v3_source": "camp_o/mix_score_v3_h2h.json"
+      },
+      "mix_score_v2": 81.48,
+      "mix_score_v3": 87.0,
+      "mix_score_v3_pillars": {
+        "p_percept": 86.437,
+        "p_tonal_dyn": 90.331,
+        "p_clarity": 95.55,
+        "p_translate": 87.445,
+        "p_macro_arc": 62.635
       }
     },
     "a2_camp_o": {
@@ -58830,6 +60654,48 @@
         "arc_score": 21.68,
         "bt_v7_lcb": -3.174,
         "cross_family_lcb": 50.18
+      },
+      "mix_score_v1": 82.89,
+      "mix_score": {
+        "score": 82.89,
+        "is_computed_estimate": false,
+        "all_floors_pass": true,
+        "pq_mean": 7.298,
+        "pq_sub": 86.53,
+        "era_mean": 90.17,
+        "era_sub": 90.17,
+        "v2_13": 37.8,
+        "v2_sub": 63.0,
+        "punch_db": 2.42,
+        "lufs": -11.73,
+        "dyn_sub": 95.4,
+        "kick_pump_db": 1.94,
+        "max_abs_dgtr": 0.98,
+        "ms_ratio_db": -4.61,
+        "sub_mono_150hz": 0.92,
+        "j_song_v2": 24.29,
+        "tp_dbtp": -1.38,
+        "clips": 0,
+        "floors": {
+          "zero_clips": true,
+          "guitar_balance": true,
+          "sub_mono": true,
+          "ms_width": true,
+          "kick_pump": true
+        },
+        "rank": 13,
+        "v2": 84.01,
+        "v3": 85.28,
+        "v3_source": "camp_o/mix_score_v3_h2h.json"
+      },
+      "mix_score_v2": 84.01,
+      "mix_score_v3": 85.28,
+      "mix_score_v3_pillars": {
+        "p_percept": 85.208,
+        "p_tonal_dyn": 87.566,
+        "p_clarity": 95.55,
+        "p_translate": 83.798,
+        "p_macro_arc": 61.516
       }
     }
   }

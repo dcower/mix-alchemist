@@ -398,5 +398,35 @@
       "codec_audiobox": 91.48,
       "stem_16": 83.42
     }
+  },
+  "mix_score_v1": 54.44,
+  "mix_score": {
+    "score": 54.44,
+    "is_computed_estimate": true,
+    "all_floors_pass": false,
+    "pq_mean": 6.419,
+    "pq_sub": 27.91,
+    "era_mean": 93.05,
+    "era_sub": 93.05,
+    "v2_13": 20.86,
+    "v2_sub": 34.76,
+    "punch_db": 3.25,
+    "lufs": -12.26,
+    "dyn_sub": 84.8,
+    "kick_pump_db": 3.7,
+    "max_abs_dgtr": null,
+    "ms_ratio_db": -12.29,
+    "sub_mono_150hz": 0.948,
+    "j_song_v2": 21.47,
+    "tp_dbtp": -1.21,
+    "clips": 0,
+    "floors": {
+      "zero_clips": true,
+      "guitar_balance": null,
+      "sub_mono": true,
+      "ms_width": false,
+      "kick_pump": false
+    },
+    "rank": 54
   }
 }

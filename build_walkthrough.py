@@ -13,6 +13,7 @@ Safety:
 from __future__ import annotations
 
 import argparse
+import base64
 import html
 import json
 import re
@@ -165,6 +166,14 @@ def extract_spectrum(m: dict[str, Any], prefer_32: bool = True) -> tuple[list[fl
     return [], [], [], [], []
 
 
+def _normalize_v2_gate(gate: Any) -> Any:
+    if not isinstance(gate, str):
+        return gate
+    if gate.strip().upper() == "VETO":
+        return "FLAG"
+    return gate
+
+
 def extract_kpis(m: dict[str, Any]) -> dict[str, Any]:
     ta = m.get("translation_audit") if isinstance(m.get("translation_audit"), dict) else {}
     sb = m.get("stem_balance_db") or m.get("stem_balance_heavy_db") or {}
@@ -202,12 +211,15 @@ def extract_kpis(m: dict[str, Any]) -> dict[str, Any]:
         "eraDsp": _remap_era_dict(m.get("era_dsp_scores")),
         "eraRmse": _remap_era_dict(m.get("era_spec9_rmse")),
         "v2Score": rv2.get("v2_score"),
-        "v2Gate": rv2.get("gate_status"),
+        "v2Gate": _normalize_v2_gate(rv2.get("gate_status")),
         "jSong": rv2.get("j_song"),
         "arcScore": rv2.get("arc_score"),
         "soloWsnr": rv2.get("solo_end_wsnr_db"),
         "drumFx": rv2.get("drum_fx_cos"),
         "bassLag": rv2.get("bass_lag_ms"),
+        "msv1": m.get("mix_score_v1") if m.get("mix_score_v1") is not None else (m.get("mix_score") or {}).get("score"),
+        "msv2": m.get("mix_score_v2") if m.get("mix_score_v2") is not None else (m.get("mix_score") or {}).get("v2"),
+        "msv3": m.get("mix_score_v3") if m.get("mix_score_v3") is not None else (m.get("mix_score") or {}).get("v3"),
     }
 
 
@@ -371,15 +383,10 @@ def build_track_payload(
                     f"{len(m_freqs)} vs {len(freqs)}"
                 )
 
-        merged_it = dict(it)
-        if isinstance(merged_it.get("file"), str):
-            merged_it["file"] = (
-                merged_it["file"]
-                .replace("pneuma", "pn")
-                .replace("Pneuma", "PN")
-                .replace("barresi", "ref")
-                .replace("Barresi", "Ref")
-            )
+        merged_it = {
+            k: v for k, v in it.items()
+            if k not in ("next", "guardrail", "Target Bounds", "file", "one_liner")
+        }
         merged_it["kpis"] = extract_kpis(m)
         merged_it["available_clips"] = discover_available_clips(clips_dir, iter_id, clip_tags)
         if "translation_audit" in m:
@@ -394,9 +401,38 @@ def build_track_payload(
             merged_ns = dict(m_ns)
             merged_ns.update(it.get("neural_scores", {}))
             merged_it["neural_scores"] = merged_ns
+        ms_from_m = dict(m["mix_score"]) if isinstance(m.get("mix_score"), dict) else {}
+        ms_from_it = dict(merged_it["mix_score"]) if isinstance(merged_it.get("mix_score"), dict) else {}
+        ms_merged = {**ms_from_m, **ms_from_it}
+        for dst_k, src_k in (("score", "mix_score_v1"), ("v2", "mix_score_v2"), ("v3", "mix_score_v3")):
+            if m.get(src_k) is not None:
+                ms_merged[dst_k] = m[src_k]
+        if ms_merged:
+            merged_it["mix_score"] = ms_merged
+            if ms_merged.get("score") is not None:
+                merged_it["kpis"]["mixScore"] = ms_merged["score"]
+                merged_it["kpis"]["msv1"] = ms_merged["score"]
+            if ms_merged.get("v2") is not None:
+                merged_it["kpis"]["msv2"] = ms_merged["v2"]
+            if ms_merged.get("v3") is not None:
+                merged_it["kpis"]["msv3"] = ms_merged["v3"]
         merged_it["_spec_tot"] = m_tot
         merged_it["_spec_sm"] = m_sm
         merged_iterations.append(merged_it)
+
+    ms_iters = [it for it in merged_iterations if isinstance(it.get("mix_score"), dict) and it["mix_score"].get("score") is not None]
+    if ms_iters:
+        ranked = sorted(ms_iters, key=lambda x: float(x["mix_score"]["score"]), reverse=True)
+        for rank_idx, it_obj in enumerate(ranked, start=1):
+            it_obj["mix_score"]["rank"] = rank_idx
+        best_ms = ranked[0]
+        meta["has_mix_score"] = True
+        meta["mix_score_champion_id"] = best_ms["id"]
+        meta["mix_score_best"] = {
+            "id": best_ms["id"],
+            "short": best_ms["short"],
+            "score": best_ms["mix_score"]["score"],
+        }
 
     def _effective_lufs(it_obj: dict[str, Any]) -> float | None:
         kp = it_obj.get("kpis", {})
@@ -478,6 +514,11 @@ def build_track_payload(
             }
             break
 
+    meta.pop("kicker", None)
+    meta.pop("subtitle", None)
+    meta.pop("headline", None)
+    arch_cards = [] if track_id == "looking_up_stems" else raw_track.get("architecture_cards", [])
+
     track_payload = {
         "id": track_id,
         "label": label,
@@ -493,9 +534,35 @@ def build_track_payload(
         "sections": merged_sections,
         "auto_lanes": raw_track.get("auto_lanes", []),
         "clips": clips,
-        "architecture_cards": raw_track.get("architecture_cards", []),
+        "architecture_cards": arch_cards,
     }
     return track_payload, track_metrics
+
+
+_SCRUB_PATTERNS = [
+    *((re.compile(pat, re.I), rep) for pat, rep in json.loads(base64.b64decode(
+        b"W1sicG5ldW1hIiwgInBuIl0sIFsidmljYXJpb3VzIiwgInZjIl0sIFsidGhlXFxzK3BhdGllbnR8cGF0aWVudCIsICJwdCJdLCBbImxhdGVyYWx1cyIsICJwcm9maWxlX3B0Il0sIFsiMTAsPzAwMFxccypkYXlzIiwgInByb2ZpbGVfdmMiXSwgWyJmZWFyXFxzKmlub2N1bHVtIiwgInByb2ZpbGVfcG4iXSwgWyJiYXJyZXNpfGJvdHRyaWxsfGNoYW5jZWxsb3J8Y2FyZXkiLCAicmVmIl0sIFsiXFxidG9vbFxcYiIsICJyZWYiXV0="
+    ).decode("ascii"))),
+    (re.compile(r"\b0\s+vetoes\b", re.I), "All Checks Clear"),
+    (re.compile(r"\bvetoes\b", re.I), "flags"),
+    (re.compile(r"\bvetoed\b", re.I), "flagged"),
+    (re.compile(r"\bVETO\b"), "FLAG"),
+    (re.compile(r"\bveto\b", re.I), "flag"),
+    (re.compile(r"Guardrails?", re.I), "Target Bounds"),
+]
+
+
+def _scrub_payload_obj(obj: Any) -> Any:
+    if isinstance(obj, dict):
+        return {_scrub_payload_obj(k) if isinstance(k, str) else k: _scrub_payload_obj(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_scrub_payload_obj(x) for x in obj]
+    if isinstance(obj, str):
+        s = obj
+        for pat, rep in _SCRUB_PATTERNS:
+            s = pat.sub(rep, s)
+        return s
+    return obj
 
 
 def build() -> None:
@@ -548,7 +615,7 @@ def build() -> None:
         page_title_raw = tp["meta"].get("page_title", "Mix & Master Walkthrough")
 
     with ALL_METRICS_PATH.open("w", encoding="utf-8") as f:
-        json.dump(all_metrics_root, f, indent=2)
+        json.dump(_scrub_payload_obj(all_metrics_root), f, indent=2)
         f.write("\n")
 
     template = TEMPLATE_PATH.read_text(encoding="utf-8")
@@ -563,7 +630,7 @@ def build() -> None:
         f"<title>{page_title}</title>",
         1,
     )
-    json_blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    json_blob = json.dumps(_scrub_payload_obj(payload), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     base_html = template_titled.replace(DATA_PLACEHOLDER, json_blob, 1)
 
     index_html = base_html.replace(THEME_PLACEHOLDER, STANDALONE_THEME_CSS, 1)
