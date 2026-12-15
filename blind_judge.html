@@ -1532,6 +1532,8 @@
           deckGainA.connect(safetyLimiter);
           deckGainB.connect(safetyLimiter);
           safetyLimiter.connect(audioCtx.destination);
+          deckA.muted = false;
+          deckB.muted = false;
           deckA.volume = 1.0;
           deckB.volume = 1.0;
           webAudioReady = true;
@@ -1568,6 +1570,8 @@
         const targetB = activeSide === "B" ? g.linB : 0.0001;
 
         if (webAudioReady && deckGainA && deckGainB && audioCtx) {
+          if (deckA) deckA.muted = false;
+          if (deckB) deckB.muted = false;
           rampGain(deckGainA.gain, targetA);
           rampGain(deckGainB.gain, targetB);
         } else if (deckA && deckB) {
@@ -1682,10 +1686,17 @@
         const prevTime = (prevDeck && Number.isFinite(prevDeck.currentTime)) ? prevDeck.currentTime : 0;
         activeSide = side;
         const nextDeck = getActiveDeck();
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
         if (nextDeck && Math.abs((nextDeck.currentTime || 0) - prevTime) > 0.045) {
           safeSeek(nextDeck, prevTime);
         }
         applyDeckGains();
+        if (isPlaying && nextDeck && nextDeck.paused) {
+          const p = nextDeck.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
         renderDecks();
       }
 
