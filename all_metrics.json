@@ -61859,20 +61859,20 @@
       },
       "mix_score_v1": 80.87,
       "mix_score_v2": 83.92,
-      "mix_score_v3": 0.0,
-      "mix_score_v3_raw_weighted": 86.57,
+      "mix_score_v3": 88.01,
+      "mix_score_v3_raw_weighted": 88.01,
       "mix_score_v3_pillars": {
-        "p_percept": 90.37,
-        "p_tonal_dyn": 90.984,
+        "p_percept": 91.841,
+        "p_tonal_dyn": 94.421,
         "p_clarity": 84.12,
         "p_translate": 90.637,
-        "p_macro_arc": 62.899
+        "p_macro_arc": 64.291
       },
       "mix_score": {
         "score": 80.87,
         "v1": 80.87,
         "v2": 83.92,
-        "v3": 0.0,
+        "v3": 88.01,
         "v3_source": "mix_score_v3.py (3/3)"
       }
     },
@@ -62214,20 +62214,20 @@
       },
       "mix_score_v1": 85.19,
       "mix_score_v2": 77.06,
-      "mix_score_v3": 0.0,
-      "mix_score_v3_raw_weighted": 90.95,
+      "mix_score_v3": 94.39,
+      "mix_score_v3_raw_weighted": 94.39,
       "mix_score_v3_pillars": {
-        "p_percept": 93.528,
-        "p_tonal_dyn": 93.712,
+        "p_percept": 94.78,
+        "p_tonal_dyn": 95.774,
         "p_clarity": 95.55,
         "p_translate": 93.014,
-        "p_macro_arc": 64.004
+        "p_macro_arc": 89.546
       },
       "mix_score": {
         "score": 85.19,
         "v1": 85.19,
         "v2": 77.06,
-        "v3": 0.0,
+        "v3": 94.39,
         "v3_source": "mix_score_v3.py (3/3)"
       }
     }
@@ -63266,25 +63266,25 @@
       "median_1s_crest_db": 11.61,
       "crest_1s_db": 11.61,
       "lra_lu": 1.75,
-      "mix_score_v2": 74.41,
-      "mix_score_v3": 93.74,
+      "mix_score_v2": 71.7,
+      "mix_score_v3": 94.45,
       "mix_score_v3_pillars": {
-        "p_percept": 91.88,
-        "p_tonal_dyn": 94.97,
+        "p_percept": 93.187,
+        "p_tonal_dyn": 96.212,
         "p_clarity": 95.55,
-        "p_translate": 93.17,
-        "p_macro_arc": 93.52
+        "p_translate": 92.226,
+        "p_macro_arc": 94.995
       },
       "mix_score": {
-        "v3": 93.74,
+        "v3": 94.45,
         "v3_source": "mix_score_v3.py (3/3)",
         "lufs": -10.75,
-        "tp_dbtp": -1.54,
+        "tp_dbtp": -1.96,
         "clips": 0,
         "ms_ratio_db": -8.74,
         "sub_mono_150hz": 0.989,
         "max_abs_dgtr": 0.0,
-        "v2": 74.41,
+        "v2": 71.7,
         "pq_mean": 6.925,
         "v2_13": 40.24,
         "punch_db": 3.69,
@@ -63299,7 +63299,8 @@
       "rating_v2": {
         "v2_score": 40.24,
         "gate_status": "PASS"
-      }
+      },
+      "mix_score_v3_raw_weighted": 94.45
     },
     "orig_mix": {
       "track": "drain_08",
@@ -64595,25 +64596,25 @@
       "median_1s_crest_db": 10.11,
       "crest_1s_db": 10.11,
       "lra_lu": 2.47,
-      "mix_score_v2": 59.4,
-      "mix_score_v3": 81.83,
+      "mix_score_v2": 65.29,
+      "mix_score_v3": 90.53,
       "mix_score_v3_pillars": {
-        "p_percept": 73.7,
-        "p_tonal_dyn": 84.55,
-        "p_clarity": 76.2,
-        "p_translate": 95.75,
-        "p_macro_arc": 89.75
+        "p_percept": 91.517,
+        "p_tonal_dyn": 95.55,
+        "p_clarity": 88.169,
+        "p_translate": 80.557,
+        "p_macro_arc": 94.697
       },
       "mix_score": {
-        "v3": 81.83,
+        "v3": 90.53,
         "v3_source": "mix_score_v3.py (3/3)",
-        "lufs": -10.73,
+        "lufs": -10.67,
         "tp_dbtp": -1.91,
         "clips": 0,
         "ms_ratio_db": -12.34,
         "sub_mono_150hz": 0.997,
         "max_abs_dgtr": 0.0,
-        "v2": 59.4,
+        "v2": 65.29,
         "pq_mean": 6.527,
         "v2_13": 33.19,
         "punch_db": 3.48,
@@ -64628,7 +64629,8 @@
       "rating_v2": {
         "v2_score": 33.19,
         "gate_status": "CHECK"
-      }
+      },
+      "mix_score_v3_raw_weighted": 90.53
     },
     "orig_mix": {
       "track": "drain_03",

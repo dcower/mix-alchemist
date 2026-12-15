@@ -336,20 +336,20 @@
   },
   "mix_score_v1": 85.19,
   "mix_score_v2": 77.06,
-  "mix_score_v3": 0.0,
-  "mix_score_v3_raw_weighted": 90.95,
+  "mix_score_v3": 94.39,
+  "mix_score_v3_raw_weighted": 94.39,
   "mix_score_v3_pillars": {
-    "p_percept": 93.528,
-    "p_tonal_dyn": 93.712,
+    "p_percept": 94.78,
+    "p_tonal_dyn": 95.774,
     "p_clarity": 95.55,
     "p_translate": 93.014,
-    "p_macro_arc": 64.004
+    "p_macro_arc": 89.546
   },
   "mix_score": {
     "score": 85.19,
     "v1": 85.19,
     "v2": 77.06,
-    "v3": 0.0,
+    "v3": 94.39,
     "v3_source": "mix_score_v3.py (3/3)"
   }
 }

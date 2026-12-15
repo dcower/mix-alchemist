@@ -237,25 +237,25 @@
   "median_1s_crest_db": 10.11,
   "crest_1s_db": 10.11,
   "lra_lu": 2.47,
-  "mix_score_v2": 59.4,
-  "mix_score_v3": 81.83,
+  "mix_score_v2": 65.29,
+  "mix_score_v3": 90.53,
   "mix_score_v3_pillars": {
-    "p_percept": 73.7,
-    "p_tonal_dyn": 84.55,
-    "p_clarity": 76.2,
-    "p_translate": 95.75,
-    "p_macro_arc": 89.75
+    "p_percept": 91.517,
+    "p_tonal_dyn": 95.55,
+    "p_clarity": 88.169,
+    "p_translate": 80.557,
+    "p_macro_arc": 94.697
   },
   "mix_score": {
-    "v3": 81.83,
+    "v3": 90.53,
     "v3_source": "mix_score_v3.py (3/3)",
-    "lufs": -10.73,
+    "lufs": -10.67,
     "tp_dbtp": -1.91,
     "clips": 0,
     "ms_ratio_db": -12.34,
     "sub_mono_150hz": 0.997,
     "max_abs_dgtr": 0.0,
-    "v2": 59.4,
+    "v2": 65.29,
     "pq_mean": 6.527,
     "v2_13": 33.19,
     "punch_db": 3.48,
@@ -270,5 +270,6 @@
   "rating_v2": {
     "v2_score": 33.19,
     "gate_status": "CHECK"
-  }
+  },
+  "mix_score_v3_raw_weighted": 90.53
 }

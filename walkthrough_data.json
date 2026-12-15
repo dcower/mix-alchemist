@@ -12903,12 +12903,12 @@
               }
             ]
           },
-          "one_liner": "Alchemist 2.0 release mix on lu_059 frozen stems with Asymmetric DiffCabIR + Studio-DSP v2 (--raw-strip --extended-bus-fx --polish-solver scbo --steps 96, -11.4 LUFS target, HyperNet warmstart; MSv1 80.87, MSv2_int 84.85, PQ 7.335, Era 89.75, MSv3 0.00 / raw 86.57 via Int-v3 seam_step_delta).",
-          "heard": "Alchemist 2.0 release mix on lu_059 frozen stems with Asymmetric DiffCabIR + Studio-DSP v2 (--raw-strip --extended-bus-fx --polish-solver scbo --steps 96, -11.4 LUFS target, HyperNet warmstart; MSv1 80.87, MSv2_int 84.85, PQ 7.335, Era 89.75, MSv3 0.00 / raw 86.57 via Int-v3 seam_step_delta).",
+          "one_liner": "Alchemist 2.0 release mix on lu_059 frozen stems with Asymmetric DiffCabIR + Studio-DSP v2 (--raw-strip --extended-bus-fx --polish-solver scbo --steps 96, -11.4 LUFS target, HyperNet warmstart; MSv1 80.87, MSv2_int 84.85, PQ 7.335, Era 89.75, MSv3 88.01).",
+          "heard": "Alchemist 2.0 release mix on lu_059 frozen stems with Asymmetric DiffCabIR + Studio-DSP v2 (--raw-strip --extended-bus-fx --polish-solver scbo --steps 96, -11.4 LUFS target, HyperNet warmstart; MSv1 80.87, MSv2_int 84.85, PQ 7.335, Era 89.75, MSv3 88.01).",
           "next": "",
           "moves": [
             "Alchemist 2.0 release mix on lu_059 frozen stems with Asymmetric DiffCabIR + Studio-DSP v2 (--raw-strip --extended-bus-fx --polish-solver scbo --steps 96, -11.4 LUFS target, HyperNet warmstart",
-            "MSv1 80.87, MSv2_int 84.85, PQ 7.335, Era 89.75, MSv3 0.00 / raw 86.57 via Int-v3 seam_step_delta)"
+            "MSv1 80.87, MSv2_int 84.85, PQ 7.335, Era 89.75, MSv3 88.01)"
           ]
         },
         {
@@ -13028,12 +13028,12 @@
               }
             ]
           },
-          "one_liner": "Alchemist 2.0 release mix on Tier-3 deep-neutral frozen stems with Studio-DSP v2 (--extended-bus-fx --polish-solver scbo --steps 96, -11.4 LUFS target, HyperNet warmstart; MSv1 85.19, MSv2_int 85.98, PQ 7.322, Era 92.62, MSv3 0.00 / raw 90.95 via Int-v3 seam_step_delta).",
-          "heard": "Alchemist 2.0 release mix on Tier-3 deep-neutral frozen stems with Studio-DSP v2 (--extended-bus-fx --polish-solver scbo --steps 96, -11.4 LUFS target, HyperNet warmstart; MSv1 85.19, MSv2_int 85.98, PQ 7.322, Era 92.62, MSv3 0.00 / raw 90.95 via Int-v3 seam_step_delta).",
+          "one_liner": "Alchemist 2.0 release mix on Tier-3 deep-neutral frozen stems with Studio-DSP v2 (--extended-bus-fx --polish-solver scbo --steps 96, -11.4 LUFS target, HyperNet warmstart; MSv1 85.19, MSv2_int 85.98, PQ 7.322, Era 92.62, MSv3 94.39).",
+          "heard": "Alchemist 2.0 release mix on Tier-3 deep-neutral frozen stems with Studio-DSP v2 (--extended-bus-fx --polish-solver scbo --steps 96, -11.4 LUFS target, HyperNet warmstart; MSv1 85.19, MSv2_int 85.98, PQ 7.322, Era 92.62, MSv3 94.39).",
           "next": "",
           "moves": [
             "Alchemist 2.0 release mix on Tier-3 deep-neutral frozen stems with Studio-DSP v2 (--extended-bus-fx --polish-solver scbo --steps 96, -11.4 LUFS target, HyperNet warmstart",
-            "MSv1 85.19, MSv2_int 85.98, PQ 7.322, Era 92.62, MSv3 0.00 / raw 90.95 via Int-v3 seam_step_delta)"
+            "MSv1 85.19, MSv2_int 85.98, PQ 7.322, Era 92.62, MSv3 94.39)"
           ]
         }
       ],
@@ -13131,7 +13131,7 @@
     {
       "id": "drain_08",
       "label": "Drain \u2014 \"Drain\"",
-      "subtitle_tag": "0:42 \u2022 Released Album \u2022 T3 MSv3 93.74 > Orig 91.36",
+      "subtitle_tag": "0:42 \u2022 Released Album \u2022 T3 MSv3 94.45 > Orig 91.36",
       "status": "ready",
       "metrics_subdir": "drain_08",
       "clips_subdir": "drain_08/clips",
@@ -13144,7 +13144,7 @@
         "reference_label": "Target Profile PN (metrics only)",
         "page_title": "Mix Alchemist \u2014 Drain: \"Drain\" (Neutral Stems)",
         "headline": "Drain \u2014 \"Drain\" (42s): Clean-Slate Neutral Stems Beat Released Album Master",
-        "subtitle": "Released album multitrack benchmark (42s heavy riff slice): Tier-2 (Bus-Neutral) and Tier-3 (Deep-Neutral) stripped stems mixed from scratch by Alchemist 2.0 (36-step SCBO). T3 Mix hits MSv3 93.74 (MSv2 74.41), beating T2 Mix (93.01) and the released album mix (91.36) while fixing +1.09 dBTP raw clipping.",
+        "subtitle": "Released album multitrack benchmark (42s heavy riff slice): Tier-2 (Bus-Neutral) and Tier-3 (Deep-Neutral) stripped stems mixed from scratch by Alchemist 2.0 (Studio-DSP v2). T3 Mix hits MSv3 94.45 (MSv2 71.70), beating T2 Mix (93.01) and the released album mix (91.36) while fixing +1.09 dBTP raw clipping.",
         "duration_label": "0:42",
         "bpm_label": "120 BPM",
         "default_iteration": "t3_mix",
@@ -13264,9 +13264,9 @@
           "metrics_file": "metrics_t3_mix.json",
           "colorVar": "--chart-2",
           "defaultVisible": true,
-          "heard": "Alchemist 2.0 T3 Mix (Deep-Neutral) \u2014 MSv3 93.74 | MSv2 74.41 | Pillars: Percept 91.9, Tonal/Dyn 95.0, Clarity 95.5, Translate 93.2, Arc 93.5 | -10.75 LUFS, TP -1.54 dBTP, 0 clips.",
+          "heard": "Alchemist 2.0 T3 Mix (Deep-Neutral, Studio-DSP v2) \u2014 MSv3 94.45 | MSv2 71.70 | Pillars: Percept 93.2, Tonal/Dyn 96.2, Clarity 95.5, Translate 92.2, Arc 95.0 | -10.75 LUFS, TP -1.96 dBTP, 0 clips.",
           "moves": [
-            "Alchemist 2.0 T3 Mix (Deep-Neutral) \u2014 MSv3 93.74 | MSv2 74.41 | Pillars: Percept 91.9, Tonal/Dyn 95.0, Clarity 95.5, Translate 93.2, Arc 93.5 | -10.75 LUFS, TP -1.54 dBTP, 0 clips."
+            "Alchemist 2.0 T3 Mix (Deep-Neutral, Studio-DSP v2) \u2014 MSv3 94.45 | MSv2 71.70 | Pillars: Percept 93.2, Tonal/Dyn 96.2, Clarity 95.5, Translate 92.2, Arc 95.0 | -10.75 LUFS, TP -1.96 dBTP, 0 clips."
           ],
           "translation": {
             "mono_sum_drop_db": -0.544,
@@ -13299,7 +13299,7 @@
     {
       "id": "drain_03",
       "label": "Drain \u2014 \"Introspect\"",
-      "subtitle_tag": "0:42 \u2022 Released Album \u2022 T2 MSv3 83.23 vs Orig 88.53",
+      "subtitle_tag": "0:42 \u2022 Released Album \u2022 T3 MSv3 90.53 > Orig 88.53",
       "status": "ready",
       "metrics_subdir": "drain_03",
       "clips_subdir": "drain_03/clips",
@@ -13312,10 +13312,10 @@
         "reference_label": "Target Profile PN (metrics only)",
         "page_title": "Mix Alchemist \u2014 Drain: \"Introspect\" (Neutral Stems)",
         "headline": "Drain \u2014 \"Introspect\" (42s): Bus-Neutral vs Deep-Neutral Clean-Slate Mixes",
-        "subtitle": "Released album multitrack benchmark (42s slice): Tier-2 (Bus-Neutral) and Tier-3 (Deep-Neutral) stripped stems mixed from scratch by Alchemist 2.0 (36-step SCBO). T2 Mix lifts MSv3 +67.70 pts (15.53 -> 83.23, MSv2 67.97) and T3 Mix +67.86 pts (13.97 -> 81.83) vs released album mix (88.53).",
+        "subtitle": "Released album multitrack benchmark (42s slice): Tier-2 (Bus-Neutral) and Tier-3 (Deep-Neutral) stripped stems mixed from scratch by Alchemist 2.0 (Studio-DSP v2). T2 Mix lifts MSv3 +67.70 pts (15.53 -> 83.23, MSv2 67.97) and T3 Mix lifts +76.56 pts (13.97 -> 90.53, MSv2 65.29), beating released album mix (88.53).",
         "duration_label": "0:42",
         "bpm_label": "120 BPM",
-        "default_iteration": "t2_mix",
+        "default_iteration": "t3_mix",
         "default_clip": "0000",
         "default_section_idx": 0,
         "track_duration_sec": 42.0,
@@ -13428,13 +13428,13 @@
           "id": "t3_mix",
           "short": "T3 Mix",
           "title": "Alchemist 2.0 T3 Mix (Deep-Neutral)",
-          "badge": "",
+          "badge": "Best",
           "metrics_file": "metrics_t3_mix.json",
           "colorVar": "--chart-2",
-          "defaultVisible": false,
-          "heard": "Alchemist 2.0 T3 Mix (Deep-Neutral) \u2014 MSv3 81.83 | MSv2 59.40 | Pillars: Percept 73.7, Tonal/Dyn 84.5, Clarity 76.2, Translate 95.8, Arc 89.8 | -10.73 LUFS, TP -1.91 dBTP, 0 clips.",
+          "defaultVisible": true,
+          "heard": "Alchemist 2.0 T3 Mix (Deep-Neutral, Studio-DSP v2) \u2014 MSv3 90.53 | MSv2 65.29 | Pillars: Percept 91.5, Tonal/Dyn 95.5, Clarity 88.2, Translate 80.6, Arc 94.7 | -10.67 LUFS, TP -1.91 dBTP, 0 clips.",
           "moves": [
-            "Alchemist 2.0 T3 Mix (Deep-Neutral) \u2014 MSv3 81.83 | MSv2 59.40 | Pillars: Percept 73.7, Tonal/Dyn 84.5, Clarity 76.2, Translate 95.8, Arc 89.8 | -10.73 LUFS, TP -1.91 dBTP, 0 clips."
+            "Alchemist 2.0 T3 Mix (Deep-Neutral, Studio-DSP v2) \u2014 MSv3 90.53 | MSv2 65.29 | Pillars: Percept 91.5, Tonal/Dyn 95.5, Clarity 88.2, Translate 80.6, Arc 94.7 | -10.67 LUFS, TP -1.91 dBTP, 0 clips."
           ],
           "translation": {
             "mono_sum_drop_db": -0.245,
@@ -13453,7 +13453,7 @@
           "id": "orig_mix",
           "short": "Orig Mix",
           "title": "Original Album Mix (Released Baseline)",
-          "badge": "Best",
+          "badge": "",
           "metrics_file": "metrics_orig_mix.json",
           "colorVar": "--chart-4",
           "defaultVisible": true,
