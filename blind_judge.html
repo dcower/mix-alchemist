@@ -1,0 +1,2514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23090b0f'/%3E%3Crect x='2' y='7' width='3' height='7' rx='1' fill='%23e8a23a' opacity='0.7'/%3E%3Crect x='6.5' y='2.5' width='3' height='11.5' rx='1' fill='%23e8a23a'/%3E%3Crect x='11' y='5' width='3' height='9' rx='1' fill='%23e8a23a' opacity='0.85'/%3E%3C/svg%3E" />
+  <title>Mix Alchemist &mdash; Blind A/B Judge</title>
+  <style>
+    :root {
+      --bg: #090b0f;
+      --surface: #12151c;
+      --surface-2: #171b24;
+      --well: #0c0e13;
+      --hairline: rgba(255, 255, 255, 0.075);
+      --hairline-strong: rgba(255, 255, 255, 0.15);
+      --well-inset: inset 0 1px 0 rgba(255, 255, 255, 0.02), inset 0 2px 6px rgba(0, 0, 0, 0.42);
+      --fg: #edf0f5;
+      --fg-2: #c5ccd8;
+      --muted: #8a93a3;
+      --dim: #5d6678;
+      --accent: #e8a23a;
+      --accent-soft: rgba(232, 162, 58, 0.14);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --ok: #2dd4a8;
+      --ok-soft: rgba(45, 212, 168, 0.13);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.14);
+      --warn: #f0b429;
+      --bad: #f87171;
+      --bad-soft: rgba(248, 113, 113, 0.14);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --radius-lg: 11px;
+      --radius-md: 7px;
+      --radius-sm: 5px;
+      --ease: 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 18px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ---------- TOPBAR ---------- */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      min-height: 46px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--fg);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .brand-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(232, 162, 58, 0.32);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--well);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 2px;
+      gap: 2px;
+      box-shadow: var(--well-inset);
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background var(--ease), color var(--ease), border-color var(--ease);
+    }
+    .seg-btn:hover { color: var(--fg); }
+    .seg-btn[data-active="true"] {
+      background: var(--surface-2);
+      color: var(--fg);
+      border-color: var(--hairline-strong);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-2);
+      color: var(--fg-2);
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: border-color var(--ease), color var(--ease), background var(--ease);
+    }
+    .nav-link-btn:hover { color: var(--fg); border-color: var(--accent); }
+
+    /* ---------- PANELS ---------- */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--fg);
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subtle-note {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* ---------- PAIR PROGRESS BAR ---------- */
+    .pair-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+    }
+
+    .pair-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pair-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .pair-dot {
+      appearance: none;
+      width: 24px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--well);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--ease);
+    }
+    .pair-dot:hover { color: var(--fg); border-color: var(--fg-2); }
+    .pair-dot[data-judged="true"] {
+      background: var(--ok-soft);
+      border-color: rgba(45, 212, 168, 0.45);
+      color: var(--ok);
+    }
+    .pair-dot[data-current="true"] {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+      color: var(--fg);
+      font-weight: 700;
+    }
+
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-2);
+      color: var(--fg-2);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--ease);
+    }
+    .btn:hover:not(:disabled) { color: var(--fg); border-color: rgba(255, 255, 255, 0.28); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent-soft);
+      border-color: rgba(232, 162, 58, 0.55);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: rgba(232, 162, 58, 0.22);
+      border-color: var(--accent);
+      color: #ffd38c;
+    }
+    .btn-ok {
+      background: var(--ok-soft);
+      border-color: rgba(45, 212, 168, 0.5);
+      color: var(--ok);
+      font-weight: 600;
+    }
+    .btn-ok:hover:not(:disabled) {
+      background: rgba(45, 212, 168, 0.22);
+      border-color: var(--ok);
+    }
+    .btn-danger {
+      border-color: rgba(248, 113, 113, 0.35);
+      color: var(--bad);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+    }
+
+    /* ---------- BLIND A/B DECKS ---------- */
+    .ab-stage {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .ab-deck {
+      appearance: none;
+      text-align: left;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 16px 18px;
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--hairline-strong);
+      background: linear-gradient(180deg, var(--surface-2) 0%, var(--well) 100%);
+      color: var(--fg);
+      cursor: pointer;
+      transition: transform var(--ease), border-color var(--ease), box-shadow var(--ease), background var(--ease);
+    }
+    .ab-deck:hover { border-color: rgba(255, 255, 255, 0.3); }
+    .ab-deck[data-side="A"][data-active="true"] {
+      border-color: var(--cyan);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.16) 0%, rgba(12, 14, 19, 0.95) 100%);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 8px 24px rgba(56, 189, 248, 0.12);
+    }
+    .ab-deck[data-side="B"][data-active="true"] {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(232, 162, 58, 0.17) 0%, rgba(12, 14, 19, 0.95) 100%);
+      box-shadow: 0 0 0 1px rgba(232, 162, 58, 0.38), 0 8px 24px rgba(232, 162, 58, 0.12);
+    }
+
+    .deck-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .deck-letter {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .ab-deck[data-side="A"] .deck-badge {
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+    .ab-deck[data-side="B"] .deck-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(232, 162, 58, 0.45);
+    }
+    .deck-badge {
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .deck-status {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--dim);
+    }
+    .ab-deck[data-side="A"][data-active="true"] .live-dot {
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+    .ab-deck[data-side="B"][data-active="true"] .live-dot {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .deck-sub {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--well);
+      color: var(--fg-2);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    /* ---------- TRANSPORT & SECTION PICKER ---------- */
+    .transport-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--well);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      box-shadow: var(--well-inset);
+    }
+
+    .play-btn {
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(232, 162, 58, 0.55);
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all var(--ease);
+    }
+    .play-btn:hover { background: rgba(232, 162, 58, 0.25); }
+    .play-btn[data-playing="true"] {
+      background: var(--accent);
+      color: #090b0f;
+      border-color: var(--accent);
+    }
+
+    .timecode {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      min-width: 104px;
+      white-space: nowrap;
+    }
+    .timecode span { color: var(--fg); }
+
+    .scrub-wrap {
+      position: relative;
+      flex: 1 1 180px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .scrub-rail {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+    .scrub-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--accent));
+      border-radius: 999px;
+    }
+    .scrub-thumb {
+      position: absolute;
+      left: 0%;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--fg);
+      transform: translateX(-50%);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+    }
+
+    .ctrl-chip {
+      appearance: none;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--ease);
+    }
+    .ctrl-chip:hover { color: var(--fg); }
+    .ctrl-chip[data-active="true"] {
+      background: var(--ok-soft);
+      border-color: rgba(45, 212, 168, 0.5);
+      color: var(--ok);
+    }
+
+    .lufs-seg {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+    .lufs-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--ease);
+    }
+    .lufs-btn[data-mode="match"][data-active="true"] {
+      background: var(--ok-soft);
+      border-color: rgba(45, 212, 168, 0.45);
+      color: var(--ok);
+    }
+    .lufs-btn[data-mode="raw"][data-active="true"] {
+      background: var(--accent-soft);
+      border-color: rgba(232, 162, 58, 0.45);
+      color: var(--accent);
+    }
+
+    .section-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .row-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-right: 4px;
+    }
+    .sec-pill {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--well);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all var(--ease);
+    }
+    .sec-pill:hover { color: var(--fg); border-color: var(--hairline-strong); }
+    .sec-pill[data-active="true"] {
+      background: var(--accent-soft);
+      border-color: rgba(232, 162, 58, 0.55);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .sec-select {
+      background: var(--well);
+      color: var(--fg-2);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-family: var(--font-sans);
+    }
+
+    .audio-msg {
+      font-size: 11.5px;
+      color: var(--warn);
+      background: rgba(240, 180, 41, 0.1);
+      border: 1px solid rgba(240, 180, 41, 0.32);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+    }
+
+    /* ---------- STRUCTURED FEEDBACK ---------- */
+    .vote-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .vote-btn {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 10px 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--hairline-strong);
+      background: var(--well);
+      color: var(--fg-2);
+      cursor: pointer;
+      transition: all var(--ease);
+    }
+    .vote-btn:hover { border-color: rgba(255, 255, 255, 0.3); color: var(--fg); }
+    .vote-btn strong { font-size: 14px; font-family: var(--font-mono); }
+    .vote-btn span { font-size: 10.5px; color: var(--muted); }
+    .vote-btn[data-side="A"][data-selected="true"] {
+      background: var(--cyan-soft);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .vote-btn[data-side="T"][data-selected="true"] {
+      background: var(--violet-soft);
+      border-color: var(--violet);
+      color: var(--violet);
+    }
+    .vote-btn[data-side="B"][data-selected="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(232, 162, 58, 0.35);
+    }
+
+    .feedback-cols {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 14px;
+    }
+
+    .sub-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--well);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+    }
+
+    .sub-head {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .stem-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 7px;
+    }
+
+    .stem-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
+    }
+    .stem-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--fg-2);
+    }
+    .stem-ab {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .stem-chip {
+      appearance: none;
+      width: 26px;
+      height: 22px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--well);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--ease);
+    }
+    .stem-chip:hover { color: var(--fg); }
+    .stem-chip[data-val="A"][data-selected="true"] {
+      background: var(--cyan-soft);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .stem-chip[data-val="B"][data-selected="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tag-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag-chip {
+      appearance: none;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all var(--ease);
+    }
+    .tag-chip:hover { color: var(--fg); border-color: rgba(255, 255, 255, 0.25); }
+    .tag-chip[data-selected="true"] {
+      background: var(--violet-soft);
+      border-color: var(--violet);
+      color: #d8c8ff;
+      font-weight: 500;
+    }
+
+    .note-input {
+      width: 100%;
+      min-height: 54px;
+      resize: vertical;
+      background: var(--surface);
+      color: var(--fg);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .note-input::placeholder { color: var(--dim); }
+
+    /* ---------- REVEAL & EXPORT ---------- */
+    .blind-lock-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.06), rgba(232, 162, 58, 0.06));
+      border: 1px dashed var(--hairline-strong);
+      border-radius: var(--radius-lg);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--well);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--fg);
+    }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--dim);
+    }
+
+    .stem-winners-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .stem-winner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      background: var(--well);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 999px;
+      font-size: 11.5px;
+    }
+    .stem-winner-pill strong { color: var(--ok); font-family: var(--font-mono); font-size: 11px; }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      background: var(--well);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--hairline);
+      white-space: nowrap;
+    }
+    th {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    tr:last-child td { border-bottom: none; }
+    .td-wrap { white-space: normal; min-width: 140px; }
+
+    .verdict-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .verdict-A { background: var(--cyan-soft); color: var(--cyan); }
+    .verdict-B { background: var(--accent-soft); color: var(--accent); }
+    .verdict-T { background: var(--violet-soft); color: var(--violet); }
+
+    .export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .json-preview {
+      max-height: 220px;
+      overflow: auto;
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--well);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--fg-2);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .toast {
+      font-size: 11.5px;
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    @media (max-width: 820px) {
+      .feedback-cols { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .shell { padding: 10px 10px 36px; gap: 10px; }
+      .topbar { padding: 8px 10px; }
+      .ab-stage { grid-template-columns: 1fr; gap: 8px; }
+      .ab-deck { padding: 12px 14px; }
+      .vote-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+      .vote-btn { padding: 8px 3px; }
+      .vote-btn strong { font-size: 12px; }
+      .vote-btn span { font-size: 9.5px; }
+      .transport-row { gap: 7px; padding: 8px 10px; }
+      .timecode { min-width: auto; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand-group">
+        <a href="index.html" class="brand">
+          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="1.5" y="7" width="3" height="7.5" rx="1" fill="#e8a23a" opacity="0.65" />
+            <rect x="6.5" y="2.5" width="3" height="12" rx="1" fill="#e8a23a" />
+            <rect x="11.5" y="5" width="3" height="9.5" rx="1" fill="#e8a23a" opacity="0.82" />
+          </svg>
+          <span>Mix Alchemist</span>
+        </a>
+        <span class="brand-pill">Blind A/B Judge</span>
+      </div>
+
+      <div id="song-tabs" class="seg-group" role="tablist" aria-label="Song selector">
+        <button class="seg-btn" type="button" role="tab" data-song="looking_up_stems" data-active="true">Looking Up</button>
+        <button class="seg-btn" type="button" role="tab" data-song="drain_08" data-active="false">Drain 08</button>
+        <button class="seg-btn" type="button" role="tab" data-song="drain_03" data-active="false">Drain 03</button>
+      </div>
+
+      <div class="topbar-right">
+        <a href="index.html" class="nav-link-btn">&larr; Walkthrough</a>
+      </div>
+    </header>
+
+    <div id="load-error" class="audio-msg hidden"></div>
+
+    <!-- Pair Progress Bar -->
+    <section class="pair-bar" aria-label="Pair navigation">
+      <div class="pair-nav-group">
+        <span id="pair-counter" class="mono" style="font-weight:600;color:var(--fg);">Pair 1 / 12</span>
+        <span id="judged-counter" class="subtle-note">0 judged</span>
+        <div id="pair-dots" class="pair-dots"></div>
+      </div>
+      <div class="pair-nav-group">
+        <button id="btn-prev-pair" class="btn" type="button" title="Previous pair ([)">&larr; Prev</button>
+        <button id="btn-next-pair" class="btn btn-primary" type="button" title="Next pair (])">Next &rarr;</button>
+        <button id="btn-add-pair" class="btn" type="button" title="Add another randomized blind pair">+ Random Pair</button>
+        <button id="btn-reset-session" class="btn btn-danger" type="button" title="Clear judgments and reshuffle blind pairs">Reset</button>
+      </div>
+    </section>
+
+    <!-- Main Blind A/B Player -->
+    <section class="panel" aria-label="Blind A/B player">
+      <div class="panel-head">
+        <h1 class="panel-title">
+          <span>Anonymous A/B Audition</span>
+          <span id="blind-status-badge" class="subtle-note mono">IDs hidden until Reveal</span>
+        </h1>
+        <span class="subtle-note">
+          Keys: <span class="kbd">A</span>/<span class="kbd">1</span> Mix A &middot;
+          <span class="kbd">B</span>/<span class="kbd">2</span> Mix B &middot;
+          <span class="kbd">Space</span> Play/Pause &middot;
+          <span class="kbd">R</span> LUFS-Match
+        </span>
+      </div>
+
+      <div class="ab-stage">
+        <button id="deck-a-btn" class="ab-deck" type="button" data-side="A" data-active="true" aria-pressed="true">
+          <div class="deck-top">
+            <span class="deck-letter">
+              <span class="deck-badge">A</span>
+              <span id="deck-a-label">Mix A</span>
+            </span>
+            <span class="deck-status"><span class="live-dot"></span><span id="deck-a-state">ACTIVE</span></span>
+          </div>
+          <div class="deck-sub">
+            <span id="deck-a-hint">Anonymous candidate &middot; loudness-matched</span>
+            <span><span class="kbd">A</span> / <span class="kbd">1</span></span>
+          </div>
+        </button>
+
+        <button id="deck-b-btn" class="ab-deck" type="button" data-side="B" data-active="false" aria-pressed="false">
+          <div class="deck-top">
+            <span class="deck-letter">
+              <span class="deck-badge">B</span>
+              <span id="deck-b-label">Mix B</span>
+            </span>
+            <span class="deck-status"><span class="live-dot"></span><span id="deck-b-state">STANDBY</span></span>
+          </div>
+          <div class="deck-sub">
+            <span id="deck-b-hint">Anonymous candidate &middot; loudness-matched</span>
+            <span><span class="kbd">B</span> / <span class="kbd">2</span></span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Transport -->
+      <div class="transport-row">
+        <button id="play-btn" class="play-btn" type="button" aria-label="Play or pause" data-playing="false">
+          <svg id="icon-play" width="13" height="13" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.8v10.4L12 7z"/></svg>
+          <svg id="icon-pause" class="hidden" width="13" height="13" viewBox="0 0 14 14" fill="currentColor"><rect x="2.5" y="2" width="3" height="10" rx="0.6"/><rect x="8.5" y="2" width="3" height="10" rx="0.6"/></svg>
+        </button>
+
+        <div id="timecode" class="timecode"><span>00:00.0</span> / 00:00.0</div>
+
+        <div id="scrub-wrap" class="scrub-wrap" role="slider" aria-label="Playback position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div class="scrub-rail"><div id="scrub-fill" class="scrub-fill"></div></div>
+          <div id="scrub-thumb" class="scrub-thumb"></div>
+        </div>
+
+        <button id="loop-btn" class="ctrl-chip" type="button" data-active="true" title="Loop current clip (L)">Loop</button>
+
+        <div id="lufs-toggle" class="lufs-seg" role="group" aria-label="Loudness matching">
+          <button id="btn-lufs-match" class="lufs-btn" type="button" data-mode="match" data-active="true" title="WebAudio GainNode -14.0 LUFS loudness matching (R)">-14 LUFS</button>
+          <button id="btn-lufs-raw" class="lufs-btn" type="button" data-mode="raw" data-active="false" title="Raw output unity gain (R)">Raw</button>
+        </div>
+      </div>
+
+      <!-- Section Picker -->
+      <div class="section-row">
+        <span class="row-label">Section</span>
+        <div id="section-pills" class="section-row"></div>
+        <select id="section-select" class="sec-select hidden" aria-label="All song sections"></select>
+      </div>
+
+      <div id="audio-error" class="audio-msg hidden"></div>
+    </section>
+
+    <!-- Structured Feedback -->
+    <section class="panel" aria-label="Structured feedback">
+      <div class="panel-head">
+        <h2 class="panel-title">Your Blind Verdict</h2>
+        <span id="save-indicator" class="subtle-note mono">Auto-saved locally</span>
+      </div>
+
+      <div id="overall-vote-group" class="vote-grid" role="group" aria-label="Overall preference">
+        <button class="vote-btn" type="button" data-vote="A++" data-side="A" data-selected="false">
+          <strong>A++</strong><span>Much better</span>
+        </button>
+        <button class="vote-btn" type="button" data-vote="A+" data-side="A" data-selected="false">
+          <strong>A+</strong><span>Slightly better</span>
+        </button>
+        <button class="vote-btn" type="button" data-vote="Tie" data-side="T" data-selected="false">
+          <strong>Tie</strong><span>Equal / unsure</span>
+        </button>
+        <button class="vote-btn" type="button" data-vote="B+" data-side="B" data-selected="false">
+          <strong>B+</strong><span>Slightly better</span>
+        </button>
+        <button class="vote-btn" type="button" data-vote="B++" data-side="B" data-selected="false">
+          <strong>B++</strong><span>Much better</span>
+        </button>
+      </div>
+
+      <div class="feedback-cols">
+        <div class="sub-block">
+          <span class="sub-head">Per-Stem Winner (Optional &mdash; Feeds Graft &amp; 21-d RLHF)</span>
+          <div id="stem-grid" class="stem-list"></div>
+        </div>
+
+        <div class="sub-block">
+          <span class="sub-head">Quick Critique Tags &amp; Notes</span>
+          <div id="tag-wrap" class="tag-wrap"></div>
+          <textarea id="note-input" class="note-input" placeholder="Optional listening notes for this pair (e.g. snare crack, bass sub vs mids, guitar pocket)..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Blind Lock / Reveal CTA -->
+    <section id="blind-lock-bar" class="blind-lock-banner" aria-label="Reveal controls">
+      <div>
+        <strong style="font-size:13.5px;">Blind Mode Active</strong>
+        <div class="subtle-note">Candidate names, LUFS, and MSv1/MSv2/MSv3 scores stay hidden until you click Reveal.</div>
+      </div>
+      <div class="export-actions">
+        <button id="btn-reveal" class="btn btn-ok" type="button">Reveal Results (<span id="reveal-count">0</span> judged)</button>
+      </div>
+    </section>
+
+    <!-- Reveal & Export Panel -->
+    <section id="reveal-panel" class="panel hidden" aria-label="Unblinded results and export">
+      <div class="panel-head">
+        <h2 class="panel-title">Unblinded Results &amp; Metric Agreement</h2>
+        <div class="export-actions">
+          <button id="btn-copy-json" class="btn btn-ok" type="button">Copy JSON for Antigravity</button>
+          <button id="btn-download-json" class="btn btn-primary" type="button">Download JSON</button>
+          <button id="btn-hide-reveal" class="btn" type="button">Hide Reveal</button>
+          <span id="copy-toast" class="toast hidden">Copied to clipboard!</span>
+        </div>
+      </div>
+
+      <div id="agreement-kpis" class="kpi-grid"></div>
+
+      <div>
+        <div class="sub-head" style="margin-bottom:6px;">Top Per-Stem Winners (for Graft)</div>
+        <div id="stem-winners-bar" class="stem-winners-bar"></div>
+      </div>
+
+      <div>
+        <div class="sub-head" style="margin-bottom:6px;">Blind Bradley-Terry Leaderboard vs MixScore</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Candidate</th>
+                <th>W-L-T</th>
+                <th>Win %</th>
+                <th>BT Rating</th>
+                <th>MSv1</th>
+                <th>MSv2</th>
+                <th>MSv3</th>
+                <th>LUFS</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <div class="sub-head" style="margin-bottom:6px;">Unblinded Pair Log</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pair</th>
+                <th>Section</th>
+                <th>Mix A</th>
+                <th>Mix B</th>
+                <th>Verdict</th>
+                <th>Stem Winners</th>
+                <th>Tags &amp; Notes</th>
+              </tr>
+            </thead>
+            <tbody id="pair-log-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <details>
+        <summary class="subtle-note" style="cursor:pointer;">Inspect Export JSON Payload (for <code>ingest_blind_judge.py</code>)</summary>
+        <pre id="json-preview" class="json-preview" style="margin-top:8px;"></pre>
+      </details>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "mix_alchemist_blind_judge_v1";
+      const TARGET_LUFS = -14.0;
+      const QUIET_SECTION_FLOOR_LUFS = -18.0;
+      const CROSSFADE_SEC = 0.018;
+
+      const SONG_CONFIGS = {
+        looking_up_stems: {
+          label: "Looking Up",
+          defaultSection: "1850",
+          featuredSections: [
+            { tag: "0015", name: "Quiet Intro" },
+            { tag: "0235", name: "Groove" },
+            { tag: "0640", name: "Mid Solo" },
+            { tag: "1315", name: "Heavy Peak" },
+            { tag: "1850", name: "Climax" },
+            { tag: "2345", name: "Finale" },
+          ],
+          pool: [
+            "lu_073",
+            "a2_neutral_t3_v3",
+            "a2_neutral_t3_v2",
+            "a2_neutral_t2_v2",
+            "a2_t3_dir_bass_forward",
+            "a2_t3_dir_guitar_wall",
+            "a2_t3_dir_drum_punch",
+            "a2_t3_dir_ref_balanced",
+            "a2_t3_graft_demo",
+            "a2_t2_dir_bass_forward",
+            "a2_t2_dir_guitar_wall",
+            "a2_t2_dir_drum_punch",
+            "a2_t2_dir_ref_balanced",
+          ],
+          curatedPairs: [
+            ["lu_073", "a2_neutral_t3_v3"],
+            ["a2_neutral_t3_v3", "a2_neutral_t2_v2"],
+            ["a2_t3_dir_bass_forward", "a2_t3_dir_guitar_wall"],
+            ["a2_t3_dir_drum_punch", "a2_t3_dir_ref_balanced"],
+            ["a2_t3_graft_demo", "a2_neutral_t3_v3"],
+            ["a2_t2_dir_drum_punch", "a2_t2_dir_guitar_wall"],
+            ["a2_t2_dir_bass_forward", "a2_t2_dir_ref_balanced"],
+            ["a2_neutral_t3_v2", "a2_neutral_t3_v3"],
+            ["lu_073", "a2_t3_dir_ref_balanced"],
+            ["a2_t3_dir_bass_forward", "a2_t2_dir_bass_forward"],
+            ["a2_t3_dir_drum_punch", "a2_t2_dir_drum_punch"],
+            ["a2_t3_dir_guitar_wall", "a2_t2_dir_guitar_wall"],
+          ],
+        },
+        drain_08: {
+          label: "Drain 08",
+          defaultSection: "0000",
+          featuredSections: [
+            { tag: "0000", name: "Main Riff A" },
+            { tag: "0012", name: "Main Riff B" },
+          ],
+          pool: ["t3_mix", "t2_mix", "orig_mix", "t3_raw", "t2_raw"],
+          curatedPairs: [
+            ["t3_mix", "t2_mix"],
+            ["t3_mix", "orig_mix"],
+            ["t2_mix", "orig_mix"],
+          ],
+        },
+        drain_03: {
+          label: "Drain 03",
+          defaultSection: "0000",
+          featuredSections: [
+            { tag: "0000", name: "Main Riff A" },
+            { tag: "0012", name: "Main Riff B" },
+          ],
+          pool: ["t3_mix", "t2_mix", "orig_mix", "t3_raw", "t2_raw"],
+          curatedPairs: [
+            ["t3_mix", "t2_mix"],
+            ["t3_mix", "orig_mix"],
+            ["t2_mix", "orig_mix"],
+          ],
+        },
+      };
+
+      const STEM_DIMENSIONS = [
+        { key: "drums", label: "Drums" },
+        { key: "bass", label: "Bass" },
+        { key: "guitars", label: "Guitars" },
+        { key: "space", label: "Space/Width" },
+        { key: "punch", label: "Punch" },
+      ];
+
+      const CRITIQUE_TAGS = [
+        "Bass too mid-heavy",
+        "Bass too quiet",
+        "Guitars harsh",
+        "Guitars buried",
+        "Drums dry",
+        "Too squashed",
+        "Great balance",
+      ];
+
+      const VOTE_META = {
+        "A++": { scoreA: 1.0, weight: 2, cls: "verdict-A" },
+        "A+":  { scoreA: 1.0, weight: 1, cls: "verdict-A" },
+        "Tie": { scoreA: 0.5, weight: 1, cls: "verdict-T" },
+        "B+":  { scoreA: 0.0, weight: 1, cls: "verdict-B" },
+        "B++": { scoreA: 0.0, weight: 2, cls: "verdict-B" },
+      };
+
+      // Runtime Data & State
+      let walkthroughData = null;
+      let allMetrics = null;
+      let trackById = {};
+      let activeSongId = "looking_up_stems";
+      let sessionsBySong = {};
+
+      // Player state
+      let activeSide = "A";
+      let lufsMatchOn = true;
+      let loopOn = true;
+      let isPlaying = false;
+      let audioCtx = null;
+      let deckGainA = null;
+      let deckGainB = null;
+      let safetyLimiter = null;
+      let webAudioReady = false;
+      let webAudioFailed = false;
+      let deckA = null;
+      let deckB = null;
+      let loadedKeyA = "";
+      let loadedKeyB = "";
+      let rafId = null;
+
+      function escHtml(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function numOrNull(v) {
+        if (v == null || v === "") return null;
+        const n = Number(v);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function fmtTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "00:00.0";
+        const m = Math.floor(sec / 60);
+        const s = sec - m * 60;
+        return `${String(m).padStart(2, "0")}:${s < 10 ? "0" : ""}${s.toFixed(1)}`;
+      }
+
+      function fmtScore(v) {
+        const n = numOrNull(v);
+        return (n == null || n <= 0) ? "\u2014" : n.toFixed(2);
+      }
+
+      function shuffleArray(arr) {
+        const out = arr.slice();
+        for (let i = out.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = out[i];
+          out[i] = out[j];
+          out[j] = tmp;
+        }
+        return out;
+      }
+
+      function randomAssignPair(c1, c2) {
+        return Math.random() < 0.5 ? { candA: c1, candB: c2 } : { candA: c2, candB: c1 };
+      }
+
+      function pairKey(a, b) {
+        return a < b ? `${a}||${b}` : `${b}||${a}`;
+      }
+
+      function getAvailablePool(songId) {
+        const cfg = SONG_CONFIGS[songId];
+        const track = trackById[songId];
+        const metricsMap = (allMetrics && allMetrics[songId]) || {};
+        const trackIds = new Set(((track && track.iterations) || []).map(it => it.id));
+        return cfg.pool.filter(id => trackIds.has(id) || Object.prototype.hasOwnProperty.call(metricsMap, id));
+      }
+
+      function getCandidateMetrics(songId, candId) {
+        const mMap = (allMetrics && allMetrics[songId]) || {};
+        const m = mMap[candId] || {};
+        const track = trackById[songId];
+        const it = ((track && track.iterations) || []).find(x => x.id === candId) || {};
+        const msObj = m.mix_score || {};
+        const msv1 = numOrNull(m.mix_score_v1 ?? msObj.score);
+        const msv2 = numOrNull(m.mix_score_v2 ?? msObj.v2);
+        const msv3 = numOrNull(m.mix_score_v3 ?? msObj.v3);
+        const lufs = numOrNull(m.integrated_lufs ?? msObj.lufs);
+        const secLufs = (m.section_lufs && typeof m.section_lufs === "object") ? m.section_lufs : null;
+        return {
+          id: candId,
+          title: it.title || m.label || candId,
+          short: it.short || candId,
+          lufs,
+          sectionLufs: secLufs,
+          msv1,
+          msv2,
+          msv3,
+        };
+      }
+
+      function getClipUrl(songId, candId, tag) {
+        const track = trackById[songId];
+        const subdir = (track && track.clips_subdir) ? track.clips_subdir : `${songId}/clips`;
+        return `./${subdir}/${candId}_${tag}.mp3`;
+      }
+
+      function computePairGains(songId, candA, candB, sectionTag) {
+        if (!lufsMatchOn) return { linA: 1.0, linB: 1.0, dbA: 0.0, dbB: 0.0 };
+        const mA = getCandidateMetrics(songId, candA);
+        const mB = getCandidateMetrics(songId, candB);
+        const sA = mA.sectionLufs ? numOrNull(mA.sectionLufs[sectionTag]) : null;
+        const sB = mB.sectionLufs ? numOrNull(mB.sectionLufs[sectionTag]) : null;
+        const useSection = (sA != null && sB != null && sA >= QUIET_SECTION_FLOOR_LUFS && sB >= QUIET_SECTION_FLOOR_LUFS);
+        const refA = useSection ? sA : mA.lufs;
+        const refB = useSection ? sB : mB.lufs;
+        const clampDb = (db) => Math.max(-24.0, Math.min(12.0, db));
+        const dbA = refA != null ? clampDb(TARGET_LUFS - refA) : 0.0;
+        const dbB = refB != null ? clampDb(TARGET_LUFS - refB) : 0.0;
+        return {
+          dbA,
+          dbB,
+          linA: Math.pow(10, dbA / 20),
+          linB: Math.pow(10, dbB / 20),
+        };
+      }
+
+      function createFreshSession(songId) {
+        const cfg = SONG_CONFIGS[songId];
+        const pool = getAvailablePool(songId);
+        const poolSet = new Set(pool);
+        const validCurated = cfg.curatedPairs.filter(([a, b]) => poolSet.has(a) && poolSet.has(b));
+        const ordered = shuffleArray(validCurated).map(([c1, c2]) => {
+          const assigned = randomAssignPair(c1, c2);
+          return {
+            candA: assigned.candA,
+            candB: assigned.candB,
+            overall: null,
+            stemWinners: {},
+            tags: [],
+            note: "",
+            sectionTag: cfg.defaultSection,
+            lufsMatched: true,
+            judgedAt: null,
+          };
+        });
+        // Fallback if curated empty
+        if (ordered.length === 0 && pool.length >= 2) {
+          const assigned = randomAssignPair(pool[0], pool[1]);
+          ordered.push({
+            candA: assigned.candA,
+            candB: assigned.candB,
+            overall: null,
+            stemWinners: {},
+            tags: [],
+            note: "",
+            sectionTag: cfg.defaultSection,
+            lufsMatched: true,
+            judgedAt: null,
+          });
+        }
+        return {
+          songId,
+          createdAt: new Date().toISOString(),
+          currentIdx: 0,
+          sectionTag: cfg.defaultSection,
+          revealed: false,
+          pairs: ordered,
+        };
+      }
+
+      function loadStorage() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return (parsed && typeof parsed === "object") ? parsed : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveStorage() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            activeSongId,
+            lufsMatchOn,
+            sessionsBySong,
+          }));
+          const ind = document.getElementById("save-indicator");
+          if (ind) ind.textContent = "Saved " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        } catch (_) {}
+      }
+
+      function getSession() {
+        if (!sessionsBySong[activeSongId] || !Array.isArray(sessionsBySong[activeSongId].pairs) || sessionsBySong[activeSongId].pairs.length === 0) {
+          sessionsBySong[activeSongId] = createFreshSession(activeSongId);
+        }
+        return sessionsBySong[activeSongId];
+      }
+
+      function getCurrentPair() {
+        const sess = getSession();
+        sess.currentIdx = Math.max(0, Math.min(sess.pairs.length - 1, sess.currentIdx || 0));
+        return sess.pairs[sess.currentIdx];
+      }
+
+      function isPairJudged(p) {
+        if (!p) return false;
+        if (p.overall) return true;
+        if (p.stemWinners && Object.values(p.stemWinners).some(v => v === "A" || v === "B")) return true;
+        return false;
+      }
+
+      /* ---------- WEBAUDIO DUAL-DECK ENGINE ---------- */
+      function initDecks() {
+        if (!deckA) {
+          deckA = new Audio();
+          deckA.crossOrigin = "anonymous";
+          deckA.preload = "auto";
+          deckA.loop = loopOn;
+        }
+        if (!deckB) {
+          deckB = new Audio();
+          deckB.crossOrigin = "anonymous";
+          deckB.preload = "auto";
+          deckB.loop = loopOn;
+        }
+        const onEnded = () => {
+          if (!loopOn) {
+            pausePlayback();
+          }
+        };
+        const onErr = (side) => () => {
+          const el = side === "A" ? deckA : deckB;
+          if (!el || !el.getAttribute("src")) return;
+          showAudioError(`Could not load audio clip for Mix ${side}. Ensure the page is served over HTTP(S) with clips present.`);
+        };
+        if (!deckA._boundEvents) {
+          deckA.addEventListener("ended", onEnded);
+          deckA.addEventListener("error", onErr("A"));
+          deckA._boundEvents = true;
+        }
+        if (!deckB._boundEvents) {
+          deckB.addEventListener("ended", onEnded);
+          deckB.addEventListener("error", onErr("B"));
+          deckB._boundEvents = true;
+        }
+      }
+
+      function ensureWebAudio() {
+        if (webAudioReady || webAudioFailed) return webAudioReady;
+        const proto = window.location.protocol;
+        if (proto !== "http:" && proto !== "https:") {
+          webAudioFailed = true;
+          return false;
+        }
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) { webAudioFailed = true; return false; }
+          initDecks();
+          audioCtx = new Ctx();
+          deckGainA = audioCtx.createGain();
+          deckGainB = audioCtx.createGain();
+          deckGainA.gain.value = 1.0;
+          deckGainB.gain.value = 0.0001;
+
+          safetyLimiter = audioCtx.createDynamicsCompressor();
+          safetyLimiter.threshold.value = -1.0;
+          safetyLimiter.knee.value = 2.0;
+          safetyLimiter.ratio.value = 20.0;
+          safetyLimiter.attack.value = 0.002;
+          safetyLimiter.release.value = 0.05;
+
+          const srcA = audioCtx.createMediaElementSource(deckA);
+          const srcB = audioCtx.createMediaElementSource(deckB);
+          srcA.connect(deckGainA);
+          srcB.connect(deckGainB);
+          deckGainA.connect(safetyLimiter);
+          deckGainB.connect(safetyLimiter);
+          safetyLimiter.connect(audioCtx.destination);
+          deckA.volume = 1.0;
+          deckB.volume = 1.0;
+          webAudioReady = true;
+          return true;
+        } catch (_) {
+          webAudioFailed = true;
+          return false;
+        }
+      }
+
+      function rampGain(param, target) {
+        if (!param || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const safe = Math.max(0.0001, Math.min(4.0, target));
+        try {
+          if (typeof param.cancelAndHoldAtTime === "function") {
+            param.cancelAndHoldAtTime(now);
+          } else {
+            param.cancelScheduledValues(now);
+            param.setValueAtTime(param.value, now);
+          }
+          param.linearRampToValueAtTime(safe, now + CROSSFADE_SEC);
+        } catch (_) {
+          param.value = safe;
+        }
+      }
+
+      function applyDeckGains() {
+        const sess = getSession();
+        const pair = getCurrentPair();
+        if (!pair) return;
+        const g = computePairGains(activeSongId, pair.candA, pair.candB, sess.sectionTag);
+        const targetA = activeSide === "A" ? g.linA : 0.0001;
+        const targetB = activeSide === "B" ? g.linB : 0.0001;
+
+        if (webAudioReady && deckGainA && deckGainB && audioCtx) {
+          rampGain(deckGainA.gain, targetA);
+          rampGain(deckGainB.gain, targetB);
+        } else if (deckA && deckB) {
+          deckA.muted = activeSide !== "A";
+          deckB.muted = activeSide !== "B";
+          deckA.volume = Math.min(1.0, Math.max(0.05, g.linA));
+          deckB.volume = Math.min(1.0, Math.max(0.05, g.linB));
+        }
+      }
+
+      function loadCurrentClips(preserveTime = false) {
+        initDecks();
+        showAudioError("");
+        const sess = getSession();
+        const pair = getCurrentPair();
+        if (!pair) return;
+
+        const prevTime = preserveTime ? getActiveDeckTime() : 0;
+        const wasPlaying = isPlaying;
+        const keyA = `${activeSongId}|${pair.candA}|${sess.sectionTag}`;
+        const keyB = `${activeSongId}|${pair.candB}|${sess.sectionTag}`;
+
+        if (loadedKeyA !== keyA) {
+          deckA.pause();
+          deckA.src = getClipUrl(activeSongId, pair.candA, sess.sectionTag);
+          deckA.loop = loopOn;
+          deckA.load();
+          loadedKeyA = keyA;
+        }
+        if (loadedKeyB !== keyB) {
+          deckB.pause();
+          deckB.src = getClipUrl(activeSongId, pair.candB, sess.sectionTag);
+          deckB.loop = loopOn;
+          deckB.load();
+          loadedKeyB = keyB;
+        }
+        applyDeckGains();
+
+        if (wasPlaying) {
+          startPlaybackAt(preserveTime ? prevTime : 0);
+        } else {
+          if (preserveTime && prevTime > 0) {
+            safeSeek(deckA, prevTime);
+            safeSeek(deckB, prevTime);
+          }
+          updateTransportUI();
+        }
+      }
+
+      function safeSeek(el, sec) {
+        if (!el) return;
+        const apply = () => {
+          try {
+            const dur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 9999;
+            el.currentTime = Math.max(0, Math.min(dur - 0.05, sec));
+          } catch (_) {}
+        };
+        if (el.readyState >= 1) apply();
+        else el.addEventListener("loadedmetadata", apply, { once: true });
+      }
+
+      function getActiveDeck() {
+        return activeSide === "A" ? deckA : deckB;
+      }
+
+      function getActiveDeckTime() {
+        const d = getActiveDeck();
+        return (d && Number.isFinite(d.currentTime)) ? d.currentTime : 0;
+      }
+
+      function startPlaybackAt(sec = null) {
+        initDecks();
+        ensureWebAudio();
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        const t = sec != null ? sec : getActiveDeckTime();
+        if (sec != null) {
+          safeSeek(deckA, t);
+          safeSeek(deckB, t);
+        } else if (deckA && deckB && Math.abs((deckA.currentTime || 0) - (deckB.currentTime || 0)) > 0.04) {
+          safeSeek(activeSide === "A" ? deckB : deckA, t);
+        }
+        deckA.loop = loopOn;
+        deckB.loop = loopOn;
+        applyDeckGains();
+        isPlaying = true;
+        updatePlayButtonUI();
+        const pA = deckA.play();
+        const pB = deckB.play();
+        if (pA && typeof pA.catch === "function") pA.catch(() => {});
+        if (pB && typeof pB.catch === "function") pB.catch(() => {});
+        startRaf();
+      }
+
+      function pausePlayback() {
+        isPlaying = false;
+        if (deckA) { try { deckA.pause(); } catch (_) {} }
+        if (deckB) { try { deckB.pause(); } catch (_) {} }
+        updatePlayButtonUI();
+        stopRaf();
+      }
+
+      function togglePlay() {
+        if (isPlaying) pausePlayback();
+        else startPlaybackAt(null);
+      }
+
+      function switchSide(side) {
+        if (side !== "A" && side !== "B") return;
+        const prevDeck = getActiveDeck();
+        const prevTime = (prevDeck && Number.isFinite(prevDeck.currentTime)) ? prevDeck.currentTime : 0;
+        activeSide = side;
+        const nextDeck = getActiveDeck();
+        if (nextDeck && Math.abs((nextDeck.currentTime || 0) - prevTime) > 0.045) {
+          safeSeek(nextDeck, prevTime);
+        }
+        applyDeckGains();
+        renderDecks();
+      }
+
+      function startRaf() {
+        if (rafId != null) return;
+        const tick = () => {
+          updateTransportUI();
+          if (isPlaying) {
+            // Keep inactive deck drift tightly locked
+            const lead = getActiveDeck();
+            const lag = activeSide === "A" ? deckB : deckA;
+            if (lead && lag && lead.readyState >= 2 && lag.readyState >= 2) {
+              if (Math.abs((lead.currentTime || 0) - (lag.currentTime || 0)) > 0.09) {
+                try { lag.currentTime = lead.currentTime; } catch (_) {}
+              }
+            }
+            rafId = window.requestAnimationFrame(tick);
+          } else {
+            rafId = null;
+          }
+        };
+        rafId = window.requestAnimationFrame(tick);
+      }
+
+      function stopRaf() {
+        if (rafId != null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function showAudioError(msg) {
+        const el = document.getElementById("audio-error");
+        if (!el) return;
+        if (msg) {
+          el.textContent = msg;
+          el.classList.remove("hidden");
+        } else {
+          el.textContent = "";
+          el.classList.add("hidden");
+        }
+      }
+
+      /* ---------- LIVE BRADLEY-TERRY & METRIC AGREEMENT ---------- */
+      function computeClientAnalytics(sess) {
+        const judged = sess.pairs.filter(isPairJudged);
+        const candSet = new Set();
+        judged.forEach(p => { candSet.add(p.candA); candSet.add(p.candB); });
+        const cands = Array.from(candSet);
+
+        // Win-loss-tie & Bradley-Terry (minorization-maximization / iterative logistic)
+        const stats = {};
+        cands.forEach(id => { stats[id] = { id, wins: 0, losses: 0, ties: 0, effW: 0, effN: 0, bt: 0 }; });
+        const overallPairs = [];
+
+        judged.forEach(p => {
+          if (!p.overall || !VOTE_META[p.overall]) return;
+          const vm = VOTE_META[p.overall];
+          overallPairs.push({ a: p.candA, b: p.candB, scoreA: vm.scoreA, weight: vm.weight });
+          stats[p.candA].effN += vm.weight;
+          stats[p.candB].effN += vm.weight;
+          stats[p.candA].effW += vm.weight * vm.scoreA;
+          stats[p.candB].effW += vm.weight * (1.0 - vm.scoreA);
+          if (vm.scoreA > 0.5) {
+            stats[p.candA].wins += 1;
+            stats[p.candB].losses += 1;
+          } else if (vm.scoreA < 0.5) {
+            stats[p.candB].wins += 1;
+            stats[p.candA].losses += 1;
+          } else {
+            stats[p.candA].ties += 1;
+            stats[p.candB].ties += 1;
+          }
+        });
+
+        // L2-regularized Bradley-Terry gradient ascent in log-strength space
+        if (cands.length >= 2 && overallPairs.length > 0) {
+          const idxById = {};
+          cands.forEach((id, i) => { idxById[id] = i; });
+          const theta = new Array(cands.length).fill(0.0);
+          const lam = 0.15;
+          for (let iter = 0; iter < 80; iter++) {
+            const grad = new Array(cands.length).fill(0.0);
+            for (const op of overallPairs) {
+              const ia = idxById[op.a];
+              const ib = idxById[op.b];
+              const diff = Math.max(-12, Math.min(12, theta[ia] - theta[ib]));
+              const probA = 1.0 / (1.0 + Math.exp(-diff));
+              const err = op.weight * (op.scoreA - probA);
+              grad[ia] += err;
+              grad[ib] -= err;
+            }
+            for (let i = 0; i < cands.length; i++) {
+              theta[i] += 0.18 * (grad[i] - lam * theta[i]);
+            }
+            const mean = theta.reduce((a, b) => a + b, 0) / cands.length;
+            for (let i = 0; i < cands.length; i++) theta[i] -= mean;
+          }
+          cands.forEach((id, i) => { stats[id].bt = theta[i]; });
+        }
+
+        const leaderboard = cands.map(id => {
+          const st = stats[id];
+          const m = getCandidateMetrics(sess.songId, id);
+          const winPct = st.effN > 0 ? (100.0 * st.effW / st.effN) : null;
+          return { ...st, ...m, winPct };
+        }).sort((x, y) => {
+          if (Math.abs(y.bt - x.bt) > 1e-6) return y.bt - x.bt;
+          return (y.winPct ?? -1) - (x.winPct ?? -1);
+        });
+
+        // Metric agreement (MSv1, MSv2, MSv3) on non-tie overall judgments
+        const agreement = {};
+        ["msv1", "msv2", "msv3"].forEach(mk => {
+          let agree = 0;
+          let total = 0;
+          judged.forEach(p => {
+            if (!p.overall || p.overall === "Tie" || !VOTE_META[p.overall]) return;
+            const mA = getCandidateMetrics(sess.songId, p.candA)[mk];
+            const mB = getCandidateMetrics(sess.songId, p.candB)[mk];
+            if (mA == null || mB == null || mA <= 0 || mB <= 0 || Math.abs(mA - mB) < 1e-6) return;
+            total += 1;
+            const userA = VOTE_META[p.overall].scoreA > 0.5;
+            const metA = mA > mB;
+            if (userA === metA) agree += 1;
+          });
+          agreement[mk] = { agree, total, pct: total > 0 ? Math.round((1000 * agree) / total) / 10 : null };
+        });
+
+        // Per-stem winner tally
+        const stemScores = {};
+        STEM_DIMENSIONS.forEach(dim => { stemScores[dim.key] = {}; });
+        let totalStemVotes = 0;
+        judged.forEach(p => {
+          const sw = p.stemWinners || {};
+          STEM_DIMENSIONS.forEach(dim => {
+            const pick = sw[dim.key];
+            if (pick !== "A" && pick !== "B") return;
+            totalStemVotes += 1;
+            const winId = pick === "A" ? p.candA : p.candB;
+            const loseId = pick === "A" ? p.candB : p.candA;
+            if (!stemScores[dim.key][winId]) stemScores[dim.key][winId] = { w: 0, l: 0 };
+            if (!stemScores[dim.key][loseId]) stemScores[dim.key][loseId] = { w: 0, l: 0 };
+            stemScores[dim.key][winId].w += 1;
+            stemScores[dim.key][loseId].l += 1;
+          });
+        });
+
+        const topStemWinners = {};
+        STEM_DIMENSIONS.forEach(dim => {
+          const entries = Object.entries(stemScores[dim.key]).map(([id, rec]) => ({
+            id,
+            w: rec.w,
+            l: rec.l,
+            net: rec.w - rec.l,
+            rate: (rec.w + 0.5) / (rec.w + rec.l + 1.0),
+          }));
+          entries.sort((a, b) => (b.net - a.net) || (b.rate - a.rate) || (b.w - a.w));
+          if (entries.length > 0 && entries[0].w > 0) {
+            topStemWinners[dim.key] = entries[0];
+          }
+        });
+
+        return { judged, leaderboard, agreement, topStemWinners, totalStemVotes };
+      }
+
+      function buildExportPayload() {
+        const sess = getSession();
+        const cfg = SONG_CONFIGS[sess.songId];
+        const analytics = computeClientAnalytics(sess);
+        const topStemFlat = {};
+        Object.entries(analytics.topStemWinners).forEach(([k, v]) => { topStemFlat[k] = v.id; });
+        return {
+          version: "blind_judge_export_v1",
+          exported_at: new Date().toISOString(),
+          song_id: sess.songId,
+          song_label: cfg.label,
+          lufs_match_target: TARGET_LUFS,
+          pool_candidates: getAvailablePool(sess.songId),
+          judgments: sess.pairs
+            .map((p, idx) => ({ p, idx }))
+            .filter(({ p }) => isPairJudged(p))
+            .map(({ p, idx }) => {
+              const stemsOut = {};
+              STEM_DIMENSIONS.forEach(dim => {
+                const v = p.stemWinners ? p.stemWinners[dim.key] : null;
+                stemsOut[dim.key] = (v === "A" || v === "B") ? v : null;
+              });
+              return {
+                pair_index: idx,
+                cand_a: p.candA,
+                cand_b: p.candB,
+                section_tag: p.sectionTag || sess.sectionTag,
+                lufs_matched: Boolean(p.lufsMatched !== false),
+                overall: p.overall || null,
+                stem_winners: stemsOut,
+                tags: Array.isArray(p.tags) ? p.tags.slice() : [],
+                note: (p.note || "").trim(),
+                judged_at: p.judgedAt || new Date().toISOString(),
+              };
+            }),
+          client_summary: {
+            n_judged: analytics.judged.length,
+            n_stem_votes: analytics.totalStemVotes,
+            agreement: analytics.agreement,
+            top_stem_winners: topStemFlat,
+            bt_ranking: analytics.leaderboard.map(r => ({
+              id: r.id,
+              bt_score: Math.round(r.bt * 1000) / 1000,
+              wins: r.wins,
+              losses: r.losses,
+              ties: r.ties,
+              msv1: r.msv1,
+              msv2: r.msv2,
+              msv3: r.msv3,
+            })),
+          },
+        };
+      }
+
+      /* ---------- UI RENDERING ---------- */
+      function renderSongTabs() {
+        document.querySelectorAll("#song-tabs .seg-btn").forEach(btn => {
+          const active = btn.dataset.song === activeSongId;
+          btn.dataset.active = String(active);
+          btn.setAttribute("aria-selected", String(active));
+        });
+      }
+
+      function renderPairBar() {
+        const sess = getSession();
+        const judgedCount = sess.pairs.filter(isPairJudged).length;
+        document.getElementById("pair-counter").textContent = `Pair ${sess.currentIdx + 1} / ${sess.pairs.length}`;
+        document.getElementById("judged-counter").textContent = `${judgedCount} judged`;
+        document.getElementById("reveal-count").textContent = String(judgedCount);
+
+        const dotsEl = document.getElementById("pair-dots");
+        dotsEl.innerHTML = sess.pairs.map((p, i) => {
+          const j = isPairJudged(p);
+          const cur = i === sess.currentIdx;
+          return `<button class="pair-dot" type="button" data-idx="${i}" data-judged="${j}" data-current="${cur}" title="Pair ${i + 1}${j ? " (judged)" : ""}">${i + 1}</button>`;
+        }).join("");
+
+        dotsEl.querySelectorAll(".pair-dot").forEach(btn => {
+          btn.addEventListener("click", () => goToPair(Number(btn.dataset.idx)));
+        });
+
+        document.getElementById("btn-prev-pair").disabled = sess.currentIdx <= 0;
+        document.getElementById("btn-next-pair").disabled = sess.currentIdx >= sess.pairs.length - 1;
+      }
+
+      function renderDecks() {
+        const sess = getSession();
+        const pair = getCurrentPair();
+        const btnA = document.getElementById("deck-a-btn");
+        const btnB = document.getElementById("deck-b-btn");
+        btnA.dataset.active = String(activeSide === "A");
+        btnB.dataset.active = String(activeSide === "B");
+        btnA.setAttribute("aria-pressed", String(activeSide === "A"));
+        btnB.setAttribute("aria-pressed", String(activeSide === "B"));
+        document.getElementById("deck-a-state").textContent = activeSide === "A" ? (isPlaying ? "PLAYING" : "ACTIVE") : "STANDBY";
+        document.getElementById("deck-b-state").textContent = activeSide === "B" ? (isPlaying ? "PLAYING" : "ACTIVE") : "STANDBY";
+
+        const lufsTag = lufsMatchOn ? "-14 LUFS loudness-matched" : "Raw output gain";
+        if (sess.revealed && pair) {
+          document.getElementById("deck-a-label").textContent = `Mix A (${pair.candA})`;
+          document.getElementById("deck-b-label").textContent = `Mix B (${pair.candB})`;
+          const mA = getCandidateMetrics(sess.songId, pair.candA);
+          const mB = getCandidateMetrics(sess.songId, pair.candB);
+          document.getElementById("deck-a-hint").textContent = `${mA.lufs != null ? mA.lufs.toFixed(1) + " LUFS" : "\u2014"} \u00b7 MSv3 ${fmtScore(mA.msv3)}`;
+          document.getElementById("deck-b-hint").textContent = `${mB.lufs != null ? mB.lufs.toFixed(1) + " LUFS" : "\u2014"} \u00b7 MSv3 ${fmtScore(mB.msv3)}`;
+          document.getElementById("blind-status-badge").textContent = "Unblinded";
+        } else {
+          document.getElementById("deck-a-label").textContent = "Mix A";
+          document.getElementById("deck-b-label").textContent = "Mix B";
+          document.getElementById("deck-a-hint").textContent = `Anonymous candidate \u00b7 ${lufsTag}`;
+          document.getElementById("deck-b-hint").textContent = `Anonymous candidate \u00b7 ${lufsTag}`;
+          document.getElementById("blind-status-badge").textContent = "IDs hidden until Reveal";
+        }
+      }
+
+      function renderSections() {
+        const sess = getSession();
+        const cfg = SONG_CONFIGS[sess.songId];
+        const track = trackById[sess.songId];
+        const allClips = (track && Array.isArray(track.clips)) ? track.clips : [];
+
+        const pillsEl = document.getElementById("section-pills");
+        pillsEl.innerHTML = cfg.featuredSections.map(s => {
+          const active = sess.sectionTag === s.tag;
+          return `<button class="sec-pill" type="button" data-tag="${escHtml(s.tag)}" data-active="${active}">${escHtml(s.name)}</button>`;
+        }).join("");
+
+        pillsEl.querySelectorAll(".sec-pill").forEach(btn => {
+          btn.addEventListener("click", () => selectSection(btn.dataset.tag));
+        });
+
+        const selEl = document.getElementById("section-select");
+        if (allClips.length > cfg.featuredSections.length) {
+          selEl.classList.remove("hidden");
+          selEl.innerHTML = allClips.map(c => `<option value="${escHtml(c.tag)}"${c.tag === sess.sectionTag ? " selected" : ""}>${escHtml(c.label || c.tag)}</option>`).join("");
+        } else {
+          selEl.classList.add("hidden");
+        }
+      }
+
+      function renderFeedback() {
+        const pair = getCurrentPair();
+        if (!pair) return;
+
+        // Overall 5-way preference
+        document.querySelectorAll("#overall-vote-group .vote-btn").forEach(btn => {
+          const selected = pair.overall === btn.dataset.vote;
+          btn.dataset.selected = String(selected);
+          btn.setAttribute("aria-pressed", String(selected));
+        });
+
+        // Per-stem chips
+        const stemGrid = document.getElementById("stem-grid");
+        stemGrid.innerHTML = STEM_DIMENSIONS.map(dim => {
+          const cur = (pair.stemWinners && pair.stemWinners[dim.key]) || null;
+          return `<div class="stem-item">
+            <span class="stem-name">${escHtml(dim.label)}</span>
+            <div class="stem-ab">
+              <button class="stem-chip" type="button" data-stem="${dim.key}" data-val="A" data-selected="${cur === "A"}" aria-pressed="${cur === "A"}">A</button>
+              <button class="stem-chip" type="button" data-stem="${dim.key}" data-val="B" data-selected="${cur === "B"}" aria-pressed="${cur === "B"}">B</button>
+            </div>
+          </div>`;
+        }).join("");
+
+        stemGrid.querySelectorAll(".stem-chip").forEach(btn => {
+          btn.addEventListener("click", () => toggleStemWinner(btn.dataset.stem, btn.dataset.val));
+        });
+
+        // Critique tags
+        const tagsSet = new Set(Array.isArray(pair.tags) ? pair.tags : []);
+        const tagWrap = document.getElementById("tag-wrap");
+        tagWrap.innerHTML = CRITIQUE_TAGS.map(t => {
+          const sel = tagsSet.has(t);
+          return `<button class="tag-chip" type="button" data-tag="${escHtml(t)}" data-selected="${sel}" aria-pressed="${sel}">${escHtml(t)}</button>`;
+        }).join("");
+
+        tagWrap.querySelectorAll(".tag-chip").forEach(btn => {
+          btn.addEventListener("click", () => toggleCritiqueTag(btn.dataset.tag));
+        });
+
+        // Note
+        const noteEl = document.getElementById("note-input");
+        if (noteEl.value !== (pair.note || "")) {
+          noteEl.value = pair.note || "";
+        }
+      }
+
+      function renderLufsAndLoopUI() {
+        const mBtn = document.getElementById("btn-lufs-match");
+        const rBtn = document.getElementById("btn-lufs-raw");
+        mBtn.dataset.active = String(lufsMatchOn);
+        rBtn.dataset.active = String(!lufsMatchOn);
+        mBtn.setAttribute("aria-pressed", String(lufsMatchOn));
+        rBtn.setAttribute("aria-pressed", String(!lufsMatchOn));
+        const lBtn = document.getElementById("loop-btn");
+        lBtn.dataset.active = String(loopOn);
+        lBtn.setAttribute("aria-pressed", String(loopOn));
+      }
+
+      function updatePlayButtonUI() {
+        const btn = document.getElementById("play-btn");
+        btn.dataset.playing = String(isPlaying);
+        document.getElementById("icon-play").classList.toggle("hidden", isPlaying);
+        document.getElementById("icon-pause").classList.toggle("hidden", !isPlaying);
+        renderDecks();
+      }
+
+      function updateTransportUI() {
+        const d = getActiveDeck();
+        const tc = document.getElementById("timecode");
+        const fill = document.getElementById("scrub-fill");
+        const thumb = document.getElementById("scrub-thumb");
+        const wrap = document.getElementById("scrub-wrap");
+        if (!d || !Number.isFinite(d.duration) || d.duration <= 0) {
+          tc.innerHTML = "<span>00:00.0</span> / 00:00.0";
+          fill.style.width = "0%";
+          thumb.style.left = "0%";
+          wrap.setAttribute("aria-valuenow", "0");
+          return;
+        }
+        const pct = Math.max(0, Math.min(100, (d.currentTime / d.duration) * 100));
+        tc.innerHTML = `<span>${fmtTime(d.currentTime)}</span> / ${fmtTime(d.duration)}`;
+        fill.style.width = `${pct.toFixed(2)}%`;
+        thumb.style.left = `${pct.toFixed(2)}%`;
+        wrap.setAttribute("aria-valuenow", String(Math.round(pct)));
+      }
+
+      function renderRevealPanel() {
+        const sess = getSession();
+        const lockBar = document.getElementById("blind-lock-bar");
+        const panel = document.getElementById("reveal-panel");
+        lockBar.classList.toggle("hidden", Boolean(sess.revealed));
+        panel.classList.toggle("hidden", !sess.revealed);
+        renderDecks();
+        if (!sess.revealed) return;
+
+        const analytics = computeClientAnalytics(sess);
+        const ag = analytics.agreement;
+
+        // Agreement KPIs
+        const fmtAg = (obj) => obj && obj.total > 0 ? `${obj.pct.toFixed(1)}%` : "\u2014";
+        const subAg = (obj) => obj && obj.total > 0 ? `${obj.agree} / ${obj.total} decisive pairs` : "Vote on non-tie pairs";
+        document.getElementById("agreement-kpis").innerHTML = `
+          <div class="kpi-card">
+            <span class="kpi-label">Blind vs MSv1</span>
+            <span class="kpi-val">${fmtAg(ag.msv1)}</span>
+            <span class="kpi-sub">${subAg(ag.msv1)}</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Blind vs MSv2</span>
+            <span class="kpi-val">${fmtAg(ag.msv2)}</span>
+            <span class="kpi-sub">${subAg(ag.msv2)}</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Blind vs MSv3</span>
+            <span class="kpi-val">${fmtAg(ag.msv3)}</span>
+            <span class="kpi-sub">${subAg(ag.msv3)}</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Judgments Logged</span>
+            <span class="kpi-val">${analytics.judged.length}</span>
+            <span class="kpi-sub">${analytics.totalStemVotes} per-stem votes</span>
+          </div>
+        `;
+
+        // Stem winners bar
+        const stemBar = document.getElementById("stem-winners-bar");
+        const stemPills = STEM_DIMENSIONS.map(dim => {
+          const top = analytics.topStemWinners[dim.key];
+          if (!top) return `<span class="stem-winner-pill"><span style="color:var(--muted);">${escHtml(dim.label)}:</span><span class="mono" style="color:var(--dim);">\u2014</span></span>`;
+          return `<span class="stem-winner-pill"><span style="color:var(--muted);">${escHtml(dim.label)}:</span><strong>${escHtml(top.id)}</strong><span class="mono" style="color:var(--dim);">(${top.w}W-${top.l}L)</span></span>`;
+        });
+        stemBar.innerHTML = stemPills.join("");
+
+        // Leaderboard
+        const lbBody = document.getElementById("leaderboard-body");
+        if (analytics.leaderboard.length === 0) {
+          lbBody.innerHTML = `<tr><td colspan="9" style="color:var(--muted);text-align:center;">No judged pairs yet &mdash; vote on at least one pair to populate rankings.</td></tr>`;
+        } else {
+          lbBody.innerHTML = analytics.leaderboard.map((r, i) => `
+            <tr>
+              <td class="mono">${i + 1}</td>
+              <td><strong class="mono">${escHtml(r.id)}</strong></td>
+              <td class="mono">${r.wins}-${r.losses}-${r.ties}</td>
+              <td class="mono">${r.winPct != null ? r.winPct.toFixed(0) + "%" : "\u2014"}</td>
+              <td class="mono" style="color:${r.bt >= 0 ? "var(--ok)" : "var(--muted)"};">${r.bt >= 0 ? "+" : ""}${r.bt.toFixed(2)}</td>
+              <td class="mono">${fmtScore(r.msv1)}</td>
+              <td class="mono">${fmtScore(r.msv2)}</td>
+              <td class="mono">${fmtScore(r.msv3)}</td>
+              <td class="mono">${r.lufs != null ? r.lufs.toFixed(1) : "\u2014"}</td>
+            </tr>
+          `).join("");
+        }
+
+        // Unblinded pair log
+        const logBody = document.getElementById("pair-log-body");
+        if (analytics.judged.length === 0) {
+          logBody.innerHTML = `<tr><td colspan="7" style="color:var(--muted);text-align:center;">No judged pairs yet.</td></tr>`;
+        } else {
+          logBody.innerHTML = sess.pairs.map((p, idx) => {
+            if (!isPairJudged(p)) return "";
+            const mA = getCandidateMetrics(sess.songId, p.candA);
+            const mB = getCandidateMetrics(sess.songId, p.candB);
+            const vm = VOTE_META[p.overall] || { cls: "verdict-T" };
+            const stemSummary = STEM_DIMENSIONS
+              .filter(d => p.stemWinners && (p.stemWinners[d.key] === "A" || p.stemWinners[d.key] === "B"))
+              .map(d => `${d.label}: ${p.stemWinners[d.key] === "A" ? p.candA : p.candB}`)
+              .join(", ") || "\u2014";
+            const notesParts = [];
+            if (Array.isArray(p.tags) && p.tags.length) notesParts.push(p.tags.join(", "));
+            if (p.note && p.note.trim()) notesParts.push(p.note.trim());
+            return `<tr>
+              <td class="mono">#${idx + 1}</td>
+              <td class="mono">${escHtml(p.sectionTag || sess.sectionTag)}</td>
+              <td class="mono">${escHtml(p.candA)} <span style="color:var(--dim);">(${mA.lufs != null ? mA.lufs.toFixed(1) : "\u2014"})</span></td>
+              <td class="mono">${escHtml(p.candB)} <span style="color:var(--dim);">(${mB.lufs != null ? mB.lufs.toFixed(1) : "\u2014"})</span></td>
+              <td>${p.overall ? `<span class="verdict-pill ${vm.cls}">${escHtml(p.overall)}</span>` : "\u2014"}</td>
+              <td class="td-wrap">${escHtml(stemSummary)}</td>
+              <td class="td-wrap">${escHtml(notesParts.join(" \u2014 ") || "\u2014")}</td>
+            </tr>`;
+          }).join("");
+        }
+
+        // JSON preview
+        const payload = buildExportPayload();
+        document.getElementById("json-preview").textContent = JSON.stringify(payload, null, 2);
+      }
+
+      function renderAll(reloadClips = false, preserveTime = false) {
+        renderSongTabs();
+        renderPairBar();
+        renderDecks();
+        renderSections();
+        renderFeedback();
+        renderLufsAndLoopUI();
+        renderRevealPanel();
+        if (reloadClips) loadCurrentClips(preserveTime);
+      }
+
+      /* ---------- USER ACTIONS ---------- */
+      function setOverallVote(vote) {
+        const sess = getSession();
+        const pair = getCurrentPair();
+        if (!pair) return;
+        pair.overall = (pair.overall === vote) ? null : vote;
+        pair.sectionTag = sess.sectionTag;
+        pair.lufsMatched = lufsMatchOn;
+        pair.judgedAt = new Date().toISOString();
+        saveStorage();
+        renderPairBar();
+        renderFeedback();
+        renderRevealPanel();
+      }
+
+      function toggleStemWinner(stemKey, side) {
+        const sess = getSession();
+        const pair = getCurrentPair();
+        if (!pair) return;
+        if (!pair.stemWinners) pair.stemWinners = {};
+        pair.stemWinners[stemKey] = (pair.stemWinners[stemKey] === side) ? null : side;
+        pair.sectionTag = sess.sectionTag;
+        pair.lufsMatched = lufsMatchOn;
+        pair.judgedAt = new Date().toISOString();
+        saveStorage();
+        renderPairBar();
+        renderFeedback();
+        renderRevealPanel();
+      }
+
+      function toggleCritiqueTag(tag) {
+        const pair = getCurrentPair();
+        if (!pair) return;
+        const set = new Set(Array.isArray(pair.tags) ? pair.tags : []);
+        if (set.has(tag)) set.delete(tag);
+        else set.add(tag);
+        pair.tags = Array.from(set);
+        saveStorage();
+        renderFeedback();
+        renderRevealPanel();
+      }
+
+      function goToPair(idx) {
+        const sess = getSession();
+        const clamped = Math.max(0, Math.min(sess.pairs.length - 1, idx));
+        if (clamped === sess.currentIdx) return;
+        sess.currentIdx = clamped;
+        activeSide = "A";
+        saveStorage();
+        renderAll(true, false);
+      }
+
+      function addRandomPair() {
+        const sess = getSession();
+        const pool = getAvailablePool(sess.songId);
+        if (pool.length < 2) return;
+        const existing = new Set(sess.pairs.map(p => pairKey(p.candA, p.candB)));
+        const allCombos = [];
+        for (let i = 0; i < pool.length; i++) {
+          for (let j = i + 1; j < pool.length; j++) {
+            if (!existing.has(pairKey(pool[i], pool[j]))) {
+              allCombos.push([pool[i], pool[j]]);
+            }
+          }
+        }
+        let chosen;
+        if (allCombos.length > 0) {
+          chosen = allCombos[Math.floor(Math.random() * allCombos.length)];
+        } else {
+          const shuf = shuffleArray(pool);
+          chosen = [shuf[0], shuf[1]];
+        }
+        const assigned = randomAssignPair(chosen[0], chosen[1]);
+        sess.pairs.push({
+          candA: assigned.candA,
+          candB: assigned.candB,
+          overall: null,
+          stemWinners: {},
+          tags: [],
+          note: "",
+          sectionTag: sess.sectionTag,
+          lufsMatched: lufsMatchOn,
+          judgedAt: null,
+        });
+        sess.currentIdx = sess.pairs.length - 1;
+        activeSide = "A";
+        saveStorage();
+        renderAll(true, false);
+      }
+
+      function selectSection(tag) {
+        const sess = getSession();
+        if (!tag || sess.sectionTag === tag) return;
+        sess.sectionTag = tag;
+        saveStorage();
+        renderSections();
+        loadCurrentClips(false);
+      }
+
+      function selectSong(songId) {
+        if (!SONG_CONFIGS[songId] || songId === activeSongId) return;
+        pausePlayback();
+        activeSongId = songId;
+        activeSide = "A";
+        loadedKeyA = "";
+        loadedKeyB = "";
+        saveStorage();
+        renderAll(true, false);
+      }
+
+      function resetSession() {
+        pausePlayback();
+        sessionsBySong[activeSongId] = createFreshSession(activeSongId);
+        activeSide = "A";
+        loadedKeyA = "";
+        loadedKeyB = "";
+        saveStorage();
+        renderAll(true, false);
+      }
+
+      async function copyExportJson() {
+        const payload = buildExportPayload();
+        const text = JSON.stringify(payload, null, 2);
+        let ok = false;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(text);
+            ok = true;
+          }
+        } catch (_) {}
+        if (!ok) {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+          } catch (_) {}
+        }
+        const toast = document.getElementById("copy-toast");
+        toast.textContent = ok ? "Copied JSON to clipboard!" : "Selected JSON below to copy";
+        toast.classList.remove("hidden");
+        window.setTimeout(() => toast.classList.add("hidden"), 2600);
+      }
+
+      function downloadExportJson() {
+        const payload = buildExportPayload();
+        const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `blind_judge_${payload.song_id}_${stamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      /* ---------- EVENTS & INIT ---------- */
+      function bindEvents() {
+        document.querySelectorAll("#song-tabs .seg-btn").forEach(btn => {
+          btn.addEventListener("click", () => selectSong(btn.dataset.song));
+        });
+
+        document.getElementById("deck-a-btn").addEventListener("click", () => switchSide("A"));
+        document.getElementById("deck-b-btn").addEventListener("click", () => switchSide("B"));
+        document.getElementById("play-btn").addEventListener("click", togglePlay);
+
+        document.getElementById("loop-btn").addEventListener("click", () => {
+          loopOn = !loopOn;
+          if (deckA) deckA.loop = loopOn;
+          if (deckB) deckB.loop = loopOn;
+          renderLufsAndLoopUI();
+        });
+
+        document.getElementById("btn-lufs-match").addEventListener("click", () => {
+          lufsMatchOn = true;
+          applyDeckGains();
+          saveStorage();
+          renderLufsAndLoopUI();
+          renderDecks();
+        });
+        document.getElementById("btn-lufs-raw").addEventListener("click", () => {
+          lufsMatchOn = false;
+          applyDeckGains();
+          saveStorage();
+          renderLufsAndLoopUI();
+          renderDecks();
+        });
+
+        document.getElementById("section-select").addEventListener("change", (e) => {
+          selectSection(e.target.value);
+        });
+
+        const scrubWrap = document.getElementById("scrub-wrap");
+        const seekFromClientX = (clientX) => {
+          const d = getActiveDeck();
+          if (!d || !Number.isFinite(d.duration) || d.duration <= 0) return;
+          const rect = scrubWrap.getBoundingClientRect();
+          const frac = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+          const sec = frac * d.duration;
+          safeSeek(deckA, sec);
+          safeSeek(deckB, sec);
+          updateTransportUI();
+        };
+        scrubWrap.addEventListener("click", (e) => seekFromClientX(e.clientX));
+
+        document.querySelectorAll("#overall-vote-group .vote-btn").forEach(btn => {
+          btn.addEventListener("click", () => setOverallVote(btn.dataset.vote));
+        });
+
+        document.getElementById("note-input").addEventListener("input", (e) => {
+          const pair = getCurrentPair();
+          if (!pair) return;
+          pair.note = e.target.value;
+          saveStorage();
+          if (getSession().revealed) renderRevealPanel();
+        });
+
+        document.getElementById("btn-prev-pair").addEventListener("click", () => goToPair(getSession().currentIdx - 1));
+        document.getElementById("btn-next-pair").addEventListener("click", () => goToPair(getSession().currentIdx + 1));
+        document.getElementById("btn-add-pair").addEventListener("click", addRandomPair);
+        document.getElementById("btn-reset-session").addEventListener("click", resetSession);
+
+        document.getElementById("btn-reveal").addEventListener("click", () => {
+          getSession().revealed = true;
+          saveStorage();
+          renderRevealPanel();
+        });
+        document.getElementById("btn-hide-reveal").addEventListener("click", () => {
+          getSession().revealed = false;
+          saveStorage();
+          renderRevealPanel();
+        });
+        document.getElementById("btn-copy-json").addEventListener("click", copyExportJson);
+        document.getElementById("btn-download-json").addEventListener("click", downloadExportJson);
+
+        // Keyboard shortcuts (ignored when typing in inputs/textareas)
+        window.addEventListener("keydown", (e) => {
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+          if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") return;
+          if (e.metaKey || e.ctrlKey || e.altKey) return;
+          const k = e.key.toLowerCase();
+          if (k === "a" || k === "1") {
+            e.preventDefault();
+            switchSide("A");
+          } else if (k === "b" || k === "2") {
+            e.preventDefault();
+            switchSide("B");
+          } else if (e.code === "Space" || k === " ") {
+            e.preventDefault();
+            togglePlay();
+          } else if (k === "r") {
+            e.preventDefault();
+            lufsMatchOn = !lufsMatchOn;
+            applyDeckGains();
+            saveStorage();
+            renderLufsAndLoopUI();
+            renderDecks();
+          } else if (k === "l") {
+            e.preventDefault();
+            loopOn = !loopOn;
+            if (deckA) deckA.loop = loopOn;
+            if (deckB) deckB.loop = loopOn;
+            renderLufsAndLoopUI();
+          } else if (k === "[") {
+            e.preventDefault();
+            goToPair(getSession().currentIdx - 1);
+          } else if (k === "]") {
+            e.preventDefault();
+            goToPair(getSession().currentIdx + 1);
+          }
+        });
+      }
+
+      async function bootstrap() {
+        bindEvents();
+        try {
+          const [wdRes, amRes] = await Promise.all([
+            fetch("./walkthrough_data.json", { cache: "no-cache" }),
+            fetch("./all_metrics.json", { cache: "no-cache" }),
+          ]);
+          if (!wdRes.ok || !amRes.ok) {
+            throw new Error(`HTTP ${wdRes.status} / ${amRes.status}`);
+          }
+          walkthroughData = await wdRes.json();
+          allMetrics = await amRes.json();
+          trackById = {};
+          (walkthroughData.tracks || []).forEach(t => { trackById[t.id] = t; });
+
+          const stored = loadStorage();
+          if (stored.activeSongId && SONG_CONFIGS[stored.activeSongId]) {
+            activeSongId = stored.activeSongId;
+          }
+          if (typeof stored.lufsMatchOn === "boolean") {
+            lufsMatchOn = stored.lufsMatchOn;
+          }
+          if (stored.sessionsBySong && typeof stored.sessionsBySong === "object") {
+            sessionsBySong = stored.sessionsBySong;
+          }
+
+          getSession();
+          saveStorage();
+          renderAll(true, false);
+        } catch (err) {
+          const box = document.getElementById("load-error");
+          box.textContent = `Could not load walkthrough_data.json / all_metrics.json (${err && err.message ? err.message : err}). Serve this folder over HTTP (e.g. python3 -m http.server) or open on GitHub Pages.`;
+          box.classList.remove("hidden");
+        }
+      }
+
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>
