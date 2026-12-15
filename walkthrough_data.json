@@ -14784,6 +14784,131 @@
             "Alchemist 2.0 RLHF Round-3 release mix on Tier-3 deep-neutral frozen stems with 34-comp aggregate BT prior and gentle clarity/de-stuffiness critiques (--extended-bus-fx --polish-solver scbo --steps 96",
             "MSv1 86.45, MSv2 76.72, MSv3 92.24, PQ 7.302, Era 93.65, seam 0)"
           ]
+        },
+        {
+          "id": "a2_neutral_t3_fine_v1",
+          "short": "a2_neutral_t3_fine_v1",
+          "title": "Alchemist 2.0 Neutral T3 Fine-Stems v1 (33 Stems)",
+          "badge": "",
+          "file": "iterations/neutral_exp/looking_up/t3_mix_fine_v1/renders/looking_up_master.wav",
+          "metrics_file": "metrics_a2_neutral_t3_fine_v1.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "guardrail": {
+            "status": "VETO",
+            "dGtr": {
+              "0640": -4.07,
+              "0755": -4.8,
+              "1515": -4.76,
+              "1700": -3.43,
+              "1850": -3.7,
+              "2345": -7.82
+            },
+            "ms_ratio_db": -6.44,
+            "pq_mean": 7.236,
+            "lufs": -10.98,
+            "tp": -1.21,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": 3.01,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.01,
+                "delta_net_db": -0.53,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 1.46,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.46,
+                "delta_net_db": 1.46,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.81,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.81,
+                "delta_net_db": 0.81,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -1.17,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -1.17,
+                "delta_net_db": -1.17,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": -0.14,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.14,
+                "delta_net_db": -1.55,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 4.02,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 4.02,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 4.19,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 4.19,
+                "delta_net_db": 1.67,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 1.11,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.11,
+                "delta_net_db": 0.94,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -2.65,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -2.65,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "Apples-to-apples 33-stem split of T3 catch-alls (synths_sub_drones/pads_upper, gtr_clean_main/ambient, gtr_dist_doubles/melodic_harm/ambient) with RLHF + critiques; MSv3 88.95, PQ 7.236, Era 93.25.",
+          "heard": "Apples-to-apples 33-stem split of T3 catch-alls (synths_sub_drones/pads_upper, gtr_clean_main/ambient, gtr_dist_doubles/melodic_harm/ambient) with RLHF + critiques; MSv3 88.95, PQ 7.236, Era 93.25.",
+          "next": "",
+          "moves": [
+            "Apples-to-apples 33-stem split of T3 catch-alls (synths_sub_drones/pads_upper, gtr_clean_main/ambient, gtr_dist_doubles/melodic_harm/ambient) with RLHF + critiques",
+            "MSv3 88.95, PQ 7.236, Era 93.25"
+          ]
         }
       ],
       "spectral_notes": [
