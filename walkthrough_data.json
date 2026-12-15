@@ -15409,6 +15409,256 @@
             "33-stem T3 fine split with guitar-forward critiques (guitars:level:+1.5, guitars:presence:+0.6, master:air:+0.5, bass:mids:-0.4) and zero-loss release speedups (624s total)",
             "MSv1 81.70, MSv2 81.38, MSv3.1 92.22, PQ 7.217, Era 90.18, D-G +1.19 dB"
           ]
+        },
+        {
+          "id": "a2_neutral_t2_fine_v3",
+          "short": "a2_neutral_t2_fine_v3",
+          "title": "Alchemist 2.0 Neutral T2 Fine-Stems v3 (Arch-6, 33 Stems)",
+          "badge": "",
+          "file": "iterations/neutral_exp/looking_up/t2_mix_fine_v3/renders/looking_up_master.wav",
+          "metrics_file": "metrics_a2_neutral_t2_fine_v3.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "FLAG",
+            "dGtr": {
+              "0640": 0.18,
+              "0755": 1.21,
+              "1515": 1.54,
+              "1700": -1.63,
+              "1850": 3.33,
+              "2345": 4.3
+            },
+            "ms_ratio_db": -7.46,
+            "pq_mean": 7.217,
+            "lufs": -10.03,
+            "tp": -1.43,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": 3.54,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.54,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.61,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.61,
+                "delta_net_db": 0.61,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 1.12,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.12,
+                "delta_net_db": 1.12,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.33,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.33,
+                "delta_net_db": 0.33,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": 0.22,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.22,
+                "delta_net_db": -1.19,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 4.57,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 4.57,
+                "delta_net_db": 0.55,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 3.54,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.54,
+                "delta_net_db": 1.02,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 2.23,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.23,
+                "delta_net_db": 2.06,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -4.05,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -4.05,
+                "delta_net_db": -1.4,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "33-stem T2 fine split on Arch-6 (critique memory + guitars:level:+1.5, vocal-adj inst-bed ref, DiffClipDistortionLoss, drum-kit prior, stem-coverage sampling, T224 solo protection, 8-role section rides). MSv1 83.84, MSv2 80.94, MSv3.1 93.41, PQ 7.217, Era 90.80, D-G -1.19 dB.",
+          "heard": "33-stem T2 fine split on Arch-6 (critique memory + guitars:level:+1.5, vocal-adj inst-bed ref, DiffClipDistortionLoss, drum-kit prior, stem-coverage sampling, T224 solo protection, 8-role section rides). MSv1 83.84, MSv2 80.94, MSv3.1 93.41, PQ 7.217, Era 90.80, D-G -1.19 dB.",
+          "next": "",
+          "moves": [
+            "33-stem T2 fine split on Arch-6 (critique memory + guitars:level:+1.5, vocal-adj inst-bed ref, DiffClipDistortionLoss, drum-kit prior, stem-coverage sampling, T224 solo protection, 8-role section rides)",
+            "MSv1 83.84, MSv2 80.94, MSv3.1 93.41, PQ 7.217, Era 90.80, D-G -1.19 dB"
+          ]
+        },
+        {
+          "id": "a2_neutral_t3_fine_v4",
+          "short": "a2_neutral_t3_fine_v4",
+          "title": "Alchemist 2.0 Neutral T3 Fine-Stems v4 (Arch-6, 33 Stems)",
+          "badge": "",
+          "file": "iterations/neutral_exp/looking_up/t3_mix_fine_v4/renders/looking_up_master.wav",
+          "metrics_file": "metrics_a2_neutral_t3_fine_v4.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": -1.05,
+              "0755": 1.85,
+              "1515": 1.42,
+              "1700": -1.57,
+              "1850": 2.33,
+              "2345": 2.24
+            },
+            "ms_ratio_db": -7.79,
+            "pq_mean": 7.253,
+            "lufs": -10.9,
+            "tp": -1.44,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": 3.54,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.54,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 1.54,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.54,
+                "delta_net_db": 1.54,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.3,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.3,
+                "delta_net_db": 0.3,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -1.49,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -1.49,
+                "delta_net_db": -1.49,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": -0.09,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.09,
+                "delta_net_db": -1.5,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 4.02,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 4.02,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 2.77,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.77,
+                "delta_net_db": 0.25,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 2.19,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.19,
+                "delta_net_db": 2.02,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -1.83,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -1.83,
+                "delta_net_db": 0.82,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "33-stem T3 fine split on Arch-6 (critique memory + guitars:level:+1.5, vocal-adj inst-bed ref, DiffClipDistortionLoss, drum-kit prior, stem-coverage sampling, T224 solo protection, 8-role section rides). MSv1 85.63, MSv2 82.41, MSv3.1 92.68, PQ 7.253, Era 92.90, D-G -0.82 dB.",
+          "heard": "33-stem T3 fine split on Arch-6 (critique memory + guitars:level:+1.5, vocal-adj inst-bed ref, DiffClipDistortionLoss, drum-kit prior, stem-coverage sampling, T224 solo protection, 8-role section rides). MSv1 85.63, MSv2 82.41, MSv3.1 92.68, PQ 7.253, Era 92.90, D-G -0.82 dB.",
+          "next": "",
+          "moves": [
+            "33-stem T3 fine split on Arch-6 (critique memory + guitars:level:+1.5, vocal-adj inst-bed ref, DiffClipDistortionLoss, drum-kit prior, stem-coverage sampling, T224 solo protection, 8-role section rides)",
+            "MSv1 85.63, MSv2 82.41, MSv3.1 92.68, PQ 7.253, Era 92.90, D-G -0.82 dB"
+          ]
         }
       ],
       "spectral_notes": [
