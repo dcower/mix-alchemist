@@ -1339,7 +1339,7 @@
         const msv1 = numOrNull(m.mix_score_v1 ?? msObj.score);
         const msv2 = numOrNull(m.mix_score_v2 ?? msObj.v2);
         const msv3 = numOrNull(m.mix_score_v3 ?? msObj.v3);
-        const lufs = numOrNull(m.integrated_lufs ?? msObj.lufs);
+        const lufs = numOrNull(m.clip_lufs ?? m.integrated_lufs ?? msObj.lufs);
         const secLufs = (m.section_lufs && typeof m.section_lufs === "object") ? m.section_lufs : null;
         return {
           id: candId,

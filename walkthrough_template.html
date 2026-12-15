@@ -1695,7 +1695,8 @@
         const ms = it.mix_score || {};
         const k = it.kpis || {};
         const rg = it.replaygain || {};
-        const vals = [ms.lufs, k.lufs, rg.measured_lufs, it.integrated_lufs];
+        // Prefer actual MP3 clip LUFS (includes any baked clip_monitor_lift_db on quiet orig renders)
+        const vals = [it.clipLufs, it.clip_lufs, rg.measured_lufs, ms.lufs, k.lufs, it.integrated_lufs];
         for (let i = 0; i < vals.length; i++) {
           if (vals[i] != null && isFinite(Number(vals[i]))) return Number(vals[i]);
         }
