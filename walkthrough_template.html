@@ -399,8 +399,28 @@
     .ctrl-btn:hover { border-color: var(--hairline-strong); color: var(--fg); }
     .ctrl-btn[data-active="true"] { border-color: var(--hairline-active); color: var(--fg); }
     .ctrl-btn[data-rg="on"] { border-color: rgba(45, 212, 168, 0.40); color: var(--fg); }
-    .rg-val { color: var(--ok); }
-    .ctrl-btn[data-rg="off"] .rg-val { color: var(--dim); }
+    .lufs-seg {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(9, 11, 15, 0.75);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
+      padding: 1.5px;
+      gap: 1.5px;
+      flex-shrink: 0;
+    }
+    .lufs-seg .mon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .lufs-seg .mon-btn[data-rg="on"][data-active="true"] {
+      border-color: rgba(45, 212, 168, 0.45);
+      background: rgba(45, 212, 168, 0.11);
+      color: var(--fg);
+    }
+    .rg-val { color: var(--ok); font-size: 10px; }
+    .mon-btn[data-active="false"] .rg-val { color: var(--dim); }
 
     /* Quiet Segmented Monitor Switcher (Zero LEDs, Zero Label Prefix) */
     .mon-seg {
@@ -1269,9 +1289,12 @@
           </div>
 
           <button id="loop-btn" class="ctrl-btn" type="button" data-active="true" title="Loop current clip (L)">Loop</button>
-          <button id="rg-btn" class="ctrl-btn" type="button" data-rg="on" title="Loudness-matched A/B (R)">
-            <span>RG</span><span id="rg-val" class="rg-val">0.0 dB</span>
-          </button>
+          <div id="lufs-ab-toggle" class="lufs-seg" role="group" aria-label="LUFS-Match A/B loudness normalization">
+            <button id="rg-btn" class="mon-btn" type="button" data-lufs-mode="match" data-active="true" data-rg="on" title="LUFS-Match A/B normalized to -14.0 LUFS via WebAudio GainNode (R)">
+              <span>LUFS-Match</span><span id="rg-val" class="rg-val">-14</span>
+            </button>
+            <button id="rg-raw-btn" class="mon-btn" type="button" data-lufs-mode="raw" data-active="false" title="Raw Output unity gain (0.0 dB, R)">Raw</button>
+          </div>
 
           <span class="transport-sep" aria-hidden="true"></span>
 
@@ -1464,7 +1487,9 @@
       let rtaAlignEma = null;
 
       // Web Audio API graph
-      let audioCtx = null, rgGainNode = null, analyserMix = null, analyserMid = null, analyserSide = null, analyserL = null, analyserR = null;
+      const TARGET_LUFS_AB = -14.0;
+      const GAIN_RAMP_SEC = 0.025;
+      let audioCtx = null, rgGainNode = null, safetyLimiterNode = null, analyserMix = null, analyserMid = null, analyserSide = null, analyserL = null, analyserR = null;
       let monInputNode = null, monActiveNodes = [], activeMonitor = "studio";
       let fftBufMix = null, fftBufMid = null, fftBufSide = null, timeBufL = null, timeBufR = null;
       let webAudioAvailable = false, webAudioFailed = false, RTA_REF = null;
@@ -1580,7 +1605,7 @@
         const st = {
           activeIter: fIt.id || "orig",
           activeClip: m.default_clip || (tr.clips && tr.clips[0] && tr.clips[0].tag) || "0000",
-          replayGainEnabled: (m.replaygain && m.replaygain.enabled_default !== undefined) ? Boolean(m.replaygain.enabled_default) : true,
+          replayGainEnabled: true,
           activeCurves: curves,
           activeSectionIdx: Math.min(m.default_section_idx ?? 0, Math.max(0, (tr.sections || []).length - 1)),
           tableSort: { key: null, dir: null },
@@ -1636,15 +1661,50 @@
         return root ? `file://${root}/iterations/${subdir}/${ver}_${tag}.mp3` : `./${subdir}/${ver}_${tag}.mp3`;
       }
 
+      function getIterationMeasuredLufs(it) {
+        if (!it) return null;
+        const ms = it.mix_score || {};
+        const k = it.kpis || {};
+        const rg = it.replaygain || {};
+        const vals = [ms.lufs, k.lufs, rg.measured_lufs, it.integrated_lufs];
+        for (let i = 0; i < vals.length; i++) {
+          if (vals[i] != null && isFinite(Number(vals[i]))) return Number(vals[i]);
+        }
+        return null;
+      }
+
       function getReplayGainInfo(ver) {
         const it = ITERATIONS.find(i => i.id === ver) || finalIter;
         const rg = (it && it.replaygain) || {};
-        const refLufs = rg.ref_lufs != null ? rg.ref_lufs : (META.replaygain && META.replaygain.ref_lufs);
-        let gainDb = rg.track_gain_db;
-        if (gainDb == null && refLufs != null && it && it.kpis && it.kpis.lufs != null) gainDb = refLufs - it.kpis.lufs;
+        const targetLufs = TARGET_LUFS_AB;
+        const measuredLufs = getIterationMeasuredLufs(it);
+        let gainDb = null;
+        if (measuredLufs != null) {
+          gainDb = targetLufs - measuredLufs;
+        } else if (rg.track_gain_db != null && isFinite(Number(rg.track_gain_db))) {
+          gainDb = Number(rg.track_gain_db);
+        }
         if (gainDb == null || !isFinite(gainDb)) gainDb = 0;
-        const linear = Math.min(1.0, Math.max(0.05, Math.pow(10, gainDb / 20)));
-        return { gainDb, linear, refLufs };
+        gainDb = Math.max(-24.0, Math.min(12.0, gainDb));
+        const linear = Math.pow(10, gainDb / 20);
+        return { gainDb, linear, refLufs: targetLufs, measuredLufs };
+      }
+
+      function rampGainNodeSmooth(param, target, ctx, rampSec = GAIN_RAMP_SEC) {
+        if (!param || !ctx) return;
+        const now = ctx.currentTime;
+        const safeTarget = Math.max(0.0001, Math.min(4.0, target));
+        try {
+          if (typeof param.cancelAndHoldAtTime === "function") {
+            param.cancelAndHoldAtTime(now);
+          } else {
+            param.cancelScheduledValues(now);
+            param.setValueAtTime(param.value, now);
+          }
+          param.linearRampToValueAtTime(safeTarget, now + rampSec);
+        } catch (_) {
+          try { param.setTargetAtTime(safeTarget, now, 0.012); } catch (_e) { param.value = safeTarget; }
+        }
       }
 
       function resetRtaState() { rtaAlignEma = null; liveTonalInit = false; liveStereoInit = false; liveCorrEma = 0.7; }
@@ -1658,10 +1718,17 @@
           if (!Ctx) { webAudioFailed = true; return false; }
           audioCtx = new Ctx();
           rgGainNode = audioCtx.createGain(); rgGainNode.gain.value = 1.0;
+          safetyLimiterNode = audioCtx.createDynamicsCompressor();
+          safetyLimiterNode.threshold.value = -1.0;
+          safetyLimiterNode.knee.value = 2.0;
+          safetyLimiterNode.ratio.value = 20.0;
+          safetyLimiterNode.attack.value = 0.002;
+          safetyLimiterNode.release.value = 0.05;
           analyserMix = audioCtx.createAnalyser(); analyserMix.fftSize = 4096; analyserMix.smoothingTimeConstant = 0.78; analyserMix.minDecibels = -90; analyserMix.maxDecibels = -6;
           rgGainNode.connect(analyserMix);
+          rgGainNode.connect(safetyLimiterNode);
           monInputNode = audioCtx.createGain(); monInputNode.gain.value = 1.0;
-          analyserMix.connect(monInputNode);
+          safetyLimiterNode.connect(monInputNode);
           applyMonitorPreset(activeMonitor);
 
           const splitter = audioCtx.createChannelSplitter(2);
@@ -1710,8 +1777,10 @@
         const target = replayGainEnabled ? linear : 1.0;
         if (audioEl && audioEl._waConnected && rgGainNode && audioCtx) {
           audioEl.volume = 1.0;
-          try { rgGainNode.gain.setTargetAtTime(target, audioCtx.currentTime, 0.012); } catch (_) { rgGainNode.gain.value = target; }
-        } else if (audioEl) { audioEl.volume = target; }
+          rampGainNodeSmooth(rgGainNode.gain, target, audioCtx, GAIN_RAMP_SEC);
+        } else if (audioEl) {
+          audioEl.volume = Math.min(1.0, Math.max(0.05, target));
+        }
       }
 
       const isLiveAudioActive = () => Boolean(currentAudio && !currentAudio.paused && currentAudio._waConnected && webAudioAvailable && analyserMix);
@@ -1746,15 +1815,30 @@
       }
 
       function updateReplayGainUI(ver = null) {
-        const btn = document.getElementById("rg-btn"), valEl = document.getElementById("rg-val");
+        const btn = document.getElementById("rg-btn");
+        const rawBtn = document.getElementById("rg-raw-btn");
+        const valEl = document.getElementById("rg-val");
         const targetVer = ver || activeIter;
-        const { gainDb, refLufs } = getReplayGainInfo(targetVer);
+        const { gainDb, refLufs, measuredLufs } = getReplayGainInfo(targetVer);
         if (currentAudio) applyAudioGainFor(currentAudio, targetVer);
+        const lufsDesc = measuredLufs != null
+          ? `LUFS-Match A/B: ${measuredLufs.toFixed(1)} -> ${refLufs.toFixed(1)} LUFS (${gainDb >= 0 ? "+" : ""}${gainDb.toFixed(1)} dB, R)`
+          : `LUFS-Match A/B normalized to ${refLufs.toFixed(1)} LUFS (R)`;
         if (btn) {
           btn.dataset.rg = replayGainEnabled ? "on" : "off";
-          btn.title = refLufs != null ? `Loudness matched to ${refLufs.toFixed(1)} LUFS (R)` : "Loudness match (R)";
+          btn.dataset.active = String(Boolean(replayGainEnabled));
+          btn.setAttribute("aria-pressed", String(Boolean(replayGainEnabled)));
+          btn.title = lufsDesc;
         }
-        if (valEl) valEl.textContent = replayGainEnabled ? `${gainDb > 0 ? "+" : ""}${gainDb.toFixed(1)} dB` : "Off";
+        if (rawBtn) {
+          rawBtn.dataset.active = String(!replayGainEnabled);
+          rawBtn.setAttribute("aria-pressed", String(!replayGainEnabled));
+        }
+        if (valEl) {
+          valEl.textContent = replayGainEnabled
+            ? `${gainDb >= 0 ? "+" : ""}${gainDb.toFixed(1)} dB`
+            : `${refLufs.toFixed(0)}`;
+        }
       }
 
       function updateTimeUI() {
@@ -3448,8 +3532,17 @@
         audioPool.forEach(a => { a.loop = loopEnabled; });
       });
 
+      function setLufsMatchMode(enabled) {
+        replayGainEnabled = Boolean(enabled);
+        saveTrackState();
+        updateReplayGainUI(activeIter);
+      }
+
       document.getElementById("rg-btn").addEventListener("click", () => {
-        replayGainEnabled = !replayGainEnabled; saveTrackState(); updateReplayGainUI(activeIter);
+        setLufsMatchMode(true);
+      });
+      document.getElementById("rg-raw-btn").addEventListener("click", () => {
+        setLufsMatchMode(false);
       });
 
       document.querySelectorAll("#mon-strip [data-mon]").forEach(btn => btn.addEventListener("click", () => applyMonitorPreset(btn.dataset.mon)));
@@ -3542,7 +3635,7 @@
         if (e.code === "Space") { e.preventDefault(); document.getElementById("play-btn").click(); }
         else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); seekByDelta((e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 1 : 5)); }
         else if (e.key === "m" || e.key === "M") { applyMonitorPreset(MONITOR_ORDER[(MONITOR_ORDER.indexOf(activeMonitor) + 1) % MONITOR_ORDER.length]); }
-        else if (e.key === "r" || e.key === "R") { document.getElementById("rg-btn").click(); }
+        else if (e.key === "r" || e.key === "R") { setLufsMatchMode(!replayGainEnabled); }
         else if (e.key === "l" || e.key === "L") { document.getElementById("loop-btn").click(); }
         else if (e.key >= "1" && e.key <= "9") { const q = getQuickAbIds(); if (q[Number(e.key) - 1]) selectVersion(q[Number(e.key) - 1], true); }
         else if ((e.key === "[" || e.key === "]") && CLIPS.length > 1) { stepClip(e.key === "]" ? 1 : -1); }
