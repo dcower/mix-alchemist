@@ -15034,6 +15034,131 @@
             "33-stem T3 fine split with lifted caps (max_ops=135, max_eq=16), sparse/quiet stem guards, and fixed NCF (RLHF + critiques)",
             "MSv1 85.36, MSv2 75.78 (int 86.38 feas), MSv3.1 92.45, PQ 7.299, Era 93.18"
           ]
+        },
+        {
+          "id": "a2_neutral_t2_fine_v1",
+          "short": "a2_neutral_t2_fine_v1",
+          "title": "Alchemist 2.0 Neutral T2 Fine-Stems v1 (33 Stems)",
+          "badge": "",
+          "file": "iterations/neutral_exp/looking_up/t2_mix_fine_v1/renders/looking_up_master.wav",
+          "metrics_file": "metrics_a2_neutral_t2_fine_v1.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "FLAG",
+            "dGtr": {
+              "0640": 0.61,
+              "0755": 1.95,
+              "1515": 1.47,
+              "1700": -0.28,
+              "1850": 2.81,
+              "2345": 4.32
+            },
+            "ms_ratio_db": -7.87,
+            "pq_mean": 7.335,
+            "lufs": -11.35,
+            "tp": -1.33,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": 3.54,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.54,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 1.35,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.35,
+                "delta_net_db": 1.35,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -0.19,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.19,
+                "delta_net_db": -0.19,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.91,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.91,
+                "delta_net_db": 0.91,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": -0.73,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.73,
+                "delta_net_db": -2.14,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 4.02,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 4.02,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 2.6,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.6,
+                "delta_net_db": 0.08,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 1.62,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.62,
+                "delta_net_db": 1.45,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -3.15,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -3.15,
+                "delta_net_db": -0.5,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "33-stem T2 fine split on HEAD 3418055 (lifted caps, sparse guards, fixed NCF; RLHF + critiques). MSv1 85.63, MSv2 71.94 (int 82.38), MSv3.1 93.11, PQ 7.335, Era 92.43.",
+          "heard": "33-stem T2 fine split on HEAD 3418055 (lifted caps, sparse guards, fixed NCF; RLHF + critiques). MSv1 85.63, MSv2 71.94 (int 82.38), MSv3.1 93.11, PQ 7.335, Era 92.43.",
+          "next": "",
+          "moves": [
+            "33-stem T2 fine split on HEAD 3418055 (lifted caps, sparse guards, fixed NCF",
+            "RLHF + critiques). MSv1 85.63, MSv2 71.94 (int 82.38), MSv3.1 93.11, PQ 7.335, Era 92.43"
+          ]
         }
       ],
       "spectral_notes": [
