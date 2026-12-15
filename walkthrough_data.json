@@ -14659,6 +14659,131 @@
             "Alchemist 2.0 RLHF Round-2 release mix on Tier-2 bus-neutral frozen stems guided by human blind-preference Bradley-Terry prior (--extended-bus-fx --polish-solver scbo --steps 96",
             "MSv1 84.01, MSv2 80.31, MSv3 92.73, PQ 7.284, Era 91.68, seam 0)"
           ]
+        },
+        {
+          "id": "a2_neutral_t3_v5",
+          "short": "a2_neutral_t3_v5",
+          "title": "Alchemist 2.0 Neutral T3 v5 (RLHF Round 3)",
+          "badge": "",
+          "file": "iterations/neutral_exp/looking_up/t3_mix_v5/renders/looking_up_master.wav",
+          "metrics_file": "metrics_a2_neutral_t3_v5.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "FLAG",
+            "dGtr": {
+              "0640": -3.42,
+              "0755": -3.68,
+              "1515": -3.43,
+              "1700": -2.36,
+              "1850": -3.46,
+              "2345": -5.22
+            },
+            "ms_ratio_db": -7.39,
+            "pq_mean": 7.302,
+            "lufs": -10.9,
+            "tp": -1.31,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": 3.54,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.54,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 1.79,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.79,
+                "delta_net_db": 1.79,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.32,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.32,
+                "delta_net_db": 0.32,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -1.0,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -1.0,
+                "delta_net_db": -1.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": 0.3,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.3,
+                "delta_net_db": -1.11,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 4.02,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 4.02,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 3.2,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.2,
+                "delta_net_db": 0.68,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 1.66,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.66,
+                "delta_net_db": 1.49,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -2.36,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -2.36,
+                "delta_net_db": 0.29,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "Alchemist 2.0 RLHF Round-3 release mix on Tier-3 deep-neutral frozen stems with 34-comp aggregate BT prior and gentle clarity/de-stuffiness critiques (--extended-bus-fx --polish-solver scbo --steps 96; MSv1 86.45, MSv2 76.72, MSv3 92.24, PQ 7.302, Era 93.65, seam 0)",
+          "heard": "Alchemist 2.0 RLHF Round-3 release mix on Tier-3 deep-neutral frozen stems with 34-comp aggregate BT prior and gentle clarity/de-stuffiness critiques (--extended-bus-fx --polish-solver scbo --steps 96; MSv1 86.45, MSv2 76.72, MSv3 92.24, PQ 7.302, Era 93.65, seam 0)",
+          "next": "",
+          "moves": [
+            "Alchemist 2.0 RLHF Round-3 release mix on Tier-3 deep-neutral frozen stems with 34-comp aggregate BT prior and gentle clarity/de-stuffiness critiques (--extended-bus-fx --polish-solver scbo --steps 96",
+            "MSv1 86.45, MSv2 76.72, MSv3 92.24, PQ 7.302, Era 93.65, seam 0)"
+          ]
         }
       ],
       "spectral_notes": [
