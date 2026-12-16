@@ -1163,11 +1163,13 @@
             { tag: "0235", name: "Groove" },
             { tag: "0640", name: "Mid Solo" },
             { tag: "1315", name: "Heavy Peak" },
+            { tag: "1700", name: "Dual Solo" },
             { tag: "1850", name: "Climax" },
             { tag: "2345", name: "Finale" },
           ],
           pool: [
             "lu_073",
+            "a2_neutral_t3_fine_v6",
             "a2_neutral_t3_fine_v5",
             "a2_neutral_t3_fine_v4",
             "a2_neutral_t2_fine_v3",
@@ -1193,11 +1195,11 @@
             "a2_t2_dir_ref_balanced",
           ],
           curatedPairs: [
-            ["a2_neutral_t3_fine_v5", "lu_073"],
-            ["a2_neutral_t3_fine_v5", "a2_neutral_t3_fine_v4"],
-            ["a2_neutral_t3_fine_v5", "a2_neutral_t3_v4_rlhf"],
-            ["a2_neutral_t3_fine_v5", "a2_neutral_t2_fine_v2"],
-            ["a2_neutral_t3_fine_v5", "a2_neutral_t2_fine_v3"],
+            ["a2_neutral_t3_fine_v6", "lu_073", "1700"],
+            ["a2_neutral_t3_fine_v6", "a2_neutral_t3_fine_v5", "1700"],
+            ["a2_neutral_t3_fine_v6", "lu_073", "1850"],
+            ["a2_neutral_t3_fine_v6", "a2_neutral_t3_fine_v4", "1315"],
+            ["a2_neutral_t3_fine_v6", "a2_neutral_t3_v4_rlhf", "2345"],
           ],
         },
         drain_08: {
@@ -1387,7 +1389,7 @@
         const pool = getAvailablePool(songId);
         const poolSet = new Set(pool);
         const validCurated = cfg.curatedPairs.filter(([a, b]) => poolSet.has(a) && poolSet.has(b));
-        const ordered = shuffleArray(validCurated).map(([c1, c2]) => {
+        const ordered = shuffleArray(validCurated).map(([c1, c2, pairSec]) => {
           const assigned = randomAssignPair(c1, c2);
           return {
             candA: assigned.candA,
@@ -1396,7 +1398,7 @@
             stemWinners: {},
             tags: [],
             note: "",
-            sectionTag: cfg.defaultSection,
+            sectionTag: pairSec || cfg.defaultSection,
             lufsMatched: true,
             judgedAt: null,
           };
@@ -1420,7 +1422,7 @@
           songId,
           createdAt: new Date().toISOString(),
           currentIdx: 0,
-          sectionTag: cfg.defaultSection,
+          sectionTag: (ordered[0] && ordered[0].sectionTag) || cfg.defaultSection,
           revealed: false,
           pairs: ordered,
         };
@@ -2253,6 +2255,10 @@
         const clamped = Math.max(0, Math.min(sess.pairs.length - 1, idx));
         if (clamped === sess.currentIdx) return;
         sess.currentIdx = clamped;
+        const p = sess.pairs[clamped];
+        if (p && p.sectionTag) {
+          sess.sectionTag = p.sectionTag;
+        }
         activeSide = "A";
         saveStorage();
         renderAll(true, false);

@@ -15784,6 +15784,131 @@
             "Lively-but-tight 33-stem pass: opened Abbey Road HPF drum room send and natural overhead air",
             "lifted bass sub and Heavy Peak mids while keeping guitars forward and featured solos protected"
           ]
+        },
+        {
+          "id": "a2_neutral_t3_fine_v6",
+          "short": "a2_neutral_t3_fine_v6",
+          "title": "Alchemist 2.0 Neutral T3 Fine-Stems v6 (Spatial Pan + Solo Guard, 33 Stems)",
+          "badge": "",
+          "file": "iterations/neutral_exp/looking_up/t3_mix_fine_v6/renders/looking_up_master.wav",
+          "metrics_file": "metrics_a2_neutral_t3_fine_v6.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "FLAG",
+            "dGtr": {
+              "0640": -2.63,
+              "0755": 1.44,
+              "1515": -0.34,
+              "1700": -1.73,
+              "1850": 0.66,
+              "2345": 1.36
+            },
+            "ms_ratio_db": -7.76,
+            "pq_mean": 7.255,
+            "lufs": -10.79,
+            "tp": -1.23,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": 3.54,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.54,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 1.12,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.12,
+                "delta_net_db": 1.12,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.63,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.63,
+                "delta_net_db": 0.63,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -1.38,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -1.38,
+                "delta_net_db": -1.38,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": 0.21,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.21,
+                "delta_net_db": -1.2,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 4.02,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 4.02,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 2.33,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.33,
+                "delta_net_db": -0.19,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 2.19,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.19,
+                "delta_net_db": 2.02,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -2.33,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -2.33,
+                "delta_net_db": 0.32,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "Spatial pan & solo-4 guard 33-stem pass: T224 solo protected (0 dB pan/fader, LPF-only EQ), T10033 rhythm doubles gtr_ms_stage + unmask_eq, centered 17:00 dual-solo image; MSv1 83.97, MSv2 82.83, MSv3.1 92.70, PQ 7.255, Era 92.68",
+          "heard": "Spatial pan & solo-4 guard 33-stem pass: T224 solo protected (0 dB pan/fader, LPF-only EQ), T10033 rhythm doubles gtr_ms_stage + unmask_eq, centered 17:00 dual-solo image; MSv1 83.97, MSv2 82.83, MSv3.1 92.70, PQ 7.255, Era 92.68",
+          "next": "",
+          "moves": [
+            "Spatial pan & solo-4 guard 33-stem pass: T224 solo protected (0 dB pan/fader, LPF-only EQ), T10033 rhythm doubles gtr_ms_stage + unmask_eq, centered 17:00 dual-solo image",
+            "MSv1 83.97, MSv2 82.83, MSv3.1 92.70, PQ 7.255, Era 92.68"
+          ]
         }
       ],
       "spectral_notes": [
