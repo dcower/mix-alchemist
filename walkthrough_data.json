@@ -15909,6 +15909,130 @@
             "Spatial pan & solo-4 guard 33-stem pass: T224 solo protected (0 dB pan/fader, LPF-only EQ), T10033 rhythm doubles gtr_ms_stage + unmask_eq, centered 17:00 dual-solo image",
             "MSv1 83.97, MSv2 82.83, MSv3.1 92.70, PQ 7.255, Era 92.68"
           ]
+        },
+        {
+          "id": "a2_neutral_t3_fine_v7",
+          "short": "a2_neutral_t3_fine_v7",
+          "title": "Alchemist 2.0 Neutral T3 Fine-Stems v7 (Ref Stem-to-Stem Match, 33 Stems)",
+          "badge": "",
+          "file": "iterations/neutral_exp/looking_up/t3_mix_fine_v7/renders/looking_up_master.wav",
+          "metrics_file": "metrics_a2_neutral_t3_fine_v7.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": -2.97,
+              "0755": 1.32,
+              "1515": -0.08,
+              "1700": -2.43,
+              "1850": 0.63,
+              "2345": 0.66
+            },
+            "ms_ratio_db": -7.55,
+            "pq_mean": 7.32,
+            "lufs": -11.53,
+            "tp": -1.18,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": 3.54,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.54,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 1.13,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.13,
+                "delta_net_db": 1.13,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.5,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.5,
+                "delta_net_db": 0.5,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -1.13,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -1.13,
+                "delta_net_db": -1.13,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": 0.17,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.17,
+                "delta_net_db": -1.24,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 4.02,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 4.02,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 2.86,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.86,
+                "delta_net_db": 0.34,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 2.33,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.33,
+                "delta_net_db": 2.16,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -2.31,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -2.31,
+                "delta_net_db": 0.34,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "Generalized Demucs stem-to-stem reference matching, activity-normalized spatial pan regularization, and 4x faster stereo unmasking across 33 fine stems.",
+          "heard": "Generalized Demucs stem-to-stem reference matching, activity-normalized spatial pan regularization, and 4x faster stereo unmasking across 33 fine stems.",
+          "next": "",
+          "moves": [
+            "Generalized Demucs stem-to-stem reference matching, activity-normalized spatial pan regularization, and 4x faster stereo unmasking across 33 fine stems"
+          ]
         }
       ],
       "spectral_notes": [
