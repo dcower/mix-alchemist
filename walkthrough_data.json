@@ -15659,6 +15659,131 @@
             "33-stem T3 fine split on Arch-6 (critique memory + guitars:level:+1.5, vocal-adj inst-bed ref, DiffClipDistortionLoss, drum-kit prior, stem-coverage sampling, T224 solo protection, 8-role section rides)",
             "MSv1 85.63, MSv2 82.41, MSv3.1 92.68, PQ 7.253, Era 92.90, D-G -0.82 dB"
           ]
+        },
+        {
+          "id": "a2_neutral_t3_fine_v5",
+          "short": "a2_neutral_t3_fine_v5",
+          "title": "Alchemist 2.0 Neutral T3 Fine-Stems v5 (Lively Room, 33 Stems)",
+          "badge": "",
+          "file": "iterations/neutral_exp/looking_up/t3_mix_fine_v5/renders/looking_up_master.wav",
+          "metrics_file": "metrics_a2_neutral_t3_fine_v5.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "FLAG",
+            "dGtr": {
+              "0640": -0.7,
+              "0755": 2.98,
+              "1515": 2.28,
+              "1700": -0.74,
+              "1850": 3.31,
+              "2345": 3.32
+            },
+            "ms_ratio_db": -7.28,
+            "pq_mean": 7.308,
+            "lufs": -10.29,
+            "tp": -1.27,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": 3.54,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 3.54,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 1.76,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.76,
+                "delta_net_db": 1.76,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": 0.42,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 0.42,
+                "delta_net_db": 0.42,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -1.43,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -1.43,
+                "delta_net_db": -1.43,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": -0.38,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -0.38,
+                "delta_net_db": -1.79,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": 4.02,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 4.02,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 2.52,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.52,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 2.37,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.37,
+                "delta_net_db": 2.2,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -2.27,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -2.27,
+                "delta_net_db": 0.38,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "Lively-but-tight 33-stem pass: opened Abbey Road HPF drum room send and natural overhead air; lifted bass sub and Heavy Peak mids while keeping guitars forward and featured solos protected",
+          "heard": "Lively-but-tight 33-stem pass: opened Abbey Road HPF drum room send and natural overhead air; lifted bass sub and Heavy Peak mids while keeping guitars forward and featured solos protected",
+          "next": "",
+          "moves": [
+            "Lively-but-tight 33-stem pass: opened Abbey Road HPF drum room send and natural overhead air",
+            "lifted bass sub and Heavy Peak mids while keeping guitars forward and featured solos protected"
+          ]
         }
       ],
       "spectral_notes": [
