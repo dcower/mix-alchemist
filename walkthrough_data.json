@@ -16033,6 +16033,130 @@
           "moves": [
             "Generalized Demucs stem-to-stem reference matching, activity-normalized spatial pan regularization, and 4x faster stereo unmasking across 33 fine stems"
           ]
+        },
+        {
+          "id": "a2_neutral_t3_fine_v8",
+          "short": "a2_neutral_t3_fine_v8",
+          "title": "Alchemist 2.0 Neutral T3 Fine-Stems v8 (Pure Generalized Engine, 33 Stems)",
+          "badge": "",
+          "file": "iterations/neutral_exp/looking_up/t3_mix_fine_v8/renders/looking_up_master.wav",
+          "metrics_file": "metrics_a2_neutral_t3_fine_v8.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": -1.18,
+              "0755": 1.3,
+              "1515": 1.5,
+              "1700": -1.82,
+              "1850": 3.29,
+              "2345": 0.11
+            },
+            "ms_ratio_db": -8.21,
+            "pq_mean": 7.329,
+            "lufs": -11.6,
+            "tp": -1.44,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": -6.75,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -6.75,
+                "delta_net_db": -10.29,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 1.11,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.11,
+                "delta_net_db": 1.11,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -9.67,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -9.67,
+                "delta_net_db": -9.67,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -11.46,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -11.46,
+                "delta_net_db": -11.46,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": -9.78,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -9.78,
+                "delta_net_db": -11.19,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": -6.08,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -6.08,
+                "delta_net_db": -10.1,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 2.52,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.52,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 1.91,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.91,
+                "delta_net_db": 1.74,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -1.96,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -1.96,
+                "delta_net_db": 0.69,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "Pure generalized Alchemist 2.0 release run with zero manual critiques, calibrated 40-8000 Hz reference stem corridors, Jacobian active-subspace polish, and post-run self-audit gate.",
+          "heard": "Pure generalized Alchemist 2.0 release run with zero manual critiques, calibrated 40-8000 Hz reference stem corridors, Jacobian active-subspace polish, and post-run self-audit gate.",
+          "next": "",
+          "moves": [
+            "Pure generalized Alchemist 2.0 release run with zero manual critiques, calibrated 40-8000 Hz reference stem corridors, Jacobian active-subspace polish, and post-run self-audit gate"
+          ]
         }
       ],
       "spectral_notes": [
