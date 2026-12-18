@@ -16157,6 +16157,131 @@
           "moves": [
             "Pure generalized Alchemist 2.0 release run with zero manual critiques, calibrated 40-8000 Hz reference stem corridors, Jacobian active-subspace polish, and post-run self-audit gate"
           ]
+        },
+        {
+          "id": "a2_neutral_t3_fine_v9",
+          "short": "a2_neutral_t3_fine_v9",
+          "title": "Alchemist 2.0 T3 Fine v9 (DeFormer-M PN)",
+          "badge": "",
+          "file": "iterations/neutral_exp/looking_up/t3_mix_fine_v9/renders/looking_up_master.wav",
+          "metrics_file": "metrics_a2_neutral_t3_fine_v9.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": -1.22,
+              "0755": 1.86,
+              "1515": 0.88,
+              "1700": -1.27,
+              "1850": 2.26,
+              "2345": -0.67
+            },
+            "ms_ratio_db": -8.4,
+            "pq_mean": 7.236,
+            "lufs": -12.21,
+            "tp": -1.32,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": -7.28,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -7.28,
+                "delta_net_db": -10.82,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 1.21,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.21,
+                "delta_net_db": 1.21,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -10.21,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -10.21,
+                "delta_net_db": -10.21,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -11.15,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -11.15,
+                "delta_net_db": -11.15,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": -9.42,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -9.42,
+                "delta_net_db": -10.83,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": -6.18,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -6.18,
+                "delta_net_db": -10.2,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 1.99,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.99,
+                "delta_net_db": -0.53,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 1.59,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.59,
+                "delta_net_db": 1.42,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -2.65,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -2.65,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "Pure generalized Alchemist 2.0 run on 33-stem T3 fine split with zero manual CLI critiques, using pre-separated full-track DeFormer-M stems for reference PN alongside htdemucs_6s profiles for VC/PT, plus MPS minibatch cap (batch_size=2 for K>=24). New all-time MixScore v3.1 (94.59) and lowest Int-6 (47/29).",
+          "heard": "Pure generalized Alchemist 2.0 run on 33-stem T3 fine split with zero manual CLI critiques, using pre-separated full-track DeFormer-M stems for reference PN alongside htdemucs_6s profiles for VC/PT, plus MPS minibatch cap (batch_size=2 for K>=24). New all-time MixScore v3.1 (94.59) and lowest Int-6 (47/29).",
+          "next": "",
+          "moves": [
+            "Pure generalized Alchemist 2.0 run on 33-stem T3 fine split with zero manual CLI critiques, using pre-separated full-track DeFormer-M stems for reference PN alongside htdemucs_6s profiles for VC/PT, plus MPS minibatch cap (batch_size=2 for K>=24)",
+            "New all-time MixScore v3.1 (94.59) and lowest Int-6 (47/29)"
+          ]
         }
       ],
       "spectral_notes": [
