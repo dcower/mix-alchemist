@@ -16532,6 +16532,131 @@
             "Dynamic rhythm_gtr->bass 400-1500Hz midrange tuck (DMG:unmask_T163_T122) + Stage-3b un-crushed limiter preference (input_drive_db=+0.05dB)",
             "Zero sub_ceiling_clipping (0 vs 10 in v11), lowest Int-6 ever (46/23), PQ=7.277, Punch=3.11, Target Bounds PASS (All Checks Clear)"
           ]
+        },
+        {
+          "id": "a2_neutral_t3_fine_v13",
+          "short": "a2_neutral_t3_fine_v13",
+          "title": "Alchemist 2.0 T3 Fine v13 (Full-Band Bass-Mid Match)",
+          "badge": "",
+          "file": "iterations/neutral_exp/looking_up/t3_mix_fine_v13/renders/looking_up_master.wav",
+          "metrics_file": "metrics_a2_neutral_t3_fine_v13.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": -1.22,
+              "0755": 1.22,
+              "1515": 1.0,
+              "1700": -1.09,
+              "1850": 2.3,
+              "2345": -1.98
+            },
+            "ms_ratio_db": -8.58,
+            "pq_mean": 7.266,
+            "lufs": -12.19,
+            "tp": -1.19,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": -7.28,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -7.28,
+                "delta_net_db": -10.82,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 1.12,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.12,
+                "delta_net_db": 1.12,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -10.21,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -10.21,
+                "delta_net_db": -10.21,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -11.06,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -11.06,
+                "delta_net_db": -11.06,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": -9.41,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -9.41,
+                "delta_net_db": -10.82,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": -6.14,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -6.14,
+                "delta_net_db": -10.16,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 2.21,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.21,
+                "delta_net_db": -0.31,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 1.82,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.82,
+                "delta_net_db": 1.65,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -2.65,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -2.65,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "Unlocks 40-8000Hz bass-mid spectral shape matching when DeFormer-M PN profile is active + symmetric L/R rhythm guitar presence (+3.2-3.3dB) & air (+3.0-3.2dB) + dynamic gtr->bass tuck + clean limiter (+1.01dB). MixScore v3.1=94.61, p_percept=94.27, p_macro_arc=96.86, Punch=3.11, Target Bounds PASS.",
+          "heard": "Unlocks 40-8000Hz bass-mid spectral shape matching when DeFormer-M PN profile is active + symmetric L/R rhythm guitar presence (+3.2-3.3dB) & air (+3.0-3.2dB) + dynamic gtr->bass tuck + clean limiter (+1.01dB). MixScore v3.1=94.61, p_percept=94.27, p_macro_arc=96.86, Punch=3.11, Target Bounds PASS.",
+          "next": "",
+          "moves": [
+            "Unlocks 40-8000Hz bass-mid spectral shape matching when DeFormer-M PN profile is active + symmetric L/R rhythm guitar presence (+3.2-3.3dB) & air (+3.0-3.2dB) + dynamic gtr->bass tuck + clean limiter (+1.01dB)",
+            "MixScore v3.1=94.61, p_percept=94.27, p_macro_arc=96.86, Punch=3.11, Target Bounds PASS"
+          ]
         }
       ],
       "spectral_notes": [
