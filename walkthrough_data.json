@@ -16407,6 +16407,131 @@
             "Full-band DeFormer-M PN ref profile (breakdowns excluded) + Stage 3b int6_deep_safe rescue guard + absolute [-24,+12] dB bus fader range (fixing the -6 dB clamp)",
             "New all-time MixScore v3.1 (94.63), bass-minus-guitars dropped to +0.62 dB, Target Bounds PASS (All Checks Clear), 9m56s release wall-clock"
           ]
+        },
+        {
+          "id": "a2_neutral_t3_fine_v12",
+          "short": "a2_neutral_t3_fine_v12",
+          "title": "Alchemist 2.0 T3 Fine v12 (Gtr->Bass Tuck + Clean Limiter)",
+          "badge": "",
+          "file": "iterations/neutral_exp/looking_up/t3_mix_fine_v12/renders/looking_up_master.wav",
+          "metrics_file": "metrics_a2_neutral_t3_fine_v12.json",
+          "colorVar": "--chart-1",
+          "defaultVisible": false,
+          "Target Bounds": {
+            "status": "BALANCED",
+            "dGtr": {
+              "0640": -1.0,
+              "0755": 1.86,
+              "1515": 0.91,
+              "1700": -1.31,
+              "1850": 2.47,
+              "2345": -1.94
+            },
+            "ms_ratio_db": -8.4,
+            "pq_mean": 7.277,
+            "lufs": -13.07,
+            "tp": -1.55,
+            "clips": 0,
+            "bus_gain_diff": [
+              {
+                "track": 140,
+                "name": "T140 All Guitars",
+                "base_net_db": 3.54,
+                "cand_fader_db": -7.28,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -7.28,
+                "delta_net_db": -10.82,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 163,
+                "name": "T163 Rhythm",
+                "base_net_db": 0.0,
+                "cand_fader_db": 1.19,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.19,
+                "delta_net_db": 1.19,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 1,
+                "name": "T1 Synths Leads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -10.14,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -10.14,
+                "delta_net_db": -10.14,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 14,
+                "name": "T14 Synths Pads",
+                "base_net_db": 0.0,
+                "cand_fader_db": -11.21,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -11.21,
+                "delta_net_db": -11.21,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 122,
+                "name": "T122 All Bass",
+                "base_net_db": 1.41,
+                "cand_fader_db": -9.41,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -9.41,
+                "delta_net_db": -10.82,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 76,
+                "name": "T76 Drums",
+                "base_net_db": 4.02,
+                "cand_fader_db": -6.16,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -6.16,
+                "delta_net_db": -10.18,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 94,
+                "name": "T94 Kick",
+                "base_net_db": 2.52,
+                "cand_fader_db": 2.05,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 2.05,
+                "delta_net_db": -0.47,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 95,
+                "name": "T95 Snare",
+                "base_net_db": 0.17,
+                "cand_fader_db": 1.8,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": 1.8,
+                "delta_net_db": 1.63,
+                "scoped_vol_ops": []
+              },
+              {
+                "track": 78,
+                "name": "T78 Tabla",
+                "base_net_db": -2.65,
+                "cand_fader_db": -2.65,
+                "cand_pre_lim_db": 0.0,
+                "cand_net_db": -2.65,
+                "delta_net_db": 0.0,
+                "scoped_vol_ops": []
+              }
+            ]
+          },
+          "one_liner": "Dynamic rhythm_gtr->bass 400-1500Hz midrange tuck (DMG:unmask_T163_T122) + Stage-3b un-crushed limiter preference (input_drive_db=+0.05dB). Zero sub_ceiling_clipping (0 vs 10 in v11), lowest Int-6 ever (46/23), PQ=7.277, Punch=3.11, Target Bounds PASS (All Checks Clear).",
+          "heard": "Dynamic rhythm_gtr->bass 400-1500Hz midrange tuck (DMG:unmask_T163_T122) + Stage-3b un-crushed limiter preference (input_drive_db=+0.05dB). Zero sub_ceiling_clipping (0 vs 10 in v11), lowest Int-6 ever (46/23), PQ=7.277, Punch=3.11, Target Bounds PASS (All Checks Clear).",
+          "next": "",
+          "moves": [
+            "Dynamic rhythm_gtr->bass 400-1500Hz midrange tuck (DMG:unmask_T163_T122) + Stage-3b un-crushed limiter preference (input_drive_db=+0.05dB)",
+            "Zero sub_ceiling_clipping (0 vs 10 in v11), lowest Int-6 ever (46/23), PQ=7.277, Punch=3.11, Target Bounds PASS (All Checks Clear)"
+          ]
         }
       ],
       "spectral_notes": [
