@@ -10,9 +10,10 @@ import re
 import shutil
 import tempfile
 import threading
+from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import pyloudnorm as pyln
@@ -565,17 +566,22 @@ def extract_window_dsp(audio: np.ndarray, sr: int = SR_DEFAULT) -> dict[str, Any
         kp3_npk = int(len(pk_k))
         kp3_dens = round(kp3_npk / max(n / float(max(sr, 1)), 1e-3), 3)
         # Steady-kick density filter: sparse pop/EDM drops (<4 hits or <0.65 Hz) are musical rests, not bus pumping
-        if kp3_npk >= 4 and kp3_dens >= 0.65:
-            if dips_k := [
-                max(
-                    0.0,
-                    float(np.median(ek_md[p - 10 : p - 2]))
-                    - float(np.percentile(ek_md[p + 2 : p + 13], 25)),
-                )
-                for p in pk_k
-                if p >= 10 and p + 14 < len(ek_md)
-            ]:
-                kp3_stft = round(float(np.median(dips_k)), 3)
+        if (
+            kp3_npk >= 4
+            and kp3_dens >= 0.65
+            and (
+                dips_k := [
+                    max(
+                        0.0,
+                        float(np.median(ek_md[p - 10 : p - 2]))
+                        - float(np.percentile(ek_md[p + 2 : p + 13], 25)),
+                    )
+                    for p in pk_k
+                    if p >= 10 and p + 14 < len(ek_md)
+                ]
+            )
+        ):
+            kp3_stft = round(float(np.median(dips_k)), 3)
     mps_edges = np.geomspace(200.0, min(8000.0, 0.45 * sr), 21)
     env_rows = [
         (ev := np.sqrt(np.mean(pow_st[m_b, :], axis=0) + 1e-12)) / (np.mean(ev) + 1e-9) - 1.0
@@ -693,7 +699,7 @@ def _lookup_l3raw_cached(crop_f32: np.ndarray, sr: int = SR_DEFAULT) -> dict[str
             )
             if isinstance(disk, dict) and "fx_afx" in disk and "dac_v" in disk:
                 return disk
-        except (OSError, ValueError, EOFError) as exc:
+        except (OSError, ValueError, EOFError) as exc:  # noqa: PERF203
             _LOG.debug("Failed reading l3raw cache entry: %s", exc)
             continue
     return None
@@ -910,7 +916,7 @@ def inspect_jsfx_header(js_path: str) -> dict[str, Any]:
     if ck in _HEADER_CACHE:
         return _HEADER_CACHE[ck]
     desc, sliders, os_num, os_def = "", {}, None, None
-    with open(resolved, "r", encoding="utf-8", errors="ignore") as f:
+    with open(resolved, encoding="utf-8", errors="ignore") as f:
         for raw in f:
             line = raw.strip()
             if line.startswith("@"):

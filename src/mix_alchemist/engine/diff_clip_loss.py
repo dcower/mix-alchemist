@@ -16,8 +16,8 @@ Provides two fast (`< 3 ms/step`), pure-PyTorch differentiable regularizers wire
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Mapping
 
 import numpy as np
 import torch

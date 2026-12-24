@@ -5,7 +5,7 @@ Compares ANY full-length mixed/mastered WAV against an unprocessed reference WAV
 across 100% of its duration using 6 strictly general, zero-hardcoded physical signal-processing detectors:
 
   1. `seam_discontinuity`    — Abrupt gain steps (|dG/dt|) or M/S shocks not backed by a real transition in orig.
-  2. `phase_vdip_hole`       — 1–6s V-shaped destructive phase-cancellation / comb-filter holes where mix RMS,
+  2. `phase_vdip_hole`       — 1-6s V-shaped destructive phase-cancellation / comb-filter holes where mix RMS,
                                mix peak, AND mix-vs-orig gain drop symmetrically while orig stays steady.
   3. `sub_ceiling_clipping`  — Sub-ceiling & upstream clipping/crackle walls: near-peak sample pile-up (even at
                                -2.9..-5 dBFS!), consecutive flat-top plateaus, crest collapse (dCF), & >7 kHz bursts.
@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 import math
 import os
@@ -323,10 +324,10 @@ def _merge_mask_events(
             if len(pks) >= 2:
                 # Partition span at midpoints between detected local peaks
                 bounds = [0]
-                for a, b in zip(pks[:-1], pks[1:]):
+                for a, b in itertools.pairwise(pks):
                     bounds.append((int(a) + int(b)) // 2)
                 bounds.append(len(sub) - 1)
-                for p_rel, b0, b1 in zip(pks, bounds[:-1], bounds[1:]):
+                for p_rel, b0, b1 in zip(pks, bounds[:-1], bounds[1:], strict=False):
                     pi = i0 + int(p_rel)
                     events.append((i0 + b0, i0 + b1, pi, float(scores[pi])))
                 continue
@@ -709,7 +710,7 @@ def audit_audio_integrity(
             "total_flags": 0,
             "critical_flags": 0,
             "high_flags": 0,
-            "counts_by_detector": {d: 0 for d in DETECTOR_NAMES},
+            "counts_by_detector": dict.fromkeys(DETECTOR_NAMES, 0),
             "flags": [],
         }
 
@@ -727,9 +728,8 @@ def audit_audio_integrity(
         x0 is not None
         and x.shape == x0[:n_samp].shape
         and np.max(np.abs(x[: min(sr, n_samp)] - x0[: min(sr, n_samp)])) == 0.0
-    ):
-        if np.array_equal(x, x0[:n_samp]):
-            return _zero_flag_result()
+    ) and np.array_equal(x, x0[:n_samp]):
+        return _zero_flag_result()
 
     flts = ctx["filters"]
     r0_25, ms0_25 = ctx["r0_25"], ctx["ms0_25"]
@@ -796,9 +796,12 @@ def audit_audio_integrity(
         new_click_ev = []
         for ev in click_events:
             bi = int(round(ev.time_s / 0.025))
-            if bi < len(d3_max_mix) and bi < len(d3_max0):
-                if float(d3_max_mix[bi]) < 2.5 * max(float(d3_max0[bi]), 1e-6):
-                    continue
+            if (
+                bi < len(d3_max_mix)
+                and bi < len(d3_max0)
+                and float(d3_max_mix[bi]) < 2.5 * max(float(d3_max0[bi]), 1e-6)
+            ):
+                continue
             new_click_ev.append(ev)
 
         combined_seam_ev = sorted(seam_ev + new_click_ev, key=lambda e: e.time_s)
@@ -1297,7 +1300,7 @@ def audit_audio_integrity(
         )
 
     flags.sort(key=lambda f: (f["peak_s"], f["detector"]))
-    counts = {d: 0 for d in DETECTOR_NAMES}
+    counts = dict.fromkeys(DETECTOR_NAMES, 0)
     for f in flags:
         counts[f["detector"]] += 1
 

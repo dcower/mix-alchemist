@@ -61,9 +61,7 @@ def _compute_x0_cache_key(session: SongSession, orig_g: hfm.Graph, dur_s: float)
     if session.src_rpp is not None and Path(session.src_rpp).exists():
         rpp_hash = hashlib.sha256(Path(session.src_rpp).read_bytes()).hexdigest()[:24]
     else:
-        rpp_hash = hashlib.sha256(
-            f"{session.mode}:{session.song_name}".encode("utf-8")
-        ).hexdigest()[:24]
+        rpp_hash = hashlib.sha256(f"{session.mode}:{session.song_name}".encode()).hexdigest()[:24]
 
     def _fx_sig(fxl):
         return [
@@ -98,7 +96,7 @@ def _compute_x0_cache_key(session: SongSession, orig_g: hfm.Graph, dur_s: float)
             default=str,
         ).encode("utf-8")
     ).hexdigest()[:24]
-    return hashlib.sha256(f"v2|{rpp_hash}|{raw_strip_hash}".encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(f"v2|{rpp_hash}|{raw_strip_hash}".encode()).hexdigest()[:16]
 
 
 def _load_or_render_x0_baseline(

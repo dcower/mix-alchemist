@@ -18,9 +18,10 @@ import json
 import logging
 import math
 import time
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import torch
@@ -644,11 +645,9 @@ def make_directional_judge(
         info_out["loss_direction_prior"] = dir_loss.detach()
         return loss + dir_loss, info_out
 
-    setattr(_wrapped, "base_judge", base_judge)
-    setattr(
-        _wrapped,
-        "dgtr_anchor_relaxed",
-        bool(base_judge.dgtr_anchor_relaxed or ("guitars" in profile.fader_prior_db)),
+    _wrapped.base_judge = base_judge
+    _wrapped.dgtr_anchor_relaxed = bool(
+        base_judge.dgtr_anchor_relaxed or "guitars" in profile.fader_prior_db
     )
     return _wrapped
 
@@ -963,23 +962,23 @@ def _optimize_one_direction(
     if abs(profile.plr_min_offset_db) > 1e-4:
         floor_cfg.plr_min_db = float(floor_cfg.plr_min_db) + float(profile.plr_min_offset_db)
 
-    judge_kw: dict[str, Any] = dict(
-        sr=opt_sr,
-        device=dev,
-        use_audiobox=not cfg.dry_run,
-        use_bt7=not cfg.dry_run,
-        use_dac=False,
-        floor_cfg=floor_cfg,
-        weights=dj.JudgeWeights(
+    judge_kw: dict[str, Any] = {
+        "sr": opt_sr,
+        "device": dev,
+        "use_audiobox": not cfg.dry_run,
+        "use_bt7": not cfg.dry_run,
+        "use_dac": False,
+        "floor_cfg": floor_cfg,
+        "weights": dj.JudgeWeights(
             w_pq=12.0, w_ce=1.5, w_bt=0.45, w_ood=6.0, w_critique=float(profile.critique_weight)
         ),
-        user_pref_vec=user_vec,
-        critiques=parsed_cr,
-        song_has_vocals=s1.song_has_vocals,
-        is_raw_multitrack=bool(s1.is_raw_multitrack),
-        is_neutral_stems=bool(s1.is_raw_multitrack or s1.is_neutral_stems),
-        stem_anchor_shifts_db=dict(profile.fader_prior_db),
-    )
+        "user_pref_vec": user_vec,
+        "critiques": parsed_cr,
+        "song_has_vocals": s1.song_has_vocals,
+        "is_raw_multitrack": bool(s1.is_raw_multitrack),
+        "is_neutral_stems": bool(s1.is_raw_multitrack or s1.is_neutral_stems),
+        "stem_anchor_shifts_db": dict(profile.fader_prior_db),
+    }
     if dir_ref_meta.diff_ref_bundle is not None:
         judge_kw["ref_bundle"] = dir_ref_meta.diff_ref_bundle
     judge = dj.DiffJudge(**judge_kw)

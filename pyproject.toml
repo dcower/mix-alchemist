@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mix-alchemist"
 version = "0.1.0"
-description = "Neuro-symbolic end-to-end differentiable multitrack mixing and mastering engine with REAPER JSFX export via reaper-kit."
+description = "Differentiable multitrack mixing and mastering engine for REAPER projects."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -65,8 +65,8 @@ line-length = 100
 target-version = "py310"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "W"]
-ignore = ["E501"]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "PERF", "C4", "PIE", "RUF"]
+ignore = ["E501", "RUF046"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/mix_alchemist/reaper/__init__.py" = ["F401"]

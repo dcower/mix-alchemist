@@ -11,6 +11,7 @@ Implements:
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import math
@@ -19,8 +20,9 @@ import shutil
 import subprocess
 import threading
 import warnings
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 from scipy import signal
@@ -272,10 +274,7 @@ def _compute_spectral_profile(x: np.ndarray, sr: int) -> dict[str, Any]:
             band_vals.append(db_rel)
 
     # Spectral tilt (dB per octave across 60 Hz - 16 kHz)
-    if len(band_centers) >= 2:
-        slope = float(np.polyfit(band_centers, band_vals, 1)[0])
-    else:
-        slope = 0.0
+    slope = float(np.polyfit(band_centers, band_vals, 1)[0]) if len(band_centers) >= 2 else 0.0
 
     # Spectral centroid (Hz)
     mask_aud = (freqs >= 20.0) & (freqs <= 20000.0)
@@ -491,10 +490,8 @@ def analyze_audio_metrics(
             os.replace(tmp, cache_file)
         except Exception:
             if tmp is not None:
-                try:
+                with contextlib.suppress(Exception):
                     tmp.unlink(missing_ok=True)
-                except Exception:
-                    pass
     return result
 
 

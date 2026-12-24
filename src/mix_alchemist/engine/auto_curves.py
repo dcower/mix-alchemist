@@ -8,11 +8,13 @@ Low-rank smooth envelopes driven by a 4-D song-agnostic musical state trajectory
 from __future__ import annotations
 
 import copy
+import itertools
 import math
+from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import soundfile as sf
@@ -236,7 +238,7 @@ def measure_envelope_max_slew(
 ) -> float:
     """Measure maximum |dv/dt| (or |d(dB)/dt| when is_linear_gain=True) across envelope segments."""
     max_s = 0.0
-    for (t0, v0, *_), (t1, v1, *_) in zip(points, points[1:]):
+    for (t0, v0, *_), (t1, v1, *_) in itertools.pairwise(points):
         dt = float(t1) - float(t0)
         if dt > 1e-9:
             dv = (
@@ -836,7 +838,7 @@ def compile_context_automation_ops(
                 max(4.0, abs(float(db_c[-1])) / (r * 0.92) + 0.5),
             )
             if pts[0][0] > p_in + 0.1:
-                pts = [(0.0, 1.0, 0), (round(pts[0][0] - p_in, 3), 1.0, 0)] + pts
+                pts = [(0.0, 1.0, 0), (round(pts[0][0] - p_in, 3), 1.0, 0), *pts]
             pts.append((round(pts[-1][0] + p_out, 3), 1.0, 0))
             so = measure_envelope_max_slew(pts, is_linear_gain=True)
         max_db_slew = max(max_db_slew, so)
@@ -932,31 +934,17 @@ def run_jsfx_automated(
     sr: int,
     block_size: int = 512,
 ) -> np.ndarray:
-    """Run a JSFX with block-by-block slider automation (11.6 ms @ 44.1 kHz)."""
-    from reaper_kit.render import renderer as hfm
-    from reaper_kit.render import ysfx as ysfx_py
+    """Run a JSFX with block-by-block slider automation via ``reaper_kit.render.jsfx_host``."""
+    from reaper_kit.render.jsfx_host import run_jsfx_automated as _rk_run_jsfx_automated
 
-    proc = ysfx_py.JSFXProcessor(hfm.resolve_jsfx(js_path), sr=sr, block_size=block_size)
-    try:
-        sl = {i: float(v) for i, v in enumerate(base_sliders) if v is not None}
-        sl.update({int(pi): float(arr[0]) for pi, arr in param_trajs.items()})
-        proc.set_sliders(sl)
-        proc.reset()
-        n_f, n_ch = x.shape
-        pdc = proc.pdc_delay
-        x64 = np.ascontiguousarray(x, dtype=np.float64)
-        ib = np.vstack([x64, np.zeros((pdc, n_ch))]) if pdc > 0 else x64
-        ob = np.empty_like(ib)
-        for s0 in range(0, len(ib), block_size):
-            s1 = min(len(ib), s0 + block_size)
-            mid = min(n_f - 1, (s0 + s1) // 2)
-            for pi, arr in param_trajs.items():
-                sl[int(pi)] = float(arr[mid])
-            proc.set_sliders(sl)
-            ob[s0:s1] = proc.process(ib[s0:s1], reset=False, compensate_pdc=False)
-        return ob[pdc : pdc + n_f] if pdc > 0 else ob
-    finally:
-        proc.close()
+    return _rk_run_jsfx_automated(
+        js_path,
+        list(base_sliders),
+        dict(param_trajs),
+        x,
+        sr,
+        block_size=block_size,
+    )
 
 
 def apply_compiled_to_graph(base_g: Any, compiled: Mapping[str, Any]) -> Any:

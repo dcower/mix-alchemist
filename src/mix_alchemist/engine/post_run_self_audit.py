@@ -13,7 +13,7 @@ from genre-dependent musical telemetry (`WARN` only, never hard `FAIL`):
   Informational WARN telemetry (NEVER hard FAIL):
     1. `grad_telemetry_summary`     — Per-loss gradient share table (WARN >55% dominance / <2% user-intent)
     2. `rail_and_dead_fx_summary`   — Master/bus EQ rail saturation & dead extended bus FX
-    3. `ref_stem_corridor_summary`  — 40–8000 Hz family-by-family ref corridor deltas (WARN >3.5 dB)
+    3. `ref_stem_corridor_summary`  — 40-8000 Hz family-by-family ref corridor deltas (WARN >3.5 dB)
 """
 
 from __future__ import annotations
@@ -22,9 +22,10 @@ import argparse
 import json
 import math
 import re
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import soundfile as sf
@@ -327,19 +328,22 @@ def _check_stage3b_integrity(
     sub_src = str(s3b.get("subspace_source") or "")
     sub_err = s3b.get("subspace_fallback_error")
     opt_backend = str((diag.get("optimizer") or {}).get("backend") or "")
-    if not dry_run and solver == "scbo":
-        if sub_err or (sub_src == "physical_fallback_6d" and opt_backend == "diff_mix_graph_v2"):
-            findings.append(
-                SelfAuditFinding(
-                    code="jacobian_subspace_fallback",
-                    severity="FAIL",
-                    message=(
-                        f"extract_jacobian_active_subspace fell back to '{sub_src}'"
-                        + (f" ({sub_err})" if sub_err else " during live SCBO run")
-                    ),
-                    details={"subspace_source": sub_src, "subspace_fallback_error": sub_err},
-                )
+    if (
+        not dry_run
+        and solver == "scbo"
+        and (sub_err or (sub_src == "physical_fallback_6d" and opt_backend == "diff_mix_graph_v2"))
+    ):
+        findings.append(
+            SelfAuditFinding(
+                code="jacobian_subspace_fallback",
+                severity="FAIL",
+                message=(
+                    f"extract_jacobian_active_subspace fell back to '{sub_src}'"
+                    + (f" ({sub_err})" if sub_err else " during live SCBO run")
+                ),
+                details={"subspace_source": sub_src, "subspace_fallback_error": sub_err},
             )
+        )
     info = {
         "checked": True,
         "winner": winner_name,

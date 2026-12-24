@@ -8,11 +8,20 @@ backwards-compatible `Mapping`/dict serialization (`to_dict()`, `[]`, `.get()`).
 from __future__ import annotations
 
 import math
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, fields
 from pathlib import Path
-from typing import Any, ClassVar, Iterator, Mapping, Sequence
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from mix_alchemist.engine.reference_profiler import ReferenceProfile
+    from mix_alchemist.engine.song_session import SongSession
+    from mix_alchemist.engine.track_topology import TrackTopology
+
+OpDict = dict[str, Any]
+JsonDict = dict[str, Any]
 
 
 def _require_finite(name: str, val: float) -> float:
@@ -161,10 +170,10 @@ class RefMetaContract(_ContractMappingMixin):
     ref_plr_min_db: float = 9.5
     ref_plr_max_db: float = 14.0
     sub_mono_min: float = 0.85
-    adaptive_tolerances: dict[str, Any] = field(default_factory=dict)
-    ref_profile: Any = None
-    diff_ref_bundle: dict[str, Any] | None = None
-    master_rails: dict[str, Any] = field(default_factory=dict)
+    adaptive_tolerances: dict[str, float] = field(default_factory=dict)
+    ref_profile: ReferenceProfile | None = None
+    diff_ref_bundle: JsonDict | None = None
+    master_rails: dict[str, tuple[float, float, float]] = field(default_factory=dict)
     ref_paths: tuple[Path, ...] = ()
 
     def __post_init__(self) -> None:
@@ -223,8 +232,8 @@ class Stage1Context(_ContractMappingMixin):
         "base_vols": "base_vols_db",
     }
 
-    session: Any
-    items: list[dict[str, Any]]
+    session: SongSession
+    items: list[dict[str, object]]
     stems_4d_stereo: np.ndarray
     res_other_stereo: np.ndarray | None
     parent_map: dict[int, int | None]
@@ -239,26 +248,26 @@ class Stage1Context(_ContractMappingMixin):
     orig_other_vs_gtr_db: list[float] | None
     orig_drums_rel_db: list[float] | None
     orig_bass_rel_db: list[float] | None
-    kick_peaks: Any
+    kick_peaks: np.ndarray | list[np.ndarray] | None
     pre_gain_linear: float
-    zero_point_parity_db: dict[str, Any]
+    zero_point_parity_db: JsonDict
     curves_input: dict[str, np.ndarray]
     base_vols_db: dict[int, float]
     deharsh_tracks: list[int]
     aux_track: int | None
     ref_meta: RefMetaContract
-    protected_fx: list[dict[str, Any]]
-    director_ops: list[dict[str, Any]]
-    director_plan: dict[str, Any] | None
-    director_report: dict[str, Any]
-    vst_unlock: dict[str, Any]
-    stripped_graph: Any
+    protected_fx: list[JsonDict]
+    director_ops: list[OpDict]
+    director_plan: JsonDict | None
+    director_report: JsonDict
+    vst_unlock: JsonDict
+    stripped_graph: object
     x0_window_cache: dict[str, np.ndarray] = field(default_factory=dict)
     song_has_vocals: bool = False
     is_raw_multitrack: bool = False
     is_neutral_stems: bool = False
-    neutralize_audit: dict[str, Any] = field(default_factory=dict)
-    topology: Any = None
+    neutralize_audit: JsonDict = field(default_factory=dict)
+    topology: TrackTopology | None = None
 
     def __post_init__(self) -> None:
         if not self.items:
@@ -358,15 +367,15 @@ class Stage3Output(_ContractMappingMixin):
         "base_mix": "base_mix_stereo",
     }
 
-    recipe_ops: list[dict[str, Any]]
+    recipe_ops: list[OpDict]
     opt_mix_stereo: np.ndarray
     base_mix_stereo: np.ndarray
     target_full_lufs: float
     diff_judge_loss: float
-    subspace_basis: Any = None
-    vst_mutations: list[dict[str, Any]] = field(default_factory=list)
-    diagnostics: dict[str, Any] = field(default_factory=dict)
-    control_field_state: dict[str, Any] | None = None
+    subspace_basis: object = None
+    vst_mutations: list[JsonDict] = field(default_factory=list)
+    diagnostics: JsonDict = field(default_factory=dict)
+    control_field_state: JsonDict | None = None
 
     def __post_init__(self) -> None:
         _validate_ops_list("Stage3Output.recipe_ops", self.recipe_ops)
@@ -476,11 +485,11 @@ class Stage3BOutput(_ContractMappingMixin):
 class Stage4Output(_ContractMappingMixin):
     """Typed Stage-4 continuous automation (AutoCurves / NeuralMixControlField) output contract."""
 
-    ops: list[dict[str, Any]]
-    parmenv_ops: list[dict[str, Any]] = field(default_factory=list)
-    vol_envelopes: list[dict[str, Any]] = field(default_factory=list)
-    traj: Any = None
-    telemetry: dict[str, Any] = field(default_factory=dict)
+    ops: list[OpDict]
+    parmenv_ops: list[OpDict] = field(default_factory=list)
+    vol_envelopes: list[JsonDict] = field(default_factory=list)
+    traj: object = None
+    telemetry: JsonDict = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         _validate_ops_list("Stage4Output.ops", self.ops)

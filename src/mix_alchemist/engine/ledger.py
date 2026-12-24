@@ -9,8 +9,9 @@ import math
 import sqlite3
 import threading
 import uuid
+from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -70,9 +71,9 @@ def _extract_metric(metrics: Mapping[str, Any], aliases: Sequence[str]) -> float
         sub = metrics.get(sub_k)
         if isinstance(sub, Mapping):
             maps.append(sub)
-            for nested in ("dsp", "layer_a"):
-                if isinstance(sub.get(nested), Mapping):
-                    maps.append(sub[nested])
+            maps.extend(
+                sub[nested] for nested in ("dsp", "layer_a") if isinstance(sub.get(nested), Mapping)
+            )
     for mp in maps:
         for k in aliases:
             if mp.get(k) is not None:
@@ -142,7 +143,7 @@ class ExperimentLedger:
             self._conn.executescript(_SCHEMA_SQL)
             self._conn.commit()
 
-    def __enter__(self) -> "ExperimentLedger":
+    def __enter__(self) -> ExperimentLedger:
         return self
 
     def __exit__(self, exc_type, exc, tb) -> None:

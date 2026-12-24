@@ -8,8 +8,9 @@ Stem-Aware RLHF (13-d global + 8-d stem via `stem_pref_features`, 13-d backwards
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -229,7 +230,7 @@ class WhitenedPCABasis:
         fit_mask: np.ndarray | None = None,
         feature_names: Sequence[str] | None = None,
         z_clip: float = 4.0,
-    ) -> "WhitenedPCABasis":
+    ) -> WhitenedPCABasis:
         X = np.asarray(X_phys, dtype=np.float64)
         if X.ndim != 2 or X.shape[0] < 2:
             raise ValueError(f"X_phys must be 2D with >=2 rows, got {X.shape}")
@@ -289,7 +290,7 @@ class WhitenedPCABasis:
         }
 
     @classmethod
-    def from_dict(cls, d: Mapping[str, Any]) -> "WhitenedPCABasis":
+    def from_dict(cls, d: Mapping[str, Any]) -> WhitenedPCABasis:
         return cls(
             mu=np.asarray(d["mu"], dtype=np.float64),
             sd=np.asarray(d["sd"], dtype=np.float64),
@@ -408,7 +409,7 @@ def export_diff_judge_residual(
     }
     if basis is not None:
         w_phys = basis.backproject_pc_weights(delta_pc)
-        by_name = {k: round(float(v), 6) for k, v in zip(basis.feature_names, w_phys)}
+        by_name = {k: round(float(v), 6) for k, v in zip(basis.feature_names, w_phys, strict=False)}
         out.update(
             {
                 "feature_names": list(basis.feature_names),

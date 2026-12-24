@@ -17,9 +17,10 @@ import math
 import os
 import re
 import threading
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import torch
@@ -167,7 +168,7 @@ class CorridorStat:
         }
 
     @classmethod
-    def from_dict(cls, d: Mapping[str, Any]) -> "CorridorStat":
+    def from_dict(cls, d: Mapping[str, Any]) -> CorridorStat:
         return cls(
             lo_db=float(d["lo_db"]),
             hi_db=float(d["hi_db"]),
@@ -198,7 +199,7 @@ class FamilyStemTarget:
         }
 
     @classmethod
-    def from_dict(cls, d: Mapping[str, Any]) -> "FamilyStemTarget":
+    def from_dict(cls, d: Mapping[str, Any]) -> FamilyStemTarget:
         return cls(
             family=str(d["family"]),
             active=bool(d.get("active", False)),
@@ -237,7 +238,7 @@ class RefStemProfile:
         return out
 
     @classmethod
-    def from_dict(cls, d: Mapping[str, Any]) -> "RefStemProfile":
+    def from_dict(cls, d: Mapping[str, Any]) -> RefStemProfile:
         gb_raw = d.get("guitar_bass_shape")
         return cls(
             schema=str(d.get("schema", REF_STEM_PROFILE_SCHEMA)),
@@ -488,21 +489,21 @@ def extract_single_ref_record_from_windows(
     gb_rels: list[float] = []
     ratio_vals: dict[str, list[float]] = {k: [] for k, _, _ in CROSS_FAMILY_RATIOS}
 
-    for mix_w, sdict in zip(mix_windows, stem_windows):
+    for mix_w, sdict in zip(mix_windows, stem_windows, strict=False):
         mix = np.asarray(mix_w, dtype=np.float32)
         n = int(mix.shape[0])
         mix_rms_db = 10.0 * math.log10(float(np.mean(mix.astype(np.float64) ** 2)) + 1e-12)
         if mix_rms_db <= active_thresh_db:
             continue
 
-        def _get(key: str) -> np.ndarray | None:
-            arr = sdict.get(key)
+        def _get(key: str, _sdict=sdict, _n=n) -> np.ndarray | None:
+            arr = _sdict.get(key)
             if arr is None:
                 return None
             a = np.asarray(arr, dtype=np.float32)
             if a.ndim == 1:
                 a = np.stack([a, a], axis=-1)
-            return a[:n, :2]
+            return a[:_n, :2]
 
         s_other = _get("other")
         s_piano = _get("piano")
@@ -1027,7 +1028,7 @@ def compute_or_load_ref_stem_profile(
                     windows_by_key[key] = wins
                     sr_by_key[key] = int(load_sr)
                     cpath_by_key[key] = cpath
-            except (OSError, RuntimeError, ValueError) as exc:
+            except (OSError, RuntimeError, ValueError) as exc:  # noqa: PERF203
                 _LOG.warning("Failed reading reference audio for key %s: %s", key, exc)
 
         if windows_by_key:

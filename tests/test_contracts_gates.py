@@ -143,30 +143,30 @@ def test_contracts_validation_and_mapping_roundtrip() -> None:
     with pytest.raises(TypeError, match="parmenv_ops"):
         Stage4Output(ops=[], parmenv_ops="bad")  # type: ignore[arg-type]
 
-    s5_kwargs = dict(
-        song_name="demo",
-        mode="sim",
-        dry_run=True,
-        recipe_path="r.json",
-        report_path="rep.json",
-        harness_report_path="h.json",
-        pref_ui_path=None,
-        mix_score_v2=80.0,
-        baseline_mix_score_v2=70.0,
-        score_lift=10.0,
-        lufs=-11.5,
-        tp_dbtp=-1.2,
-        plr_db=10.3,
-        sub_mono=0.95,
-        ms_ratio_db=-4.2,
-        kp3_db=1.1,
-        clips=0,
-        feasible=True,
-        hard_failures=[],
-        artist_fx_safe=True,
-        ysfx_verified=True,
-        stage_timings_s={"s1": 0.5},
-    )
+    s5_kwargs = {
+        "song_name": "demo",
+        "mode": "sim",
+        "dry_run": True,
+        "recipe_path": "r.json",
+        "report_path": "rep.json",
+        "harness_report_path": "h.json",
+        "pref_ui_path": None,
+        "mix_score_v2": 80.0,
+        "baseline_mix_score_v2": 70.0,
+        "score_lift": 10.0,
+        "lufs": -11.5,
+        "tp_dbtp": -1.2,
+        "plr_db": 10.3,
+        "sub_mono": 0.95,
+        "ms_ratio_db": -4.2,
+        "kp3_db": 1.1,
+        "clips": 0,
+        "feasible": True,
+        "hard_failures": [],
+        "artist_fx_safe": True,
+        "ysfx_verified": True,
+        "stage_timings_s": {"s1": 0.5},
+    }
     assert Stage5Output(**s5_kwargs).feasible is True
     with pytest.raises(ValueError, match="artist_fx_safe"):
         Stage5Output(**{**s5_kwargs, "artist_fx_safe": False})

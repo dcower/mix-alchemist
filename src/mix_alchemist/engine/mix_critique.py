@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import torch
@@ -320,7 +321,7 @@ def _measure_critique_feature_torch(
         if N >= 4096:
             n_fft = 4096
         xf = x4.reshape(B * S * C, N)
-        if N > n_fft:
+        if n_fft < N:
             win = torch.hann_window(n_fft, periodic=True, dtype=xf.dtype, device=xf.device)
             Z = torch.stft(
                 xf,
@@ -373,7 +374,7 @@ def _measure_critique_feature_torch(
         w_fast = max(8, min(N, int(round(0.010 * sr))))
         w_slow = max(w_fast * 2, min(N, int(round(0.300 * sr))))
         stride = max(1, w_fast // 2)
-        if N < w_slow:
+        if w_slow > N:
             e_fast = F.avg_pool1d(pwr, kernel_size=w_fast, stride=stride).clamp(min=eps)
             e_slow = pwr.mean(dim=-1, keepdim=True).clamp(min=eps)
         else:

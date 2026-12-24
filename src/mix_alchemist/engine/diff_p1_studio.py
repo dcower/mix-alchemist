@@ -469,15 +469,15 @@ class DiffBleedExpander(_BoundedP1Module):
 
 
 __all__ = [
-    "SPLIT_BAND_BASS_JSFX",
-    "TAPE_SILK_JSFX",
+    "BLEED_EXPANDER_JSFX",
     "HF_EXCITER_JSFX",
     "QUAD_WIDENER_JSFX",
-    "BLEED_EXPANDER_JSFX",
-    "DiffSplitBandBass",
-    "DiffTapeSilkProxy",
+    "SPLIT_BAND_BASS_JSFX",
+    "TAPE_SILK_JSFX",
+    "DiffBleedExpander",
     "DiffHFExciter",
     "DiffQuadWidener",
-    "DiffBleedExpander",
+    "DiffSplitBandBass",
+    "DiffTapeSilkProxy",
     "measure_drum_bleed_profile",
 ]

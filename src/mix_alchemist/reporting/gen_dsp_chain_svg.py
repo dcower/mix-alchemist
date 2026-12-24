@@ -11,10 +11,10 @@ from __future__ import annotations
 import argparse
 import html
 import shutil
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
-from mix_alchemist.engine.dsp_chain_introspect import (
+from mix_alchemist.reporting.dsp_chain_introspect import (
     HC_DIR,
     SOURCE_FILES,
     ControlFieldInfo,
@@ -65,19 +65,19 @@ _DOMAIN_STYLE: dict[str, dict[str, str]] = {
 }
 
 __all__ = [
-    "ControlFieldInfo",
     "DEFAULT_HTML_DOC",
     "DEFAULT_HTML_SYNC",
     "DEFAULT_SVG_OUT",
     "DEFAULT_SVG_SYNC",
-    "DspChainSpec",
-    "DspModuleInfo",
     "HC_DIR",
     "INJECT_END",
     "INJECT_START",
+    "SOURCE_FILES",
+    "ControlFieldInfo",
+    "DspChainSpec",
+    "DspModuleInfo",
     "LeafOpInfo",
     "MasterPluginInfo",
-    "SOURCE_FILES",
     "UnmaskEdgeInfo",
     "generate_and_sync",
     "inject_svg_into_html",

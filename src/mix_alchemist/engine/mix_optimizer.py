@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import inspect
 import math
-from typing import Any, Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import torch
@@ -86,7 +87,7 @@ def _flat_cat(
                 if g is not None
                 else torch.zeros(int(sh.numel()), device=dev, dtype=torch.float32)
             )
-            for g, sh in zip(gl, shapes)
+            for g, sh in zip(gl, shapes, strict=False)
         ],
         dim=0,
     )
@@ -185,7 +186,7 @@ def _backward_config_chunk(
             else (_flat_cat(next(iter(g_p_dir.values())), p_shapes, dev) if g_p_dir else None)
         )
         pos = 0
-        for prm, sh, gy, gf in zip(p_trainable, p_shapes, gs_y_p, gs_fl_dir):
+        for prm, sh, gy, gf in zip(p_trainable, p_shapes, gs_y_p, gs_fl_dir, strict=False):
             n_el = int(sh.numel())
             gp = gy.detach().to(prm.device, prm.dtype) if gy is not None else None
             if dir_flat is not None:
@@ -232,7 +233,7 @@ def _backward_config_chunk(
         return_info=True,
     )
     pos = 0
-    for prm, sh, gf in zip(p_trainable, p_shapes, gs_fl):
+    for prm, sh, gf in zip(p_trainable, p_shapes, gs_fl, strict=False):
         n_el = int(sh.numel())
         gp = g_comb[pos : pos + n_el].reshape(sh).to(prm.device, prm.dtype)
         pos += n_el
@@ -396,8 +397,8 @@ def _run_s2r_calibration(
             "y_torch": y_cal,
             "torch_lufs": float(np.mean(lu_cal)) if lu_cal else tgt_lu_m,
             "torch_tp_dbtp": float(np.max(tp_cal)) if tp_cal else -1.5,
-            "torch_lufs_by_idx": dict(zip(cal_idx, lu_cal)),
-            "torch_tp_by_idx": dict(zip(cal_idx, tp_cal)),
+            "torch_lufs_by_idx": dict(zip(cal_idx, lu_cal, strict=False)),
+            "torch_tp_by_idx": dict(zip(cal_idx, tp_cal, strict=False)),
             "safe_ceiling_dbtp": float(graph.safe_ceiling_dbtp),
             "target_full_lufs": tgt_full,
             "sr": int(graph.sr),
@@ -487,7 +488,7 @@ def _run_looksam_step(
         apply_asam_perturbation(p_train, pts)
         try:
             opt.zero_grad(set_to_none=True)
-            for ic, wc in zip(chunks, c_ws):
+            for ic, wc in zip(chunks, c_ws, strict=False):
                 (chunk_fn(ic, step, use_full_reg_w=use_full_w)[0] * wc).backward()
             _apply_phase_grad_masks(graph, masks)
             looksam.record_ascent(
@@ -563,7 +564,7 @@ def _run_lbfgs_polish(
         _write(vec)
         graph.zero_grad(set_to_none=True)
         lv, jis = 0.0, []
-        for ic, wc in zip(chunks, ws):
+        for ic, wc in zip(chunks, ws, strict=False):
             cl, _, ji, _, _, _ = chunk_fn(
                 ic, total_steps - 1, use_full_reg_w=True, eval_grad=(sc > 0)
             )
@@ -846,7 +847,7 @@ def optimize_mix_graph(
     lb_pre = lb_post = ema_sc = best_sc = None
     max_act, dual_m = (
         (int(max_eq) if max_eq is not None else default_max_eq_for_nodes(graph.K)),
-        {k: 1.0 for k in ("kp3", "dgtr", "ovg", "dms", "msw", "tp", "lufs")},
+        dict.fromkeys(("kp3", "dgtr", "ovg", "dms", "msw", "tp", "lufs"), 1.0),
     )
     masks, trace, lr_history, cur_lam, best_loss, best_sd, reg_cache = (
         None,
@@ -858,13 +859,9 @@ def optimize_mix_graph(
         build_graph_reg_cache(graph),
     )
     tel_steps = {min(4, max(0, sa - 1)), max(0, sa - 2)} if total_steps >= 2 else {0}
-    traj_set = (
-        set(int(s) for s in (trajectory_steps or ())) if trajectory_out is not None else set()
-    )
+    traj_set = {int(s) for s in (trajectory_steps or ())} if trajectory_out is not None else set()
     tel_steps |= (
-        set(int(s) for s in trajectory_grad_steps)
-        if trajectory_grad_steps is not None
-        else traj_set
+        {int(s) for s in trajectory_grad_steps} if trajectory_grad_steps is not None else traj_set
     )
     gt_by_step: dict[str, dict[str, Any]] = {}
     phi_t = phi_8d.to(graph.dev) if phi_8d is not None else None
@@ -898,7 +895,7 @@ def optimize_mix_graph(
             return strat_chunks
         if window_batch_fn is not None:
             return [list(window_batch_fn(step_i * k_accum + m)) for m in range(k_accum)]
-        if k_accum > 1 and S >= k_accum:
+        if k_accum > 1 and k_accum <= S:
             bs, rem = divmod(S, k_accum)
             return [
                 list(range(m * bs + min(m, rem), (m + 1) * bs + min(m + 1, rem)))
@@ -1142,7 +1139,7 @@ def optimize_mix_graph(
                             )
                             * ms
                         )
-            for ci, (ic, wc) in enumerate(zip(ch_list, c_ws)):
+            for ci, (ic, wc) in enumerate(zip(ch_list, c_ws, strict=False)):
                 is_tel = ci == 0 and step in tel_steps
                 b_out: dict[str, Any] | None = (
                     {"use_ymix_factor": not is_tel} if use_config_mtl else None
@@ -1363,13 +1360,13 @@ def optimize_mix_graph(
                     else 0.95
                 )
 
-                def _ji(k, d):
+                def _ji(k, d, _j_info=j_info):
                     return (
-                        float(j_info[k].detach().item())
-                        if (k in j_info and torch.is_tensor(j_info[k]))
+                        float(_j_info[k].detach().item())
+                        if (k in _j_info and torch.is_tensor(_j_info[k]))
                         else (
-                            float(j_info[k])
-                            if (k in j_info and isinstance(j_info[k], (int, float)))
+                            float(_j_info[k])
+                            if (k in _j_info and isinstance(_j_info[k], (int, float)))
                             else d
                         )
                     )
@@ -1475,7 +1472,7 @@ def optimize_mix_graph(
         def _eval_full() -> float:
             with torch.no_grad():
                 lv_e, jis = 0.0, []
-                for ic_e, wc_e in zip(strat_chunks, e_ws):
+                for ic_e, wc_e in zip(strat_chunks, e_ws, strict=False):
                     cl_e, _, ji_e, _, _, _ = _chunk_terms(
                         ic_e, total_steps - 1, use_full_reg_w=True, eval_grad=False
                     )

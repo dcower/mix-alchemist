@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import torch
@@ -234,7 +235,7 @@ def compute_graph_regularization(
         bfx_regs = [
             (p_t - p0).pow(2).sum()
             for k, m in graph.bus_fx.items()
-            for p_t, p0 in zip(m.parameters(), graph._bus_fx_init.get(k, ()))
+            for p_t, p0 in zip(m.parameters(), graph._bus_fx_init.get(k, ()), strict=False)
             if p_t.requires_grad
         ]
         if bfx_regs:

@@ -5,7 +5,8 @@ from __future__ import annotations
 import inspect
 import logging
 import math
-from typing import Any, Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import torch
@@ -201,7 +202,9 @@ class DiffMixGraph(nn.Module):
         topo_ok = (
             topology is not None
             and len(topology.graph_tracks) == self.K
-            and all(t.tid == s.track_idx for t, s in zip(topology.graph_tracks, specs))
+            and all(
+                t.tid == s.track_idx for t, s in zip(topology.graph_tracks, specs, strict=False)
+            )
         )
         self.topology: TrackTopology = (
             topology
@@ -1254,7 +1257,7 @@ class DiffMixGraph(nn.Module):
                     raise RuntimeError(f"UnmaskEdge {ei} out of range: {ed.src_idx}->{ed.dst_idx}")
                 e_by_d.setdefault(ed.dst_idx, []).append((ei, ed))
         cyc_e = self._find_cyclic_edge_indices(ch, e_by_d) if e_by_d else set()
-        leaf_raw = {i: z_out for i in s_leaves}
+        leaf_raw = dict.fromkeys(s_leaves, z_out)
         if act_leaves:
             it, ht = (
                 torch.tensor(act_leaves, dtype=torch.long, device=x.device),
@@ -1867,7 +1870,7 @@ class DiffMixGraph(nn.Module):
                 lbl = f"T{sp.track_idx}:{sp.role}"
                 vals.extend((float(f_db[i]), float(p_db[i]), float(r_s[i]) * 20.0))
                 names.extend((f"{lbl}:fader", f"{lbl}:pan", f"{lbl}:room"))
-                for t, gv in zip(bt, eq_r[i]):
+                for t, gv in zip(bt, eq_r[i], strict=False):
                     vals.append(float(gv) * float(eq_lim[i]))
                     names.append(f"{lbl}:eq_{t}")
             if hasattr(self.master_rack, "raw_u") and hasattr(self.master_rack, "keys"):

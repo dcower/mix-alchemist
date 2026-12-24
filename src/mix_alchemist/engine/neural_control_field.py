@@ -21,9 +21,10 @@ from __future__ import annotations
 
 import copy
 import math
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import soundfile as sf
@@ -502,9 +503,7 @@ def _is_phase_safe_channel(spec: ControlChannelSpec) -> bool:
     lbl = spec.label.lower()
     if any(tok in fm for tok in _FORBIDDEN_FX_TOKENS):
         return False
-    if any(tok in lbl for tok in _FORBIDDEN_LABEL_TOKENS):
-        return False
-    return True
+    return not any(tok in lbl for tok in _FORBIDDEN_LABEL_TOKENS)
 
 
 def _coerce_topology_for_control(
@@ -1700,7 +1699,7 @@ class DiffMacroArcLoss(nn.Module):
         ref_bundle: Mapping[str, Any] | None,
         *,
         sr: int = 44100,
-    ) -> "DiffMacroArcLoss":
+    ) -> DiffMacroArcLoss:
         arc = ref_bundle.get("song_arc_ref") if isinstance(ref_bundle, Mapping) else None
         if isinstance(arc, Mapping):
             dl = float(arc.get("delta_l_p95_p10", arc.get("delta_l_ref", 5.5)))
@@ -2021,7 +2020,7 @@ def compile_control_field_to_ops(
                 p_in = max(4.0, abs(float(db_c[0])) / (r * 0.92) + 0.5)
                 p_out = max(4.0, abs(float(db_c[-1])) / (r * 0.92) + 0.5)
                 if pts[0][0] > p_in + 0.1:
-                    pts = [(0.0, 1.0, 0), (round(pts[0][0] - p_in, 3), 1.0, 0)] + pts
+                    pts = [(0.0, 1.0, 0), (round(pts[0][0] - p_in, 3), 1.0, 0), *pts]
                 pts.append((round(pts[-1][0] + p_out, 3), 1.0, 0))
                 so = ac.measure_envelope_max_slew(pts, is_linear_gain=True)
             max_db_slew = max(max_db_slew, so)

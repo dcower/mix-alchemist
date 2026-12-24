@@ -9,9 +9,9 @@ generation stays 100% code-synced and executes in <0.2s.
 from __future__ import annotations
 
 import ast
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Mapping, Sequence
 
 HC_DIR = Path(__file__).resolve().parent
 
@@ -159,7 +159,7 @@ def _collect_constants(tree: ast.Module) -> dict[str, object]:
                 and isinstance(stmt.value, ast.Tuple)
                 and len(stmt.targets[0].elts) == len(stmt.value.elts)
             ):
-                for tgt, elt in zip(stmt.targets[0].elts, stmt.value.elts):
+                for tgt, elt in zip(stmt.targets[0].elts, stmt.value.elts, strict=False):
                     if isinstance(tgt, ast.Name):
                         val = _literal_or_none(elt)
                         if val is not None:
@@ -220,7 +220,7 @@ def _classify_domain(node: ast.AST) -> str:
 def _extract_jsfx_from_class(cls: ast.ClassDef, consts: dict[str, object]) -> str:
     for sub in ast.walk(cls):
         if isinstance(sub, ast.Dict):
-            for k, v in zip(sub.keys, sub.values):
+            for k, v in zip(sub.keys, sub.values, strict=False):
                 if isinstance(k, ast.Constant) and k.value == "js_path":
                     if isinstance(v, ast.Constant) and isinstance(v.value, str):
                         return v.value
@@ -284,20 +284,23 @@ def _extract_rail_keys(
 
 def _extract_param_count(cls: ast.ClassDef) -> int:
     for stmt in cls.body:
-        if isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name):
-            if stmt.target.id in ("_RAILS", "_DEFAULT_RAILS", "_SPEC") and stmt.value is not None:
-                keys = _extract_rail_keys(stmt.value)
-                if keys:
-                    return len(keys)
+        if (
+            isinstance(stmt, ast.AnnAssign)
+            and isinstance(stmt.target, ast.Name)
+            and stmt.target.id in ("_RAILS", "_DEFAULT_RAILS", "_SPEC")
+            and stmt.value is not None
+        ):
+            keys = _extract_rail_keys(stmt.value)
+            if keys:
+                return len(keys)
         if (
             isinstance(stmt, ast.Assign)
             and len(stmt.targets) == 1
             and isinstance(stmt.targets[0], ast.Name)
-        ):
-            if stmt.targets[0].id in ("_RAILS", "_DEFAULT_RAILS", "_SPEC"):
-                keys = _extract_rail_keys(stmt.value)
-                if keys:
-                    return len(keys)
+        ) and stmt.targets[0].id in ("_RAILS", "_DEFAULT_RAILS", "_SPEC"):
+            keys = _extract_rail_keys(stmt.value)
+            if keys:
+                return len(keys)
     for stmt in cls.body:
         if isinstance(stmt, ast.FunctionDef) and stmt.name == "__init__":
             for sub in ast.walk(stmt):
@@ -495,7 +498,7 @@ def _extract_bus_groups(
                     and isinstance(targets[0], ast.Tuple)
                     and isinstance(st.value, ast.Tuple)
                 ):
-                    pairs = list(zip(targets[0].elts, st.value.elts))
+                    pairs = list(zip(targets[0].elts, st.value.elts, strict=False))
                 else:
                     pairs = [(targets[0], st.value)]
                 for tgt, val in pairs:
@@ -787,7 +790,7 @@ def _extract_control_field(
     slew_cap = float(ncf_consts.get("CONTROL_FIELD_SLEW_CAP_DB_S", 0.15))
 
     hidden_dim = 16
-    for arg, dflt in zip(init_fn.args.kwonlyargs, init_fn.args.kw_defaults):
+    for arg, dflt in zip(init_fn.args.kwonlyargs, init_fn.args.kw_defaults, strict=False):
         if arg.arg == "hidden_dim" and dflt is not None:
             val = _literal_or_none(dflt)
             if isinstance(val, int):
@@ -796,7 +799,7 @@ def _extract_control_field(
     tau_s = 4.5
     pos_defaults = list(traj_fn.args.defaults)
     pos_args = traj_fn.args.args[-len(pos_defaults) :] if pos_defaults else []
-    for arg, dflt in zip(pos_args, pos_defaults):
+    for arg, dflt in zip(pos_args, pos_defaults, strict=False):
         if arg.arg == "tau_s":
             val = _literal_or_none(dflt)
             if isinstance(val, (int, float)):
@@ -809,15 +812,14 @@ def _extract_control_field(
             isinstance(sub, ast.Call)
             and isinstance(sub.func, ast.Name)
             and sub.func.id == "ControlChannelSpec"
-        ):
-            if len(sub.args) >= 2:
-                key = _literal_or_none(sub.args[0])
-                kind = _literal_or_none(sub.args[1])
-                if isinstance(key, str) and isinstance(kind, str):
-                    if kind == "volenv2":
-                        volenvs.append(key)
-                    else:
-                        parmenvs.append(key)
+        ) and len(sub.args) >= 2:
+            key = _literal_or_none(sub.args[0])
+            kind = _literal_or_none(sub.args[1])
+            if isinstance(key, str) and isinstance(kind, str):
+                if kind == "volenv2":
+                    volenvs.append(key)
+                else:
+                    parmenvs.append(key)
 
     return ControlFieldInfo(
         class_name=cls.name,

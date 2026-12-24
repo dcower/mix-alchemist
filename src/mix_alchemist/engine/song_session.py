@@ -5,9 +5,10 @@ from __future__ import annotations
 import logging
 import math
 import re
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import soundfile as sf
@@ -17,7 +18,7 @@ from mix_alchemist.engine.dsp_utils import (
     _read_stem_slice,
     compute_acoustic_fingerprint,
 )
-from mix_alchemist.engine.universal_freeze import _analyze_day0_hygiene  # noqa: F401
+from mix_alchemist.engine.universal_freeze import _analyze_day0_hygiene
 
 _LOG = logging.getLogger(__name__)
 
@@ -247,7 +248,7 @@ def classify_stem_role(
     duration_s: float | None = None,
     sr: int | None = None,
 ) -> tuple[str, str, float, dict[str, float]]:
-    p_c = FINE_TO_COARSE_ROLE.get(parent_role or "", None)
+    p_c = FINE_TO_COARSE_ROLE.get(parent_role or "")
     nr, nc = _match_name_role(name, parent_hint=p_c)
     if nr is not None and nc >= 0.85:
         return nr, FINE_TO_COARSE_ROLE.get(nr, "other"), nc, {}
@@ -310,7 +311,7 @@ def _resolve_graph_roles_and_buses(
 
     def _top(tid: int, pr: str | None) -> None:
         tr = g.tracks[tid]
-        nr, nc = _match_name_role(tr["name"], parent_hint=FINE_TO_COARSE_ROLE.get(pr or "", None))
+        nr, nc = _match_name_role(tr["name"], parent_hint=FINE_TO_COARSE_ROLE.get(pr or ""))
         tid_f[tid], tid_c[tid], tid_cf[tid], _ = classify_stem_role(
             tr["name"],
             parent_role=pr,
@@ -521,7 +522,7 @@ class SectionWindow:
         return out
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "SectionWindow":
+    def from_dict(cls, d: dict[str, Any]) -> SectionWindow:
         return cls(
             str(d["id"]),
             float(d["start_s"]),
@@ -756,7 +757,7 @@ class SongSession:
         n_opt: int | None,
         n_holdout: int | None,
         n_hotspots: int | None,
-    ) -> "SongSession":
+    ) -> SongSession:
         prot, hyg_ops, rpp_hyg, hyg_rep = (
             _analyze_day0_hygiene(
                 g=g,
@@ -825,7 +826,7 @@ class SongSession:
         n_opt: int | None = None,
         n_holdout: int | None = None,
         n_hotspots: int | None = None,
-    ) -> "SongSession":
+    ) -> SongSession:
         rpp_p = Path(rpp_path).expanduser().resolve()
         if not rpp_p.exists():
             raise FileNotFoundError(f"Frozen RPP not found: {rpp_p}")
@@ -899,7 +900,7 @@ class SongSession:
         n_opt: int | None = None,
         n_holdout: int | None = None,
         n_hotspots: int | None = None,
-    ) -> "SongSession":
+    ) -> SongSession:
         wdir = Path(wav_dir).expanduser().resolve()
         if not wdir.is_dir():
             raise FileNotFoundError(f"Stem directory not found: {wdir}")
@@ -1520,10 +1521,10 @@ def _auto_segment_graph(
                 continue
             uncov_set = {s for s in non_trivial_stems if s not in covered_stems}
 
-            def score_cov(i):
+            def score_cov(i, _uncov_set=uncov_set, _st_id=st_id):
                 return (
-                    sum(1 for s in cand_stems[i] if s in uncov_set),
-                    float(stem_win_e[st_id][i]) / max(stem_pk[st_id], 1e-12),
+                    sum(1 for s in cand_stems[i] if s in _uncov_set),
+                    float(stem_win_e[_st_id][i]) / max(stem_pk[_st_id], 1e-12),
                     0.01 * float(cand_db[i]),
                 )
 

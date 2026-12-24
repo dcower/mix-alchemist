@@ -10,18 +10,18 @@ import os
 import re
 import uuid
 from collections import defaultdict
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from itertools import zip_longest
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 import soundfile as sf
 from reaper_kit.render import renderer as hfm
 from reaper_kit.rpp.indexer import RppIndex
 from reaper_kit.rpp.patcher import RppPatcher, validate_rpp_balance
-from reaper_kit.rpp.tokens import split_rpp_tokens as _split_rpp_tokens
 from reaper_kit.stems.freeze_plan import AutoDagPartitionStrategy
 from scipy import signal
 
@@ -128,38 +128,14 @@ def _new_guid() -> str:
 def is_fx_emulatable(
     fx: dict[str, Any], fx_envs: Sequence[dict[str, Any]] = ()
 ) -> tuple[bool, str]:
-    """Return `(emulatable, reason)` matching `headless_frozen_mix` native DSP support exactly."""
-    if fx.get("offline"):
-        return True, "offline"
-    if not fx.get("is_active") and not fx.get("has_bypass_env"):
-        return True, "inactive"
-    ptype, name = str(fx.get("plugin_type") or "").upper(), str(fx.get("name") or "")
-    name_lo = name.lower()
-    pidxs = [
-        str(e.get("param_idx") or "").split(":", 1)[0]
-        for e in fx_envs
-        if not str(e.get("param_idx") or "").endswith((":wet", ":bypass"))
-    ]
-    if ptype == "JS":
-        jp = str(fx.get("js_path") or "").strip()
-        if jp == "utility/volume":
-            return True, "utility_volume"
-        try:
-            hfm.resolve_jsfx(jp)
-            pins = hfm.jsfx_in_pins(jp)
-        except (FileNotFoundError, OSError, ValueError) as exc:
-            _LOG.debug("Unresolved JSFX %s during freeze planning: %s", jp, exc)
-            return False, f"unresolved_jsfx:{jp}"
-        return (True, "jsfx") if pins > 0 else (False, f"generator_jsfx:{jp}")
-    if ptype == "VST" and "reaeq" in name_lo and "reaxcomp" not in name_lo:
-        return (
-            (False, "reaeq_gain_env")
-            if any(p.isdigit() and (int(p) % 3) == 1 for p in pidxs)
-            else (True, "reaeq")
-        )
-    if ptype == "VST" and "reacomp" in name_lo and "reaxcomp" not in name_lo:
-        return (False, "reacomp_param_env") if pidxs else (True, "reacomp")
-    return False, f"non_emulatable_fx:{ptype}:{name}"
+    """Return `(emulatable, reason)` delegating to ``reaper_kit.stems.freeze_models``."""
+    from reaper_kit.stems.freeze_models import is_fx_emulatable as _rk_is_fx_emulatable
+
+    return _rk_is_fx_emulatable(
+        fx,
+        fx_envs,
+        jsfx_in_pins_fn=hfm.jsfx_in_pins,
+    )
 
 
 def _group_fx_envs(envs: Sequence[dict[str, Any]]) -> dict[int, list[dict[str, Any]]]:
@@ -172,15 +148,16 @@ def _group_fx_envs(envs: Sequence[dict[str, Any]]) -> dict[int, list[dict[str, A
 
 def _detect_song_bounds(idx: RppIndex) -> tuple[float, float]:
     tmap = idx.get_track_map()
-    if aud := [
-        it
-        for it in idx.get_items_in_range(0.0, 1e12, unmuted_only=True)
-        if (t := tmap.get(it["track_idx"])) and not t["effective_muted"]
-    ]:
-        if (s1 := max(float(it["end_s"]) for it in aud)) > (
-            s0 := min(float(it["pos_s"]) for it in aud)
-        ):
-            return s0, s1
+    if (
+        aud := [
+            it
+            for it in idx.get_items_in_range(0.0, 1e12, unmuted_only=True)
+            if (t := tmap.get(it["track_idx"])) and not t["effective_muted"]
+        ]
+    ) and (s1 := max(float(it["end_s"]) for it in aud)) > (
+        s0 := min(float(it["pos_s"]) for it in aud)
+    ):
+        return s0, s1
     if len(rr := str(idx.get_meta().get("render_range", "")).split()) >= 3 and float(rr[2]) > float(
         rr[1]
     ):
@@ -229,9 +206,9 @@ def _compute_stem_sha256(
     start_s: float,
     end_s: float,
 ) -> str:
-    h = hashlib.sha256(f"{stem_id}|{start_s:.6f}|{end_s:.6f}|".encode("utf-8"))
+    h = hashlib.sha256(f"{stem_id}|{start_s:.6f}|{end_s:.6f}|".encode())
     for tp in taps:
-        h.update(f"tap:{tp.src_track}:{tp.mode}:{tp.src_chan}:{tp.vol_db:.4f}|".encode("utf-8"))
+        h.update(f"tap:{tp.src_track}:{tp.mode}:{tp.src_chan}:{tp.vol_db:.4f}|".encode())
     media: set[str] = set()
     with open(rpp_path, "rb") as f:
         for ti in sorted(dep_tracks):
@@ -247,9 +224,9 @@ def _compute_stem_sha256(
         mp = Path(mf) if Path(mf).is_absolute() else (rpp_path.parent / mf)
         try:
             st = os.stat(mp)
-            h.update(f"M:{mf}:{st.st_size}:{st.st_mtime_ns}|".encode("utf-8"))
+            h.update(f"M:{mf}:{st.st_size}:{st.st_mtime_ns}|".encode())
         except OSError:
-            h.update(f"M:{mf}:missing|".encode("utf-8"))
+            h.update(f"M:{mf}:missing|".encode())
     return h.hexdigest()
 
 
@@ -445,43 +422,16 @@ def _rewrite_live_track(
     drop_fx: set[int],
     extra_sc: list[tuple[int, int]],
 ) -> bytes:
-    min_nc, out = max([2] + [dc + 2 for _, dc in extra_sc]), []
-    for ln in _strip_fx_slots_from_block(track_bytes, drop_fx).splitlines(keepends=True):
-        st = ln.lstrip(b" \t")
-        ind, eol = ln[: len(ln) - len(st)], (b"\r\n" if ln.endswith(b"\r\n") else b"\n")
-        if st.startswith(b"ISBUS "):
-            out.append(ind + f"ISBUS {new_isbus[0]} {new_isbus[1]}".encode("ascii") + eol)
-        elif st.startswith(b"NCHAN "):
-            toks = st.decode("ascii", errors="ignore").split()
-            out.append(
-                ind
-                + f"NCHAN {max(int(toks[1]) if len(toks) >= 2 and toks[1].isdigit() else 2, min_nc)}".encode(
-                    "ascii"
-                )
-                + eol
-            )
-        elif st.startswith(b"AUXRECV "):
-            toks = _split_rpp_tokens(st.decode("utf-8", errors="replace"))
-            if (
-                len(toks) >= 2
-                and toks[1].lstrip("-").isdigit()
-                and (int(toks[1]) + 1) in orig_to_new
-            ):
-                toks[1] = str(orig_to_new[int(toks[1]) + 1] - 1)
-                out.append(ind + " ".join(toks).encode("utf-8") + eol)
-        else:
-            out.append(ln)
-    res = b"".join(out)
-    if extra_sc:
-        cp = res.rfind(b">")
-        res = (
-            res[:cp]
-            + "".join(
-                f"    AUXRECV {sn - 1} 0 1 0 0 0 0 0 {dc} -1:U 0 -1 ''\n" for sn, dc in extra_sc
-            ).encode("utf-8")
-            + res[cp:]
-        )
-    return res
+    from reaper_kit.stems.freeze_blocks import _rewrite_live_track as _rk_rewrite_live_track
+
+    return _rk_rewrite_live_track(
+        track_bytes,
+        new_isbus,
+        orig_to_new,
+        drop_fx,
+        extra_sc,
+        strip_items=False,
+    )
 
 
 def build_universal_frozen_mix_rpp(
@@ -554,7 +504,7 @@ def build_universal_frozen_mix_rpp(
         for i in range(n_e)
     ]
     blocks, iid = [], 1
-    for ent, ib in zip(entries, isbus):
+    for ent, ib in zip(entries, isbus, strict=False):
         if ent["kind"] == "live":
             ti = ent["orig_idx"]
             tr = tmap[ti]
@@ -674,7 +624,7 @@ def _scan_bus_peak_full(leaves: list[tuple[str, float, float]]) -> float:
     try:
         for blks in zip_longest(*gens, fillvalue=None):
             acc = None
-            for blk, (_, gn, _) in zip(blks, valid):
+            for blk, (_, gn, _) in zip(blks, valid, strict=False):
                 if blk is None or blk.size == 0:
                     continue
                 b2 = blk[:, :2] if blk.shape[1] >= 2 else np.repeat(blk[:, :1], 2, axis=1)
@@ -784,8 +734,10 @@ def _analyze_day0_hygiene(
                         "note": f"Day-0 hygiene: bypass slow-release bus ReaComp ({rel:.0f}ms) on {tname}",
                     }
                 )
-            elif fx.get("kind") == "reaeq" and not fx.get("inert"):
-                if (
+            elif (
+                fx.get("kind") == "reaeq"
+                and not fx.get("inert")
+                and (
                     bad := [
                         b
                         for b in (fx.get("bands") or [])
@@ -802,27 +754,29 @@ def _analyze_day0_hygiene(
                             )
                         )
                     ]
-                ) and (addr, fn) not in seen_hyg:
-                    seen_hyg.add((addr, fn))
-                    b0 = bad[0]
-                    flagged_bus_fx.append(
-                        {
-                            "track": addr,
-                            "track_name": tname,
-                            "slot": si + 1,
-                            "fx_name": fn,
-                            "issue": f"bus_low_cut ({b0.get('type')} {b0.get('freq_hz')}Hz {b0.get('gain_db')}dB)",
-                        }
-                    )
-                    hygiene_ops.append(
-                        {
-                            "op": "set_fx_bypass",
-                            "track": addr,
-                            "fx": fn,
-                            "bypassed": True,
-                            "note": f"Day-0 hygiene: bypass destructive low-cut ReaEQ on {tname}",
-                        }
-                    )
+                )
+                and (addr, fn) not in seen_hyg
+            ):
+                seen_hyg.add((addr, fn))
+                b0 = bad[0]
+                flagged_bus_fx.append(
+                    {
+                        "track": addr,
+                        "track_name": tname,
+                        "slot": si + 1,
+                        "fx_name": fn,
+                        "issue": f"bus_low_cut ({b0.get('type')} {b0.get('freq_hz')}Hz {b0.get('gain_db')}dB)",
+                    }
+                )
+                hygiene_ops.append(
+                    {
+                        "op": "set_fx_bypass",
+                        "track": addr,
+                        "fx": fn,
+                        "bypassed": True,
+                        "note": f"Day-0 hygiene: bypass destructive low-cut ReaEQ on {tname}",
+                    }
+                )
 
     _inspect_fx(0, "MASTER", True, g.master.get("fx") or [])
     for tid, tr in sorted(g.tracks.items()):
@@ -967,7 +921,9 @@ def _analyze_day0_hygiene(
                 )
             )
         )
-        measured_pks.extend((cr, ba, bpk) for (cr, ba, _), bpk in zip(raw_bus_jobs, pks))
+        measured_pks.extend(
+            (cr, ba, bpk) for (cr, ba, _), bpk in zip(raw_bus_jobs, pks, strict=False)
+        )
     outs: list[dict[str, Any]] = []
     if dyn_bus_jobs or (rpp_path is not None and duration_s >= 2.0):
         taps, pdur = (
@@ -1044,7 +1000,7 @@ def _analyze_day0_hygiene(
         for cr, ba, bpk in measured_pks
         if bpk > 1e-6
     ]
-    for cr, ba, pk_db, cur_db in active_pks:
+    for cr, _ba, pk_db, cur_db in active_pks:
         bus_peaks_dbfs[cr] = round(pk_db, 2)
         bus_max_vol_db[cr] = round(min(12.0, cur_db + (bus_ceil - pk_db)), 3)
     if (
@@ -1065,7 +1021,7 @@ def _analyze_day0_hygiene(
             ),
             2,
         )
-        for cr, ba, pk_db, cur_db in active_pks:
+        for cr, _ba, pk_db, cur_db in active_pks:
             headroom_trims.append(
                 {
                     "role": cr,
@@ -1088,7 +1044,7 @@ def _analyze_day0_hygiene(
     elif active_pks and ((rpp_path is None) or (not dyn_bus_jobs)):
         if (max_pk := max(pk_db for _, _, pk_db, _ in active_pks)) > -1.0:
             u_trim = round(max(-24.0, min(0.0, -4.5 - max_pk)), 2)
-            for cr, ba, pk_db, cur_db in active_pks:
+            for cr, _ba, pk_db, cur_db in active_pks:
                 headroom_trims.append(
                     {
                         "role": cr,
@@ -1108,7 +1064,7 @@ def _analyze_day0_hygiene(
                     }
                 )
     elif active_pks:
-        for cr, ba, pk_db, cur_db in active_pks:
+        for cr, _ba, pk_db, cur_db in active_pks:
             if pk_db > 0.5:
                 trim_db = round(max(-24.0, -4.5 - pk_db), 2)
                 headroom_trims.append(

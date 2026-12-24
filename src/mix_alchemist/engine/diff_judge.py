@@ -12,9 +12,10 @@ from __future__ import annotations
 
 import gc
 import math
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import torch
@@ -229,7 +230,7 @@ class FloorConfig:
     w_dgtr: float = 12.0
 
     @classmethod
-    def from_ref_profile(cls, profile_or_tol: Any, **overrides: Any) -> "FloorConfig":
+    def from_ref_profile(cls, profile_or_tol: Any, **overrides: Any) -> FloorConfig:
         """Build a genre-adaptive `FloorConfig` from a `ReferenceProfile` or `adaptive_tolerances` dict."""
         if profile_or_tol is None:
             return cls(**overrides)
@@ -243,21 +244,21 @@ class FloorConfig:
         )
         if not tol:
             return cls(**overrides)
-        kw = dict(
-            lufs_target=float(tol.get("target_lufs", -11.5)),
-            lufs_peak_cap=float(tol.get("lufs_peak_cap", -10.6)),
-            plr_min_db=float(tol.get("plr_min_db", 9.15)),
-            plr_max_db=float(tol.get("plr_max_db", 15.0)),
-            sub_mono_min=float(tol.get("sub_mono_min", 0.90)),
-            ms_floor_db=float(tol.get("ms_floor_db", -5.5)),
-            ms_ceil_db=tol.get("ms_ceil_db"),
-            cfull_lo=float(tol.get("cfull_lo", 0.36)),
-            cfull_hi=float(tol.get("cfull_hi", 0.78)),
-            nr95_max=float(tol.get("nr95_max", 0.0007)),
-            punch_min_db=float(tol.get("punch_min_db", 2.65)),
-            sub_808_heavy=bool(tol.get("sub_808_heavy", False)),
-            kp3_max_db=float(tol.get("kp3_max_db", 2.55)),
-        )
+        kw = {
+            "lufs_target": float(tol.get("target_lufs", -11.5)),
+            "lufs_peak_cap": float(tol.get("lufs_peak_cap", -10.6)),
+            "plr_min_db": float(tol.get("plr_min_db", 9.15)),
+            "plr_max_db": float(tol.get("plr_max_db", 15.0)),
+            "sub_mono_min": float(tol.get("sub_mono_min", 0.90)),
+            "ms_floor_db": float(tol.get("ms_floor_db", -5.5)),
+            "ms_ceil_db": tol.get("ms_ceil_db"),
+            "cfull_lo": float(tol.get("cfull_lo", 0.36)),
+            "cfull_hi": float(tol.get("cfull_hi", 0.78)),
+            "nr95_max": float(tol.get("nr95_max", 0.0007)),
+            "punch_min_db": float(tol.get("punch_min_db", 2.65)),
+            "sub_808_heavy": bool(tol.get("sub_808_heavy", False)),
+            "kp3_max_db": float(tol.get("kp3_max_db", 2.55)),
+        }
         kw.update(overrides)
         return cls(**kw)
 
@@ -441,14 +442,14 @@ class DiffAudioBoxPQ(nn.Module):
             10 * 16000,
             (self.pad_to_10s if pad_to_10s is None else bool(pad_to_10s)),
         )
-        if do_pad and L < winlen:
+        if do_pad and winlen > L:
             wav, pmask = (
                 F.pad(wav_16k, (0, winlen - L)),
                 torch.zeros((B, winlen), dtype=torch.bool, device=wav_16k.device),
             )
             pmask[:, L:] = True
         else:
-            wav = wav_16k[:, :winlen] if L > winlen else wav_16k
+            wav = wav_16k[:, :winlen] if winlen < L else wav_16k
             pmask = torch.zeros((B, wav.shape[1]), dtype=torch.bool, device=wav.device)
         if self.model.wavlm_model.cfg.normalize:
             wav = F.layer_norm(wav, wav.shape)

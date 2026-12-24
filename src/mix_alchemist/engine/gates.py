@@ -7,7 +7,8 @@ import hashlib
 import math
 import threading
 from collections import OrderedDict
-from typing import Any, Mapping, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import scipy.signal as sig
@@ -174,7 +175,7 @@ def compute_kick_pump_detail(
         dips = [
             -d
             for p in peaks
-            if 6 <= p
+            if p >= 6
             and p + 16 < len(env)
             and (pre := float(np.mean(env[p - 6 : p - 1]))) > 1e-4
             and (d := 20.0 * math.log10(max(float(np.min(env[p + 2 : p + 14])) / pre, 1e-4))) < 0.0
@@ -1071,29 +1072,34 @@ def run_integrity_hook(
         sub_veto = (det == "sub_ceiling_clipping") and (
             sub_ceiling_veto_score <= 0.0 or fsc >= sub_ceiling_veto_score
         )
-        if sev == "critical" or sub_veto or (det == "phase_vdip_hole" and fsc >= 1.70):
-            veto_flags.append(fl)
-        elif (
-            det == "seam_discontinuity"
-            and abs(float((fl.get("metrics") or {}).get("delta_gain_db", 0.0))) >= 2.8
-            and abs(float((fl.get("metrics") or {}).get("orig_delta_db", 0.0))) < 3.0
+        if (
+            sev == "critical"
+            or sub_veto
+            or (det == "phase_vdip_hole" and fsc >= 1.70)
+            or (
+                det == "seam_discontinuity"
+                and abs(float((fl.get("metrics") or {}).get("delta_gain_db", 0.0))) >= 2.8
+                and abs(float((fl.get("metrics") or {}).get("orig_delta_db", 0.0))) < 3.0
+            )
         ):
             veto_flags.append(fl)
-    if not any(f.get("detector") == "seam_discontinuity" for f in veto_flags):
-        if (ss := _detect_short_clip_seam_step(xm, x0, sr=sr, step_thresh_db=2.8))["detected"]:
-            fl_s = {
-                "detector": "seam_discontinuity",
-                "severity": "critical",
-                "score": round(ss["max_step_db"] * 1.4, 2),
-                "peak_s": ss["peak_s"],
-                "metrics": {"delta_gain_db": ss["max_step_db"]},
-                "reason": f"Abrupt unbacked gain step ({ss['max_step_db']:.2f} dB at {ss['peak_s']:.2f}s).",
-            }
-            if base_flags and _is_preexisting_orig_flag(fl_s, base_flags):
-                ignored_orig += 1
-            else:
-                veto_flags.append(fl_s)
-                delta_flags.append(fl_s)
+    if (
+        not any(f.get("detector") == "seam_discontinuity" for f in veto_flags)
+        and (ss := _detect_short_clip_seam_step(xm, x0, sr=sr, step_thresh_db=2.8))["detected"]
+    ):
+        fl_s = {
+            "detector": "seam_discontinuity",
+            "severity": "critical",
+            "score": round(ss["max_step_db"] * 1.4, 2),
+            "peak_s": ss["peak_s"],
+            "metrics": {"delta_gain_db": ss["max_step_db"]},
+            "reason": f"Abrupt unbacked gain step ({ss['max_step_db']:.2f} dB at {ss['peak_s']:.2f}s).",
+        }
+        if base_flags and _is_preexisting_orig_flag(fl_s, base_flags):
+            ignored_orig += 1
+        else:
+            veto_flags.append(fl_s)
+            delta_flags.append(fl_s)
     return {
         "available": True,
         "critical_flags": sum(1 for f in delta_flags if str(f.get("severity", "")) == "critical"),

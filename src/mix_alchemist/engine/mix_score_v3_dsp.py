@@ -303,7 +303,7 @@ GENRE_CORRIDORS: dict[str, GenreCorridor] = {
 def get_calibrated_genre_corridor(genre: str) -> GenreCorridor:
     """Return commercial GenreCorridor calibrated with any cached local reference manifold."""
     base = GENRE_CORRIDORS.get(genre, GENRE_CORRIDORS["universal"])
-    from mix_alchemist.engine.mix_score_v3_manifold import (  # noqa: F811
+    from mix_alchemist.engine.mix_score_v3_manifold import (
         load_commercial_manifold,
     )
 
@@ -318,7 +318,7 @@ def get_calibrated_genre_corridor(genre: str) -> GenreCorridor:
 def get_stem_balance_corridor(genre: str) -> dict[str, Any]:
     """Return the calibrated stem-balance corridor dict (pro manifold if present, else clean default)."""
     corr = get_calibrated_genre_corridor(genre)
-    from mix_alchemist.engine.mix_score_v3_manifold import (  # noqa: F811
+    from mix_alchemist.engine.mix_score_v3_manifold import (
         load_commercial_manifold,
     )
 

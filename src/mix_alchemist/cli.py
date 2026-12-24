@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 from mix_alchemist import __version__
 
@@ -15,9 +15,21 @@ def _cmd_version(_args: argparse.Namespace) -> int:
     return 0
 
 
+def _resolve_jsfx_dir() -> Path:
+    here = Path(__file__).resolve()
+    for candidate in (
+        here.parents[2] / "jsfx" / "alchemist",
+        here.parents[1] / "jsfx" / "alchemist",
+        here.parent / "jsfx" / "alchemist",
+        Path.cwd() / "jsfx" / "alchemist",
+    ):
+        if candidate.is_dir():
+            return candidate
+    return here.parents[2] / "jsfx" / "alchemist"
+
+
 def _cmd_info(_args: argparse.Namespace) -> int:
-    repo_root = Path(__file__).resolve().parents[2]
-    jsfx_dir = repo_root / "jsfx" / "alchemist"
+    jsfx_dir = _resolve_jsfx_dir()
     jsfx_count = len([p for p in jsfx_dir.iterdir() if p.is_file()]) if jsfx_dir.is_dir() else 0
     payload = {
         "name": "mix-alchemist",
@@ -61,7 +73,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="mix-alchemist",
-        description="Neuro-symbolic differentiable multitrack mixing & mastering engine.",
+        description="Differentiable multitrack mixing and mastering engine for REAPER projects.",
     )
     ap.add_argument("--version", action="version", version=f"mix-alchemist {__version__}")
     sub = ap.add_subparsers(dest="command")

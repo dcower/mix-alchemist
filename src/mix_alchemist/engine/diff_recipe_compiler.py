@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import copy
 import math
+from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -94,7 +95,7 @@ def clean_master_params_to_ops(
     ]
     svf[0], svf[9] = min(svf[0], 2.2), min(svf[9], 1.5)
     ellip_loud = max(0.0, min(100.0, _g("ellip_mono_pct", d=38.0)))
-    svf_kw = dict(zip(dmc._SVF10_NAMES, svf))
+    svf_kw = dict(zip(dmc._SVF10_NAMES, svf, strict=False))
     specs = (
         (
             CLEAN_MASTER_JSFX[0],
@@ -615,7 +616,7 @@ def compile_to_recipe_ops(
                         "dst_chan": 2,
                     }
                 )
-        best_ei, _best_st, best_edge = max(grp, key=lambda item: float(es[item[0], 0]))
+        _best_ei, _best_st, best_edge = max(grp, key=lambda item: float(es[item[0], 0]))
         max_cut = max(float(4.5 * es[ei, 0]) for ei, _, _ in grp)
         max_dep = max(float(80.0 * es[ei, 1]) for ei, _, _ in grp)
         src_tag = "+".join(f"T{st}" for st in sent_srcs)
@@ -650,20 +651,21 @@ def compile_to_recipe_ops(
             continue
         ops.append(copy.deepcopy(o))
 
-    if sp_raw := pruned_state.get("deharsh_params"):
-        if sl_s := (
+    if (sp_raw := pruned_state.get("deharsh_params")) and (
+        sl_s := (
             list(sp_raw["sliders"]) if isinstance(sp_raw, Mapping) and "sliders" in sp_raw else []
-        ):
-            ops += [
-                {
-                    "op": "insert_jsfx",
-                    "track": int(tid),
-                    "js_path": DEHARSH_JSFX_PATH,
-                    "sliders": sl_s,
-                    "custom_name": f"AMX:spectral_deharsh@T{tid}",
-                }
-                for tid in (pruned_state.get("deharsh_tracks") or ())
-            ]
+        )
+    ):
+        ops += [
+            {
+                "op": "insert_jsfx",
+                "track": int(tid),
+                "js_path": DEHARSH_JSFX_PATH,
+                "sliders": sl_s,
+                "custom_name": f"AMX:spectral_deharsh@T{tid}",
+            }
+            for tid in (pruned_state.get("deharsh_tracks") or ())
+        ]
 
     for o in pruned_state.get("post_deharsh_ops") or ():
         if _is_dead_noop_jsfx_op(o):

@@ -10,6 +10,7 @@ exclusive `fcntl.flock(/tmp/alchemist_neural_scorer.lock)`.
 from __future__ import annotations
 
 import atexit
+import contextlib
 import http.client
 import json
 import os
@@ -134,8 +135,7 @@ def ensure_daemon_running(
         **os.environ,
         "PYTHONPATH": f".:{os.environ.get('PYTHONPATH', '')}".rstrip(":"),
     }
-    log_f = open(str(log_path), "a", encoding="utf-8")
-    try:
+    with open(str(log_path), "a", encoding="utf-8") as log_f:
         subprocess.Popen(
             cmd,
             stdin=subprocess.DEVNULL,
@@ -145,8 +145,6 @@ def ensure_daemon_running(
             start_new_session=True,
             close_fds=True,
         )
-    finally:
-        log_f.close()
 
     deadline = time.monotonic() + wait_s
     while time.monotonic() < deadline:
@@ -161,10 +159,8 @@ def shutdown_daemon(socket_path: str | Path = DEFAULT_SOCKET, *, wait_gone_s: fl
     sp = str(Path(socket_path).expanduser())
     if not is_daemon_alive(sp, timeout=1.5):
         return False
-    try:
+    with contextlib.suppress(Exception):
         _request_json("POST", "/shutdown", {}, socket_path=sp, timeout=5.0)
-    except Exception:
-        pass
     deadline = time.monotonic() + wait_gone_s
     while time.monotonic() < deadline:
         if not os.path.exists(sp) and not is_daemon_alive(sp, timeout=0.5):
@@ -582,10 +578,8 @@ def score_combined(
         # Backwards-compatible fallback to older daemon endpoints without /score_combined
         t0 = time.perf_counter()
         entries = _normalize_client_entries(payload, default_stp=section_type, default_abl=ablation)
-        ml_id_set = (
-            set(str(x) for x in ml_ids) if ml_ids is not None else {it["id"] for it in entries}
-        )
-        demucs_id_set = set(str(x) for x in demucs_ids) if demucs_ids else set()
+        ml_id_set = {str(x) for x in ml_ids} if ml_ids is not None else {it["id"] for it in entries}
+        demucs_id_set = {str(x) for x in demucs_ids} if demucs_ids else set()
 
         ab_by_id: dict[str, dict[str, float]] = {}
         if include_audiobox and entries:
@@ -868,10 +862,8 @@ def score_fast_embeddings(
                 try:
                     shm.close()
                 finally:
-                    try:
+                    with contextlib.suppress(FileNotFoundError):
                         shm.unlink()
-                    except FileNotFoundError:
-                        pass
 
         import tempfile
 
@@ -991,10 +983,8 @@ def score_demucs_profiles(
             try:
                 shm.close()
             finally:
-                try:
+                with contextlib.suppress(FileNotFoundError):
                     shm.unlink()
-                except FileNotFoundError:
-                    pass
     if not items:
         return {"available": False, "profiles": {}, "count": 0}
     payload = {"sr": int(sr), "items": items}

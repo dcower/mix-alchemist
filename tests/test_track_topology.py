@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import numpy as np
 import torch
 
-from mix_alchemist.engine.track_topology import (  # noqa: E402
+from mix_alchemist.engine.track_topology import (
     HARD_PAN_LOCK_DB,
     SCHEMA_VERSION,
     SPARSE_MIN_DUTY_CYCLE,

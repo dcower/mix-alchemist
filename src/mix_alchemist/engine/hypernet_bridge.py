@@ -11,8 +11,9 @@ import json
 import logging
 import math
 import time
+from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import soundfile as sf
@@ -265,7 +266,7 @@ def forward_graph_with_hypernet(
     overrides = compute_graph_param_targets(
         g, stem_params, unmask_matrix, master_params, base_master_raw_u=base_master_raw_u
     )
-    pb: dict[str, torch.Tensor] = {k: v for k, v in g.named_parameters()}
+    pb: dict[str, torch.Tensor] = dict(g.named_parameters())
     pb.update(g.named_buffers())
     pb.update(overrides)
     return functional_call(

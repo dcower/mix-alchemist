@@ -159,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seed", type=int, default=42, help="Deterministic RNG seed")
     args = ap.parse_args(argv)
     paths = generate_stems(args.out, seed=args.seed)
-    for name, p in paths.items():
+    for p in paths.values():
         print(f"Wrote {p} ({p.stat().st_size / 1024:.0f} KB)")
     return 0
 

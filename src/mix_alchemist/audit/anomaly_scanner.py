@@ -55,7 +55,7 @@ def _sustained_runs(mask: np.ndarray, min_len: int) -> np.ndarray:
     if mask.size == 0:
         return out
     d = np.diff(np.concatenate(([False], mask, [False])).astype(np.int8))
-    for s, e in zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1)):
+    for s, e in zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1), strict=False):
         if e - s >= min_len:
             out[s:e] = True
     return out
@@ -395,7 +395,7 @@ def _build_report(
     out_json: str | Path | None,
 ) -> dict[str, Any]:
     timeline.sort(key=lambda ev: (float(ev["t_start_s"]), str(ev["kind"])))
-    counts, crit_counts = {k: 0 for k in DETECTOR_KINDS}, {k: 0 for k in DETECTOR_KINDS}
+    counts, crit_counts = dict.fromkeys(DETECTOR_KINDS, 0), dict.fromkeys(DETECTOR_KINDS, 0)
     worst_nr92 = 0
     for ev in timeline:
         k = str(ev["kind"])

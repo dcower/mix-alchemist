@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import torch
 import torch.nn as nn
@@ -205,7 +206,7 @@ def collect_bounded_raw_u_modules(graph: Any) -> dict[str, nn.Module]:
         for mn, m in graph.named_modules()
         if mn
         and hasattr(m, "raw_u")
-        and torch.is_tensor(getattr(m, "raw_u"))
+        and torch.is_tensor(m.raw_u)
         and hasattr(m, "lo")
         and hasattr(m, "hi")
     }
@@ -311,7 +312,7 @@ def aggregate_j_info(
     for k in all_keys:
         if k == "_loss_terms":
             lt_agg: dict[str, float] = {}
-            for inf, w in zip(infos, weights):
+            for inf, w in zip(infos, weights, strict=False):
                 if isinstance(raw_lt := inf.get("_loss_terms"), Mapping):
                     for tk, tv in raw_lt.items():
                         lt_agg[str(tk)] = lt_agg.get(str(tk), 0.0) + (w / w_sum) * (
@@ -321,7 +322,7 @@ def aggregate_j_info(
             continue
         pairs = [
             (w, float(inf[k].detach().mean().item()) if torch.is_tensor(inf[k]) else float(inf[k]))
-            for inf, w in zip(infos, weights)
+            for inf, w in zip(infos, weights, strict=False)
             if k in inf and (torch.is_tensor(inf[k]) or isinstance(inf[k], (int, float)))
         ]
         if not pairs:
@@ -350,7 +351,7 @@ def build_stratified_full_chunks(
     tgt_crop: torch.Tensor | None = None,
 ) -> list[list[int] | None]:
     """Disjoint full-song partition pairing quiet + climax windows so macro arc stays live."""
-    if S <= b_micro:
+    if b_micro >= S:
         return [None]
     lm_l = lm0.detach().cpu().tolist()
     lu_r = (
@@ -422,11 +423,11 @@ def probe_gradient_telemetry(
             continue
         gs = torch.autograd.grad(tv, p_list, retain_graph=True, allow_unused=True)
 
-        def pn(k):
+        def pn(k, _gs=gs):
             return (
                 0.0
-                if ((pi := p_idx.get(k, -1)) < 0 or gs[pi] is None)
-                else float(gs[pi].detach().float().norm().item())
+                if ((pi := p_idx.get(k, -1)) < 0 or _gs[pi] is None)
+                else float(_gs[pi].detach().float().norm().item())
             )
 
         tot = math.sqrt(

@@ -53,7 +53,9 @@ def test_all_30_plugin_specs_valid_and_catalog_aligned() -> None:
         # Catalog rows stay consistent with dsp_graph-derived specs
         cat_rows = catalog_by_path[js_path]["rows"]
         assert len(cat_rows) == spec.n_sliders, f"{js_path}: slider count drift"
-        for (c_idx, c_key, _c_name, c_lo, c_hi, c_def), s in zip(cat_rows, spec.sliders):
+        for (c_idx, c_key, _c_name, c_lo, c_hi, c_def), s in zip(
+            cat_rows, spec.sliders, strict=False
+        ):
             assert c_idx == s.idx, f"{js_path} slider{s.idx}: idx mismatch"
             assert c_key == s.key, f"{js_path} slider{s.idx}: key mismatch {c_key} != {s.key}"
             assert math.isclose(c_lo, s.min_val, abs_tol=1e-4), f"{js_path} {s.key} min drift"

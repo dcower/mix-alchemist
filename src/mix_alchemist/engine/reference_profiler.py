@@ -10,9 +10,10 @@ import math
 import os
 import threading
 import time
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import scipy.signal as sig
@@ -498,9 +499,8 @@ def fetch_or_cache_ref_inst_bed_profile(
                 doc.get("schema") == INST_BED_SCHEMA_VER
                 and doc.get("b7_inst_db")
                 and doc.get("erb32_inst_db")
-            ):
-                if (not use_demucs) or doc.get("source") in ("htdemucs_6s", "provided_stems"):
-                    return doc, None
+            ) and ((not use_demucs) or doc.get("source") in ("htdemucs_6s", "provided_stems")):
+                return doc, None
         except (OSError, json.JSONDecodeError, ValueError) as exc:
             _LOG.warning("Failed reading ref_inst_bed cache %s (%s); recomputing", cpath, exc)
 
@@ -952,12 +952,12 @@ class ReferenceProfile:
             for tp in (tmp_j, tmp_n):
                 try:
                     tp.unlink(missing_ok=True)
-                except OSError as exc:
+                except OSError as exc:  # noqa: PERF203
                     _LOG.debug("Failed removing temp reference profile file %s: %s", tp, exc)
         return jpath, npath
 
     @classmethod
-    def load(cls, cache_dir: str | Path, profile_hash: str) -> "ReferenceProfile | None":
+    def load(cls, cache_dir: str | Path, profile_hash: str) -> ReferenceProfile | None:
         cdir = Path(cache_dir)
         jpath, npath = cdir / f"refprof_{profile_hash}.json", cdir / f"refprof_{profile_hash}.npz"
         if not (jpath.exists() and npath.exists()):
@@ -1253,9 +1253,7 @@ def _compute_profile_hash(
     ref_paths: Sequence[str | Path | np.ndarray], use_neural: bool, sr: int
 ) -> tuple[str, list[str]]:
     h = hashlib.sha256(
-        f"version={PROFILE_VERSION}|b9st=1|use_neural={int(use_neural)}|sr={int(sr)}".encode(
-            "utf-8"
-        )
+        f"version={PROFILE_VERSION}|b9st=1|use_neural={int(use_neural)}|sr={int(sr)}".encode()
     )
     labels: list[str] = []
     for i, rp in enumerate(ref_paths):
@@ -1267,9 +1265,7 @@ def _compute_profile_hash(
         else:
             p = Path(rp).expanduser().resolve()
             st = p.stat() if p.exists() else None
-            h.update(
-                f"{p}|{st.st_size if st else -1}|{int(st.st_mtime) if st else -1}".encode("utf-8")
-            )
+            h.update(f"{p}|{st.st_size if st else -1}|{int(st.st_mtime) if st else -1}".encode())
             labels.append(str(p))
     return h.hexdigest()[:24], labels
 
@@ -1309,9 +1305,12 @@ def compile_reference_profile(
     if not ref_paths:
         raise ValueError("compile_reference_profile requires at least one reference track (K >= 1)")
     phash, ref_labels = _compute_profile_hash(ref_paths, use_neural=use_neural, sr=sr)
-    if cache_dir is not None and not force_recompute:
-        if (cached := ReferenceProfile.load(cache_dir, phash)) is not None:
-            return cached
+    if (
+        cache_dir is not None
+        and not force_recompute
+        and (cached := ReferenceProfile.load(cache_dir, phash)) is not None
+    ):
+        return cached
     n_refs = len(ref_paths)
     per_win: dict[str, list[dict[str, Any]]] = {s: [] for s in STRATA_NAMES}
     per_aud: dict[str, list[tuple[str, np.ndarray]]] = {s: [] for s in STRATA_NAMES}

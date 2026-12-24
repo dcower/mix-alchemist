@@ -10,7 +10,22 @@ from reaper_kit.config import PluginMeta, PluginRegistry, ProtectionPolicy
 
 from mix_alchemist.engine.dsp_plugin_spec import DSP_PLUGIN_SPECS
 
-_DEFAULT_JSFX_ROOT = Path(__file__).resolve().parents[1] / "jsfx"
+
+def find_jsfx_root() -> Path:
+    """Locate the ``jsfx/`` directory across repo checkouts and wheel/editable installs."""
+    here = Path(__file__).resolve()
+    for candidate in (
+        here.parents[3] / "jsfx",
+        here.parents[2] / "jsfx",
+        here.parents[1] / "jsfx",
+        Path.cwd() / "jsfx",
+    ):
+        if candidate.is_dir():
+            return candidate
+    return here.parents[3] / "jsfx"
+
+
+_DEFAULT_JSFX_ROOT = find_jsfx_root()
 
 _PHASE_OR_IIR_SPECS: frozenset[str] = frozenset(
     {
@@ -62,7 +77,7 @@ def register_alchemist_plugins(
     jsfx_root: Path | str | None = None,
 ) -> PluginRegistry:
     """Register `jsfx/alchemist/`, `jsfx/alchemist_gen/`, and `DSP_PLUGIN_SPECS` metadata."""
-    root = Path(jsfx_root).expanduser() if jsfx_root is not None else _DEFAULT_JSFX_ROOT
+    root = Path(jsfx_root).expanduser() if jsfx_root is not None else find_jsfx_root()
     if root.is_dir():
         registry.add_search_dir(root)
     for sub in ("alchemist", "alchemist_gen"):

@@ -11,7 +11,8 @@ Provides exact 1:1 NumPy (offline BT training) and differentiable PyTorch
 from __future__ import annotations
 
 import math
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 import numpy as np
 import torch
@@ -249,7 +250,7 @@ def _torch_stem_psd(x4: Any, sr: int) -> tuple[Any, Any, Any]:
     B, S, C, N = x4.shape
     n_fft = 4096 if N >= 4096 else max(256, 1 << (N - 1).bit_length())
     xf = x4.reshape(B * S * C, N)
-    if N > n_fft:
+    if n_fft < N:
         win = torch.hann_window(n_fft, periodic=True, dtype=xf.dtype, device=xf.device)
         Z = torch.stft(
             xf,

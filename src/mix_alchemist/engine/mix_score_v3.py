@@ -19,9 +19,10 @@ import logging
 import math
 import threading
 from collections import OrderedDict
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 import scipy.signal as sp_sig
@@ -430,7 +431,7 @@ def compute_stem_clarity_pillar(
     sb_corridor = get_stem_balance_corridor(genre)
     if not resolved_stems:
         # Explicit DSP-only fallback ONLY when Demucs disabled/unavailable (never silent!)
-        erb_db, freqs, psd, _ = compute_erb32_profile(x, sr)
+        _erb_db, freqs, psd, _ = compute_erb32_profile(x, sr)
         e_mid = max(float(np.sum(psd[(freqs >= 800.0) & (freqs <= 4000.0)])), 1e-24)
         e_mud = max(float(np.sum(psd[(freqs >= 200.0) & (freqs <= 500.0)])), 1e-24)
         clarity_db = 10.0 * math.log10(e_mid / e_mud)
@@ -949,10 +950,10 @@ def score_audio_file_v3(
 
 __all__ = [
     "GENRE_CORRIDORS",
+    "PILLAR_WEIGHTS",
     "IntegrityV3Report",
     "MixScoreV3Config",
     "MixScoreV3Result",
-    "PILLAR_WEIGHTS",
     "PillarScores",
     "compute_goodhart_drift_alarm",
     "score_audio_file_v3",

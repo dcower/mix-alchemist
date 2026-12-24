@@ -7,8 +7,9 @@ with ERB-32 Schroeder masking loss, unnormalized proximal L1 decoy pruning, and 
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import torch
@@ -1266,7 +1267,7 @@ class DiffUnmaskMatrix(nn.Module):
         sub_mode: str = "bark_linear_phase",
         allow_sub_pocket_sc: bool = True,
         sr: int = SR_DEFAULT,
-    ) -> "DiffUnmaskMatrix":
+    ) -> DiffUnmaskMatrix:
         return cls(
             default_role_edges(
                 stem_roles, sub_mode=sub_mode, allow_sub_pocket_sc=allow_sub_pocket_sc
@@ -1295,7 +1296,7 @@ class DiffUnmaskMatrix(nn.Module):
             dict(zs_override if zs_override is not None else bank.zs),
             {},
         )
-        for s, e in zip(self.edge_specs, self.edges):
+        for s, e in zip(self.edge_specs, self.edges, strict=False):
             if s.key_stem not in zm or s.target_stem not in zm:
                 continue
             zm[s.target_stem], zs[s.target_stem], stats[s.name] = (
@@ -1340,14 +1341,14 @@ class DiffUnmaskMatrix(nn.Module):
                 "sliders": e.export_sliders(),
                 "params": {k: round(float(v.detach().item()), 4) for k, v in e.decode().items()},
             }
-            for s, e in zip(self.edge_specs, self.edges)
+            for s, e in zip(self.edge_specs, self.edges, strict=False)
         ]
 
     def to_recipe_ops(
         self, role_track_map: Mapping[str, int], min_gate: float = 0.02
     ) -> list[dict[str, Any]]:
         ops, pair_chan, dst_next = [], {}, {}
-        for s, e in zip(self.edge_specs, self.edges):
+        for s, e in zip(self.edge_specs, self.edges, strict=False):
             if (
                 float(e.gate.detach().item()) < min_gate
                 or s.key_stem not in role_track_map
@@ -1587,7 +1588,7 @@ class DiffStereoUnmaskLoss(nn.Module):
         x_cat = torch.stack([nodes[ni] for ni in used_leaves], dim=0)  # [M, S, 2, N]
         M, S, _C, N = x_cat.shape
         x_flat = x_cat.reshape(M * S * 2, N)
-        if self.downsample_factor > 1 and N >= self.downsample_factor * 64:
+        if self.downsample_factor > 1 and self.downsample_factor * 64 <= N:
             kern = self._aa_kern.to(device=dev, dtype=dt)
             x_flat = F.conv1d(
                 x_flat.unsqueeze(1),

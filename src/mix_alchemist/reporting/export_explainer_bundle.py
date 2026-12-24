@@ -21,8 +21,9 @@ import shutil
 import subprocess
 import tempfile
 import time
+from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import pyloudnorm as pyln
@@ -665,10 +666,7 @@ def _build_fx_chain_entry(
         cat_rows = (cat_entry or {}).get("rows", ())
         category = str((cat_entry or {}).get("category", "bus"))
         sl_vals = list(o.get("sliders") or [])
-        if cat_rows:
-            row_by_idx = {int(r[0]) - 1: str(r[2]) for r in cat_rows}
-        else:
-            row_by_idx = {}
+        row_by_idx = {int(r[0]) - 1: str(r[2]) for r in cat_rows} if cat_rows else {}
         for si, sv in enumerate(sl_vals):
             nm = row_by_idx.get(si, f"Slider {si + 1}")
             try:
@@ -1285,7 +1283,7 @@ def _compute_real_loss_basin(
                     torch.mps.empty_cache()
         z_grid = _upsample_grid_cubic(eval_alpha, eval_beta, z_eval, alpha_grid, beta_grid)
         # Bilinearly interpolate path heights directly on z_grid (eliminates ~96 redundant forward passes)
-        for av, bv in zip(alphas_path, betas_path):
+        for av, bv in zip(alphas_path, betas_path, strict=False):
             path_basin_z.append(
                 round(_bilinear_interp_grid(alpha_grid, beta_grid, z_grid, float(av), float(bv)), 4)
             )
@@ -1311,7 +1309,7 @@ def _compute_real_loss_basin(
             "opt_loss": round(float(r["loss"]), 4),
             "basin_z": float(bz),
         }
-        for r, a, b, bz in zip(path_records, alphas_path, betas_path, path_basin_z)
+        for r, a, b, bz in zip(path_records, alphas_path, betas_path, path_basin_z, strict=False)
     ]
 
     return {
@@ -1708,18 +1706,18 @@ def export_explainer_bundle(
     )
     need_replay_opt = not (use_saved_snapshot or use_cached_traj)
 
-    dj_kw: dict[str, Any] = dict(
-        sr=opt_sr,
-        device=dev,
-        use_audiobox=(not dry_run and need_replay_opt),
-        use_bt7=(not dry_run and need_replay_opt),
-        use_dac=False,
-        floor_cfg=floor_cfg,
-        weights=dj.JudgeWeights(w_pq=12.0, w_ce=1.5, w_bt=0.45, w_ood=6.0),
-        song_has_vocals=s1.get("song_has_vocals"),
-        is_raw_multitrack=bool(s1.get("is_raw_multitrack", False)),
-        is_neutral_stems=bool(s1.get("is_neutral_stems", False)),
-    )
+    dj_kw: dict[str, Any] = {
+        "sr": opt_sr,
+        "device": dev,
+        "use_audiobox": (not dry_run and need_replay_opt),
+        "use_bt7": (not dry_run and need_replay_opt),
+        "use_dac": False,
+        "floor_cfg": floor_cfg,
+        "weights": dj.JudgeWeights(w_pq=12.0, w_ce=1.5, w_bt=0.45, w_ood=6.0),
+        "song_has_vocals": s1.get("song_has_vocals"),
+        "is_raw_multitrack": bool(s1.get("is_raw_multitrack", False)),
+        "is_neutral_stems": bool(s1.get("is_neutral_stems", False)),
+    }
     if s1["ref_meta"].get("diff_ref_bundle") is not None:
         dj_kw["ref_bundle"] = s1["ref_meta"]["diff_ref_bundle"]
     judge = dj.DiffJudge(**dj_kw)
@@ -2053,7 +2051,7 @@ def export_explainer_bundle(
 
     if not skip_audio:
         base_g = s1.get("stripped_graph") or sess.base_graph
-        valid_orig_tids = {0} | {int(k) for k in getattr(base_g, "orig_to_tid", {}).keys()}
+        valid_orig_tids = {0} | {int(k) for k in getattr(base_g, "orig_to_tid", {})}
 
         def _safe_ops(ops_in: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
             out_o: list[dict[str, Any]] = []
@@ -2086,7 +2084,7 @@ def export_explainer_bundle(
 
         jobs: list[dict[str, Any]] = []
         job_tags: list[tuple[int, str, int]] = []
-        for sec_i, sm in enumerate(sec_meta):
+        for sec_i, _sm in enumerate(sec_meta):
             t0 = float(sm["start_s"])
             d_s = float(sm["dur_s"])
             for ci, cg in enumerate(traj_graphs):
@@ -2094,7 +2092,7 @@ def export_explainer_bundle(
                 job_tags.append((sec_i, "traj", ci))
             jobs.append({"graph": final_graph, "t0_s": t0, "dur_s": d_s, "return_premaster": False})
             job_tags.append((sec_i, "traj_final", len(trajectory_snaps)))
-            for si, (stg, sg) in enumerate(zip(stages, stage_graphs)):
+            for si, (stg, sg) in enumerate(zip(stages, stage_graphs, strict=False)):
                 taps = (
                     tuple(sc_tap_tracks)
                     if (stg["id"] == "3_bus_fx_unmask" and sc_tap_tracks)
@@ -2121,7 +2119,7 @@ def export_explainer_bundle(
         track_name_by_id = {sp.track_idx: sp.name for sp in specs}
         last_sec_i = len(sec_meta) - 1
 
-        for (sec_i, kind, idx), res in zip(job_tags, rendered):
+        for (sec_i, kind, idx), res in zip(job_tags, rendered, strict=False):
             sec_id = sec_meta[sec_i]["id"]
             sec_bucket = sections_out[sec_i]
             mix_nc = np.asarray(res["mix"], dtype=np.float32)
@@ -2281,7 +2279,7 @@ def export_explainer_bundle(
                                 sidechain_meters.append(meter_entry)
     else:
         # Fast JSON-only mode for unit tests
-        for sec_i, sm in enumerate(sec_meta):
+        for sec_i, _sm in enumerate(sec_meta):
             sec_bucket = sections_out[sec_i]
             for snap in trajectory_snaps:
                 ck_id = f"step_{int(snap['step']):02d}"
@@ -2347,28 +2345,28 @@ def export_explainer_bundle(
                     "gain_match_db": 0.0,
                 }
             )
-        for stg in stages:
-            stages_out.append(
-                {
-                    "id": stg["id"],
-                    "short_label": stg["short_label"],
-                    "title": stg["title"],
-                    "subtitle": stg["subtitle"],
-                    "op_count": len(stg["ops"]),
-                    "delta_op_count": stg["delta_op_count"],
-                    "is_ab_alt": stg["is_ab_alt"],
-                    "active_node_ids": stg["active_node_ids"],
-                    "fdn_hpf_hz": stg.get("fdn_hpf_hz"),
-                    "audio_url": "",
-                    "spectrum_db": [0.0] * SPECTRUM_N_BANDS,
-                    "env_rms": [0.5] * 30,
-                    "lufs_i": -14.0,
-                    "true_peak_dbtp": -1.2,
-                    "crest_db": 8.5,
-                    "ms_width_db": -6.0,
-                    "gain_match_db": 0.0,
-                }
-            )
+        stages_out.extend(
+            {
+                "id": stg["id"],
+                "short_label": stg["short_label"],
+                "title": stg["title"],
+                "subtitle": stg["subtitle"],
+                "op_count": len(stg["ops"]),
+                "delta_op_count": stg["delta_op_count"],
+                "is_ab_alt": stg["is_ab_alt"],
+                "active_node_ids": stg["active_node_ids"],
+                "fdn_hpf_hz": stg.get("fdn_hpf_hz"),
+                "audio_url": "",
+                "spectrum_db": [0.0] * SPECTRUM_N_BANDS,
+                "env_rms": [0.5] * 30,
+                "lufs_i": -14.0,
+                "true_peak_dbtp": -1.2,
+                "crest_db": 8.5,
+                "ms_width_db": -6.0,
+                "gain_match_db": 0.0,
+            }
+            for stg in stages
+        )
 
     # Identify Group-Lasso pruning jump on the 2D loss-basin coordinates
     pre_p = path_by_step.get(max(0, prune_step - 1))

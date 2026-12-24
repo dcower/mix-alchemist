@@ -5,11 +5,11 @@ stereo audio `[B, S, 2, N]` (or `[S, 2, N]` / `[2, N]`):
   (a) `crackle_asym`: High-pass `> 3 kHz` (`Δ²x` after optional FFT HPF) per-channel
       log-kurtosis and frame-level crest asymmetry + frame-level peak asymmetry
       `|pk_L - pk_R| / (rms + eps)`, hinged strictly above clean-music thresholds.
-  (b) `sub_clip`: Windowed peak-region 4× FFT zero-pad oversampled smooth flat-top
+  (b) `sub_clip`: Windowed peak-region 4x FFT zero-pad oversampled smooth flat-top
       detector `mean(sigmoid(35 * (|x_os| / pk - 0.96)) * exp(-40 * |Δ²x_os| / (pk + eps)))`,
       hinged above a clean-limiter baseline.
   (c) `phase_vdip`: Smooth narrowband L/R Pearson correlation across log-spaced
-      STFT bands in `200–4000 Hz`, penalizing deep anti-phase V-dip holes
+      STFT bands in `200-4000 Hz`, penalizing deep anti-phase V-dip holes
       `mean(ReLU(0.15 - corr_LR(f))^2)` (plus deep negative-phase term) while
       tolerating wide healthy stereo guitars.
 
@@ -271,7 +271,7 @@ class DiffInt6Guard(nn.Module):
         )
 
     def _loss_sub_clip(self, x_flat: torch.Tensor) -> torch.Tensor:
-        """(b) Windowed peak-region 4× FFT zero-pad oversampled smooth flat-top clipping proxy."""
+        """(b) Windowed peak-region 4x FFT zero-pad oversampled smooth flat-top clipping proxy."""
         cfg = self.cfg
         bs, _c, n = x_flat.shape
         eps = 1e-6
@@ -307,10 +307,7 @@ class DiffInt6Guard(nn.Module):
 
         # Crop outer 1/8 on each side when possible to eliminate circular FFT edge wrap
         margin = n_os // 8 if n_os >= 64 else 0
-        if margin > 0 and n_os - 2 * margin >= 16:
-            x_in = x_os[:, :, :, margin:-margin]
-        else:
-            x_in = x_os
+        x_in = x_os[:, :, :, margin:-margin] if margin > 0 and n_os - 2 * margin >= 16 else x_os
 
         pk_b = ch_pk.view(bs, 2, 1, 1)
         d2_os = x_in[:, :, :, 2:] - 2.0 * x_in[:, :, :, 1:-1] + x_in[:, :, :, :-2]
@@ -362,11 +359,8 @@ class DiffInt6Guard(nn.Module):
         w_nb = self._w_nb.to(device=x_flat.device, dtype=x_flat.dtype)
         m_sub = self._m_sub.to(device=x_flat.device, dtype=x_flat.dtype)
         m_um = self._m_um.to(device=x_flat.device, dtype=x_flat.dtype)
-        if n < n_fft:
-            # Pad short test buffers with zeros for valid STFT without altering bin spacing
-            x_stft = F.pad(x_flat, (0, n_fft - n))
-        else:
-            x_stft = x_flat
+        # Pad short test buffers with zeros for valid STFT without altering bin spacing
+        x_stft = F.pad(x_flat, (0, n_fft - n)) if n < n_fft else x_flat
 
         Z = torch.stft(
             x_stft.reshape(bs * 2, x_stft.shape[-1]),

@@ -16,9 +16,10 @@ import json
 import logging
 import math
 import time
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import torch
@@ -536,7 +537,7 @@ def _snapshot_to_21d_features(snapshot: Mapping[str, Any]) -> np.ndarray:
     s8 = bm.get("stem_features_8d")
     stem_metrics: dict[str, float] | None = None
     if isinstance(s8, Sequence) and len(s8) == len(spf.STEM_FEATURE_NAMES):
-        stem_metrics = {nm: float(v) for nm, v in zip(spf.STEM_FEATURE_NAMES, s8)}
+        stem_metrics = {nm: float(v) for nm, v in zip(spf.STEM_FEATURE_NAMES, s8, strict=False)}
     return upb.extract_perceptual_features(
         mix_m,
         ref_lufs=float(mix_m.get("ref_lufs", -11.5)),
@@ -634,7 +635,7 @@ def log_graft_preferences(
             bt_sess.record_comparison(wi, li, Z_pool[wi], Z_pool[li], winner="a")
     bt_export = bt_sess.export_diff_judge_residual(scale=1.0)
 
-    by_name = {nm: round(float(v), 6) for nm, v in zip(feat_names, w_map_21)}
+    by_name = {nm: round(float(v), 6) for nm, v in zip(feat_names, w_map_21, strict=False)}
     payload = {
         "version": "alchemist2_graft_prefs_v1",
         "updated_at": ts,

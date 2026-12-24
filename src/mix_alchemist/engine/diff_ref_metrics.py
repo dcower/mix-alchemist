@@ -9,8 +9,9 @@ from __future__ import annotations
 import json
 import logging
 import math
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import soundfile as sf
@@ -477,7 +478,9 @@ def compile_diff_ref_bundle(
             b9_inst_l.append(ib_prof["b9_inst_db"])
             erb32_inst_l.append(ib_prof["erb32_inst_db"])
     sharp_cal = float(
-        np.clip(np.median([s / max(r, 1e-4) for s, r in zip(sh_l, rsh_l)]), 0.40, 2.50)
+        np.clip(
+            np.median([s / max(r, 1e-4) for s, r in zip(sh_l, rsh_l, strict=False)]), 0.40, 2.50
+        )
     )
     b9_med = np.median(np.asarray(b9_l, dtype=np.float64), axis=0)
     tol = infer_adaptive_tolerances(

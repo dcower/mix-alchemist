@@ -16,8 +16,9 @@ import logging
 import math
 import threading
 from collections import OrderedDict
+from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Any, Callable, Sequence
+from typing import Any, ClassVar
 
 import numpy as np
 import scipy.signal as sp_sig
@@ -182,10 +183,7 @@ def _hf_cache_has_repo(repo_id: str) -> bool:
     hub_dir = Path.home() / ".cache" / "huggingface" / "hub" / slug / "snapshots"
     if not hub_dir.is_dir():
         return False
-    for snap in hub_dir.iterdir():
-        if snap.is_dir() and any(snap.iterdir()):
-            return True
-    return False
+    return any(snap.is_dir() and any(snap.iterdir()) for snap in hub_dir.iterdir())
 
 
 def _resolve_local_clap_repo() -> str | None:
@@ -205,7 +203,7 @@ class MERTv1HeldOutBackend:
     _lock = threading.Lock()
     _model: Any = None
     _device: str = "cpu"
-    _emb_cache: OrderedDict[str, np.ndarray] = OrderedDict()
+    _emb_cache: ClassVar[OrderedDict[str, np.ndarray]] = OrderedDict()
     _MAX_CACHE = 256
 
     def __init__(self, max_duration_s: float = 6.0, availability: Any = None) -> None:
@@ -339,7 +337,7 @@ class CLAP48kPAMBackend:
     _device: str = "cpu"
     _pos_mat: np.ndarray | None = None
     _neg_mat: np.ndarray | None = None
-    _emb_cache: OrderedDict[str, np.ndarray] = OrderedDict()
+    _emb_cache: ClassVar[OrderedDict[str, np.ndarray]] = OrderedDict()
     _MAX_CACHE = 256
 
     def __init__(self, max_duration_s: float = 6.0, availability: Any = None) -> None:
@@ -480,7 +478,7 @@ class EnCodec48kStereoBackend:
     _model: Any = None
     _processor: Any = None
     _device: str = "cpu"
-    _emb_cache: OrderedDict[str, np.ndarray] = OrderedDict()
+    _emb_cache: ClassVar[OrderedDict[str, np.ndarray]] = OrderedDict()
     _MAX_CACHE = 256
 
     def __init__(self, max_duration_s: float = 6.0, availability: Any = None) -> None:

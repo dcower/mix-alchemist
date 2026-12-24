@@ -7,9 +7,10 @@ import json
 import logging
 import math
 import time
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 from scipy import linalg, optimize
@@ -427,7 +428,7 @@ def extract_jacobian_active_subspace(
                 mod = (
                     bfx.get(mkey)
                     if isinstance(bfx, Mapping) or hasattr(bfx, "get")
-                    else (bfx[mkey] if mkey in bfx else None)
+                    else (bfx.get(mkey, None))
                 )
                 if mod is not None and hasattr(mod, p_attr) and getattr(mod, p_attr).requires_grad:
                     req_params.append(getattr(mod, p_attr))
@@ -442,7 +443,7 @@ def extract_jacobian_active_subspace(
                 h, req_params, retain_graph=(hi_i + 1 < len(heads)), allow_unused=True
             )
             row = np.zeros(len(names), dtype=np.float64)
-            for (kind, info), g_t in zip(meta, gs):
+            for (kind, info), g_t in zip(meta, gs, strict=False):
                 if g_t is None:
                     continue
                 ga = g_t.detach().cpu().numpy().reshape(-1)
@@ -799,7 +800,7 @@ def decode_latent_to_ops(
     m_vec: dict[str, float] = {}
     v_vec: dict[int, float] = {}
     bfx_vec: list[tuple[str, float]] = []
-    for nm, dv in zip(basis.param_names, delta):
+    for nm, dv in zip(basis.param_names, delta, strict=False):
         if abs(float(dv)) < 1e-6:
             continue
         if nm.startswith("vol:"):
@@ -868,11 +869,11 @@ class Matern52ARDGP:
         for j in (self.jitter, 1e-5, 1e-4, 1e-3, 1e-2):
             try:
                 return linalg.cholesky(K + j * np.eye(n), lower=True, check_finite=False)
-            except linalg.LinAlgError:
+            except linalg.LinAlgError:  # noqa: PERF203
                 continue
         return linalg.cholesky(K + 0.1 * np.eye(n), lower=True, check_finite=False)
 
-    def fit(self, X: np.ndarray, y: np.ndarray, *, maxiter: int = 25) -> "Matern52ARDGP":
+    def fit(self, X: np.ndarray, y: np.ndarray, *, maxiter: int = 25) -> Matern52ARDGP:
         Xa, ya = (
             np.atleast_2d(np.asarray(X, dtype=np.float64)),
             np.asarray(y, dtype=np.float64).reshape(-1),
@@ -995,7 +996,7 @@ class MultiFidelityResidualGP:
         Z_neural: np.ndarray | None = None,
         y_neural: np.ndarray | None = None,
         y_dsp_at_neural: np.ndarray | None = None,
-    ) -> "MultiFidelityResidualGP":
+    ) -> MultiFidelityResidualGP:
         self.gp_dsp.fit(Z_dsp, y_dsp)
         self.resid_active = False
         if (
@@ -1432,7 +1433,7 @@ def _render_scbo_candidates(
     finally:
         ren.close()
     auds: list[dict[str, np.ndarray]] = [{} for _ in cands]
-    for jb, r in zip(jobs, outs):
+    for jb, r in zip(jobs, outs, strict=False):
         auds[jb["_ci"]][jb["_sid"]] = ensure_stereo_f32(r["mix"])
     return auds
 
@@ -1583,16 +1584,16 @@ def run_scbo_polish(
     }
     kp3_lim = float(skw.get("kp3_lim", 2.55))
     kp3_margin = round(kp3_lim - 0.08, 4)
-    ckw = dict(
-        target_lufs=float(skw["target_lufs"]),
-        ms_floor=float(ms_floor),
-        ms_ceil=float(ms_ceil_eff),
-        plr_min=float(skw["plr_min"]),
-        sub_min=float(skw["sub_min"]),
-        sub_808_heavy=bool(skw.get("sub_808_heavy", False)),
-        kp3_lim=kp3_lim,
-        lufs_offset=float(lufs_off),
-    )
+    ckw = {
+        "target_lufs": float(skw["target_lufs"]),
+        "ms_floor": float(ms_floor),
+        "ms_ceil": float(ms_ceil_eff),
+        "plr_min": float(skw["plr_min"]),
+        "sub_min": float(skw["sub_min"]),
+        "sub_808_heavy": bool(skw.get("sub_808_heavy", False)),
+        "kp3_lim": kp3_lim,
+        "lufs_offset": float(lufs_off),
+    }
     Z_obs, y_dsp, C_obs = (
         list(z0_mat),
         [float(r["sel_score"]) for r in res0],
@@ -1882,7 +1883,9 @@ def run_scbo_polish(
                 )
                 res_w = _score_stage_a_dsp_batch(cands_w, m_auds, secs, sr, ref_paths, **skw)
                 c_batch = [extract_constraint_margins(rec, **ckw) for rec in res_w]
-                for i, ((cn, _), ma, rec, cm_i) in enumerate(zip(cands_w, m_auds, res_w, c_batch)):
+                for i, ((cn, _), ma, rec, cm_i) in enumerate(
+                    zip(cands_w, m_auds, res_w, c_batch, strict=False)
+                ):
                     auds_pool[cn] = ma
                     Z_obs.append(Z_w[i])
                     y_dsp.append(float(rec["sel_score"]))
@@ -1929,7 +1932,7 @@ def run_scbo_polish(
                         {c["name"]: c for c in pool_all}.values(), key=_rank_key, reverse=True
                     )[:k_mid]
                     if anchor_rec["name"] not in {c["name"] for c in pick_m}:
-                        pick_m = pick_m[: max(0, k_mid - 1)] + [anchor_rec]
+                        pick_m = [*pick_m[: max(0, k_mid - 1)], anchor_rec]
                     _eval_neural(pick_m)
         finally:
             msess.close()
@@ -2044,7 +2047,7 @@ def run_scbo_polish(
         if not neural_by_name:
             pick_f = ranked_aud[:k_fin]
             if anchor_rec["name"] not in {c["name"] for c in pick_f}:
-                pick_f = pick_f[: max(0, k_fin - 1)] + [anchor_rec]
+                pick_f = [*pick_f[: max(0, k_fin - 1)], anchor_rec]
             _eval_neural(pick_f)
         elif unscored := [c for c in ranked_aud if c["name"] not in neural_by_name][
             : max(1, min(3, k_fin - len(neural_by_name) + 2))

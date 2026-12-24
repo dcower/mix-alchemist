@@ -11,9 +11,10 @@ import argparse
 import json
 import math
 import time
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 import soundfile as sf
@@ -119,6 +120,7 @@ def _group_stems(clip: torch.Tensor, k_target: int, gen: torch.Generator) -> tor
     for src_i, dst_g in zip(
         perm[k_target:].tolist(),
         torch.randint(0, k_target, (k - k_target,), generator=gen).tolist(),
+        strict=False,
     ):
         grouped[dst_g] = grouped[dst_g] + clip[src_i]
     return grouped
@@ -191,7 +193,7 @@ def build_selfplay_tokens(
     ref = ref_audio.mean(dim=1) if ref_audio.ndim == 4 else ref_audio
     n = min(stems.shape[-1], ref.shape[-1])
     stems_n, ref_n = stems[..., :n], ref[..., :n]
-    B, K, _, N = stems_n.shape
+    _B, K, _, N = stems_n.shape
     ew = (
         erb_w
         if (erb_w is not None and erb_w.shape[-1] == N // 2 + 1)

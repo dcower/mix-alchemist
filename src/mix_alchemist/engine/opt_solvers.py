@@ -9,8 +9,9 @@ Implements:
 from __future__ import annotations
 
 import math
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any
 
 import torch
 import torch.nn as nn
@@ -76,7 +77,7 @@ def _flatten_grads(
         g.detach().reshape(-1).to(device=device, dtype=dtype)
         if g is not None
         else torch.zeros(int(sh.numel()), device=device, dtype=dtype)
-        for g, sh in zip(grads, shapes)
+        for g, sh in zip(grads, shapes, strict=False)
     ]
     return torch.cat(parts, dim=0) if parts else torch.zeros(0, device=device, dtype=dtype)
 
@@ -145,7 +146,7 @@ def config_combine_buckets(
     reg: float = 1e-5,
     return_info: bool = False,
 ) -> torch.Tensor | tuple[torch.Tensor, dict[str, Any]]:
-    """Closed-form M×M Conflict-Free Inverse Gradient (ConFIG) solver (Liu et al., ICLR 2025).
+    """Closed-form MxM Conflict-Free Inverse Gradient (ConFIG) solver (Liu et al., ICLR 2025).
 
     Normalizes active bucket gradients `u_i = g_i / (||g_i|| + eps)`, solves
     `(U^T U + reg * I) alpha = 1`, sets `g_u = U alpha / ||U alpha||`, and scales by
@@ -181,7 +182,7 @@ def config_combine_buckets(
     active_vecs: list[torch.Tensor] = []
     active_norms: list[float] = []
     active_ws: list[float] = []
-    for nm, g, w in zip(names, grads_raw, w_raw):
+    for nm, g, w in zip(names, grads_raw, w_raw, strict=False):
         if g is None or g.numel() != d_len:
             continue
         gf = g.detach().reshape(-1).cpu().to(dtype=torch.float64)
@@ -222,7 +223,7 @@ def config_combine_buckets(
         return (out_1, info) if return_info else out_1
 
     # Stack normalized directions U: [D, M] in float64 on CPU for rock-solid small solve
-    u_cols = [gv / (nrm + eps) for gv, nrm in zip(active_vecs, active_norms)]
+    u_cols = [gv / (nrm + eps) for gv, nrm in zip(active_vecs, active_norms, strict=False)]
     U = torch.stack(u_cols, dim=1)  # [D, M]
     G = U.T @ U  # [M, M]
     eye_m = torch.eye(m_act, dtype=torch.float64)
@@ -280,7 +281,8 @@ def config_combine_buckets(
     # with unscaled floor_reg (instead of shrinking objectives by 1/M relative to physical_floors_all).
     priority_ws = [float(m_act) * w_i for w_i in norm_ws]
     scale = sum(
-        w_i * float(torch.dot(g_i, g_u).item()) for w_i, g_i in zip(priority_ws, active_vecs)
+        w_i * float(torch.dot(g_i, g_u).item())
+        for w_i, g_i in zip(priority_ws, active_vecs, strict=False)
     )
     if not math.isfinite(scale) or scale <= 0.0:
         out_deg = torch.zeros(orig_shape, device=dev, dtype=dt)
@@ -300,7 +302,9 @@ def config_combine_buckets(
         "active_buckets": active_names,
         "min_cos": round(min(dots_u_final), 4),
         "cos_matrix": cos_mat,
-        "bucket_cos_with_step": {nm: round(dc, 4) for nm, dc in zip(active_names, dots_u_final)},
+        "bucket_cos_with_step": {
+            nm: round(dc, 4) for nm, dc in zip(active_names, dots_u_final, strict=False)
+        },
         "scale": round(scale, 6),
         "v_norm": round(v_norm, 6),
     }
@@ -355,7 +359,7 @@ def compute_asam_perturbation(
 
     coef = float(rho) / (norm_tg + eps)
     perturbs: list[torch.Tensor | None] = []
-    for gm, sc in zip(masked_grads, scales):
+    for gm, sc in zip(masked_grads, scales, strict=False):
         if gm is None or sc <= 0.0:
             perturbs.append(None)
         else:
@@ -368,7 +372,7 @@ def apply_asam_perturbation(
     params: Sequence[nn.Parameter], perturbs: Sequence[torch.Tensor | None]
 ) -> None:
     """Add ASAM perturbation in-place."""
-    for p, dp in zip(params, perturbs):
+    for p, dp in zip(params, perturbs, strict=False):
         if dp is not None:
             p.data.add_(dp.to(device=p.device, dtype=p.dtype))
 
@@ -378,7 +382,7 @@ def restore_asam_perturbation(
     params: Sequence[nn.Parameter], perturbs: Sequence[torch.Tensor | None]
 ) -> None:
     """Subtract ASAM perturbation in-place (exact restore)."""
-    for p, dp in zip(params, perturbs):
+    for p, dp in zip(params, perturbs, strict=False):
         if dp is not None:
             p.data.sub_(dp.to(device=p.device, dtype=p.dtype))
 
@@ -406,7 +410,7 @@ class LookSAMState:
         """Compute and cache perpendicular sharpness residual `g_v = g_sharp - proj_{g_base}(g_sharp)`."""
         dot_sb = 0.0
         bb_sq = 0.0
-        for gb, gs in zip(g_base, g_sharp):
+        for gb, gs in zip(g_base, g_sharp, strict=False):
             if gb is None or gs is None:
                 continue
             gbf = gb.detach().float()
@@ -415,7 +419,7 @@ class LookSAMState:
             bb_sq += float((gbf * gbf).sum().item())
         proj_c = dot_sb / (bb_sq + self.eps) if bb_sq > self.eps else 0.0
         gv_list: list[torch.Tensor | None] = []
-        for gb, gs in zip(g_base, g_sharp):
+        for gb, gs in zip(g_base, g_sharp, strict=False):
             if gs is None:
                 gv_list.append(None)
             elif gb is None:
@@ -432,7 +436,7 @@ class LookSAMState:
             return False
         gb_sq = 0.0
         gv_sq = 0.0
-        for p, gv in zip(params, self._gv):
+        for p, gv in zip(params, self._gv, strict=False):
             if p.grad is None or gv is None:
                 continue
             gb_sq += float(p.grad.detach().float().pow(2).sum().item())
@@ -441,7 +445,7 @@ class LookSAMState:
             self._step_count += 1
             return False
         scale = self.alpha * math.sqrt(gb_sq / gv_sq)
-        for p, gv in zip(params, self._gv):
+        for p, gv in zip(params, self._gv, strict=False):
             if p.grad is not None and gv is not None:
                 p.grad.add_(gv.to(device=p.grad.device, dtype=p.grad.dtype), alpha=scale)
         self.reuse_steps += 1
@@ -742,6 +746,11 @@ class CurriculumStageSchedule:
             return False
         if st == 2:
             return True
-        if name in ("fader_db", "pan_db", "pol_theta", "delay_ms", "eq_block", "master_rack.raw_u"):
-            return True
-        return False
+        return name in (
+            "fader_db",
+            "pan_db",
+            "pol_theta",
+            "delay_ms",
+            "eq_block",
+            "master_rack.raw_u",
+        )

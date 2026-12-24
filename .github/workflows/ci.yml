@@ -5,23 +5,36 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
       - name: Install package and dependencies
         run: |
           uv venv --python 3.11
           uv pip install --python .venv/bin/python \
+            --index-strategy unsafe-best-match \
+            --extra-index-url https://download.pytorch.org/whl/cpu \
             "git+https://github.com/dcower/dsp-graph.git" \
             "git+https://github.com/dcower/reaper-kit.git" \
             ".[dsp,dev]"
-      - name: Lint with ruff
+      - name: Lint and format check with ruff
         run: |
           .venv/bin/ruff check src tests examples
           .venv/bin/ruff format --check src tests examples
+      - name: CLI smoke check
+        run: |
+          .venv/bin/mix-alchemist --version
+          .venv/bin/mix-alchemist info
       - name: Run unit tests
         run: |
           .venv/bin/pytest -q tests/

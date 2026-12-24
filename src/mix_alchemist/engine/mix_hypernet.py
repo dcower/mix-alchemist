@@ -72,7 +72,7 @@ class HyperNetConfig:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "HyperNetConfig":
+    def from_dict(cls, data: dict[str, Any]) -> HyperNetConfig:
         return cls(**{k: data[k] for k in cls.__dataclass_fields__ if k in data})
 
 

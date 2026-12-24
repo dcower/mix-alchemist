@@ -13,9 +13,10 @@ import ast
 import importlib.util
 import logging
 import math
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -251,16 +252,13 @@ def _extract_imported_roots(tree: ast.AST) -> list[tuple[int, str]]:
         if isinstance(node, ast.Import):
             for alias in node.names:
                 out.append((int(node.lineno), alias.name))
-                for part in alias.name.split("."):
-                    out.append((int(node.lineno), part))
+                out.extend((int(node.lineno), part) for part in alias.name.split("."))
         elif isinstance(node, ast.ImportFrom):
             mod = node.module or ""
             if mod:
                 out.append((int(node.lineno), mod))
-                for part in mod.split("."):
-                    out.append((int(node.lineno), part))
-            for alias in node.names:
-                out.append((int(node.lineno), alias.name))
+                out.extend((int(node.lineno), part) for part in mod.split("."))
+            out.extend((int(node.lineno), alias.name) for alias in node.names)
     return out
 
 
@@ -432,10 +430,7 @@ def _hf_cache_has_model(repo_id: str) -> bool:
     hub_dir = Path.home() / ".cache" / "huggingface" / "hub" / slug / "snapshots"
     if not hub_dir.is_dir():
         return False
-    for snap in hub_dir.iterdir():
-        if snap.is_dir() and any(snap.iterdir()):
-            return True
-    return False
+    return any(snap.is_dir() and any(snap.iterdir()) for snap in hub_dir.iterdir())
 
 
 def _probe_clap_local_ckpt() -> Path | None:
@@ -620,7 +615,7 @@ def compute_goodhart_drift_alarm(
     if opt_series is not None and v3_series is not None:
         pts = [
             (float(a), float(b))
-            for a, b in zip(opt_series, v3_series)
+            for a, b in zip(opt_series, v3_series, strict=False)
             if math.isfinite(a) and math.isfinite(b)
         ]
         n_pts = len(pts)

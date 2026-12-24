@@ -9,7 +9,8 @@ Thin `dsp_graph` `CompiledDspModule` wrappers preserving 100% public API:
 from __future__ import annotations
 
 import math
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 import numpy as np
 import torch

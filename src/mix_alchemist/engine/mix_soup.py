@@ -23,8 +23,9 @@ from __future__ import annotations
 
 import copy
 import math
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import torch
@@ -131,7 +132,7 @@ def _weighted_majority_vote(values: Sequence[float], weights: Sequence[float]) -
     """Return the discrete value with the largest total donor weight (tie -> first/highest-weighted)."""
     buckets: dict[float, float] = {}
     first_order: dict[float, tuple[float, int]] = {}
-    for idx, (val, w) in enumerate(zip(values, weights)):
+    for idx, (val, w) in enumerate(zip(values, weights, strict=False)):
         key = float(round(float(val), 6))
         buckets[key] = buckets.get(key, 0.0) + float(w)
         if key not in first_order or float(w) > first_order[key][0]:
@@ -146,7 +147,7 @@ def _weighted_mean(values: Sequence[float], weights: Sequence[float]) -> float:
     w_sum = sum(float(w) for w in weights)
     if w_sum <= 0.0:
         return float(values[0]) if values else 0.0
-    return float(sum(float(v) * float(w) for v, w in zip(values, weights)) / w_sum)
+    return float(sum(float(v) * float(w) for v, w in zip(values, weights, strict=False)) / w_sum)
 
 
 def _is_raw_strip_bypass(op: Mapping[str, Any]) -> bool:
@@ -316,7 +317,7 @@ def _extract_consensus_filter(
     """Consensus majority-vote HPF/LPF filter with log-frequency averaging when coherent."""
     present: list[tuple[float, float, float]] = []
     tot_w = 0.0
-    for bs, w in zip(band_sets, weights):
+    for bs, w in zip(band_sets, weights, strict=False):
         for b in bs:
             if b.get("enabled", True) is False:
                 continue
@@ -355,7 +356,7 @@ def _seed_cluster_bands(
 ) -> list[tuple[str, float, float, float]]:
     """Cluster nearby parametric donor bands (within 0.18 oct) into up to `max_param` seeds."""
     clusters: list[dict[str, Any]] = []
-    for bs, w in zip(band_sets, weights):
+    for bs, w in zip(band_sets, weights, strict=False):
         for b in bs:
             if b.get("enabled", True) is False:
                 continue
@@ -574,7 +575,7 @@ def refit_reaeq_bands_safe(
     # General non-convex path: average log-magnitude transfer functions & refit RBJ bands.
     freqs = log_spaced_freqs(sr=sr, n_freqs=n_freqs)
     target_db = np.zeros_like(freqs)
-    for bs, w in zip(band_sets, wn):
+    for bs, w in zip(band_sets, wn, strict=False):
         if bs:
             target_db += float(w) * reaeq_log_mag_db(bs, freqs, sr=sr)
 
@@ -645,7 +646,9 @@ def _clamp_jsfx_sliders(js_path: str, sliders: list[float]) -> list[float]:
     spec = DSP_PLUGIN_SPECS.get(str(js_path).strip())
     if spec is None or len(sliders) != len(spec.sliders):
         return sliders
-    return [float(np.clip(v, s.min_val, s.max_val)) for v, s in zip(sliders, spec.sliders)]
+    return [
+        float(np.clip(v, s.min_val, s.max_val)) for v, s in zip(sliders, spec.sliders, strict=False)
+    ]
 
 
 def _soup_stem_align_group(
@@ -656,7 +659,7 @@ def _soup_stem_align_group(
     delay_coherence_ms: float = DEFAULT_DELAY_COHERENCE_MS,
 ) -> dict[str, Any] | None:
     """Soup `alchemist/stem_trim_align`: linear pan, coherent delay guard, majority-vote polarity."""
-    present = [(op, w) for op, w in zip(ops_by_donor, weights) if op is not None]
+    present = [(op, w) for op, w in zip(ops_by_donor, weights, strict=False) if op is not None]
     if not present:
         return None
     bals: list[float] = []
@@ -818,7 +821,9 @@ def soup_recipes_safe(
             v_vals = [float(op["vol_db"]) if op is not None else float(base_vols[t]) for op in arr]
             v_ws = wn
         else:
-            pres = [(float(op["vol_db"]), w) for op, w in zip(arr, wn) if op is not None]
+            pres = [
+                (float(op["vol_db"]), w) for op, w in zip(arr, wn, strict=False) if op is not None
+            ]
             if sum(w for _, w in pres) < 0.5 - 1e-9 and len(pres) < n:
                 continue
             v_vals = [p[0] for p in pres]
@@ -927,7 +932,7 @@ def soup_recipes_safe(
         sup_w = sum(w for _, _, w in pres)
         if t != 0 and sup_w < 0.5 - 1e-9:
             continue
-        best_i, best_op, _ = max(pres, key=lambda item: (item[2], -item[0]))
+        _best_i, best_op, _ = max(pres, key=lambda item: (item[2], -item[0]))
         n_sl = len(best_op.get("sliders") or ())
         if n_sl == 0:
             continue
@@ -962,7 +967,7 @@ def soup_recipes_safe(
             active_jsfx_tracks.add(int(t))
 
     for (t, src_t, src_c, dst_c, mode_s), arr in sorted(sends.items()):
-        pres = [(op, w) for op, w in zip(arr, wn) if op is not None]
+        pres = [(op, w) for op, w in zip(arr, wn, strict=False) if op is not None]
         if sum(w for _, w in pres) < 0.5 - 1e-9:
             continue
         # Keep sidechain/aux sends only when destination track carries active JSFX or is audio send (mode==0).
@@ -1102,7 +1107,7 @@ def greedy_real_oracle_soup(
 
     for step_i, cand in enumerate(scored[1:], start=1):
         trial_ops = soup_recipes_safe(
-            active_ops_list + [cand["ops"]],
+            [*active_ops_list, cand["ops"]],
             sr=sr,
             max_eq=max_eq,
             delay_coherence_ms=delay_coherence_ms,
@@ -1483,14 +1488,14 @@ __all__ = [
     "DEFAULT_DELAY_COHERENCE_MS",
     "DEFAULT_LOG_MAG_N_FREQS",
     "DEFAULT_MAX_EQ_BANDS",
-    "GreedySoupResult",
     "AshaSoupResult",
+    "GreedySoupResult",
+    "apply_archetype_seed_delta",
+    "build_archetype_seed_deltas",
+    "greedy_real_oracle_soup",
     "log_spaced_freqs",
     "reaeq_log_mag_db",
     "refit_reaeq_bands_safe",
-    "soup_recipes_safe",
-    "greedy_real_oracle_soup",
-    "build_archetype_seed_deltas",
-    "apply_archetype_seed_delta",
     "run_two_rung_asha_soup",
+    "soup_recipes_safe",
 ]

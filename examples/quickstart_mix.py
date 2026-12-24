@@ -21,16 +21,16 @@ import pyloudnorm as pyln
 import soundfile as sf
 import torch
 
+from mix_alchemist.audit import ensure_stereo_f32
+from mix_alchemist.engine.mix_graph import DiffMixGraph
+from mix_alchemist.engine.track_topology import stem_specs_from_names
+from mix_alchemist.reaper import lint_recipe
+
 _EXAMPLES = Path(__file__).resolve().parent
 if str(_EXAMPLES) not in sys.path:
     sys.path.insert(0, str(_EXAMPLES))
 
 from make_synthetic_stems import SR, generate_stems  # noqa: E402
-
-from mix_alchemist.audit import ensure_stereo_f32  # noqa: E402
-from mix_alchemist.engine.mix_graph import DiffMixGraph  # noqa: E402
-from mix_alchemist.engine.track_topology import stem_specs_from_names  # noqa: E402
-from mix_alchemist.reaper import lint_recipe  # noqa: E402
 
 
 def _erb_profile_db(

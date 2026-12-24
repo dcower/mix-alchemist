@@ -18,9 +18,10 @@ import shutil
 import subprocess
 import tempfile
 import time
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import numpy as np
 import pyloudnorm as pyln
@@ -657,30 +658,27 @@ def run_full_audit(
     out_dir.mkdir(parents=True, exist_ok=True)
     baseline_dir = baseline_dir.expanduser().resolve()
 
-    if wav_path is None:
-        wav_path = find_master_wav(iter_dir)
-    else:
-        wav_path = wav_path.expanduser().resolve()
+    wav_path = find_master_wav(iter_dir) if wav_path is None else wav_path.expanduser().resolve()
 
     reused: list[str] = []
 
     # Check existing artifacts when --reuse-existing is requested
-    gc_path, gc_data = (
+    _gc_path, gc_data = (
         _find_existing_json(out_dir, iter_dir, ["guardrail_metrics_cache.json"])
         if reuse_existing
         else (None, None)
     )
-    ga_path, ga_data = (
+    _ga_path, ga_data = (
         _find_existing_json(out_dir, iter_dir, ["guardrail_audit.json"])
         if reuse_existing
         else (None, None)
     )
-    ia_path, ia_data = (
+    _ia_path, ia_data = (
         _find_existing_json(out_dir, iter_dir, ["integrity_audit_6det.json"])
         if reuse_existing
         else (None, None)
     )
-    ms_path, ms_data = (
+    _ms_path, ms_data = (
         _find_existing_json(out_dir, iter_dir, ["mix_score_v1.json"])
         if reuse_existing
         else (None, None)
@@ -710,22 +708,22 @@ def run_full_audit(
         if reuse_existing
         else (None, None)
     )
-    v2_18_path, v2_18_data = (
+    _v2_18_path, v2_18_data = (
         _find_existing_json(out_dir, iter_dir, ["rating_v2_1850.json"])
         if reuse_existing
         else (None, None)
     )
-    v2_23_path, v2_23_data = (
+    _v2_23_path, v2_23_data = (
         _find_existing_json(out_dir, iter_dir, ["rating_v2_2345.json"])
         if reuse_existing
         else (None, None)
     )
-    msv3_path, msv3_data = (
+    _msv3_path, msv3_data = (
         _find_existing_json(out_dir, iter_dir, ["mix_score_v3.json"])
         if (reuse_existing and include_msv3)
         else (None, None)
     )
-    anom_path, anom_data = (
+    _anom_path, anom_data = (
         _find_existing_json(out_dir, iter_dir, ["full_song_anomalies.json"])
         if reuse_existing
         else (None, None)

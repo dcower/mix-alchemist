@@ -13,9 +13,10 @@ import shutil
 import sqlite3
 import subprocess
 import tempfile
+from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import scipy.ndimage as ndimage
@@ -245,9 +246,9 @@ def _extract_sections_info(
             )
             if sid:
                 g = (
-                    (lambda k, d: s.get(k, d))
+                    (lambda k, d, _s=s: _s.get(k, d))
                     if isinstance(s, Mapping)
-                    else (lambda k, d: getattr(s, k, d))
+                    else (lambda k, d, _s=s: getattr(_s, k, d))
                 )
                 sec_meta[sid] = {
                     "id": sid,
@@ -296,7 +297,7 @@ def _try_render_recipe_sections(
             [{"graph": g, "t0_s": float(s["start_s"]), "dur_s": float(s["dur_s"])} for s in valid],
             workers=min(8, len(valid)),
         )
-        return {str(s["id"]): ensure_stereo_f32(r["mix"]) for s, r in zip(valid, res)}
+        return {str(s["id"]): ensure_stereo_f32(r["mix"]) for s, r in zip(valid, res, strict=False)}
     finally:
         ren.close()
 
@@ -424,17 +425,17 @@ def export_audition_pack(
                     clips_root / sl / "Orig",
                 )
             )
-        for ak in ordered_keys:
-            if sid in arch_audio.get(ak, {}):
-                tasks.append(
-                    (
-                        sid,
-                        ak,
-                        norm_arch[ak]["label"],
-                        arch_audio[ak][sid],
-                        clips_root / sl / _safe_slug(ak),
-                    )
-                )
+        tasks.extend(
+            (
+                sid,
+                ak,
+                norm_arch[ak]["label"],
+                arch_audio[ak][sid],
+                clips_root / sl / _safe_slug(ak),
+            )
+            for ak in ordered_keys
+            if sid in arch_audio.get(ak, {})
+        )
 
     def _run_one(item: tuple[str, str, str, np.ndarray, Path]) -> tuple[str, dict[str, Any]]:
         sid, vk, vl, raw, sp = item
@@ -604,7 +605,7 @@ def _extract_champ_fields(champion: Mapping[str, Any]) -> dict[str, Any]:
 
 def _build_suggested_directives(champ: Mapping[str, Any]) -> dict[str, Any]:
     fams, rat = dict(champ.get("families") or {}), []
-    fwm, bo, wo, pb = {k: 1.0 for k in FAMILY_NAMES}, {}, 0.0, 0.0
+    fwm, bo, wo, pb = dict.fromkeys(FAMILY_NAMES, 1.0), {}, 0.0, 0.0
     if not champ.get("feasible", True):
         rat.append("Resolve hard-gate failures before pursuing further tonal lift.")
     elif fams and fams[(wk := min(fams, key=lambda k: fams[k]))] < 85.0:
@@ -834,7 +835,7 @@ def format_cli_summary(report: dict) -> str:
         )
         if fl.get(k) is not None
     ]
-    lines.append("Floors:   " + " | ".join(fb + [f"clips={fl.get('clips', 0)}"]))
+    lines.append("Floors:   " + " | ".join([*fb, f"clips={fl.get('clips', 0)}"]))
     if st:
         lines.append(
             "Stages:   "
