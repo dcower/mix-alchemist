@@ -12,39 +12,37 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from mix_alchemist.engine import diff_master_chain as dmc
 from mix_alchemist.engine.bounded_param import interior_gate
 from mix_alchemist.engine.diff_ar_ops import next_fft_size
 from mix_alchemist.engine.diff_bus_stage import (
-    CYMBAL_DEHARSH_RAILS,
     LFO_PUMPING_RATIO_THRESH,
     BoundedSpectralDeharsh,
     CleanMasterRackV2,
-    DiffBandedMSStage,
-    DiffBandLoudnessShaper,
-    DiffDjentLowEndLock,
-    DiffDynLowMidClarity,
-    DiffDynPunch,
-    DiffKickBassResonantLC,
     DiffLFOStabilizer,
-    DiffShellAuthority,
-    DiffTonalFizz,
     _diff_mid_unmask,
     _diff_sub_pocket_sc,
     _rbj_band_freqz_batch,
     safe_stft_call,
 )
-from mix_alchemist.engine.diff_dynamics import DiffBusGlueClip, DiffMultibandDyn, DiffVocalChannel
+from mix_alchemist.engine.diff_dynamics import DiffBusGlueClip, DiffMultibandDyn
 from mix_alchemist.engine.diff_p1_studio import (
     DiffBleedExpander,
-    DiffHFExciter,
-    DiffQuadWidener,
-    DiffSplitBandBass,
-    DiffTapeSilkProxy,
 )
 from mix_alchemist.engine.diff_recipe_compiler import compile_to_recipe_ops
 from mix_alchemist.engine.diff_unmask import DiffBarkUnmaskEdge
-from mix_alchemist.engine.dsp_plugin_spec import DSP_PLUGIN_SPECS
+from mix_alchemist.engine.mix_graph_builders import (
+    _AIR_SENSITIVE_LPF_ROLES,
+    _BLEED_CANDIDATE_ROLES,
+    _BUS_FX_MAP,
+    _CYMBAL_ROLES,
+    _DRUM_FAMILY_ROLES,
+    _LEAF_FX_MAP,
+    _is_lead_eq_guarded_spec,
+    build_bus_fx_modules,
+    build_bus_slots,
+    collect_recipe_ops_bundle,
+    lock_and_prune_graph,
+)
 from mix_alchemist.engine.mix_graph_losses import PAN_DB_LIMIT, apply_group_lasso_prox
 from mix_alchemist.engine.mix_optimizer import optimize_mix_graph
 from mix_alchemist.engine.mix_optimizer_state import (
@@ -103,46 +101,6 @@ DRUM_AIR_SHELF_MAX_DB: float = 1.8
 CYMBAL_AIR_SHELF_MAX_DB: float = 1.5
 PAN_SEED_AMP_DB: float = 0.15
 LEAD_EQ_PRESENCE_FLOOR_DB: float = -0.5
-_DRUM_FAMILY_ROLES = frozenset(
-    {"kick", "snare", "drums", "cymbals", "overheads", "room", "tom", "toms", "perc"}
-)
-_CYMBAL_ROLES = frozenset({"cymbals", "overheads"})
-_AIR_SENSITIVE_LPF_ROLES = frozenset(
-    {"cymbals", "overheads", "drums", "room", "vocal", "lead_vocal", "lead_guitar"}
-)
-_BLEED_CANDIDATE_ROLES = frozenset({"kick", "snare", "tom", "toms", "drums"})
-_LEAF_FX_MAP = (
-    ("kick_punch", "kick_punch", "AMX:kick_punch"),
-    ("cym_deharsh", "cym_deharsh", "AMX:cym_deharsh"),
-    ("cym_fizz", "cym_deharsh", "AMX:cym_fizz"),
-    ("gtr_dyn_lm", "rhythm_gtr", "AMX:gtr_dyn_lm"),
-    ("gtr_djent", "rhythm_gtr", "AMX:gtr_djent"),
-)
-_BUS_FX_MAP = (
-    ("drum_punch", "drum_bus", "AMX:drum_punch"),
-    ("drum_glue_clip", "drum_bus", "AMX:drum_glue_clip"),
-    ("drum_shell", "drum_bus", "AMX:drum_shell"),
-    ("drum_tape_silk", "drum_bus", "AMX:drum_tape_silk"),
-    ("snare_delay", "snare_bus", "AMX:snare_delay"),
-    ("bass_loudness_shaper", "bass_bus", "AMX:bass_loudness_shaper"),
-    ("bass_split_band", "bass_bus", "AMX:bass_split_band"),
-    ("bass_pultec", "bass_bus", "AMX:bass_pultec"),
-    ("gtr_rear_bus", "gtr_bus", "AMX:gtr_rear_bus"),
-    ("synth_ms_stage", "synth_bus", "AMX:synth_ms_stage"),
-    ("synth_quad_widen", "synth_bus", "AMX:synth_quad_widen"),
-    ("vocal_channel", "vocal_bus", "AMX:vocal_channel"),
-    ("vocal_hf_air", "vocal_bus", "AMX:vocal_hf_air"),
-    ("vocal_delay", "vocal_bus", "AMX:vocal_delay"),
-    ("lead_channel", "lead_bus", "AMX:lead_channel"),
-    ("lead_delay", "lead_bus", "AMX:lead_delay"),
-)
-
-
-def _is_lead_eq_guarded_spec(sp):
-    return bool(
-        (sp.role in FEATURED_LEAD_ROLES or is_featured_lead_solo_guitar(sp.name, sp.role))
-        and sp.role != "sfx"
-    )
 
 
 class DiffMixGraph(nn.Module):
@@ -402,135 +360,21 @@ class DiffMixGraph(nn.Module):
             torch.full((max(1, len(self.edges)), 3), -0.6, dtype=torch.float32, device=self.dev)
         )
         self.vst_nodes = nn.ModuleDict({str(int(k)): v for k, v in (vst_nodes or {}).items()})
-        _kick_tid = self.topology.stereo_bus_for("kick", prefer_bus=False)
-        _drum_tid = self.topology.stereo_bus_for("drums", exclude=(_kick_tid,), prefer_bus=True)
-        _snare_tid = self.topology.stereo_bus_for(
-            "snare", exclude=(_drum_tid, _kick_tid), prefer_bus=False
+        self.bus_slots, self._lead_ctrl_tid, self._ctrl_fallback_tracks = build_bus_slots(
+            specs, self.topology, self.idx_by_tid
         )
-        _clean_gtr = next(
-            (
-                s.track_idx
-                for s in specs
-                if s.role in ("guitar", "other")
-                and any(t in s.name.lower() for t in ("clean", "acoustic"))
-                and "rhythm" not in s.name.lower()
-            ),
-            None,
-        )
-        self.bus_slots: dict[str, int | None] = {
-            "kick_punch": _kick_tid,
-            "drum_bus": _drum_tid,
-            "snare_bus": _snare_tid,
-            "cym_deharsh": self.topology.cymbal_deharsh_target(),
-            "bass_bus": self.topology.stereo_bus_for("bass", prefer_bus=True),
-            "rhythm_gtr": self.topology.stereo_bus_for("rhythm_gtr", prefer_bus=False),
-            "gtr_bus": self.topology.stereo_bus_for(("guitar", "rhythm_gtr"), prefer_bus=True),
-            "clean_gtr": _clean_gtr,
-            "synth_bus": self.topology.synth_bus(),
-            "vocal_bus": self.topology.stereo_bus_for(
-                ("vocal", "vocals", "lead_vocal"), prefer_bus=True
-            ),
-            "lead_bus": self.topology.lead_bus(),
-            "gtr_ms_target": self.topology.gtr_ms_target(),
-        }
-        self.bus_slots = {
-            k: (v if (v is not None and v in self.idx_by_tid) else None)
-            for k, v in self.bus_slots.items()
-        }
-        self._lead_ctrl_tid = self.topology._stereo_tiered(
-            (("lead_guitar", "lead_vocal", "lead"), ("synth_lead", "vocal")),
-            exclude=(self.bus_slots["gtr_bus"], self.bus_slots["drum_bus"]),
-        )
-        self._ctrl_fallback_tracks = {
-            "bus_vol_guitars_db": self.bus_slots["rhythm_gtr"] or self.bus_slots["gtr_bus"],
-            "bus_vol_lead_db": self._lead_ctrl_tid,
-            "bus_vol_drums_db": self.bus_slots["drum_bus"],
-            "bus_vol_bass_db": self.bus_slots["bass_bus"],
-            "bus_vol_kick_db": self.bus_slots["kick_punch"],
-            "bus_vol_snare_db": self.bus_slots["snare_bus"],
-            "bus_vol_clean_gtr_db": self.bus_slots["clean_gtr"],
-            "bus_vol_synths_db": self.bus_slots["synth_bus"],
-        }
-        self.bus_fx = nn.ModuleDict()
         if self.use_bus_fx:
-            if self.bus_slots["kick_punch"] is not None:
-                self.bus_fx["kick_punch"] = DiffDynPunch(sr=self.sr, device=self.dev)
-            if self.bus_slots["drum_bus"] is not None:
-                self.bus_fx["drum_punch"], self.bus_fx["drum_subc"] = (
-                    DiffDynPunch(sr=self.sr, device=self.dev),
-                    dmc._DiffSubContour(sr=self.sr, device=self.dev),
-                )
-                self.bus_fx["drum_glue_clip"] = DiffBusGlueClip(
-                    sr=self.sr, max_gr_db=12.0, device=self.dev
-                )
-                self.drum_subc_raw = nn.Parameter(
-                    torch.tensor([-0.2, -0.8, 0.0], dtype=torch.float32, device=self.dev)
-                )
-                if self.extended_bus_fx:
-                    self.bus_fx["drum_shell"] = DiffShellAuthority(sr=self.sr, device=self.dev)
-                    self.bus_fx["drum_tape_silk"] = DiffTapeSilkProxy(sr=self.sr, device=self.dev)
-            if (
-                self.bus_slots["snare_bus"] is not None
-                and self.extended_bus_fx
-                and DiffDuckedStereoDelay is not None
-            ):
-                self.bus_fx["snare_delay"] = DiffDuckedStereoDelay(
-                    sr=self.sr, out_mode=0, device=self.dev
-                )
-            if self.bus_slots["cym_deharsh"] is not None:
-                self.bus_fx["cym_deharsh"] = BoundedSpectralDeharsh(
-                    sr=self.sr, device=self.dev, rails=CYMBAL_DEHARSH_RAILS
-                )
-                if self.extended_bus_fx:
-                    self.bus_fx["cym_fizz"] = DiffTonalFizz(sr=self.sr, device=self.dev)
-            if self.bus_slots["bass_bus"] is not None:
-                self.bus_fx["bass_pultec"] = DiffKickBassResonantLC(
-                    sr=self.sr, ap2_active=(not self.extended_bus_fx), device=self.dev
-                )
-                if self.extended_bus_fx:
-                    self.bus_fx["bass_split_band"] = DiffSplitBandBass(sr=self.sr, device=self.dev)
-                else:
-                    self.bus_fx["bass_loudness_shaper"] = DiffBandLoudnessShaper(
-                        sr=self.sr, device=self.dev
-                    )
-            if self.bus_slots["rhythm_gtr"] is not None:
-                self.bus_fx["gtr_dyn_lm"] = DiffDynLowMidClarity(sr=self.sr, device=self.dev)
-                if self.extended_bus_fx:
-                    self.bus_fx["gtr_djent"] = DiffDjentLowEndLock(sr=self.sr, device=self.dev)
-            if self.bus_slots["gtr_ms_target"] is not None:
-                self.bus_fx["gtr_ms_stage"] = DiffBandedMSStage(sr=self.sr, device=self.dev)
-            if self.bus_slots["gtr_bus"] is not None and self.extended_bus_fx:
-                self.bus_fx["gtr_rear_bus"] = DiffBusGlueClip(
-                    sr=self.sr, dual_mono=True, rear_bus_mode=True, device=self.dev
-                )
-                if DiffDuckedStereoDelay is not None:
-                    self.bus_fx["gtr_delay"] = DiffDuckedStereoDelay(
-                        sr=self.sr, out_mode=0, device=self.dev
-                    )
-            if self.bus_slots["synth_bus"] is not None:
-                self.bus_fx["synth_ms_stage"] = DiffBandedMSStage(
-                    sr=self.sr, sub_mono_pct=0.0, device=self.dev
-                )
-                if self.extended_bus_fx:
-                    self.bus_fx["synth_quad_widen"] = DiffQuadWidener(sr=self.sr, device=self.dev)
-            if self.bus_slots["vocal_bus"] is not None:
-                self.bus_fx["vocal_channel"] = DiffVocalChannel(
-                    sr=self.sr, is_vocal=True, device=self.dev
-                )
-                if self.extended_bus_fx:
-                    self.bus_fx["vocal_hf_air"] = DiffHFExciter(sr=self.sr, device=self.dev)
-                if DiffDuckedStereoDelay is not None:
-                    self.bus_fx["vocal_delay"] = DiffDuckedStereoDelay(
-                        sr=self.sr, out_mode=0, device=self.dev
-                    )
-            if self.bus_slots["lead_bus"] is not None:
-                self.bus_fx["lead_channel"] = DiffVocalChannel(
-                    sr=self.sr, is_vocal=False, device=self.dev
-                )
-                if DiffDuckedStereoDelay is not None:
-                    self.bus_fx["lead_delay"] = DiffDuckedStereoDelay(
-                        sr=self.sr, out_mode=0, device=self.dev
-                    )
+            self.bus_fx, _dr_subc = build_bus_fx_modules(
+                self.bus_slots,
+                sr=self.sr,
+                extended_bus_fx=self.extended_bus_fx,
+                device=self.dev,
+                diff_ducked_delay_cls=DiffDuckedStereoDelay,
+            )
+            if _dr_subc is not None:
+                self.drum_subc_raw = _dr_subc
+        else:
+            self.bus_fx = nn.ModuleDict()
         self.master_glue: DiffBusGlueClip | None = (
             DiffBusGlueClip(sr=self.sr, max_gr_db=3.5, device=self.dev)
             if bool(use_master_glue)
@@ -1547,134 +1391,7 @@ class DiffMixGraph(nn.Module):
         lock_cab: bool,
         active_masks: Mapping[str, torch.Tensor] | None = None,
     ) -> dict[str, Any]:
-        active_eq = int((torch.linalg.norm(self.eq_block.data, dim=1) > 1e-6).sum().item())
-        leaf_ops = (
-            [
-                self.bus_fx[k].to_recipe_op(tid, f"{cn}@T{tid}")
-                for k, sk, cn in _LEAF_FX_MAP
-                if k in self.bus_fx and (tid := self.bus_slots.get(sk)) is not None
-            ]
-            if self.use_bus_fx
-            else []
-        )
-        if self.lfo_stabilizer is not None and self.lfo_active_tracks:
-            leaf_ops.extend(
-                self.lfo_stabilizer.to_recipe_op(tid, f"AMX:lfo_stab@T{tid}")
-                for tid in sorted(self.lfo_active_tracks)
-            )
-        if self.bleed_expander is not None and self.bleed_active_tracks:
-            leaf_ops.extend(
-                self.bleed_expander.to_recipe_op(tid, f"AMX:bleed_exp@T{tid}")
-                for tid in sorted(self.bleed_active_tracks)
-            )
-        bus_ops = (
-            [
-                self.bus_fx[k].to_recipe_op(tid, f"{cn}@T{tid}")
-                for k, sk, cn in _BUS_FX_MAP
-                if k in self.bus_fx and (tid := self.bus_slots.get(sk)) is not None
-            ]
-            if self.use_bus_fx
-            else []
-        )
-        if (
-            self.use_bus_fx
-            and "drum_subc" in self.bus_fx
-            and (tid := self.bus_slots.get("drum_bus")) is not None
-        ):
-            sc_sl = DSP_PLUGIN_SPECS["alchemist/sub_contour"].pack_sliders(
-                sub_contrast_pct=round(float(p["dr_sc_pct"]), 1),
-                sub_gain_db=round(float(p["dr_sc_gain"]), 3),
-                sub_low_hz=30.0,
-                sub_high_hz=round(float(p["dr_sc_hi"]), 1),
-                mix_pct=100.0,
-            )
-            bus_ops.append(
-                {
-                    "op": "insert_jsfx",
-                    "track": int(tid),
-                    "js_path": "alchemist/sub_contour",
-                    "sliders": sc_sl,
-                    "custom_name": f"AMX:drum_subc@T{tid}",
-                }
-            )
-        post_s = (
-            [self.bus_fx["gtr_ms_stage"].to_recipe_op(tid, f"AMX:gtr_ms_stage@T{tid}")]
-            if (
-                self.use_bus_fx
-                and "gtr_ms_stage" in self.bus_fx
-                and (tid := (self.bus_slots.get("gtr_ms_target") or self.bus_slots.get("gtr_bus")))
-                is not None
-            )
-            else []
-        )
-        if (
-            self.use_bus_fx
-            and "gtr_delay" in self.bus_fx
-            and (tid := self.bus_slots.get("gtr_bus")) is not None
-        ):
-            post_s.append(self.bus_fx["gtr_delay"].to_recipe_op(tid, f"AMX:gtr_delay@T{tid}"))
-        cab_sel = (
-            self.cab_ir_simplex.snap_winning_pair(
-                lock=lock_cab, target_tracks=self.cab_ir_tracks
-            ).to_dict()
-            if (
-                self.cab_ir_simplex is not None
-                and self.cab_ir_tracks
-                and hasattr(self.cab_ir_simplex, "snap_winning_pair")
-            )
-            else None
-        )
-        mg_op = (
-            self.master_glue.to_recipe_op(0, "Alchemist:vca_glue_clip@master")
-            if self.master_glue is not None
-            else None
-        )
-        mm_op = (
-            self.master_mb.to_recipe_op(0, "Alchemist:mb4_lr4_dyn@master")
-            if self.master_mb is not None
-            else None
-        )
-        masks_out = (
-            dict(active_masks)
-            if active_masks is not None
-            else {
-                "eq": (torch.linalg.norm(self.eq_block.data, dim=1, keepdim=True) > 1e-6).to(
-                    self.eq_block.dtype
-                ),
-                "lpf": (self.lpf_gate.data > 1e-6).to(self.lpf_gate.dtype),
-                "fader": ((self.fader_db.data - self.fader_center).abs() > 1e-6).to(
-                    self.fader_db.dtype
-                ),
-                "pan": (self.pan_db.data.abs() > 1e-6).to(self.pan_db.dtype),
-                "delay": (self.delay_ms.data.abs() > 1e-6).to(self.delay_ms.dtype),
-                "room": (self.room_send.data > 1e-6).to(self.room_send.dtype),
-            }
-        )
-        return {
-            "specs": self.specs,
-            "edges": self.edges,
-            "deharsh_tracks": self.deharsh_tracks,
-            "sparse_quiet_tracks": sorted(self.sparse_quiet_tracks),
-            "safe_ceiling_dbtp": self.safe_ceiling_dbtp,
-            "params": p,
-            "leaf_ops": leaf_ops,
-            "bus_ops": bus_ops,
-            "post_deharsh_ops": post_s,
-            "n_eq_bands": self.n_eq_bands,
-            "master_params": self.master_rack.export_params(0)
-            if hasattr(self.master_rack, "export_params")
-            else {},
-            **({"master_glue_op": mg_op} if mg_op is not None else {}),
-            **({"master_mb_op": mm_op} if mm_op is not None else {}),
-            "deharsh_params": self.deharsh_node.export_params()
-            if (self.deharsh_node is not None and hasattr(self.deharsh_node, "export_params"))
-            else None,
-            **({"cab_ir_selection": cab_sel} if cab_sel is not None else {}),
-            "active_eq_blocks": active_eq,
-            "pruned_eq_blocks": self.K - active_eq,
-            "pruned_eq_pct": round(100.0 * (self.K - active_eq) / self.K, 1),
-            "masks": masks_out,
-        }
+        return collect_recipe_ops_bundle(self, p, lock_cab=lock_cab, active_masks=active_masks)
 
     @torch.no_grad()
     def lock_and_prune(
@@ -1690,104 +1407,17 @@ class DiffMixGraph(nn.Module):
         max_eq: int | None = None,
         energy_weights: torch.Tensor | None = None,
     ) -> dict[str, Any]:
-        pol_c = torch.where(
-            self.pol_mask > 0.5,
-            torch.cos(self.pol_theta.data),
-            torch.ones_like(self.pol_theta.data),
-        )
-        self.pol_hard_sign.copy_(
-            torch.where(pol_c < 0.0, -torch.ones_like(pol_c), torch.ones_like(pol_c))
-        )
-        self.pol_hard_locked = True
-        self.eq_block.data[:, 1:].mul_(
-            (self.eq_block.data[:, 1:].abs() >= 0.035).to(self.eq_block.dtype)
-        )
-        if spairs := self._serial_ancestor_pairs():
-            pc = self.effective_params()
-            fkb = torch.stack(
-                [
-                    pc[k].detach()
-                    for k in (
-                        ("f_lm", "f_mid", "f_pr", "f_air")
-                        if self.n_eq_bands == 5
-                        else ("f_lm", "f_pr", "f_air")
-                    )
-                ],
-                dim=1,
-            )
-            abd: dict[int, list[int]] = {}
-            for a, d in spairs:
-                abd.setdefault(d, []).append(a)
-            for di in sorted(abd, key=lambda x: len(abd[x])):
-                ld, ancs = (
-                    float(self.eq_lim[di].item()),
-                    [a for a in abd[di] if float(self.eq_lim[a].item()) > 1e-4],
-                )
-                if ld <= 1e-4 or not ancs:
-                    continue
-                if any(float(self.eq_block.data[a, 0].item()) >= hpf_tol for a in ancs):
-                    self.eq_block.data[di, 0] = 0.0
-                for bd in range(self.eq_block.shape[1] - 1):
-                    gd = float(self.eq_block.data[di, bd + 1].item()) * ld
-                    if abs(gd) < 0.25:
-                        continue
-                    fd = float(fkb[di, bd].item())
-                    stk = sum(
-                        float(self.eq_block.data[a, ba + 1].item()) * float(self.eq_lim[a].item())
-                        for a in ancs
-                        for ba in range(self.eq_block.shape[1] - 1)
-                        if float(self.eq_block.data[a, ba + 1].item()) * gd > 0.0
-                        and abs(math.log2(max(fd, 1.0) / max(float(fkb[a, ba].item()), 1.0)))
-                        <= 0.60
-                    )
-                    if stk * gd > 0.0 and abs(stk + gd) > 3.2:
-                        self.eq_block.data[di, bd + 1] = (
-                            math.copysign(min(abs(gd), max(0.0, 3.2 - abs(stk))), gd) / ld
-                        )
-        gn = torch.linalg.norm(self.eq_block.data[:, 1:], dim=1)
-        keep = gn >= float(eq_block_tol)
-        if max_eq is not None and int(keep.sum().item()) > int(max_eq):
-            rn = torch.where(
-                keep,
-                (energy_weights.to(gn).clamp(min=0.0) * gn) if energy_weights is not None else gn,
-                torch.full_like(gn, -1.0),
-            )
-            ti = torch.topk(rn, int(max_eq)).indices
-            keep = torch.zeros(self.K, dtype=torch.bool, device=self.eq_block.device)
-            keep[ti] = True
-        kf, hb = (
-            keep.to(self.eq_block.dtype),
-            (self.eq_block.data[:, 0] >= hpf_tol).to(self.eq_block.dtype),
-        )
-        if max_eq is None or int(keep.sum().item()) < int(max_eq):
-            ho, rem = (
-                (~keep) & (hb > 0.5) & (self.eq_lim > 1e-4),
-                (self.K if max_eq is None else max(0, int(max_eq) - int(keep.sum().item()))),
-            )
-            if int(ho.sum().item()) > rem:
-                hi = torch.nonzero(ho, as_tuple=False).reshape(-1)[:rem]
-                ho = torch.zeros(self.K, dtype=torch.bool, device=self.eq_block.device)
-                ho[hi] = True
-            khf = (keep | ho).to(self.eq_block.dtype)
-        else:
-            khf = kf
-        self.eq_block.data[:, 0] = hb * khf
-        self.eq_block.data[:, 1:].mul_(kf.unsqueeze(1))
-        self.lpf_gate.data = (
-            (self.lpf_gate.data >= max(float(hpf_tol), float(lpf_tol)))
-            & keep
-            & (self.eq_lim > 1e-4)
-        ).to(self.lpf_gate.dtype)
-        fd = self.fader_db.data - self.fader_center
-        self.fader_db.data.copy_(self.fader_center + fd * (fd.abs() >= fader_tol_db).to(fd.dtype))
-        for prm, tol in ((self.pan_db, pan_tol_db), (self.delay_ms, delay_tol_ms)):
-            prm.data.mul_((prm.data.abs() >= tol).to(prm.dtype))
-        for i, sp in enumerate(self.specs):
-            if sp.track_idx in self.sparse_quiet_tracks:
-                self.pan_db.data[i] = self.delay_ms.data[i] = 0.0
-        self.room_send.data.mul_((self.room_send.data >= room_tol).to(self.room_send.dtype))
-        return self._collect_recipe_ops_bundle(
-            {k: v.detach().cpu().numpy() for k, v in self.effective_params().items()}, lock_cab=True
+        return lock_and_prune_graph(
+            self,
+            eq_block_tol=eq_block_tol,
+            hpf_tol=hpf_tol,
+            lpf_tol=lpf_tol,
+            fader_tol_db=fader_tol_db,
+            pan_tol_db=pan_tol_db,
+            delay_tol_ms=delay_tol_ms,
+            room_tol=room_tol,
+            max_eq=max_eq,
+            energy_weights=energy_weights,
         )
 
     @torch.no_grad()

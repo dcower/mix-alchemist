@@ -129,7 +129,7 @@ def band_db(freqs: np.ndarray, psd: np.ndarray, lo: float, hi: float) -> float:
     if hasattr(np, "trapezoid"):
         power = float(np.trapezoid(psd[mask], freqs[mask]))
     else:
-        power = float(np.trapz(psd[mask], freqs[mask]))
+        power = float(np.trapz(psd[mask], freqs[mask]))  # type: ignore[attr-defined]
     return 10.0 * math.log10(max(power, 1e-24))
 
 

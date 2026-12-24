@@ -258,6 +258,7 @@ def _compute_spectral_profile(x: np.ndarray, sr: int) -> dict[str, Any]:
             else:
                 psd_acc += p_c * w
             w_acc += w
+        assert psd_acc is not None
         psd = psd_acc / max(w_acc, 1.0)
     total_pow = max(float(np.sum(psd)), 1e-18)
 

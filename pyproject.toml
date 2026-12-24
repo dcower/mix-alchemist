@@ -45,6 +45,7 @@ reaper = []
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",
+    "mypy>=1.11",
 ]
 
 [project.scripts]
@@ -70,3 +71,8 @@ ignore = ["E501", "RUF046"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/mix_alchemist/reaper/__init__.py" = ["F401"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+check_untyped_defs = true

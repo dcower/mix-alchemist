@@ -32,6 +32,9 @@ jobs:
         run: |
           .venv/bin/ruff check src tests examples
           .venv/bin/ruff format --check src tests examples
+      - name: Static type check with mypy
+        run: |
+          .venv/bin/mypy src/mix_alchemist/audit src/mix_alchemist/engine/contracts.py src/mix_alchemist/cli.py
       - name: CLI smoke check
         run: |
           .venv/bin/mix-alchemist --version

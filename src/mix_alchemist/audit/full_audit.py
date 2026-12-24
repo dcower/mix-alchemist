@@ -241,9 +241,9 @@ def _prepare_translation_cpu(
     ab_items: list[dict[str, Any]] = []
     for tag, arr_map in (("ref_a", pn_sys_audio), (iter_name, sys_1850)):
         for s in SYSTEMS:
-            cp = clip_dir / f"trans_{tag}_{s}.wav"
-            wavfile.write(cp, sr, np.clip(arr_map[s], -1.0, 1.0).astype(np.float32))
-            ab_items.append({"id": f"{tag}::{s}", "path": str(cp)})
+            clip_p = clip_dir / f"trans_{tag}_{s}.wav"
+            wavfile.write(clip_p, sr, np.clip(arr_map[s], -1.0, 1.0).astype(np.float32))
+            ab_items.append({"id": f"{tag}::{s}", "path": str(clip_p)})
 
     stem_surv = {
         bus: {"rel_survival_db": None, "note": "clean_slate_n/a"}
@@ -631,7 +631,7 @@ def _run_msv3_in_memory(
         use_neural=True,
         use_demucs=True,
     )
-    return res.to_dict() if hasattr(res, "to_dict") else dict(res)
+    return res.to_dict() if hasattr(res, "to_dict") else dict(res)  # type: ignore[arg-type]
 
 
 def run_full_audit(
@@ -829,7 +829,9 @@ def run_full_audit(
                 if gc_data is None
                 else None
             )
-            msv3_ref_list = _parse_msv3_refs(msv3_refs)
+            msv3_ref_list = _parse_msv3_refs(
+                [str(p) for p in msv3_refs] if msv3_refs is not None else None
+            )
             msv3_orig_eff = (
                 msv3_orig
                 if (msv3_orig is not None and msv3_orig.is_file())
@@ -936,7 +938,7 @@ def run_full_audit(
                         )
                         gate_status = r2.get("gate_status")
                     else:
-                        match_v2 = next(
+                        match_v2: dict[str, Any] = next(
                             (v for k, v in (rv2_sec_map or {}).items() if k.startswith(f"{sid}_")),
                             {},
                         )
@@ -1095,6 +1097,7 @@ def run_full_audit(
         else None
     )
 
+    assert ia_data is not None
     summary = {
         "elapsed_s": elapsed_s,
         "iteration": iter_dir.name,

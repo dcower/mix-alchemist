@@ -18,12 +18,14 @@ HC_DIR = Path(__file__).resolve().parent
 SOURCE_FILES: tuple[str, ...] = (
     "mix_graph.py",
     "diff_bus_stage.py",
+    "diff_master_rack.py",
     "diff_dynamics.py",
     "diff_p1_studio.py",
     "diff_master_chain.py",
     "diff_cab_ir.py",
     "diff_fdn.py",
-    "neural_control_field.py",
+    "optimize/ncf/ncf_model.py",
+    "optimize/ncf/ncf_export.py",
 )
 
 _FREQ_TOKENS = frozenset(
@@ -591,11 +593,11 @@ def _extract_master_chain(
     trees: dict[str, ast.Module],
     consts: dict[str, dict[str, object]],
 ) -> tuple[str, int, tuple[MasterPluginInfo, ...]]:
-    rack_cls = _find_class(trees["diff_bus_stage.py"], "CleanMasterRackV2")
+    rack_cls = _find_class(trees["diff_master_rack.py"], "CleanMasterRackV2")
     fwd_fn = _find_func(rack_cls, "forward")
-    jsfx_tuple = consts["diff_bus_stage.py"].get("CLEAN_MASTER_JSFX", ())
+    jsfx_tuple = consts["diff_master_rack.py"].get("CLEAN_MASTER_JSFX", ())
     if not isinstance(jsfx_tuple, tuple) or len(jsfx_tuple) < 6:
-        raise RuntimeError("CLEAN_MASTER_JSFX missing or incomplete in diff_bus_stage.py")
+        raise RuntimeError("CLEAN_MASTER_JSFX missing or incomplete in diff_master_rack.py")
 
     cls_env: dict[str, list[str]] = {}
     svf10 = consts.get("diff_master_chain.py", {}).get("_SVF10_NAMES")
@@ -777,12 +779,13 @@ def _extract_control_field(
     trees: dict[str, ast.Module],
     consts: dict[str, dict[str, object]],
 ) -> ControlFieldInfo:
-    ncf_tree = trees["neural_control_field.py"]
-    ncf_consts = consts["neural_control_field.py"]
-    cls = _find_class(ncf_tree, "NeuralMixControlField")
+    ncf_model_tree = trees["optimize/ncf/ncf_model.py"]
+    ncf_export_tree = trees["optimize/ncf/ncf_export.py"]
+    ncf_consts = consts["optimize/ncf/ncf_model.py"]
+    cls = _find_class(ncf_model_tree, "NeuralMixControlField")
     init_fn = _find_func(cls, "__init__")
-    build_fn = _find_func(ncf_tree, "build_control_channel_specs")
-    traj_fn = _find_func(ncf_tree, "extract_8d_musical_state_trajectory")
+    build_fn = _find_func(ncf_export_tree, "build_control_channel_specs")
+    traj_fn = _find_func(ncf_model_tree, "extract_8d_musical_state_trajectory")
 
     phi_raw = ncf_consts.get("PHI8_NAMES", ())
     phi_names = tuple(str(x) for x in phi_raw) if isinstance(phi_raw, tuple) else ()

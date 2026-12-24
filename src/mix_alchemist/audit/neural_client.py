@@ -834,6 +834,7 @@ def score_fast_embeddings(
             shm = shared_memory.SharedMemory(create=True, size=max(8, offset))
             try:
                 shm_items: list[dict[str, Any]] = []
+                assert shm.buf is not None
                 for wid, arr, off in prepared:
                     raw_bytes = arr.tobytes()
                     shm.buf[off : off + len(raw_bytes)] = raw_bytes
@@ -958,6 +959,7 @@ def score_demucs_profiles(
         shm = shared_memory.SharedMemory(create=True, size=max(8, offset))
         try:
             shm_items = []
+            assert shm.buf is not None
             for wid, arr, off in prepared:
                 raw_bytes = arr.tobytes()
                 shm.buf[off : off + len(raw_bytes)] = raw_bytes
