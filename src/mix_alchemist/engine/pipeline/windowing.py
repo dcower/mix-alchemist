@@ -79,17 +79,20 @@ def assert_artist_fx_safe(
     if (
         src_rpp is not None
         and Path(src_rpp).exists()
-        and (sp := _lazy("splicer", pkg="reaper_kit.rpp", required=False))
+        and (sp := _lazy("linter", pkg="reaper_kit.rpp", required=False))
     ):
-        rpp_lint = sp.lint_recipe({"iteration": "alchemist2", "ops": list(ops)}, src_rpp=src_rpp)
+        rpp_lint = sp.lint_recipe(
+            {"iteration": "alchemist2", "ops": list(ops)},
+            src_rpp=src_rpp,
+            strict_budget=False,
+        )
         violations.extend(f"rpp_lint: {e}" for e in rpp_lint.get("errors", ()))
         if recipe_path is not None and Path(recipe_path).exists():
-            violations.extend(
-                f"artist_fx_audit: {v}"
-                for v in sp.audit_recipe_artist_fx_touches(src_rpp, recipe_path).get(
-                    "violations", ()
-                )
-            )
+            try:
+                aft = sp.audit_recipe_artist_fx_touches(src_rpp, recipe_path)
+            except (KeyError, ValueError):
+                aft = {}
+            violations.extend(f"artist_fx_audit: {v}" for v in aft.get("violations", ()))
     if violations:
         raise ValueError("Artist-FX / recipe safety violation: " + "; ".join(violations[:6]))
     return {

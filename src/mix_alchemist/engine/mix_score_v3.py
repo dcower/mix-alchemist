@@ -30,10 +30,10 @@ import soundfile as sf
 import torch
 
 from mix_alchemist.engine.eval_firewall import (
-    HeldOutPerceptualHub,
     compute_goodhart_drift_alarm,
     probe_heldout_backends,
 )
+from mix_alchemist.engine.eval_firewall_backends import HeldOutPerceptualHub
 from mix_alchemist.engine.mix_score_v3_dsp import (
     GENRE_CORRIDORS,
     SR_DEFAULT,
@@ -46,7 +46,6 @@ from mix_alchemist.engine.mix_score_v3_dsp import (
     get_calibrated_genre_corridor,
     get_stem_balance_corridor,
     infer_genre_from_audio,
-    load_commercial_manifold,
     measure_lufs_bs1770,
 )
 from mix_alchemist.engine.mix_score_v3_integrity import (
@@ -57,6 +56,7 @@ from mix_alchemist.engine.mix_score_v3_integrity import (
     softmin_aggregate,
     stratify_song_windows,
 )
+from mix_alchemist.engine.mix_score_v3_manifold import load_commercial_manifold
 
 _LOG = logging.getLogger(__name__)
 MIX_SCORE_VERSION = "3.1"

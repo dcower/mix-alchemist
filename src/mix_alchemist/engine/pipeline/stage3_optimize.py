@@ -94,7 +94,7 @@ def _stage3_unified_optimize(
         else []
     )
     memory_critiques = (
-        _lazy("human_pref_dataset").load_critique_memory(cfg.critique_memory_path)
+        _lazy("mix_critique").load_critique_memory(cfg.critique_memory_path)
         if cfg.critique_memory_path is not None
         else []
     )

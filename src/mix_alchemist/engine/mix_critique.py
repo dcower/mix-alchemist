@@ -718,3 +718,29 @@ def eval_judge_pref_and_critique(
         info["loss_critique"] = torch.zeros((), dtype=dt, device=dev)
 
     return l_total, info
+
+
+def load_critique_memory(
+    path: str | Path,
+    *,
+    max_abs_direction: float = 0.75,
+    max_strength: float = 0.85,
+) -> list[MixCritique]:
+    """Load bounded default ``MixCritique`` priors from a ``critique_memory.json`` file."""
+    p = Path(path).expanduser().resolve()
+    if not p.is_file():
+        raise FileNotFoundError(f"Critique memory file not found: {p}")
+    raw = json.loads(p.read_text(encoding="utf-8"))
+    parsed = parse_critiques(raw)
+    cap_dir = max(0.05, float(max_abs_direction))
+    cap_str = max(0.10, float(max_strength))
+    return [
+        MixCritique(
+            stem=c.stem,
+            band=c.band,
+            direction=max(-cap_dir, min(cap_dir, float(c.direction))),
+            strength=max(0.0, min(cap_str, float(c.strength))),
+        )
+        for c in parsed
+        if abs(float(c.direction)) > 1e-6 and float(c.strength) > 0.0
+    ]

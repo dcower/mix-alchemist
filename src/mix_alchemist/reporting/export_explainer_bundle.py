@@ -552,7 +552,7 @@ def _build_dual_inspector(recipe_ops: Sequence[Mapping[str, Any]]) -> list[dict[
     for spec in _DUAL_INSPECTOR_SPECS:
         js_p = spec["js_path"]
         py_src = _extract_code_snippet(
-            _THIS_DIR / spec["py_file"], spec["py_anchor"], spec["py_lines"]
+            _PACKAGE_ROOT / "engine" / spec["py_file"], spec["py_anchor"], spec["py_lines"]
         )
         js_src = _extract_code_snippet(jsfx_dir / js_p, spec["js_anchor"], spec["js_lines"])
         matched = ops_by_js.get(js_p, [])
@@ -2462,7 +2462,7 @@ def export_explainer_bundle(
         shutil.rmtree(tmp_s1)
 
     # Copy HTML template for true 1-command refresh
-    tmpl = _THIS_DIR / "explainer_template.html"
+    tmpl = _PACKAGE_ROOT / "templates" / "explainer_template.html"
     if tmpl.exists():
         shutil.copy2(tmpl, out_dir / "explainer.html")
 
@@ -2502,7 +2502,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         nargs="+",
         type=float,
         default=None,
-        help="Section start times in seconds (default: auto-selected at 25%, 55%, 85% of song duration)",
+        help="Section start times in seconds (default: auto-selected at 25%%, 55%%, 85%% of song duration)",
     )
     ap.add_argument(
         "--section", type=float, default=None, help="Single-section fallback alias in seconds"
