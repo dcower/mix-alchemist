@@ -137,6 +137,12 @@ def _backward_config_chunk(
                 (fl_all[0].detach() if fl_all[0] is not None else None),
                 [g.detach() if g is not None else None for g in fl_all[1:]],
             )
+        share_terms = b_out.get("floor_share_terms") or {}
+        active_share = [
+            (k, m, t)
+            for k, m in (("critique_all", 0.04), ("guard_clip", 0.025))
+            if torch.is_tensor(t := share_terms.get(k)) and t.requires_grad
+        ]
         g_y_b, g_p_dir = {}, {}
         for bi, bn in enumerate(b_names):
             if bn in ("neural", "ref_spec"):
@@ -144,7 +150,7 @@ def _backward_config_chunk(
                     gb := torch.autograd.grad(
                         b_dict[bn],
                         y_mix_j_t,
-                        retain_graph=(bi < len(b_names) - 1),
+                        retain_graph=(bi < len(b_names) - 1 or bool(active_share)),
                         allow_unused=True,
                     )[0]
                 ) is not None:
@@ -183,17 +189,16 @@ def _backward_config_chunk(
                 next(iter(g_y_b.values())).to(y_mix_t.device, y_mix_t.dtype) if g_y_b else None
             )
         # Bounded gradient-share floors for active critique & guard/clip terms (max_boost <= 8.0x)
-        share_terms = b_out.get("floor_share_terms") or {}
         boost_log: dict[str, float] = {}
         extra_p_dir: list[torch.Tensor | None] = [None] * len(p_trainable)
-        if share_terms and g_y_tot is not None:
+        if active_share and g_y_tot is not None:
             ref_y_norm = float(torch.linalg.norm(g_y_tot.detach().float()).item())
-            for st_key, min_sh in (("critique_all", 0.04), ("guard_clip", 0.025)):
-                st_t = share_terms.get(st_key)
-                if not (torch.is_tensor(st_t) and st_t.requires_grad):
-                    continue
+            for si, (st_key, min_sh, st_t) in enumerate(active_share):
                 gs_st = torch.autograd.grad(
-                    st_t, [y_mix_j_t, *p_trainable], retain_graph=True, allow_unused=True
+                    st_t,
+                    [y_mix_j_t, *p_trainable],
+                    retain_graph=(si < len(active_share) - 1),
+                    allow_unused=True,
                 )
                 g_st_y = gs_st[0]
                 if g_st_y is not None:
@@ -282,11 +287,20 @@ def _backward_config_chunk(
         if has_fl
         else [None] * len(p_trainable)
     )
+    share_terms_d = b_out.get("floor_share_terms") or {}
+    active_share_d = [
+        (k, m, t)
+        for k, m in (("critique_all", 0.04), ("guard_clip", 0.025))
+        if torch.is_tensor(t := share_terms_d.get(k)) and t.requires_grad
+    ]
     b_glists = {
         bn: [
             g.detach() if g is not None else None
             for g in torch.autograd.grad(
-                b_dict[bn], p_trainable, retain_graph=(bi < len(b_names) - 1), allow_unused=True
+                b_dict[bn],
+                p_trainable,
+                retain_graph=(bi < len(b_names) - 1 or bool(active_share_d)),
+                allow_unused=True,
             )
         ]
         for bi, bn in enumerate(b_names)
@@ -304,15 +318,16 @@ def _backward_config_chunk(
         DEFAULT_BUCKET_PRIORITY,
         return_info=True,
     )
-    share_terms_d = b_out.get("floor_share_terms") or {}
-    if share_terms_d:
+    if active_share_d:
         ref_d_norm = float(torch.linalg.norm(g_comb.detach().float()).item())
         boost_log_d: dict[str, float] = {}
-        for st_key, min_sh in (("critique_all", 0.04), ("guard_clip", 0.025)):
-            st_t = share_terms_d.get(st_key)
-            if not (torch.is_tensor(st_t) and st_t.requires_grad):
-                continue
-            gs_st = torch.autograd.grad(st_t, p_trainable, retain_graph=True, allow_unused=True)
+        for si, (st_key, min_sh, st_t) in enumerate(active_share_d):
+            gs_st = torch.autograd.grad(
+                st_t,
+                p_trainable,
+                retain_graph=(si < len(active_share_d) - 1),
+                allow_unused=True,
+            )
             if any(g is not None for g in gs_st):
                 st_flat = _flat_cat(gs_st, p_shapes, dev)
                 _, bst_d = apply_gradient_share_floor(
