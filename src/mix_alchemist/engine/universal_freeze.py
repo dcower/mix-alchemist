@@ -20,8 +20,8 @@ import numpy as np
 import soundfile as sf
 from reaper_kit.render import renderer as hfm
 from reaper_kit.rpp.indexer import RppIndex
-from reaper_kit.rpp.indexer import split_rpp_tokens as _split_rpp_tokens
 from reaper_kit.rpp.patcher import RppPatcher, validate_rpp_balance
+from reaper_kit.rpp.tokens import split_rpp_tokens as _split_rpp_tokens
 from reaper_kit.stems.freeze_plan import AutoDagPartitionStrategy
 from scipy import signal
 

@@ -732,7 +732,7 @@ def compile_to_recipe_ops(
 
     lint_report = None
     if src_rpp is not None or strict_lint:
-        from reaper_kit.rpp.patcher import lint_recipe
+        from reaper_kit.rpp.linter import lint_recipe
 
         lint_report = lint_recipe({"iteration": "dmg_compiled", "ops": ops}, src_rpp=src_rpp)
         if strict_lint and lint_report.get("errors"):

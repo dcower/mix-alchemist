@@ -17,7 +17,7 @@ from typing import Any, Collection, Mapping
 
 import numpy as np
 from reaper_kit.rpp.indexer import RppIndex
-from reaper_kit.rpp.patcher import _infer_core_bus_tracks, lint_recipe
+from reaper_kit.rpp.linter import infer_core_bus_tracks, lint_recipe
 from scipy.signal import butter, sosfiltfilt
 
 _VALID_ACTIONS = frozenset(
@@ -449,7 +449,7 @@ def infer_core_bus_tracks_from_manifest(
     if rpp_path is not None:
         src = Path(rpp_path)
         with RppIndex(src) as idx:
-            return _infer_core_bus_tracks(idx, {int(t["idx"]): t for t in idx.get_tracks()}, src)
+            return infer_core_bus_tracks(idx, {int(t["idx"]): t for t in idx.get_tracks()})
     raw_tracks = manifest.get("rpp_tracks") or manifest.get("tracks") or ()
     tmap_m = {
         int(t.get("idx", t.get("track_idx", -1))): t
