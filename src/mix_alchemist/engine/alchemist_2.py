@@ -199,6 +199,22 @@ def build_parser() -> argparse.ArgumentParser:
         ("--extended-bus-fx", {"action": "store_true"}),
         ("--seed", {"type": int, "default": 42}),
         ("--steps", {"type": int, "default": None}),
+        (
+            "--polish-steps",
+            {
+                "type": int,
+                "default": None,
+                "help": "Override Phase B+C full-batch polish + primal-dual step count directly.",
+            },
+        ),
+        (
+            "--lr",
+            {
+                "type": float,
+                "default": 0.065,
+                "help": "Base AdamW learning rate for Stage-3 mix optimization.",
+            },
+        ),
         ("--song-name", {"type": str, "default": None}),
         ("--unlock-vst", {"type": str, "default": None}),
         ("--source-rpp", {"type": Path, "default": None}),
@@ -315,6 +331,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             raw_strip=bool(ns.raw_strip),
             seed=int(ns.seed),
             steps=(int(ns.steps) if ns.steps is not None else None),
+            polish_steps=(int(ns.polish_steps) if ns.polish_steps is not None else None),
+            lr=float(ns.lr),
             song_name=ns.song_name,
             unlock_vst=ns.unlock_vst,
             source_rpp=ns.source_rpp,

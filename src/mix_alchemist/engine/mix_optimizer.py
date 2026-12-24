@@ -676,6 +676,7 @@ def optimize_mix_graph(
     steps_b: int = 24,
     steps_c: int | None = None,
     lr: float = 0.075,
+    post_prune_lr_scale: float = 0.65,
     lam_eq: float = 0.22,
     max_eq: int | None = None,
     crop_lufs_0: Sequence[float] | np.ndarray | torch.Tensor | None = None,
@@ -1297,21 +1298,23 @@ def optimize_mix_graph(
                 zero_pruned_adam_state(graph, opt, masks, zero_hpf=True)
                 for gi, g in enumerate(opt.param_groups):
                     g["lr"] = g["initial_lr"] = grp_base_lrs[gi] * (
-                        2.5 if (curriculum.enabled and g.get("name") == "control_field") else 0.65
+                        2.5
+                        if (curriculum.enabled and g.get("name") == "control_field")
+                        else float(post_prune_lr_scale)
                     )
                 t_pol = max(1, sb + sc)
-                sched = (
-                    torch.optim.lr_scheduler.LambdaLR(
+                if use_param_groups:
+
+                    def _pol_lr_lambda(s: int, _t: int = t_pol) -> float:
+                        return 0.18 + 0.82 * 0.5 * (1.0 + math.cos(math.pi * min(s, _t) / _t))
+
+                    sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda=_pol_lr_lambda)
+                else:
+                    sched = torch.optim.lr_scheduler.CosineAnnealingLR(
                         opt,
-                        lr_lambda=lambda s, _t=t_pol: (
-                            0.18 + 0.82 * 0.5 * (1.0 + math.cos(math.pi * min(s, _t) / _t))
-                        ),
+                        T_max=t_pol,
+                        eta_min=float(lr) * float(post_prune_lr_scale) * 0.18,
                     )
-                    if use_param_groups
-                    else torch.optim.lr_scheduler.CosineAnnealingLR(
-                        opt, T_max=t_pol, eta_min=float(lr) * 0.65 * 0.18
-                    )
-                )
                 if isinstance(graph.master_rack, CleanMasterRackV2):
                     normalize_premaster_headroom(
                         graph,

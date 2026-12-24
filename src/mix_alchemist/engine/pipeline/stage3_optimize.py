@@ -30,6 +30,29 @@ from mix_alchemist.engine.pipeline.windowing import (
 )
 
 
+def compute_stage3_step_budget(
+    n_steps: int,
+    *,
+    n_windows: int,
+    mb_bs: int,
+    k_accum: int,
+    full_batch_polish: bool,
+    polish_steps: int | None = None,
+) -> tuple[int, int]:
+    """Compute effective (steps_a, steps_b_eff) for Stage-3 without a hard polish cap."""
+    raw_sa = max(1, (int(n_steps) * 2) // 3)
+    raw_b = max(1, int(n_steps) - raw_sa)
+    sa = max(8, int(round(raw_sa / float(k_accum)))) if (k_accum > 1 and raw_sa >= 12) else raw_sa
+    if polish_steps is not None:
+        steps_b_eff = max(2, int(polish_steps))
+    elif full_batch_polish and n_windows >= 8 and raw_b > 8:
+        denom = max(6.0, float(n_windows) * 0.60)
+        steps_b_eff = min(raw_b, max(6, int(round(raw_b * max(2, mb_bs) / denom))))
+    else:
+        steps_b_eff = raw_b
+    return sa, steps_b_eff
+
+
 def _stage3_unified_optimize(
     cfg: Alchemist2Config,
     s1: Stage1Context | Mapping[str, Any],
@@ -285,21 +308,24 @@ def _stage3_unified_optimize(
         ):
             if s1.get(k_s1) is not None:
                 j_kw[k_j] = torch.tensor(s1[k_s1], dtype=torch.float32, device=dev)
-        raw_sa = max(1, (n_steps * 2) // 3)
-        raw_b = max(1, n_steps - raw_sa)
         eff_lr = float(cfg.lr) * 1.20 if (cfg.mode == "fast" and n_steps <= 24) else float(cfg.lr)
         mb_bs = 2 if (cfg.mode == "fast" or (dev.type == "mps" and len(items) >= 24)) else 4
         k_accum = 2 if (not cfg.dry_run and mb_bs == 2 and len(strata) >= 4) else 1
         use_full_batch_polish = not cfg.dry_run
-        # Preserve ~200-240 window-pass Stage-3 budget when grad_accum_steps > 1 / full_batch_polish=True
-        sa = (
-            max(8, int(round(raw_sa / float(k_accum))))
-            if (k_accum > 1 and raw_sa >= 12)
-            else raw_sa
+        # Preserve window-pass Stage-3 budget when grad_accum_steps > 1 / full_batch_polish=True
+        pol_override = (
+            cfg.polish_steps
+            if (steps_override is None or int(steps_override) == int(cfg.steps or 0))
+            else None
         )
-        steps_b_eff = raw_b
-        if use_full_batch_polish and len(strata) >= 8 and raw_b > 8:
-            steps_b_eff = max(6, min(8, int(round(raw_b * mb_bs / float(len(strata))))))
+        sa, steps_b_eff = compute_stage3_step_budget(
+            n_steps,
+            n_windows=len(strata),
+            mb_bs=mb_bs,
+            k_accum=k_accum,
+            full_batch_polish=use_full_batch_polish,
+            polish_steps=pol_override,
+        )
         n_steps_eff = sa + steps_b_eff
         eff_asam_k = 3 if (use_full_batch_polish and len(strata) >= 8) else 2
         eff_lbfgs_steps = (

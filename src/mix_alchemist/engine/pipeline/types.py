@@ -37,6 +37,7 @@ class Alchemist2Config:
     raw_strip: bool = False
     seed: int = 42
     steps: int | None = None
+    polish_steps: int | None = None
     lr: float = 0.065
     lasso_lam: float = 0.25
     song_name: str | None = None
