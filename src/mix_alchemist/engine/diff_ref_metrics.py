@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import os
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -29,7 +30,16 @@ from mix_alchemist.engine.diff_stem_loss import (
 
 _LOG = logging.getLogger(__name__)
 
-SR_DEFAULT, V2_CACHE_DIR = 44100, Path(__file__).resolve().parents[1] / ".rpp_cache" / "rating_v2"
+
+def _resolve_cache_root() -> Path:
+    env = os.environ.get("ALCHEMIST_CACHE_DIR")
+    if env:
+        return Path(env).expanduser()
+    pkg_cache = Path(__file__).resolve().parents[1] / ".rpp_cache"
+    return pkg_cache if pkg_cache.exists() else Path.home() / ".cache" / "mix_alchemist"
+
+
+SR_DEFAULT, V2_CACHE_DIR = 44100, _resolve_cache_root() / "rating_v2"
 
 
 def build_k_weighting_sq(freqs_hz: np.ndarray, sr: float) -> np.ndarray:
@@ -397,7 +407,11 @@ def compile_diff_ref_bundle(
         [],
     )
     erb32_centers: np.ndarray | None = None
-    v2_ref_cache = V2_CACHE_DIR / "ref_profiles_v1.json"
+    v2_ref_cache = (
+        V2_CACHE_DIR / "ref_profiles_v1.json"
+        if (V2_CACHE_DIR / "ref_profiles_v1.json").exists()
+        else V2_CACHE_DIR / "ref_profiles_v2.json"
+    )
     v2_doc = json.loads(v2_ref_cache.read_text(encoding="utf-8")) if v2_ref_cache.exists() else {}
     v2_cached_eras, v2_bounds = (
         {ek.lower(): ev for ek, ev in (v2_doc.get("eras") or {}).items()},

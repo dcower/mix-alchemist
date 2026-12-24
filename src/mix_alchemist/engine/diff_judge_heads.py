@@ -673,8 +673,18 @@ class DiffOrthBTv7(nn.Module):
                 _FROZEN_BACKBONE_CACHE[k_afx] = m_afx
             afx_model = _FROZEN_BACKBONE_CACHE[k_afx]
         self.afx_model = afx_model
+        import os
+
+        _eff_bt = ckpt_path or os.environ.get("ALCHEMIST_BT_CKPT")
+        if _eff_bt is None:
+            _cand = V2_CACHE_DIR / "bt_judge_default.pt"
+            if not _cand.exists() and V2_CACHE_DIR.is_dir():
+                _pts = sorted(V2_CACHE_DIR.glob("*.pt"))
+                if _pts:
+                    _cand = _pts[0]
+            _eff_bt = _cand
         bt = torch.load(
-            str(ckpt_path or (V2_CACHE_DIR / "bt_judge_default.pt")),
+            str(_eff_bt),
             map_location="cpu",
             weights_only=False,
         )

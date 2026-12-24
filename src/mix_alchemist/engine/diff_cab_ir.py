@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import os
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -32,7 +33,12 @@ DEFAULT_N_TAPS: int = 1024
 MIN_TAPS: int = 256
 MAX_TAPS: int = 4096
 AUDIO_EXTS: frozenset[str] = frozenset({".wav", ".flac", ".aif", ".aiff"})
-DEFAULT_CAB_IR_BANK_DIR: Path = Path(__file__).resolve().parents[1] / ".rpp_cache" / "cab_ir_bank"
+_CACHE_ROOT = (
+    Path(os.environ["ALCHEMIST_CACHE_DIR"]).expanduser()
+    if os.environ.get("ALCHEMIST_CACHE_DIR")
+    else Path(__file__).resolve().parents[1] / ".rpp_cache"
+)
+DEFAULT_CAB_IR_BANK_DIR: Path = _CACHE_ROOT / "cab_ir_bank"
 
 _LEAD_EXCLUDE_TOKS: tuple[str, ...] = (
     "lead",

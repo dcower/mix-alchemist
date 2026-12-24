@@ -11,6 +11,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import logging
+import os
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -25,9 +26,12 @@ _LOG = logging.getLogger(__name__)
 AUDIO_EXTENSIONS: frozenset[str] = frozenset(
     {".wav", ".flac", ".mp3", ".m4a", ".aiff", ".aif", ".ogg"}
 )
-DEFAULT_MANIFOLD_CACHE_DIR = (
-    Path(__file__).resolve().parents[1] / ".rpp_cache" / "msv3_ref_manifold"
+_CACHE_ROOT = (
+    Path(os.environ["ALCHEMIST_CACHE_DIR"]).expanduser()
+    if os.environ.get("ALCHEMIST_CACHE_DIR")
+    else Path(__file__).resolve().parents[1] / ".rpp_cache"
 )
+DEFAULT_MANIFOLD_CACHE_DIR = _CACHE_ROOT / "msv3_ref_manifold"
 DEFAULT_ROCK_METAL_MANIFOLD_PATH = DEFAULT_MANIFOLD_CACHE_DIR / "rock_metal_manifold_v31.json"
 LEGACY_ROCK_METAL_MANIFOLD_PATH = DEFAULT_MANIFOLD_CACHE_DIR / "rock_metal_manifold.json"
 
