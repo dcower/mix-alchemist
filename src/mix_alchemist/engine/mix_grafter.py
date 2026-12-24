@@ -348,13 +348,22 @@ def harmonize_grafted_graph(
     loud_mask: torch.Tensor | None = None,
     residual_mix: torch.Tensor | None = None,
     target_full_lufs: float | None = None,
+    critiques: Sequence[Any] | None = None,
+    floor_cfg: Any = None,
+    judge_weights: Any = None,
+    stem_anchor_shifts_db: Mapping[str, float] | None = None,
+    locked_fader_indices: Sequence[int] | None = None,
 ) -> HarmonizeStats:
     """Run short Harmonize Polish with quadratic anchor `lam_anchor * (theta - theta_graft)^2`.
 
     Anchors grafted stem tone/dynamics (`eq_block`, `eq_freq_shift`, `lpf_*`, `pan_db`,
     `delay_ms`, `bus_fx.*`, `fdn_raw`, `room_send`) while leaving cross-bus unmasking
     (`edge_raw`), ``+-1.5 dB`` fader re-balance, and master ceiling/glue free to re-lock.
+    Optional steering args (`critiques`, `floor_cfg`, `judge_weights`, `stem_anchor_shifts_db`,
+    `locked_fader_indices`) guide the polish deterministically toward human intent.
     """
+    from mix_alchemist.engine import mix_critique as mc
+
     t0 = time.perf_counter()
     dev = next(g.parameters()).device
     x = g._normalize_stems(stems_4d).to(dev)
@@ -362,12 +371,36 @@ def harmonize_grafted_graph(
     lm = loud_mask.to(dev) if loud_mask is not None else None
     tgt_lu = float(g.target_full_lufs if target_full_lufs is None else target_full_lufs)
 
+    parsed_critiques = mc.parse_critiques(critiques) if critiques else []
+    if judge is not None:
+        if floor_cfg is not None and hasattr(judge, "floors"):
+            judge.floors = floor_cfg
+        if judge_weights is not None and hasattr(judge, "weights"):
+            judge.weights = judge_weights
+        if parsed_critiques and hasattr(judge, "set_critiques"):
+            judge.set_critiques(
+                parsed_critiques,
+                weight=(float(judge_weights.w_critique) if judge_weights is not None else None),
+            )
+        if stem_anchor_shifts_db and hasattr(judge, "set_stem_anchor_shifts"):
+            judge.set_stem_anchor_shifts(stem_anchor_shifts_db)
+
     theta_graft: dict[str, torch.Tensor] = {
         name: p.detach().clone() for name, p in g.named_parameters() if p.requires_grad
     }
     fader_graft = g.fader_db.detach().clone()
     fader_min = torch.maximum(g.fader_lo, fader_graft - float(max_fader_delta_db))
     fader_max = torch.minimum(g.fader_lim, fader_graft + float(max_fader_delta_db))
+    eff_locked = sorted(
+        {
+            *(int(i) for i in (locked_fader_indices or ())),
+            *(int(i) for i in getattr(g, "_steering_locked_fader_indices", ())),
+        }
+    )
+    for li in eff_locked:
+        if 0 <= li < g.K:
+            fader_min[li] = fader_graft[li]
+            fader_max[li] = fader_graft[li]
 
     stem_mask = torch.ones(g.K, dtype=torch.float32, device=dev)
     if grafted_stem_indices is not None and len(grafted_stem_indices) > 0:
@@ -466,7 +499,27 @@ def harmonize_grafted_graph(
                 + l_anchor
             )
         else:
-            loss = l_lufs + l_ceil + l_anchor
+            l_cr = torch.zeros((), dtype=y_mix.dtype, device=dev)
+            if parsed_critiques:
+                l_cr, _ = mc.compute_diff_critique_loss(
+                    parsed_critiques,
+                    {
+                        "y_drums": aux.get("y_drums"),
+                        "y_bass": aux.get("y_bass"),
+                        "y_gtr": aux.get("y_gtr"),
+                        "y_vocals": aux.get("y_vocals"),
+                        "y_other": aux.get("y_other"),
+                    },
+                    y_mix,
+                    sr=int(g.sr),
+                    loud_mask=lm,
+                    premaster_tensor=aux.get("premaster"),
+                    room_wet_tensor=aux.get("room_wet"),
+                    base_weight=(
+                        float(judge_weights.w_critique) if judge_weights is not None else 12.0
+                    ),
+                )
+            loss = l_lufs + l_ceil + l_anchor + l_cr
 
         lv = float(loss.detach().item())
         if step == 0:

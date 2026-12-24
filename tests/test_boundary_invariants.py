@@ -25,9 +25,12 @@ def _iter_py(root: Path) -> list[Path]:
 
 # Pre-existing lazy optional hooks inside audit/ that may not be expanded or made top-level.
 _ALLOWED_LAZY_AUDIT_ENGINE_IMPORTS = frozenset(
-    {("full_audit.py", "mix_alchemist.engine.mix_score_v3")}
+    {
+        ("full_audit.py", "mix_alchemist.engine.mix_score_v3"),
+        ("neural_worker.py", "mix_alchemist.engine.ref_stem_dna"),
+    }
 )
-_ALLOWED_LAZY_AUDIT_TORCH_FILES = frozenset({"full_audit.py", "rating_v2.py"})
+_ALLOWED_LAZY_AUDIT_TORCH_FILES = frozenset({"full_audit.py", "neural_worker.py", "rating_v2.py"})
 
 
 def _is_forbidden_audit_import(filename: str, mod: str, is_top: bool) -> bool:

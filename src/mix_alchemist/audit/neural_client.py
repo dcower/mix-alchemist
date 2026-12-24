@@ -11,21 +11,105 @@ from __future__ import annotations
 
 import atexit
 import contextlib
+import fcntl
 import http.client
+import importlib.util
 import json
 import os
 import socket
 import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Any
 
-DEFAULT_SOCKET = os.environ.get("ALCHEMIST_NEURAL_SOCKET", "/tmp/alchemist_neural_daemon.sock")
-VENV_PY = "python3"
-DAEMON_SCRIPT = Path(__file__).resolve().parent / "neural_daemon.py"
-DEFAULT_LOG_PATH = "/tmp/alchemist_neural_daemon.log"
+NEURAL_PROFILES = ("auto", "full", "dsp-only")
+WORKER_MODULE = "mix_alchemist.audit.neural_worker"
+
+
+def get_runtime_dir() -> Path:
+    """Return per-user XDG runtime dir (mode 0700) for neural worker socket/PID/lock."""
+    xdg = os.environ.get("XDG_RUNTIME_DIR", "").strip()
+    base = Path(xdg) if xdg else (Path.home() / ".cache" / "mix_alchemist" / "runtime")
+    base.mkdir(parents=True, exist_ok=True)
+    with contextlib.suppress(OSError):
+        os.chmod(base, 0o700)
+    return base
+
+
+def _uid_tag() -> str:
+    return f"u{getattr(os, 'getuid', lambda: 0)()}"
+
+
+def _sibling_path(socket_path: str | Path, suffix: str) -> Path:
+    p = Path(socket_path).expanduser()
+    return p.with_suffix(suffix) if p.suffix == ".sock" else Path(f"{p}{suffix}")
+
+
+def _default_socket_path() -> str:
+    override = os.environ.get("ALCHEMIST_NEURAL_SOCKET", "").strip()
+    if override:
+        return override
+    name = f"neural_worker_{_uid_tag()}_v1.sock"
+    candidate = str(get_runtime_dir() / name)
+    if len(candidate.encode("utf-8")) < 100:
+        return candidate
+    import tempfile
+
+    short_dir = Path(tempfile.gettempdir()) / f"ma_nw_{_uid_tag()}"
+    short_dir.mkdir(parents=True, exist_ok=True)
+    with contextlib.suppress(OSError):
+        os.chmod(short_dir, 0o700)
+    return str(short_dir / name)
+
+
+DEFAULT_SOCKET = _default_socket_path()
+VENV_PY = sys.executable
+DAEMON_SCRIPT = Path(__file__).resolve().parent / "neural_worker.py"
+DEFAULT_LOCK_PATH = str(_sibling_path(DEFAULT_SOCKET, ".lock"))
+DEFAULT_PID_PATH = str(_sibling_path(DEFAULT_SOCKET, ".pid"))
+DEFAULT_LOG_PATH = str(_sibling_path(DEFAULT_SOCKET, ".log"))
 
 _FALLBACK_HUB: Any = None
+
+
+class NeuralWorkerUnavailableError(RuntimeError):
+    """Raised when neural scoring is required (`full` or active `auto`) but unavailable."""
+
+
+def has_neural_extras() -> bool:
+    """Return True if optional `audiobox_aesthetics` neural extra is importable."""
+    return importlib.util.find_spec("audiobox_aesthetics") is not None
+
+
+def resolve_neural_profile(
+    profile: str = "auto",
+    *,
+    socket_path: str | Path = DEFAULT_SOCKET,
+) -> tuple[str, str]:
+    """Resolve ``auto|full|dsp-only`` to ``(mode, status)`` without silent fallback.
+
+    Returns ``("skip", status)`` or ``("require", status)``.
+    Raises ``NeuralWorkerUnavailableError`` when ``profile == "full"`` and neither
+    a live daemon nor optional neural extras are available.
+    """
+    prof = str(profile or "auto").strip().lower()
+    if prof not in NEURAL_PROFILES:
+        raise ValueError(f"Invalid neural_profile {profile!r}; expected one of {NEURAL_PROFILES}")
+    if prof == "dsp-only":
+        return "skip", "skipped_by_profile"
+    if is_daemon_alive(socket_path, timeout=1.5):
+        info = health_check(socket_path, timeout=1.5) or {}
+        return "require", ("active_daemon_mock" if info.get("mock") else "active_daemon")
+    if has_neural_extras():
+        return "require", "ready"
+    if prof == "full":
+        raise NeuralWorkerUnavailableError(
+            "Neural scoring required (--profile full), but no neural worker is running and "
+            "optional extras are missing. Install with: uv pip install 'mix-alchemist[neural]' "
+            "or rerun with --profile dsp-only."
+        )
+    return "skip", "unavailable_missing_extras"
 
 
 class _UnixHTTPConnection(http.client.HTTPConnection):
@@ -104,54 +188,78 @@ def has_capability(
 def ensure_daemon_running(
     socket_path: str | Path = DEFAULT_SOCKET,
     *,
-    idle_timeout_s: float = 1800.0,
+    idle_timeout_s: float = 900.0,
     mock: bool = False,
     device: str | None = None,
     wait_s: float = 15.0,
-    log_path: str | Path = DEFAULT_LOG_PATH,
+    log_path: str | Path | None = None,
 ) -> bool:
-    """Ensure neural_daemon is running on socket_path; spawn detached if needed."""
+    """Ensure bundled neural_worker is running on socket_path; spawn detached with flock guard."""
     sp = str(Path(socket_path).expanduser())
     if is_daemon_alive(sp):
         return True
 
-    if not DAEMON_SCRIPT.is_file():
-        return False
+    lock_file = _sibling_path(sp, ".lock")
+    pid_file = _sibling_path(sp, ".pid")
+    eff_log = Path(log_path).expanduser() if log_path is not None else _sibling_path(sp, ".log")
+    Path(sp).parent.mkdir(parents=True, exist_ok=True)
+    lock_file.parent.mkdir(parents=True, exist_ok=True)
+    eff_log.parent.mkdir(parents=True, exist_ok=True)
 
-    cmd = [
-        VENV_PY,
-        str(DAEMON_SCRIPT),
-        "--socket",
-        sp,
-        "--idle-timeout-s",
-        str(idle_timeout_s),
-    ]
-    if mock:
-        cmd.append("--mock")
-    if device:
-        cmd.extend(["--device", device])
+    deadline = time.monotonic() + max(0.5, float(wait_s))
+    with open(lock_file, "a+", encoding="utf-8") as lock_fh:
+        locked = False
+        while time.monotonic() < deadline:
+            try:
+                fcntl.flock(lock_fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                locked = True
+                break
+            except BlockingIOError:
+                if is_daemon_alive(sp, timeout=0.5):
+                    return True
+                time.sleep(0.05)
+        if not locked:
+            return is_daemon_alive(sp, timeout=1.0)
+        try:
+            if is_daemon_alive(sp, timeout=1.0):
+                return True
+            cmd = [
+                sys.executable,
+                "-m",
+                WORKER_MODULE,
+                "--socket",
+                sp,
+                "--idle-timeout-s",
+                str(idle_timeout_s),
+                "--pid-file",
+                str(pid_file),
+            ]
+            if mock:
+                cmd.append("--mock")
+            if device:
+                cmd.extend(["--device", device])
 
-    env = {
-        **os.environ,
-        "PYTHONPATH": f".:{os.environ.get('PYTHONPATH', '')}".rstrip(":"),
-    }
-    with open(str(log_path), "a", encoding="utf-8") as log_f:
-        subprocess.Popen(
-            cmd,
-            stdin=subprocess.DEVNULL,
-            stdout=log_f,
-            stderr=subprocess.STDOUT,
-            env=env,
-            start_new_session=True,
-            close_fds=True,
-        )
+            with open(eff_log, "a", encoding="utf-8") as log_f:
+                proc = subprocess.Popen(
+                    cmd,
+                    stdin=subprocess.DEVNULL,
+                    stdout=log_f,
+                    stderr=subprocess.STDOUT,
+                    env=dict(os.environ),
+                    start_new_session=True,
+                    close_fds=True,
+                )
 
-    deadline = time.monotonic() + wait_s
-    while time.monotonic() < deadline:
-        if is_daemon_alive(sp, timeout=1.0):
-            return True
-        time.sleep(0.1)
-    return False
+            while time.monotonic() < deadline:
+                if is_daemon_alive(sp, timeout=1.0):
+                    return True
+                if proc.poll() is not None:
+                    return False
+                time.sleep(0.05)
+            return False
+        finally:
+            with contextlib.suppress(OSError):
+                fcntl.flock(lock_fh.fileno(), fcntl.LOCK_UN)
 
 
 def shutdown_daemon(socket_path: str | Path = DEFAULT_SOCKET, *, wait_gone_s: float = 5.0) -> bool:
@@ -173,14 +281,14 @@ def _get_fallback_hub() -> Any:
     global _FALLBACK_HUB
     if _FALLBACK_HUB is None:
         try:
-            from mix_alchemist.audit.neural_daemon import NeuralModelHub
+            from mix_alchemist.audit.neural_worker import NeuralWorkerHub
         except ImportError as exc:
-            raise ImportError(
-                "Optional module 'mix_alchemist.audit.neural_daemon' is not bundled in this standalone build. "
-                "Start an external neural daemon server on ALCHEMIST_NEURAL_SOCKET or install the neural server extra."
+            raise NeuralWorkerUnavailableError(
+                "Bundled neural worker unavailable. Install with: "
+                "uv pip install 'mix-alchemist[neural]' or rerun with --profile dsp-only."
             ) from exc
 
-        _FALLBACK_HUB = NeuralModelHub(mock=False)
+        _FALLBACK_HUB = NeuralWorkerHub(mock=False)
         atexit.register(_FALLBACK_HUB.shutdown)
     return _FALLBACK_HUB
 

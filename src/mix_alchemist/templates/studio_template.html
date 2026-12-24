@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>__STUDIO_TITLE__</title>
+<style>
+:root {
+  --bg: #0c0f16; --panel: #141923; --hi: #1b2230; --deep: #0e121a;
+  --bd: #283144; --txt: #e8edf6; --mut: #94a0b8;
+  --cy: #4cc9f0; --mt: #80ed99; --am: #ffd166; --vi: #b197fc; --rs: #ff7b89;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 0 0 40px; color: var(--txt); line-height: 1.4;
+  background: radial-gradient(circle at 15% 0%, #161d2e 0%, var(--bg) 55%);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.wrap { max-width: 1360px; margin: 0 auto; padding: 14px 16px 0; }
+.card { background: var(--panel); border: 1px solid var(--bd); border-radius: 12px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; margin-bottom: 10px; }
+header h1 { margin: 0; font-size: 1.12rem; display: flex; align-items: center; gap: 8px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--cy), var(--mt)); box-shadow: 0 0 10px var(--cy); }
+.sub { font-size: 0.76rem; color: var(--mut); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.badge { font-size: 0.72rem; padding: 3px 9px; border-radius: 999px; background: var(--hi); border: 1px solid var(--bd); color: var(--cy); font-variant-numeric: tabular-nums; }
+.badge.mt { color: var(--mt); border-color: rgba(128,237,153,.35); }
+.badge.am { color: var(--am); border-color: rgba(255,209,102,.35); }
+button, select, input[type="number"], textarea {
+  background: var(--hi); color: var(--txt); border: 1px solid var(--bd);
+  border-radius: 7px; padding: 6px 10px; font-size: 0.8rem; font-family: inherit;
+}
+button { cursor: pointer; font-weight: 500; transition: border-color .12s, background .12s; }
+button:hover { border-color: var(--cy); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.active, button.primary { background: var(--cy); color: #071018; border-color: var(--cy); font-weight: 700; }
+button.mint { background: var(--mt); color: #07140d; border-color: var(--mt); font-weight: 700; }
+button.amber { background: var(--am); color: #161004; border-color: var(--am); font-weight: 700; }
+button.rose { background: rgba(255,123,137,.2); color: var(--rs); border-color: rgba(255,123,137,.5); }
+button.ghost { background: transparent; }
+.tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.tab-btn { padding: 8px 14px; font-size: 0.84rem; border-radius: 9px; }
+.tab-btn.active { background: var(--cy); color: #061018; border-color: var(--cy); font-weight: 700; }
+.transport-bar {
+  position: sticky; top: 0; z-index: 20; padding: 10px 14px; margin-bottom: 12px;
+  backdrop-filter: blur(8px); background: rgba(20,25,35,.94);
+}
+.tr-grid { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+@media (max-width: 900px) { .tr-grid { grid-template-columns: 1fr; } }
+.wave-wrap { background: var(--deep); border: 1px solid var(--bd); border-radius: 8px; padding: 4px 8px; }
+canvas#wave-cv { width: 100%; height: 48px; display: block; cursor: pointer; }
+.meter-box { display: flex; align-items: center; gap: 8px; min-width: 210px; }
+.meter-track { width: 88px; height: 10px; background: var(--deep); border: 1px solid var(--bd); border-radius: 999px; overflow: hidden; }
+.meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--mt), var(--am), var(--rs)); transition: width .05s linear; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.74rem; font-variant-numeric: tabular-nums; }
+.panel { padding: 14px 16px; margin-bottom: 12px; }
+.panel h2 { margin: 0 0 8px; font-size: 0.96rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dir-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 8px; }
+.dir-card {
+  background: var(--deep); border: 2px solid var(--bd); border-radius: 10px; padding: 11px;
+  display: flex; flex-direction: column; gap: 7px; cursor: pointer;
+}
+.dir-card.on-air { border-color: var(--cy); box-shadow: 0 0 0 2px rgba(76,201,240,.18); }
+.dir-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.dir-title { font-weight: 700; font-size: 0.88rem; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { background: var(--panel); border: 1px solid var(--bd); border-radius: 5px; padding: 2px 6px; font-size: 0.69rem; font-variant-numeric: tabular-nums; }
+table.matrix { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 8px; }
+table.matrix th, table.matrix td { padding: 6px 8px; border-bottom: 1px solid var(--bd); text-align: center; }
+table.matrix th:first-child, table.matrix td:first-child { text-align: left; font-weight: 600; color: var(--mut); }
+.graft-btn { padding: 4px 9px; font-size: 0.74rem; min-width: 70px; }
+.graft-btn.picked { background: var(--mt); color: #07140d; border-color: var(--mt); font-weight: 700; }
+.mixer-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 12px; align-items: start; }
+@media (max-width: 1020px) { .mixer-wrap { grid-template-columns: 1fr; } }
+.strips { display: grid; grid-template-columns: repeat(5, minmax(125px, 1fr)); gap: 8px; overflow-x: auto; }
+.strip {
+  background: var(--deep); border: 1px solid var(--bd); border-radius: 10px; padding: 10px 8px;
+  display: flex; flex-direction: column; gap: 7px; align-items: stretch;
+}
+.strip-title { font-weight: 700; font-size: 0.82rem; text-align: center; color: var(--cy); }
+.ms-btns { display: flex; gap: 5px; justify-content: center; }
+.ms-btns button { padding: 3px 9px; font-size: 0.72rem; font-weight: 700; }
+.ms-btns button.muted { background: var(--rs); color: #190709; border-color: var(--rs); }
+.ms-btns button.soloed { background: var(--am); color: #171002; border-color: var(--am); }
+.ctl { display: flex; flex-direction: column; gap: 2px; }
+.ctl label { display: flex; justify-content: space-between; font-size: 0.69rem; color: var(--mut); font-variant-numeric: tabular-nums; }
+.ctl input[type="range"] { width: 100%; accent-color: var(--cy); cursor: pointer; }
+.fader-box { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; border-top: 1px solid var(--bd); border-bottom: 1px solid var(--bd); }
+.fader-box input[type="range"] { width: 100%; accent-color: var(--mt); }
+.macro-box { background: var(--deep); border: 1px solid var(--bd); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.ledger { background: var(--deep); border: 1px solid var(--bd); border-radius: 8px; padding: 10px; font-size: 0.78rem; max-height: 220px; overflow-y: auto; }
+.ledger-item { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid rgba(40,49,68,.5); gap: 8px; }
+textarea { width: 100%; min-height: 82px; resize: vertical; }
+pre.box {
+  background: var(--deep); border: 1px solid var(--bd); border-radius: 8px; padding: 10px;
+  font-size: 0.72rem; overflow-x: auto; max-height: 240px; white-space: pre-wrap; margin: 8px 0 0;
+}
+.guard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; font-size: 0.78rem; }
+.guard-grid label { display: flex; align-items: center; gap: 6px; }
+.hidden { display: none !important; }
+.kbd { display: inline-block; padding: 0 5px; border-radius: 4px; background: var(--hi); border: 1px solid var(--bd); font-size: 0.68rem; font-family: ui-monospace, Menlo, monospace; }
+.toast {
+  position: fixed; bottom: 18px; right: 18px; z-index: 50; background: var(--mt); color: #06140d;
+  padding: 9px 14px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; box-shadow: 0 6px 24px rgba(0,0,0,.45);
+}
+.toast.err { background: var(--rs); color: #190709; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card">
+    <div>
+      <h1><span class="dot"></span> Mix Alchemist Studio</h1>
+      <div class="sub" id="run-sub">Loading run state...</div>
+    </div>
+    <div class="row">
+      <span class="badge" id="sr-badge">48 kHz</span>
+      <span class="badge mt" id="audio-state-badge">Audio Ready</span>
+      <span class="badge am hidden" id="ab-badge">BYPASS (DRY)</span>
+    </div>
+  </header>
+
+  <div class="card transport-bar">
+    <div class="tr-grid">
+      <div class="row">
+        <button id="btn-play" class="primary">Play <span class="kbd">Space</span></button>
+        <button id="btn-loop" class="active">Loop <span class="kbd">L</span></button>
+        <div class="row" id="sec-pills"></div>
+      </div>
+      <div class="wave-wrap">
+        <canvas id="wave-cv" width="600" height="48"></canvas>
+      </div>
+      <div class="meter-box">
+        <span class="mono" id="time-txt">0:00 / 0:00</span>
+        <div>
+          <div class="meter-track"><div class="meter-fill" id="meter-fill"></div></div>
+          <div class="mono" id="peak-txt">-∞ dBFS</div>
+        </div>
+        <div class="ctl" style="width:76px;">
+          <label><span>Mon</span><span id="mon-val">85%</span></label>
+          <input id="mon-vol" type="range" min="0" max="100" value="85" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab1">1 · Explorer &amp; Grafter</button>
+    <button class="tab-btn" data-tab="tab2">2 · Live 5-Bus Tuner</button>
+    <button class="tab-btn" data-tab="tab3">3 · Steering &amp; Co-Pilot</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <section id="tab1">
+    <div class="card panel">
+      <h2>
+        <span>Loudness-Matched Direction Switcher <span class="sub">(keys <span class="kbd">1</span>–<span class="kbd">5</span>)</span></span>
+        <div class="row">
+          <button id="btn-lufs-t1" class="active">LUFS-Match: ON</button>
+          <span class="badge" id="vote-count-badge">0 Votes</span>
+        </div>
+      </h2>
+      <div class="dir-grid" id="dir-grid"></div>
+    </div>
+    <div class="card panel">
+      <h2>
+        <span>6×4 Stem Graft Matrix</span>
+        <button id="btn-graft-all" class="ghost">Set All to Active</button>
+      </h2>
+      <table class="matrix" id="graft-matrix"></table>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="tab2" class="hidden">
+    <div class="card panel">
+      <h2>
+        <span>Live 5-Bus 48 kHz WebAudio Tuner <span class="sub">(double-click slider to reset)</span></span>
+        <div class="row">
+          <button id="btn-lufs-t2" class="active">LUFS-Match: ON</button>
+          <button id="btn-ab-t2">A/B vs Current Mix <span class="kbd">B</span></button>
+          <button id="btn-reset-t2" class="ghost">Reset All</button>
+        </div>
+      </h2>
+      <div id="stems-unavailable" class="sub hidden" style="color:var(--am);margin-bottom:8px;">
+        5-bus stems are unavailable in this fallback pack. Tab 1 audition &amp; Tab 3 steering remain active.
+      </div>
+      <div class="mixer-wrap">
+        <div class="strips" id="strips-container"></div>
+        <div class="macro-box">
+          <div style="font-weight:700;font-size:0.86rem;color:var(--mt);">Master Bus Macros</div>
+          <div class="ctl">
+            <label><span>Master Punch</span><span id="val-mp">+0.0</span></label>
+            <input id="rng-mp" type="range" min="-3" max="3" step="0.1" value="0" />
+          </div>
+          <div class="ctl">
+            <label><span>Master Warmth</span><span id="val-mw">+0.0</span></label>
+            <input id="rng-mw" type="range" min="-3" max="3" step="0.1" value="0" />
+          </div>
+          <div class="ctl">
+            <label><span>Dynamics Feel</span></label>
+            <select id="sel-feel">
+              <option value="open">Open (+1.5 dB PLR)</option>
+              <option value="punchy">Punchy (+0.8 dB PLR)</option>
+              <option value="balanced" selected>Balanced</option>
+              <option value="glue">Glue (-0.4 dB PLR)</option>
+              <option value="dense">Dense (-0.8 dB PLR)</option>
+            </select>
+          </div>
+          <div class="ctl">
+            <label><span>Target LUFS</span><span class="sub">(-24..-5)</span></label>
+            <input id="inp-lufs" type="number" min="-24" max="-5" step="0.1" value="-11.5" />
+          </div>
+          <div class="mono" style="color:var(--mut);border-top:1px solid var(--bd);padding-top:8px;">
+            Analytical g_comp: <span id="gcomp-txt" style="color:var(--cy);">0.00 dB</span><br/>
+            Audition: <span id="ab-state-txt" style="color:var(--mt);">Tweaked (5-Bus)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="tab3" class="hidden">
+    <div class="card panel">
+      <h2>Live Steering Diff Ledger</h2>
+      <div class="ledger" id="ledger-box">No edits yet.</div>
+    </div>
+    <div class="card panel">
+      <h2>Artist Notes &amp; Hard Creative Guards</h2>
+      <textarea id="txt-notes" placeholder="e.g., Keep rhythm guitars wide, leave pocket for bass growl at 600-900 Hz..."></textarea>
+      <div class="guard-grid" style="margin-top:10px;">
+        <label><input type="checkbox" checked disabled /> Preserve automated artist FX (locked ON)</label>
+        <label><input type="checkbox" id="chk-no-harsh" checked /> Avoid harsher upper mids</label>
+        <label>Max fader move dB <input type="number" id="inp-max-fader" min="0.5" max="6" step="0.5" value="3.0" style="width:70px;" /></label>
+        <label>Max EQ move dB <input type="number" id="inp-max-eq" min="0.5" max="8" step="0.5" value="4.5" style="width:70px;" /></label>
+      </div>
+      <details style="margin-top:10px;">
+        <summary style="cursor:pointer;font-size:0.8rem;color:var(--cy);">Synths vs FX Split Override (mirrors Other/FX by default)</summary>
+        <div class="row" style="margin-top:8px;">
+          <label class="sub"><input type="checkbox" id="chk-split-other" /> Enable independent Synths / FX levels</label>
+          <label class="sub">Synths dB <input type="number" id="inp-synths-lvl" min="-6" max="6" step="0.5" value="0" style="width:64px;" /></label>
+          <label class="sub">FX dB <input type="number" id="inp-fx-lvl" min="-6" max="6" step="0.5" value="0" style="width:64px;" /></label>
+        </div>
+      </details>
+    </div>
+    <div class="card panel">
+      <h2>Send to Next Iteration / LLM Co-Pilot</h2>
+      <div class="row">
+        <button id="btn-save" class="mint">Save Steering (human_steering.json)</button>
+        <button id="btn-copilot" class="primary">Copy Prompt for LLM Co-Pilot</button>
+        <button id="btn-copy-cmd">Copy Next CLI Command</button>
+      </div>
+      <pre class="box hidden" id="preview-box"></pre>
+      <div class="sub" style="margin-top:8px;">Next command: <code class="mono" id="next-cmd-txt"></code></div>
+    </div>
+  </section>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(() => {
+  'use strict';
+  const BUSES = ['drums', 'bass', 'guitars', 'vocals_leads', 'other_fx'];
+  const GRAFT_ROWS = ['drums', 'bass', 'guitars', 'vocals', 'space', 'master'];
+  const GRAFT_LABELS = { drums: 'Drums', bass: 'Bass', guitars: 'Guitars', vocals: 'Vocals / Leads', space: 'Space / Room', master: 'Master' };
+  const S = {
+    manifest: null, telemetry: null, runDir: '.', nextCmd: '',
+    tab: 'tab1', secIdx: 0, activeDir: null, loop: true, lufsMatch: true, abBypass: false,
+    playing: false, ctx: null, analyser: null, monGain: null, rafId: null,
+    bufCache: new Map(), startCtxTime: 0, pauseOffset: 0, duration: 0,
+    t1Nodes: null, t2Nodes: null, monitorPct: 85,
+    votes: [], graftDonors: {},
+    stems: Object.fromEntries(BUSES.map(b => [b, { level_db: 0, low_db: 0, mid_db: 0, high_db: 0, width_pct: 100, mute: false, solo: false }])),
+    master: { punch: 0, warmth: 0, feel: 'balanced', lufs: -11.5 },
+    notes: '', avoidHarsh: true, maxFader: 3.0, maxEq: 4.5, splitOther: false, synthsLvl: 0, fxLvl: 0,
+  };
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const dbToLin = db => Math.pow(10, db / 20);
+  const fmtTime = s => { const m = Math.floor(s / 60), r = Math.floor(s % 60); return `${m}:${String(r).padStart(2, '0')}`; };
+  const bust = () => `?v=${encodeURIComponent((S.manifest && S.manifest.generated_at) || Date.now())}`;
+  const fetchNoStore = (url, opts = {}) => fetch(url, Object.assign({ cache: 'no-store' }, opts));
+  const curSec = () => (S.manifest && S.manifest.sections[S.secIdx]) || null;
+
+  function toast(msg, isErr = false) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.className = 'toast' + (isErr ? ' err' : '');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+  }
+
+  function ensureAudioCtx() {
+    if (!S.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      S.ctx = new AC({ sampleRate: 48000 });
+      S.monGain = S.ctx.createGain();
+      S.monGain.gain.value = S.monitorPct / 100;
+      S.analyser = S.ctx.createAnalyser();
+      S.analyser.fftSize = 1024;
+      S.monGain.connect(S.analyser);
+      S.analyser.connect(S.ctx.destination);
+      $('sr-badge').textContent = `${(S.ctx.sampleRate / 1000).toFixed(0)} kHz`;
+    }
+    if (S.ctx.state === 'suspended') S.ctx.resume();
+    return S.ctx;
+  }
+
+  async function loadBuffer(relPath) {
+    const key = `${relPath}|${(S.manifest && S.manifest.generated_at) || ''}`;
+    if (S.bufCache.has(key)) return S.bufCache.get(key);
+    const ctx = ensureAudioCtx();
+    const res = await fetchNoStore(`/api/audio/${relPath}${bust()}`);
+    if (!res.ok) throw new Error(`Failed loading ${relPath} (${res.status})`);
+    const arr = await res.arrayBuffer();
+    const buf = await ctx.decodeAudioData(arr);
+    S.bufCache.set(key, buf);
+    return buf;
+  }
+
+  function stopSources() {
+    if (S.t1Nodes) {
+      for (const s of Object.values(S.t1Nodes.sources)) { try { s.stop(); } catch (_) {} }
+      S.t1Nodes.out.disconnect();
+      S.t1Nodes = null;
+    }
+    if (S.t2Nodes) {
+      for (const s of Object.values(S.t2Nodes.sources)) { try { s.stop(); } catch (_) {} }
+      try { S.t2Nodes.refSrc.stop(); } catch (_) {}
+      S.t2Nodes.out.disconnect();
+      S.t2Nodes = null;
+    }
+    S.playing = false;
+    $('btn-play').innerHTML = 'Play <span class="kbd">Space</span>';
+    $('audio-state-badge').textContent = 'Stopped';
+  }
+
+  function makeWarmthCurve(warmth) {
+    const k = 1 + 0.25 * Math.max(0, warmth);
+    const n = 257, curve = new Float32Array(n), norm = Math.tanh(k);
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / (n - 1) - 1;
+      curve[i] = warmth > 0 ? Math.tanh(x * k) / norm : x;
+    }
+    return curve;
+  }
+
+  async function startTab1(offset = 0) {
+    const sec = curSec(); if (!sec) return;
+    const ctx = ensureAudioCtx();
+    const keys = Object.keys(sec.mixes);
+    const bufs = await Promise.all(keys.map(k => loadBuffer(sec.mixes[k].path)));
+    stopSources();
+    const out = ctx.createGain(); out.connect(S.monGain);
+    const sources = {}, gains = {};
+    const t0 = ctx.currentTime + 0.05;
+    S.duration = bufs[0] ? bufs[0].duration : 0;
+    const off = S.duration > 0 ? clamp(offset, 0, Math.max(0, S.duration - 0.02)) : 0;
+    keys.forEach((k, i) => {
+      const src = ctx.createBufferSource();
+      src.buffer = bufs[i]; src.loop = S.loop;
+      const g = ctx.createGain();
+      const trim = S.lufsMatch ? dbToLin(sec.mixes[k].lufs_trim_db || 0) : 1.0;
+      g.gain.value = (k === S.activeDir) ? trim : 0.0;
+      src.connect(g); g.connect(out);
+      src.start(t0, off);
+      sources[k] = src; gains[k] = g;
+    });
+    S.t1Nodes = { sources, gains, out, sec };
+    S.startCtxTime = t0 - off; S.pauseOffset = off; S.playing = true;
+    $('btn-play').innerHTML = 'Pause <span class="kbd">Space</span>';
+    $('audio-state-badge').textContent = `Playing · ${S.activeDir}`;
+  }
+
+  function switchTab1Dir(dirKey) {
+    if (!dirKey) return;
+    S.activeDir = dirKey;
+    renderDirCards();
+    if (!S.t1Nodes || !S.ctx) return;
+    const now = S.ctx.currentTime, dur = 0.015, sec = S.t1Nodes.sec;
+    const curveLen = 16;
+    Object.entries(S.t1Nodes.gains).forEach(([k, g]) => {
+      const cur = g.gain.value;
+      const trim = S.lufsMatch ? dbToLin((sec.mixes[k] && sec.mixes[k].lufs_trim_db) || 0) : 1.0;
+      const tgt = (k === dirKey) ? trim : 0.0;
+      const curve = new Float32Array(curveLen);
+      for (let i = 0; i < curveLen; i++) {
+        const p = i / (curveLen - 1);
+        curve[i] = k === dirKey ? Math.sin(p * Math.PI * 0.5) * tgt : Math.cos(p * Math.PI * 0.5) * cur;
+      }
+      g.gain.cancelScheduledValues(now);
+      g.gain.setValueAtTime(cur, now);
+      g.gain.setValueCurveAtTime(curve, now, dur);
+    });
+    $('audio-state-badge').textContent = `Playing · ${dirKey}`;
+  }
+
+  function calcGComp() {
+    const sec = curSec();
+    const wMap = (sec && sec.stems && sec.stems.energy_shares) || {};
+    const anySolo = BUSES.some(b => S.stems[b].solo);
+    let sumPow = 0, sumW = 0;
+    for (const b of BUSES) {
+      const st = S.stems[b], w = wMap[b] ?? 0.2;
+      const audible = anySolo ? (st.solo && !st.mute) : !st.mute;
+      if (audible) { sumPow += w * Math.pow(10, st.level_db / 10); sumW += w; }
+    }
+    const g = (S.lufsMatch && sumPow > 1e-6) ? clamp(1 / Math.sqrt(sumPow), 0.25, 2.5) : 1.0;
+    const db = 20 * Math.log10(g);
+    $('gcomp-txt').textContent = `${db >= 0 ? '+' : ''}${db.toFixed(2)} dB`;
+    return g;
+  }
+
+  function applyT2Params() {
+    const g = calcGComp();
+    if (!S.t2Nodes || !S.ctx) return;
+    const now = S.ctx.currentTime, anySolo = BUSES.some(b => S.stems[b].solo);
+    for (const b of BUSES) {
+      const st = S.stems[b], ch = S.t2Nodes.ch[b];
+      const audible = anySolo ? (st.solo && !st.mute) : !st.mute;
+      ch.fader.gain.setTargetAtTime(audible ? dbToLin(st.level_db) : 0.0, now, 0.012);
+      ch.lo.gain.setTargetAtTime(st.low_db, now, 0.015);
+      ch.mid.gain.setTargetAtTime(st.mid_db, now, 0.015);
+      ch.hi.gain.setTargetAtTime(st.high_db, now, 0.015);
+      ch.sideW.gain.setTargetAtTime(st.width_pct / 100.0, now, 0.015);
+    }
+    const mp = S.master.punch, mw = S.master.warmth;
+    S.t2Nodes.wLo.gain.setTargetAtTime(1.0 * mw, now, 0.02);
+    S.t2Nodes.wHi.gain.setTargetAtTime(-0.7 * mw, now, 0.02);
+    S.t2Nodes.shaper.curve = makeWarmthCurve(mw);
+    S.t2Nodes.comp.attack.setTargetAtTime(clamp(0.018 + 0.006 * mp, 0.001, 0.2), now, 0.02);
+    S.t2Nodes.comp.threshold.setTargetAtTime(-14.0 - 1.5 * mp, now, 0.02);
+    S.t2Nodes.pHi.gain.setTargetAtTime(0.45 * mp, now, 0.02);
+    S.t2Nodes.lufsG.gain.setTargetAtTime(g, now, 0.02);
+    S.t2Nodes.wetG.gain.setTargetAtTime(S.abBypass ? 0.0 : 1.0, now, 0.01);
+    S.t2Nodes.dryG.gain.setTargetAtTime(S.abBypass ? 1.0 : 0.0, now, 0.01);
+  }
+
+  async function startTab2(offset = 0) {
+    const sec = curSec(); if (!sec || !sec.stems || !sec.stems.available) { toast('5-bus stems unavailable for this run', true); return; }
+    const ctx = ensureAudioCtx();
+    const stemBufs = await Promise.all(BUSES.map(b => loadBuffer(sec.stems.paths[b])));
+    const refBuf = await loadBuffer(sec.stems.reference_mix);
+    stopSources();
+    const out = ctx.createGain(); out.connect(S.monGain);
+    const sumBus = ctx.createGain();
+    const wLo = ctx.createBiquadFilter(); wLo.type = 'lowshelf'; wLo.frequency.value = 180;
+    const wHi = ctx.createBiquadFilter(); wHi.type = 'highshelf'; wHi.frequency.value = 6000;
+    const shaper = ctx.createWaveShaper(); shaper.curve = makeWarmthCurve(S.master.warmth); shaper.oversample = '2x';
+    const comp = ctx.createDynamicsCompressor(); comp.ratio.value = 2.5; comp.knee.value = 6; comp.release.value = 0.14;
+    const pHi = ctx.createBiquadFilter(); pHi.type = 'highshelf'; pHi.frequency.value = 3200;
+    const lufsG = ctx.createGain();
+    const wetG = ctx.createGain();
+    const dryG = ctx.createGain();
+    sumBus.connect(wLo); wLo.connect(wHi); wHi.connect(shaper); shaper.connect(comp); comp.connect(pHi); pHi.connect(lufsG); lufsG.connect(wetG); wetG.connect(out);
+    dryG.connect(out);
+
+    const t0 = ctx.currentTime + 0.05;
+    S.duration = refBuf.duration;
+    const off = S.duration > 0 ? clamp(offset, 0, Math.max(0, S.duration - 0.02)) : 0;
+    const sources = {}, ch = {};
+    BUSES.forEach((b, i) => {
+      const src = ctx.createBufferSource(); src.buffer = stemBufs[i]; src.loop = S.loop;
+      const fader = ctx.createGain();
+      const lo = ctx.createBiquadFilter(); lo.type = 'lowshelf'; lo.frequency.value = 120;
+      const mid = ctx.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 800; mid.Q.value = 0.9;
+      const hi = ctx.createBiquadFilter(); hi.type = 'highshelf'; hi.frequency.value = 5500;
+      // Exact M/S Width Matrix: Mid = 0.5*(L+R), Side = 0.5*(L-R), L=Mid+w*Side, R=Mid-w*Side
+      const spl = ctx.createChannelSplitter(2), mrg = ctx.createChannelMerger(2);
+      const l2m = ctx.createGain(); l2m.gain.value = 0.5; const r2m = ctx.createGain(); r2m.gain.value = 0.5;
+      const l2s = ctx.createGain(); l2s.gain.value = 0.5; const r2s = ctx.createGain(); r2s.gain.value = -0.5;
+      const midBus = ctx.createGain(); const sideBus = ctx.createGain();
+      const sideW = ctx.createGain(); sideW.gain.value = 1.0;
+      const sInv = ctx.createGain(); sInv.gain.value = -1.0;
+      src.connect(fader); fader.connect(lo); lo.connect(mid); mid.connect(hi); hi.connect(spl);
+      spl.connect(l2m, 0); spl.connect(r2m, 1); l2m.connect(midBus); r2m.connect(midBus);
+      spl.connect(l2s, 0); spl.connect(r2s, 1); l2s.connect(sideBus); r2s.connect(sideBus);
+      sideBus.connect(sideW); sideW.connect(sInv);
+      midBus.connect(mrg, 0, 0); sideW.connect(mrg, 0, 0);
+      midBus.connect(mrg, 0, 1); sInv.connect(mrg, 0, 1);
+      mrg.connect(sumBus);
+      src.start(t0, off);
+      sources[b] = src; ch[b] = { fader, lo, mid, hi, sideW };
+    });
+    const refSrc = ctx.createBufferSource(); refSrc.buffer = refBuf; refSrc.loop = S.loop;
+    refSrc.connect(dryG); refSrc.start(t0, off);
+    S.t2Nodes = { sources, refSrc, ch, out, wLo, wHi, shaper, comp, pHi, lufsG, wetG, dryG };
+    applyT2Params();
+    S.startCtxTime = t0 - off; S.pauseOffset = off; S.playing = true;
+    $('btn-play').innerHTML = 'Pause <span class="kbd">Space</span>';
+    $('audio-state-badge').textContent = 'Playing · 5-Bus';
+  }
+
+  async function togglePlay() {
+    if (S.playing) {
+      if (S.ctx && S.duration > 0) S.pauseOffset = ((S.ctx.currentTime - S.startCtxTime) % S.duration + S.duration) % S.duration;
+      stopSources(); return;
+    }
+    try {
+      if (S.tab === 'tab2') await startTab2(S.pauseOffset);
+      else await startTab1(S.pauseOffset);
+    } catch (e) { toast(e.message, true); }
+  }
+
+  function drawWaveform(progress = 0) {
+    const cv = $('wave-cv'), ctx = cv.getContext('2d'), w = cv.width, h = cv.height;
+    ctx.clearRect(0, 0, w, h);
+    const sec = curSec();
+    const mixObj = sec && (sec.mixes[S.activeDir] || Object.values(sec.mixes)[0]);
+    const peaks = (mixObj && mixObj.peaks) || [];
+    if (!peaks.length) return;
+    const mid = h / 2, bw = w / peaks.length;
+    peaks.forEach((p, i) => {
+      const bh = Math.max(2, p * (h - 6));
+      ctx.fillStyle = (i / peaks.length <= progress) ? '#4cc9f0' : '#33415a';
+      ctx.fillRect(i * bw, mid - bh / 2, Math.max(1, bw - 1), bh);
+    });
+    const px = progress * w;
+    ctx.fillStyle = '#80ed99';
+    ctx.fillRect(px - 1, 0, 2, h);
+  }
+
+  function meterLoop() {
+    if (S.analyser && S.playing) {
+      const buf = new Float32Array(S.analyser.fftSize);
+      S.analyser.getFloatTimeDomainData(buf);
+      let pk = 0; for (let i = 0; i < buf.length; i++) { const a = Math.abs(buf[i]); if (a > pk) pk = a; }
+      const db = pk > 1e-6 ? 20 * Math.log10(pk) : -96;
+      $('meter-fill').style.width = `${clamp((db + 60) / 60 * 100, 0, 100)}%`;
+      $('peak-txt').textContent = db <= -90 ? '-∞ dBFS' : `${db.toFixed(1)} dBFS`;
+      if (S.duration > 0) {
+        const elapsed = ((S.ctx.currentTime - S.startCtxTime) % S.duration + S.duration) % S.duration;
+        $('time-txt').textContent = `${fmtTime(elapsed)} / ${fmtTime(S.duration)}`;
+        drawWaveform(elapsed / S.duration);
+      }
+    } else {
+      drawWaveform(S.duration > 0 ? clamp(S.pauseOffset / S.duration, 0, 1) : 0);
+    }
+    S.rafId = requestAnimationFrame(meterLoop);
+  }
+
+  function renderSections() {
+    const el = $('sec-pills'); el.innerHTML = '';
+    (S.manifest.sections || []).forEach((sec, i) => {
+      const b = document.createElement('button');
+      b.textContent = sec.label;
+      b.className = i === S.secIdx ? 'active' : '';
+      b.onclick = async () => {
+        const wasPlaying = S.playing;
+        S.secIdx = i; S.pauseOffset = 0;
+        renderSections(); renderDirCards(); updateStemsNotice(); calcGComp();
+        if (wasPlaying) { if (S.tab === 'tab2') await startTab2(0); else await startTab1(0); }
+      };
+      el.appendChild(b);
+    });
+  }
+
+  function renderDirCards() {
+    const sec = curSec(), grid = $('dir-grid'); if (!sec) return;
+    grid.innerHTML = '';
+    const keys = Object.keys(sec.mixes);
+    keys.forEach((k, idx) => {
+      const m = sec.mixes[k], meta = (S.manifest.directions || []).find(d => d.name === k) || {};
+      const card = document.createElement('div');
+      card.className = 'dir-card' + (k === S.activeDir ? ' on-air' : '');
+      const mm = meta.mix_metrics || {};
+      card.innerHTML = `
+        <div class="dir-head"><span class="dir-title">${idx + 1}. ${m.label || k}</span><span class="badge ${k === S.activeDir ? 'mt' : ''}">${k === S.activeDir ? 'ON AIR' : 'Key ' + (idx + 1)}</span></div>
+        <div class="sub">${meta.description || (k === 'raw' ? 'Unprocessed reference mix.' : '')}</div>
+        <div class="chip-row">
+          <span class="chip">LUFS ${Number(m.integrated_lufs ?? 0).toFixed(1)}</span>
+          <span class="chip">TP ${Number(m.peak_dbtp ?? 0).toFixed(1)}</span>
+          <span class="chip">PLR ${Number(mm.plr_db ?? m.plr_db ?? 0).toFixed(1)}</span>
+          ${mm.mix_score_v2 != null ? `<span class="chip">v2 ${Number(mm.mix_score_v2).toFixed(1)}</span>` : ''}
+          <span class="chip">Trim ${Number(m.lufs_trim_db ?? 0) >= 0 ? '+' : ''}${Number(m.lufs_trim_db ?? 0).toFixed(1)}</span>
+        </div>`;
+      if (k !== S.activeDir && k !== 'raw' && S.activeDir && S.activeDir !== 'raw') {
+        const vb = document.createElement('button');
+        vb.className = 'ghost'; vb.textContent = `Prefer over ${S.activeDir}`;
+        vb.onclick = ev => {
+          ev.stopPropagation();
+          S.votes.push({ winner: k, loser: S.activeDir, role: 'all', section: sec.id });
+          $('vote-count-badge').textContent = `${S.votes.length} Vote${S.votes.length === 1 ? '' : 's'}`;
+          renderLedger(); toast(`Vote logged: ${k} > ${S.activeDir}`);
+        };
+        card.appendChild(vb);
+      }
+      card.onclick = () => switchTab1Dir(k);
+      grid.appendChild(card);
+    });
+  }
+
+  function renderGraftMatrix() {
+    const tbl = $('graft-matrix');
+    const dirs = (S.manifest.directions || []).map(d => d.name);
+    if (!dirs.length) { tbl.innerHTML = ''; return; }
+    let html = `<thead><tr><th>Stem / Layer</th>${dirs.map(d => `<th>${d}</th>`).join('')}</tr></thead><tbody>`;
+    for (const row of GRAFT_ROWS) {
+      const picked = S.graftDonors[row] || S.manifest.base_direction || dirs[0];
+      html += `<tr><td>${GRAFT_LABELS[row]}</td>${dirs.map(d => `<td><button class="graft-btn ${picked === d ? 'picked' : ''}" data-row="${row}" data-dir="${d}">${picked === d ? '● ' : ''}${d}</button></td>`).join('')}</tr>`;
+    }
+    tbl.innerHTML = html + '</tbody>';
+    tbl.querySelectorAll('button.graft-btn').forEach(btn => {
+      btn.onclick = () => { S.graftDonors[btn.dataset.row] = btn.dataset.dir; renderGraftMatrix(); renderLedger(); };
+    });
+  }
+
+  function renderStrips() {
+    const box = $('strips-container'); box.innerHTML = '';
+    const labels = (S.manifest && S.manifest.bus_labels) || {};
+    BUSES.forEach(b => {
+      const st = S.stems[b], div = document.createElement('div');
+      div.className = 'strip';
+      div.innerHTML = `
+        <div class="strip-title">${labels[b] || b}</div>
+        <div class="ms-btns">
+          <button data-act="m" class="${st.mute ? 'muted' : ''}">M</button>
+          <button data-act="s" class="${st.solo ? 'soloed' : ''}">S</button>
+        </div>
+        <div class="ctl"><label><span>High 5.5k</span><span id="v-${b}-hi">${st.high_db >= 0 ? '+' : ''}${st.high_db.toFixed(1)}</span></label><input data-p="high_db" type="range" min="-6" max="6" step="0.2" value="${st.high_db}" /></div>
+        <div class="ctl"><label><span>Mid 800</span><span id="v-${b}-mid">${st.mid_db >= 0 ? '+' : ''}${st.mid_db.toFixed(1)}</span></label><input data-p="mid_db" type="range" min="-6" max="6" step="0.2" value="${st.mid_db}" /></div>
+        <div class="ctl"><label><span>Low 120</span><span id="v-${b}-lo">${st.low_db >= 0 ? '+' : ''}${st.low_db.toFixed(1)}</span></label><input data-p="low_db" type="range" min="-6" max="6" step="0.2" value="${st.low_db}" /></div>
+        <div class="ctl"><label><span>Width</span><span id="v-${b}-w">${st.width_pct.toFixed(0)}%</span></label><input data-p="width_pct" type="range" min="0" max="200" step="5" value="${st.width_pct}" /></div>
+        <div class="fader-box">
+          <span class="mono" id="v-${b}-lv" style="color:var(--mt);">${st.level_db >= 0 ? '+' : ''}${st.level_db.toFixed(1)} dB</span>
+          <input data-p="level_db" type="range" min="-12" max="6" step="0.2" value="${st.level_db}" />
+        </div>`;
+      div.querySelector('[data-act="m"]').onclick = e => { st.mute = !st.mute; e.target.classList.toggle('muted', st.mute); applyT2Params(); };
+      div.querySelector('[data-act="s"]').onclick = e => { st.solo = !st.solo; e.target.classList.toggle('soloed', st.solo); applyT2Params(); };
+      div.querySelectorAll('input[type="range"]').forEach(inp => {
+        const p = inp.dataset.p;
+        const updateLbl = () => {
+          const val = parseFloat(inp.value); st[p] = val;
+          if (p === 'level_db') $(`v-${b}-lv`).textContent = `${val >= 0 ? '+' : ''}${val.toFixed(1)} dB`;
+          if (p === 'high_db') $(`v-${b}-hi`).textContent = `${val >= 0 ? '+' : ''}${val.toFixed(1)}`;
+          if (p === 'mid_db') $(`v-${b}-mid`).textContent = `${val >= 0 ? '+' : ''}${val.toFixed(1)}`;
+          if (p === 'low_db') $(`v-${b}-lo`).textContent = `${val >= 0 ? '+' : ''}${val.toFixed(1)}`;
+          if (p === 'width_pct') $(`v-${b}-w`).textContent = `${val.toFixed(0)}%`;
+          applyT2Params(); renderLedger();
+        };
+        inp.oninput = updateLbl;
+        inp.ondblclick = () => { inp.value = p === 'width_pct' ? 100 : 0; updateLbl(); };
+      });
+      box.appendChild(div);
+    });
+  }
+
+  function updateStemsNotice() {
+    const sec = curSec(), ok = !!(sec && sec.stems && sec.stems.available);
+    $('stems-unavailable').classList.toggle('hidden', ok);
+  }
+
+  function buildSteeringPayload() {
+    const ofx = S.stems.other_fx;
+    const mkFam = st => ({
+      level_db: clamp(st.level_db, -6, 6), low_db: clamp(st.low_db, -6, 6), mid_db: clamp(st.mid_db, -6, 6),
+      high_db: clamp(st.high_db, -6, 6), width_pct: clamp(st.width_pct, 0, 200), punch: 0, room: 0,
+    });
+    const synths = mkFam(ofx), fx = mkFam(ofx);
+    if (S.splitOther) { synths.level_db = clamp(S.synthsLvl, -6, 6); fx.level_db = clamp(S.fxLvl, -6, 6); }
+    return {
+      schema: 'alchemist_steering_v1', kind: 'steering', source_run_dir: S.runDir,
+      intent: { preset: 'neutral', goals: [], notes: S.notes },
+      targets: {
+        lufs: clamp(parseFloat($('inp-lufs').value) || -11.5, -24, -5), true_peak_dbtp: -1.0,
+        dynamics_feel: S.master.feel, plr_offset_db: 0, stereo_width_bias: 0,
+        master_punch: S.master.punch, master_warmth: S.master.warmth,
+      },
+      graft: { base: S.manifest ? S.manifest.base_direction : null, donors: Object.assign({}, S.graftDonors) },
+      families: {
+        drums: mkFam(S.stems.drums), bass: mkFam(S.stems.bass), guitars: mkFam(S.stems.guitars),
+        vocals_leads: mkFam(S.stems.vocals_leads), synths, fx,
+      },
+      guards: {
+        preserve_automated_fx: true, avoid_harsher_upper_mids: S.avoidHarsh,
+        max_fader_move_db: clamp(parseFloat($('inp-max-fader').value) || 3.0, 0.5, 6.0),
+        max_eq_move_db: clamp(parseFloat($('inp-max-eq').value) || 4.5, 0.5, 8.0),
+      },
+      pairwise_votes: S.votes.slice(),
+      studio_snapshot: { active_section: (curSec() || {}).id || 'sec_1', base_direction: S.activeDir, lufs_matched: S.lufsMatch },
+    };
+  }
+
+  function renderLedger() {
+    const items = [];
+    for (const [k, v] of Object.entries(S.graftDonors)) items.push([`Graft · ${k}`, v]);
+    for (const b of BUSES) {
+      const st = S.stems[b], parts = [];
+      if (Math.abs(st.level_db) >= 0.05) parts.push(`Fader ${st.level_db >= 0 ? '+' : ''}${st.level_db.toFixed(1)} dB`);
+      if (Math.abs(st.low_db) >= 0.05) parts.push(`Lo ${st.low_db >= 0 ? '+' : ''}${st.low_db.toFixed(1)}`);
+      if (Math.abs(st.mid_db) >= 0.05) parts.push(`Mid ${st.mid_db >= 0 ? '+' : ''}${st.mid_db.toFixed(1)}`);
+      if (Math.abs(st.high_db) >= 0.05) parts.push(`Hi ${st.high_db >= 0 ? '+' : ''}${st.high_db.toFixed(1)}`);
+      if (Math.abs(st.width_pct - 100) >= 1) parts.push(`Width ${st.width_pct.toFixed(0)}%`);
+      if (parts.length) items.push([`Stem · ${b}`, parts.join(' · ')]);
+    }
+    if (Math.abs(S.master.punch) >= 0.05) items.push(['Master Punch', `${S.master.punch >= 0 ? '+' : ''}${S.master.punch.toFixed(1)}`]);
+    if (Math.abs(S.master.warmth) >= 0.05) items.push(['Master Warmth', `${S.master.warmth >= 0 ? '+' : ''}${S.master.warmth.toFixed(1)}`]);
+    if (S.master.feel !== 'balanced') items.push(['Dynamics Feel', S.master.feel]);
+    if (S.votes.length) items.push(['A/B Votes', `${S.votes.length} logged`]);
+    $('ledger-box').innerHTML = items.length ? items.map(([a, b]) => `<div class="ledger-item"><strong>${a}</strong><span class="mono">${b}</span></div>`).join('') : 'No edits yet.';
+  }
+
+  function switchTab(tabId) {
+    S.tab = tabId;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+    ['tab1', 'tab2', 'tab3'].forEach(id => $(id).classList.toggle('hidden', id !== tabId));
+    if (S.playing) {
+      if (tabId === 'tab2') startTab2(S.pauseOffset).catch(e => toast(e.message, true));
+      else if (tabId === 'tab1') startTab1(S.pauseOffset).catch(e => toast(e.message, true));
+    }
+  }
+
+  function toggleAB() {
+    S.abBypass = !S.abBypass;
+    $('btn-ab-t2').classList.toggle('amber', S.abBypass);
+    $('ab-badge').classList.toggle('hidden', !S.abBypass);
+    $('ab-state-txt').textContent = S.abBypass ? 'Bypass (Dry Current Mix)' : 'Tweaked (5-Bus)';
+    applyT2Params();
+  }
+
+  function hydrateSteering(st) {
+    if (!st || typeof st !== 'object') return;
+    if (st.intent && st.intent.notes) { S.notes = st.intent.notes; $('txt-notes').value = S.notes; }
+    if (st.targets) {
+      S.master.punch = Number(st.targets.master_punch || 0); $('rng-mp').value = S.master.punch;
+      S.master.warmth = Number(st.targets.master_warmth || 0); $('rng-mw').value = S.master.warmth;
+      S.master.feel = st.targets.dynamics_feel || 'balanced'; $('sel-feel').value = S.master.feel;
+      if (st.targets.lufs != null) $('inp-lufs').value = st.targets.lufs;
+      $('val-mp').textContent = `${S.master.punch >= 0 ? '+' : ''}${S.master.punch.toFixed(1)}`;
+      $('val-mw').textContent = `${S.master.warmth >= 0 ? '+' : ''}${S.master.warmth.toFixed(1)}`;
+    }
+    if (st.graft && st.graft.donors) S.graftDonors = Object.assign({}, st.graft.donors);
+    if (Array.isArray(st.pairwise_votes)) S.votes = st.pairwise_votes.slice();
+    if (st.families) {
+      for (const b of BUSES) {
+        const src = b === 'other_fx' ? (st.families.synths || st.families.fx) : st.families[b];
+        if (!src) continue;
+        Object.assign(S.stems[b], {
+          level_db: Number(src.level_db || 0), low_db: Number(src.low_db || 0),
+          mid_db: Number(src.mid_db || 0), high_db: Number(src.high_db || 0), width_pct: Number(src.width_pct ?? 100),
+        });
+      }
+    }
+  }
+
+  async function init() {
+    const res = await fetchNoStore('/api/state');
+    const data = await res.json();
+    S.manifest = data.manifest; S.telemetry = data.telemetry; S.runDir = data.run_dir; S.nextCmd = data.next_cmd;
+    S.activeDir = (S.manifest.base_direction) || (Object.keys((curSec() || {}).mixes || {})[0]);
+    if (S.manifest.target_lufs != null) $('inp-lufs').value = S.manifest.target_lufs;
+    hydrateSteering(data.steering);
+    $('run-sub').textContent = `${S.runDir} · ${S.manifest.sections.length} section(s) · ${S.manifest.sample_rate / 1000} kHz PCM`;
+    $('next-cmd-txt').textContent = S.nextCmd;
+    $('vote-count-badge').textContent = `${S.votes.length} Vote${S.votes.length === 1 ? '' : 's'}`;
+    renderSections(); renderDirCards(); renderGraftMatrix(); renderStrips(); updateStemsNotice(); calcGComp(); renderLedger();
+    meterLoop();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+  $('btn-play').onclick = togglePlay;
+  $('btn-loop').onclick = () => {
+    S.loop = !S.loop; $('btn-loop').classList.toggle('active', S.loop);
+    if (S.t1Nodes) Object.values(S.t1Nodes.sources).forEach(s => s.loop = S.loop);
+    if (S.t2Nodes) { Object.values(S.t2Nodes.sources).forEach(s => s.loop = S.loop); S.t2Nodes.refSrc.loop = S.loop; }
+  };
+  $('mon-vol').oninput = e => {
+    S.monitorPct = parseInt(e.target.value, 10); $('mon-val').textContent = `${S.monitorPct}%`;
+    if (S.monGain && S.ctx) S.monGain.gain.setTargetAtTime(S.monitorPct / 100, S.ctx.currentTime, 0.01);
+  };
+  $('wave-cv').onclick = e => {
+    if (!S.duration) return;
+    const rect = e.target.getBoundingClientRect();
+    const frac = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+    S.pauseOffset = frac * S.duration;
+    if (S.playing) { if (S.tab === 'tab2') startTab2(S.pauseOffset); else startTab1(S.pauseOffset); }
+  };
+  const toggleLufs = () => {
+    S.lufsMatch = !S.lufsMatch;
+    ['btn-lufs-t1', 'btn-lufs-t2'].forEach(id => { $(id).classList.toggle('active', S.lufsMatch); $(id).textContent = `LUFS-Match: ${S.lufsMatch ? 'ON' : 'OFF'}`; });
+    if (S.t1Nodes) switchTab1Dir(S.activeDir);
+    applyT2Params();
+  };
+  $('btn-lufs-t1').onclick = toggleLufs; $('btn-lufs-t2').onclick = toggleLufs;
+  $('btn-ab-t2').onclick = toggleAB;
+  $('btn-reset-t2').onclick = () => {
+    BUSES.forEach(b => Object.assign(S.stems[b], { level_db: 0, low_db: 0, mid_db: 0, high_db: 0, width_pct: 100, mute: false, solo: false }));
+    S.master.punch = 0; S.master.warmth = 0; S.master.feel = 'balanced';
+    $('rng-mp').value = 0; $('rng-mw').value = 0; $('val-mp').textContent = '+0.0'; $('val-mw').textContent = '+0.0'; $('sel-feel').value = 'balanced';
+    renderStrips(); applyT2Params(); renderLedger();
+  };
+  $('btn-graft-all').onclick = () => {
+    if (!S.activeDir || S.activeDir === 'raw') { toast('Select a mix direction first', true); return; }
+    GRAFT_ROWS.forEach(r => S.graftDonors[r] = S.activeDir);
+    renderGraftMatrix(); renderLedger();
+  };
+  $('rng-mp').oninput = e => { S.master.punch = parseFloat(e.target.value); $('val-mp').textContent = `${S.master.punch >= 0 ? '+' : ''}${S.master.punch.toFixed(1)}`; applyT2Params(); renderLedger(); };
+  $('rng-mw').oninput = e => { S.master.warmth = parseFloat(e.target.value); $('val-mw').textContent = `${S.master.warmth >= 0 ? '+' : ''}${S.master.warmth.toFixed(1)}`; applyT2Params(); renderLedger(); };
+  $('sel-feel').onchange = e => { S.master.feel = e.target.value; renderLedger(); };
+  $('txt-notes').oninput = e => S.notes = e.target.value;
+  $('chk-no-harsh').onchange = e => S.avoidHarsh = e.target.checked;
+  $('chk-split-other').onchange = e => S.splitOther = e.target.checked;
+  $('inp-synths-lvl').oninput = e => S.synthsLvl = parseFloat(e.target.value) || 0;
+  $('inp-fx-lvl').oninput = e => S.fxLvl = parseFloat(e.target.value) || 0;
+  $('btn-save').onclick = async () => {
+    const res = await fetchNoStore('/api/steering', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildSteeringPayload()) });
+    const data = await res.json();
+    if (!res.ok) { toast(data.error || 'Save failed', true); return; }
+    $('preview-box').textContent = `Saved: ${data.path}\nCompiled critiques (${data.compiled_preview.critiques.length}):\n` + (data.compiled_preview.critiques.join('\n') || '(none)');
+    $('preview-box').classList.remove('hidden');
+    toast(`Saved ${data.path}`);
+  };
+  $('btn-copilot').onclick = async () => {
+    const res = await fetchNoStore('/api/copilot-prompt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ steering: buildSteeringPayload() }) });
+    const data = await res.json();
+    if (!res.ok) { toast(data.error || 'Prompt failed', true); return; }
+    $('preview-box').textContent = data.prompt; $('preview-box').classList.remove('hidden');
+    try { await navigator.clipboard.writeText(data.prompt); toast(`Copied Co-Pilot prompt (${data.bytes} B)`); }
+    catch (_) { toast(`Prompt ready below (${data.bytes} B)`); }
+  };
+  $('btn-copy-cmd').onclick = async () => {
+    try { await navigator.clipboard.writeText(S.nextCmd); toast('Copied CLI command'); }
+    catch (_) { toast(S.nextCmd); }
+  };
+
+  window.addEventListener('keydown', e => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'l' || e.key === 'L') $('btn-loop').click();
+    else if ((e.key === 'b' || e.key === 'B') && S.tab === 'tab2') toggleAB();
+    else if (S.tab === 'tab1' && ['1', '2', '3', '4', '5'].includes(e.key)) {
+      const sec = curSec(), keys = sec ? Object.keys(sec.mixes) : [], idx = parseInt(e.key, 10) - 1;
+      if (keys[idx]) switchTab1Dir(keys[idx]);
+    }
+  });
+
+  init().catch(e => { $('run-sub').textContent = `Init error: ${e.message}`; toast(e.message, true); });
+})();
+</script>
+</body>
+</html>

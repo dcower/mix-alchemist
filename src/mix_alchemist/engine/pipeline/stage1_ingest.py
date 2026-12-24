@@ -89,6 +89,26 @@ def _stage1_ingest_and_director(cfg: Alchemist2Config) -> Stage1Context:
     if not leaves:
         raise ValueError(f"No readable stem WAV files found for {inp}")
 
+    steering_doc: dict[str, Any] | None = None
+    steering_compiled: Any = None
+    eff_ref_paths: list[Path] = [Path(p) for p in (cfg.ref_paths or ())]
+    eff_target_lufs: float | None = cfg.target_lufs
+    st_path = cfg.steering_path or cfg.brief_path
+    if st_path is not None:
+        hs = _lazy("human_steering")
+        st_p = Path(st_path).expanduser().resolve()
+        steering_doc = hs.load_steering(st_p, allow_studio_fader_range=True)
+        steering_compiled = hs.compile_steering(steering_doc)
+        if not eff_ref_paths and steering_compiled.ref_paths:
+            for rp_s in steering_compiled.ref_paths:
+                rp_p = Path(rp_s).expanduser()
+                if not rp_p.is_absolute():
+                    rp_p = (st_p.parent / rp_p).resolve()
+                if rp_p.exists():
+                    eff_ref_paths.append(rp_p)
+        if eff_target_lufs is None and steering_compiled.target_lufs is not None:
+            eff_target_lufs = float(steering_compiled.target_lufs)
+
     ref_meta_raw: dict[str, Any] = {
         "ref_lufs_target": -11.5,
         "ref_ms_floor_db": -5.5,
@@ -100,11 +120,11 @@ def _stage1_ingest_and_director(cfg: Alchemist2Config) -> Stage1Context:
         "ref_profile": None,
         "diff_ref_bundle": None,
         "master_rails": {},
-        "ref_paths": tuple(cfg.ref_paths),
+        "ref_paths": tuple(eff_ref_paths),
     }
-    if cfg.ref_paths:
+    if eff_ref_paths:
         prof = _lazy("reference_profiler").compile_reference_profile(
-            [str(p) for p in cfg.ref_paths],
+            [str(p) for p in eff_ref_paths],
             use_neural=not cfg.dry_run,
             sr=sess.sr,
             fast_mode=(cfg.mode == "fast"),
@@ -125,8 +145,8 @@ def _stage1_ingest_and_director(cfg: Alchemist2Config) -> Stage1Context:
                 "master_rails": dict(getattr(prof, "master_rails", None) or {}),
             }
         )
-    if cfg.target_lufs is not None:
-        ref_meta_raw["ref_lufs_target"] = float(cfg.target_lufs)
+    if eff_target_lufs is not None:
+        ref_meta_raw["ref_lufs_target"] = float(eff_target_lufs)
     ref_meta = RefMetaContract.from_mapping(ref_meta_raw)
 
     vst_summary: dict[str, Any] = {"enabled": False}
@@ -461,6 +481,36 @@ def _stage1_ingest_and_director(cfg: Alchemist2Config) -> Stage1Context:
         or "_t3_" in inp.name.lower()
         or "neutral" in inp.name.lower()
     )
+    if steering_compiled is not None:
+        director_report = {**director_report, "steering": steering_compiled.to_dict()}
+    if cfg.out_dir is not None:
+        sec_list = [
+            {
+                "id": str(getattr(sc, "id", f"sec_{i}")),
+                "start_s": round(float(getattr(sc, "start_s", 0.0)), 3),
+                "dur_s": round(float(getattr(sc, "dur_s", 0.0)), 3),
+                "stratum": str(getattr(sc, "stratum", "mid")),
+            }
+            for i, sc in enumerate(list(sess.all_sections() or ())[:16])
+        ]
+        _lazy("human_steering").write_run_context(
+            cfg.out_dir,
+            kind="mix",
+            song_name=str(sess.song_name),
+            input_path=inp,
+            ref_paths=eff_ref_paths,
+            ref_stems_dir=(
+                steering_compiled.ref_stems_dir if steering_compiled is not None else None
+            ),
+            mode=cfg.mode,
+            target_lufs=ref_meta.ref_lufs_target,
+            sr=int(sess.sr),
+            duration_s=getattr(sess, "duration_s", None),
+            sections=sec_list,
+            brief_path=cfg.brief_path,
+            steering_path=cfg.steering_path,
+            neural_profile=cfg.neural_profile,
+        )
     return Stage1Context(
         session=sess,
         items=items,

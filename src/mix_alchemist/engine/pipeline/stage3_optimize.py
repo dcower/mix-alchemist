@@ -111,6 +111,14 @@ def _stage3_unified_optimize(
         device=dev,
     )
     user_vec = _load_user_pref_vec(cfg.user_pref_path)
+    steering_compiled = None
+    st_path = cfg.steering_path or cfg.brief_path
+    if st_path is not None:
+        hs = _lazy("human_steering")
+        steering_compiled = hs.compile_steering(
+            hs.load_steering(st_path, allow_studio_fader_range=True),
+            topology=s1.get("topology"),
+        )
     explicit_critiques = (
         _lazy("mix_critique").load_critiques(cfg.critiques, cfg.critique_file)
         if (cfg.critiques or cfg.critique_file is not None)
@@ -121,15 +129,24 @@ def _stage3_unified_optimize(
         if cfg.critique_memory_path is not None
         else []
     )
+    steering_critiques = list(steering_compiled.critiques) if steering_compiled is not None else []
     explicit_keys = {(c.stem, c.band) for c in explicit_critiques}
-    parsed_critiques = [
-        c for c in memory_critiques if (c.stem, c.band) not in explicit_keys
-    ] + list(explicit_critiques)
+    steering_keys = {(c.stem, c.band) for c in steering_critiques}
+    parsed_critiques = (
+        [c for c in memory_critiques if (c.stem, c.band) not in explicit_keys | steering_keys]
+        + [c for c in steering_critiques if (c.stem, c.band) not in explicit_keys]
+        + list(explicit_critiques)
+    )
     floor_cfg = dj.FloorConfig.from_ref_profile(
         s1["ref_meta"].get("ref_profile") or s1["ref_meta"].get("adaptive_tolerances"),
         lufs_target=float(tgt_crop.mean().item()),
         lufs_peak_cap=min(-5.5, float(tgt_crop.max().item()) + 0.35),
     )
+    j_weights = dj.JudgeWeights(w_pq=12.0, w_ce=1.5, w_bt=0.45, w_ood=6.0)
+    if steering_compiled is not None:
+        floor_cfg, j_weights = _lazy("human_steering").apply_steering_to_floor_and_weights(
+            steering_compiled, floor_cfg, j_weights
+        )
     dj_init_kw: dict[str, Any] = {
         "sr": opt_sr,
         "device": dev,
@@ -137,9 +154,12 @@ def _stage3_unified_optimize(
         "use_bt7": not cfg.dry_run,
         "use_dac": (not cfg.dry_run and cfg.mode == "release"),
         "floor_cfg": floor_cfg,
-        "weights": dj.JudgeWeights(w_pq=12.0, w_ce=1.5, w_bt=0.45, w_ood=6.0),
+        "weights": j_weights,
         "user_pref_vec": user_vec,
         "critiques": parsed_critiques,
+        "stem_anchor_shifts_db": (
+            steering_compiled.stem_anchor_shifts_db if steering_compiled is not None else None
+        ),
         "song_has_vocals": s1.get("song_has_vocals"),
         "is_raw_multitrack": bool(s1.get("is_raw_multitrack", False)),
         "is_neutral_stems": bool(s1.get("is_neutral_stems", False)),
@@ -263,7 +283,16 @@ def _stage3_unified_optimize(
             target_full_lufs=target_lufs,
             fdn_aux=fdn_aux,
             vst_nodes=(live_vst_nodes or None),
-            deharsh_tracks=(s1["deharsh_tracks"] if cfg.use_deharsh else None),
+            deharsh_tracks=(
+                s1["deharsh_tracks"]
+                if (
+                    cfg.use_deharsh
+                    or (
+                        steering_compiled is not None and steering_compiled.avoid_harsher_upper_mids
+                    )
+                )
+                else None
+            ),
             use_fdn=use_fdn_eff,
             use_unmask=cfg.use_unmask,
             use_bus_fx=not cfg.dry_run,
@@ -291,6 +320,11 @@ def _stage3_unified_optimize(
         )
         if seed_delta:
             _lazy("mix_soup").apply_archetype_seed_delta(g, seed_delta)
+        steering_warm_info: dict[str, Any] | None = None
+        if steering_compiled is not None:
+            steering_warm_info = _lazy("human_steering").apply_steering_warmstart(
+                g, steering_compiled
+            )
         j_kw: dict[str, Any] = {
             "orig_ms_ref": orig_ms_ref,
             "loud_mask": loud_mask,
@@ -343,7 +377,11 @@ def _stage3_unified_optimize(
         eff_max_ops = dmg_m.default_max_ops_for_nodes(len(items))
         stereo_unmask_loss = _lazy("diff_unmask").DiffStereoUnmaskLoss(sr=opt_sr).to(dev)
         ref_stem_match_loss = None
-        valid_ref_paths = [Path(p) for p in (cfg.ref_paths or ()) if Path(p).exists()]
+        valid_ref_paths = [
+            Path(p)
+            for p in (s1["ref_meta"].get("ref_paths") or cfg.ref_paths or ())
+            if Path(p).exists()
+        ]
         if valid_ref_paths and not cfg.dry_run:
             rsp_mod = _lazy("ref_stem_profile", required=False)
             if rsp_mod is not None:
@@ -467,6 +505,38 @@ def _stage3_unified_optimize(
             trajectory_grad_steps=traj_grad_steps,
         )
         traj_snapshot_path: str | None = None
+        graph_state_path: str | None = None
+        if cfg.out_dir is not None:
+            snap_dir = Path(cfg.out_dir).expanduser().resolve()
+            snap_dir.mkdir(parents=True, exist_ok=True)
+            me_mod = _lazy("mix_explorer")
+            g_state_file = snap_dir / "graph_state.pt"
+            torch.save(
+                {
+                    "version": me_mod.GRAPH_STATE_VERSION,
+                    "direction": "current",
+                    "song_name": str(sess.song_name),
+                    "state_dict": {
+                        k: v.detach().cpu().clone()
+                        for k, v in g.state_dict().items()
+                        if not k.startswith("control_field.")
+                    },
+                    "graph_init": me_mod.serialize_graph_init(g),
+                    "bus_metrics": {},
+                    "mix_metrics": {},
+                    "compile_meta": {
+                        "base_ops": list(s1["director_ops"]),
+                        "base_vols": {int(k): float(v) for k, v in s1["base_vols"].items()},
+                        "aux_track": (
+                            s1["aux_track"] if (use_fdn_eff and g.fdn_aux is not None) else None
+                        ),
+                        "max_ops": int(eff_max_ops),
+                    },
+                    "profile": None,
+                },
+                str(g_state_file),
+            )
+            graph_state_path = str(g_state_file)
         if (
             not cfg.dry_run
             and cfg.out_dir is not None
@@ -635,6 +705,9 @@ def _stage3_unified_optimize(
                 "neural_control_field_active": ctrl_field is not None,
                 "ref_stem_match_active": ref_stem_match_loss is not None,
                 "trajectory_snapshot_path": traj_snapshot_path,
+                "graph_state_path": graph_state_path,
+                "steering_applied": steering_warm_info,
+                "neural_profile": str(cfg.neural_profile),
                 **(
                     {
                         "cab_ir_bank_dir": str(Path(cfg.cab_ir_bank).expanduser().resolve()),

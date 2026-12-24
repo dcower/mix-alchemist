@@ -29,8 +29,37 @@ def _score_stage_b_neural_inram(
     ref_profile: Any = None,
     fast_mode: bool = False,
     use_fast_shm: bool | None = None,
+    neural_profile: str = "auto",
+    socket_path: str | Path | None = None,
+    neural_status_out: dict[str, Any] | None = None,
 ) -> tuple[list[dict[str, Any]], bool]:
-    """Stage-B real neural finalist scoring via in-RAM SHM `score_fast_embeddings` or `score_combined`."""
+    """Stage-B neural finalist scoring honoring ``neural_profile`` (`auto|full|dsp-only`).
+
+    - ``dsp-only``: skips neural scoring explicitly (``skipped_by_profile``).
+    - ``full``: auto-starts the bundled worker and raises ``NeuralWorkerUnavailableError``
+      if unavailable or scoring fails (never silently drops Stage-B).
+    - ``auto``: uses a running daemon or installed neural extras (loudly failing on crash);
+      skips with a single warning and ``unavailable_missing_extras`` when extras are absent.
+    """
+    from mix_alchemist.audit import neural_client as nc
+
+    sp: str | Path = socket_path if socket_path is not None else nc.DEFAULT_SOCKET
+    mode, status = nc.resolve_neural_profile(neural_profile, socket_path=sp)
+    if neural_status_out is not None:
+        neural_status_out.update(
+            {
+                "neural_profile": str(neural_profile),
+                "neural_status": status,
+                "stage_b_neural_inram": False,
+            }
+        )
+    if mode == "skip":
+        if status == "unavailable_missing_extras":
+            _LOG.warning(
+                "Stage-B neural scoring skipped (neural extras not installed); "
+                "install 'mix-alchemist[neural]' or pass --profile dsp-only to silence."
+            )
+        return [dict(f) for f in finalists], False
     if not finalists:
         return [], False
     pairs = [
@@ -45,8 +74,12 @@ def _score_stage_b_neural_inram(
     ab_by_id: dict[str, Any] = {}
     rv2_by_id: dict[str, Any] = {}
     try:
-        from mix_alchemist.audit import neural_client as nc
-
+        if not nc.ensure_daemon_running(sp) and not nc.has_neural_extras():
+            raise nc.NeuralWorkerUnavailableError(
+                "Could not start bundled neural worker on "
+                f"{sp}. Install 'mix-alchemist[neural]' or rerun with --profile dsp-only."
+            )
+        health = nc.health_check(sp) or {}
         if use_shm_path:
             arr_map = {f"f{ci}_{s.id}": arr for ci, f, s, arr in pairs}
             fb = (
@@ -60,7 +93,8 @@ def _score_stage_b_neural_inram(
                     normalize_lufs=-14.0,
                     window_s=10.0,
                     use_shm=True,
-                    auto_start=False,
+                    socket_path=sp,
+                    auto_start=True,
                 ).get("by_id")
                 or {}
             )
@@ -110,13 +144,31 @@ def _score_stage_b_neural_inram(
                     include_ml=False,
                     normalize_lufs=-14.0,
                     window_s=10.0,
-                    auto_start=False,
+                    socket_path=sp,
+                    auto_start=True,
                 )
                 ab_by_id = sc.get("audiobox_by_id") or {}
                 rv2_by_id = sc.get("rating_v2_by_id") or {}
+        scored_ok = bool(ab_by_id or rv2_by_id)
+        if neural_status_out is not None:
+            neural_status_out.update(
+                {
+                    "neural_profile": str(neural_profile),
+                    "neural_status": (
+                        "active_daemon_mock" if health.get("mock") else "active_daemon"
+                    )
+                    if scored_ok
+                    else "empty_response",
+                    "stage_b_neural_inram": scored_ok,
+                }
+            )
+    except nc.NeuralWorkerUnavailableError:
+        raise
     except (ImportError, OSError, TimeoutError, RuntimeError, ValueError) as exc:
-        _LOG.warning("Stage-B neural scoring failed (%s); keeping Stage-A ranking", exc)
-        ab_by_id, rv2_by_id = {}, {}
+        raise nc.NeuralWorkerUnavailableError(
+            f"Stage-B neural scoring failed ({exc}). "
+            "Check neural worker health (`mix-alchemist neural status`) or rerun with --profile dsp-only."
+        ) from exc
 
     def _c01(v):
         return max(0.0, min(1.0, float(v)))
@@ -176,6 +228,8 @@ def _verify_winner_all_sections(
     ref_profile: Any = None,
     vol_envelopes: Sequence[Mapping[str, Any]] | None = None,
     max_workers: int = 8,
+    neural_profile: str = "auto",
+    socket_path: str | Path | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Verify the winning candidate once across all sections (e.g. 13), falling back to anchor on hard safety fail."""
     from mix_alchemist.engine import auto_curves as ac
@@ -276,6 +330,8 @@ def _verify_winner_all_sections(
             ref_profile=ref_profile,
             fast_mode=use_fast_shm,
             use_fast_shm=use_fast_shm,
+            neural_profile=neural_profile,
+            socket_path=socket_path,
         )
         if scored_v:
             ver_rec = scored_v[0]
@@ -335,6 +391,8 @@ def _verify_winner_all_sections(
                 ref_profile=ref_profile,
                 fast_mode=use_fast_shm,
                 use_fast_shm=use_fast_shm,
+                neural_profile=neural_profile,
+                socket_path=socket_path,
             )
             if sa_v:
                 anc_ver = sa_v[0]

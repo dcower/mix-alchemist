@@ -70,9 +70,29 @@ def run_stage3b_polish(
     verify_winner_all_sections: bool = False,
     vol_envelopes: Sequence[Mapping[str, Any]] | None = None,
     topology: TrackTopology | None = None,
+    neural_profile: str | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Fast 2-Stage Real-Oracle Polish (`scbo` Active-Subspace Constrained MF-GP default | `legacy` macro+NES)."""
+    from mix_alchemist.audit import neural_client as nc
     from mix_alchemist.engine import auto_curves as ac
+
+    eff_profile = (
+        str(neural_profile).strip().lower()
+        if neural_profile is not None
+        else ("auto" if use_neural else "dsp-only")
+    )
+    eff_mode, eff_nstatus = nc.resolve_neural_profile(eff_profile)
+    eff_use_neural = bool(use_neural) and (eff_mode == "require")
+    if (
+        eff_mode == "require"
+        and eff_profile == "full"
+        and not nc.ensure_daemon_running()
+        and not nc.has_neural_extras()
+    ):
+        raise nc.NeuralWorkerUnavailableError(
+            "Neural scoring required (--profile full), but bundled worker failed to start. "
+            "Install 'mix-alchemist[neural]' or rerun with --profile dsp-only."
+        )
 
     t0, g_raw, sr = (
         time.perf_counter(),
@@ -238,7 +258,7 @@ def run_stage3b_polish(
     if (s_req := str(polish_solver).lower()) in ("scbo", "sep_cma", "auto"):
         from mix_alchemist.engine.subspace_bo_polish import run_scbo_polish
 
-        return run_scbo_polish(
+        pol_ops, pol_info = run_scbo_polish(
             base_ops,
             seed_ops,
             sess,
@@ -254,7 +274,7 @@ def run_stage3b_polish(
             ms_ceil_eff=ms_ceil_eff,
             bus_added=bus_added,
             max_workers=max_workers,
-            use_neural=use_neural,
+            use_neural=eff_use_neural,
             master_waves=master_waves,
             finalist_k=finalist_k,
             seed=seed,
@@ -273,6 +293,12 @@ def run_stage3b_polish(
             vol_envelopes=ve_list,
             solver_req=s_req,
         )
+        b_ok = bool(pol_info.get("stage_b_neural_inram", False))
+        pol_info["neural_profile"] = eff_profile
+        pol_info["neural_status"] = (
+            ("active_daemon" if b_ok else eff_nstatus) if eff_use_neural else eff_nstatus
+        )
+        return pol_ops, pol_info
 
     p1_deltas = (
         ("s3_base", {"safe_limiter": True}),
@@ -636,6 +662,11 @@ def run_stage3b_polish(
         reverse=True,
     )[: max(1, min(6, int(finalist_k)))]
     use_shm_eff = bool(fast_mode) if use_fast_shm_neural is None else bool(use_fast_shm_neural)
+    neural_status_out: dict[str, Any] = {
+        "neural_profile": eff_profile,
+        "neural_status": eff_nstatus,
+        "stage_b_neural_inram": False,
+    }
     fin, b_neural = (
         _score_stage_b_neural_inram(
             top_fin,
@@ -645,8 +676,10 @@ def run_stage3b_polish(
             ref_profile=ref_profile,
             fast_mode=bool(fast_mode),
             use_fast_shm=use_shm_eff,
+            neural_profile=eff_profile,
+            neural_status_out=neural_status_out,
         )
-        if use_neural
+        if eff_use_neural
         else (top_fin, False)
     )
     fin = sorted(
@@ -675,11 +708,12 @@ def run_stage3b_polish(
             sr=sr,
             ref_paths=ref_paths,
             skw=skw,
-            use_neural=use_neural,
+            use_neural=eff_use_neural,
             use_fast_shm=use_shm_eff,
             ref_profile=ref_profile,
             vol_envelopes=ve_list,
             max_workers=max_workers,
+            neural_profile=eff_profile,
         )
     return win["ops"], {
         "enabled": True,
@@ -694,6 +728,8 @@ def run_stage3b_polish(
         "stage_a_cands": y_tot,
         "stage_b_finalists": len(top_fin),
         "stage_b_neural_inram": bool(b_neural),
+        "neural_profile": neural_status_out["neural_profile"],
+        "neural_status": neural_status_out["neural_status"],
         "stage_b_zero_disk_wav": bool(use_shm_eff and b_neural),
         "winner_all_sections_verified": bool(win_verify_info),
         "winner_verify_sections": (len(all_secs) if win_verify_info else len(secs)),

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 import time
 from collections.abc import Sequence
@@ -84,7 +85,11 @@ def run_alchemist_2(cfg: Alchemist2Config) -> Alchemist2Result:
     timings["stage1_ingest"] = round(time.perf_counter() - t0, 3)
     t0 = time.perf_counter()
     s2 = _stage2_hypernet_warmstart(
-        cfg, s1.items, s1.stems_4d_stereo, s1.session.sr, ref_paths=cfg.ref_paths
+        cfg,
+        s1.items,
+        s1.stems_4d_stereo,
+        s1.session.sr,
+        ref_paths=(s1.ref_meta.ref_paths or cfg.ref_paths),
     )
     timings["stage2_hypernet"] = round(time.perf_counter() - t0, 3)
     t0 = time.perf_counter()
@@ -124,11 +129,14 @@ def run_alchemist_2(cfg: Alchemist2Config) -> Alchemist2Result:
             else None
         )
         eff_s3b_max_ops = _lazy("diff_recipe_compiler").default_max_ops_for_nodes(len(s1.items))
+        s3b_kw: dict[str, object] = {}
+        if "neural_profile" in inspect.signature(s3b.run_stage3b_polish).parameters:
+            s3b_kw["neural_profile"] = str(cfg.neural_profile)
         pol_ops, polish_info = s3b.run_stage3b_polish(
             s4["ops"],
             s4["parmenv_ops"],
             s1.session,
-            cfg.ref_paths,
+            (s1.ref_meta.ref_paths or cfg.ref_paths),
             ref_orig_graph=s1.stripped_graph,
             target_lufs=s1.ref_meta.ref_lufs_target,
             orig_ms=orig_ms_loud,
@@ -150,6 +158,7 @@ def run_alchemist_2(cfg: Alchemist2Config) -> Alchemist2Result:
             verify_winner_all_sections=(cfg.mode in ("standard", "release")),
             vol_envelopes=s4.get("vol_envelopes", []),
             topology=s1.topology,
+            **s3b_kw,
         )
         s3b_out = Stage3BOutput.from_polish_result(pol_ops, polish_info)
         s4 = (
@@ -183,6 +192,27 @@ def build_parser() -> argparse.ArgumentParser:
     for flag, kw in (
         ("--out-dir", {"required": True, "type": Path}),
         ("--ref", {"action": "append", "default": [], "type": Path}),
+        (
+            "--brief",
+            {
+                "type": Path,
+                "default": None,
+                "help": "Optional mix_brief.json (alchemist_steering_v1).",
+            },
+        ),
+        (
+            "--ref-stems",
+            {
+                "action": "append",
+                "default": [],
+                "type": Path,
+                "help": "Optional reference stem WAV paths.",
+            },
+        ),
+        (
+            "--profile",
+            {"dest": "neural_profile", "choices": ("auto", "full", "dsp-only"), "default": "auto"},
+        ),
         ("--mode", {"choices": ("fast", "standard", "release"), "default": "standard"}),
         ("--device", {"choices": ("auto", "cpu", "mps"), "default": "auto"}),
         ("--director-plan", {"type": Path, "default": None}),
@@ -342,6 +372,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             critiques=tuple(ns.critique or ()),
             critique_file=ns.critique_file,
             critique_memory_path=ns.critique_memory,
+            brief_path=ns.brief,
+            ref_stem_paths=tuple(ns.ref_stems or ()),
+            neural_profile=str(ns.neural_profile),
             neutralize_audit_only=bool(ns.neutralize_audit_only),
             skip_stage5_audit=bool(ns.skip_stage5_audit),
             use_asha_soup=bool(ns.use_asha_soup),

@@ -51,6 +51,10 @@ class Alchemist2Config:
     critiques: tuple[str, ...] = ()
     critique_file: Path | None = None
     critique_memory_path: Path | None = None
+    brief_path: Path | None = None
+    steering_path: Path | None = None
+    ref_stem_paths: tuple[Path, ...] = ()
+    neural_profile: str = "auto"
     neutralize_audit_only: bool = False
     skip_stage5_audit: bool = False
     use_asha_soup: bool = False
