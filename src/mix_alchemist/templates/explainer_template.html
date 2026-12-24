@@ -1230,7 +1230,7 @@ a:hover { text-decoration: underline; }
       const info = this.gainMap.get(key);
       if (!info || !info.url) return null;
       this.ensureCtx();
-      const p = fetch(info.url)
+      const p = fetch(info.url, { cache: 'no-store' })
         .then((r) => {
           if (!r.ok) throw new Error('HTTP ' + r.status);
           return r.arrayBuffer();
@@ -1590,9 +1590,11 @@ a:hover { text-decoration: underline; }
   }
 
   function registerAllSectionAudio() {
+    const vTag = encodeURIComponent((STATE.data && STATE.data.meta && STATE.data.meta.generated_at) || String(Date.now()));
+    const bust = (u) => (u ? `${u}${u.includes('?') ? '&' : '?'}v=${vTag}` : u);
     STATE.sections.forEach((sec) => {
-      sec.traj_clips.forEach((c) => trajDeck.register(`${sec.id}::traj::${c.id}`, c.audio_url, c.gain_match_db));
-      sec.stage_clips.forEach((c) => stageDeck.register(`${sec.id}::stage::${c.id}`, c.audio_url, c.gain_match_db));
+      sec.traj_clips.forEach((c) => trajDeck.register(`${sec.id}::traj::${c.id}`, bust(c.audio_url), c.gain_match_db));
+      sec.stage_clips.forEach((c) => stageDeck.register(`${sec.id}::stage::${c.id}`, bust(c.audio_url), c.gain_match_db));
     });
   }
 
