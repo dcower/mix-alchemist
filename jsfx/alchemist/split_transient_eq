@@ -1,0 +1,300 @@
+desc:Alchemist Split-Transient Structural EQ (WOLA Transient/Sustain EQ)
+// Pro-studio 75%-overlap Hann WOLA STFT (N=1024, hop=256, exact pdc=1023) structural EQ:
+//  - Decomposes every frequency bin in real time into Transient (impulsive pick/drum attack)
+//    vs. Sustain (tonal/harmonic/fizz body) via multi-timescale spectral-flux + envelope ratio
+//    with smooth 3-bin frequency-domain median/blur anti-musical-noise conditioning.
+//  - Applies independent EQ curves to Sustain vs. Transient (zero-phase-skew real gains!):
+//    * Sustain Fizz Cut (1.8-5.5 kHz, e.g., -1.5..-3.5 dB): cures distorted guitar/cymbal
+//      Zwicker roughness WITHOUT touching pick or ride-bell attack!
+//    * Sustain Low-Mid Mud Cut (160-280 Hz): cleans palm-mute/cabinet bloom on sustained notes.
+//    * Transient Low Punch (65-120 Hz): boosts drum/bass attack impact without sub mud.
+//    * Transient High Snap (5-11 kHz): restores crisp pick/snare/cymbal bite & attack_decay_asymmetry!
+//    * Optional Transient Mid Focus (anchors transient energy slightly more center for punch!).
+//  - Quiet Floor Gate: smoothly disengages below gate_db so ambient intros stay 100% pure!
+
+slider1:2800<1200,7000,50>Sustain Fizz Center (Hz)
+slider2:-1.0<-8.0,4.0,0.1>Sustain Fizz Gain (dB)
+slider3:-0.4<-6.0,4.0,0.1>Sustain Mud 210Hz (dB)
+slider4:0.6<-4.0,6.0,0.1>Transient Punch 90Hz (dB)
+slider5:0.8<-4.0,6.0,0.1>Transient Snap 7.5kHz (dB)
+slider6:55<10,100,1>Transient Sensitivity (%)
+slider7:15<0,60,1>Transient Center Focus (%)
+slider8:-28<-80,-10,1>Quiet Floor Gate (dBFS)
+slider9:100<0,100,1>Wet Mix (%)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+fft_size = 1024;
+half_fft = 512;
+hop_size = 256;
+// 75% overlap dual Hann: sum(win^2) = 1.5 -> scale = (2/3) / fft_size
+ola_scale = (2.0 / 3.0) / fft_size;
+
+// Declare exact plugin delay compensation to REAPER (sample-exact = 1023!)
+pdc_delay = fft_size - 1;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+// Non-overlapping memory map (~18K doubles)
+win_buf     = 0;        // 1024
+in_ring_l   = 1024;     // 1024
+in_ring_r   = 2048;     // 1024
+out_ring_l  = 3072;     // 2048
+out_ring_r  = 5120;     // 2048
+dry_ring_l  = 7168;     // 1024
+dry_ring_r  = 8192;     // 1024
+fft_l       = 9216;     // 2048 (1024 complex pairs)
+fft_r       = 11264;    // 2048
+mag_fast    = 13312;    // 513
+mag_slow    = 13826;    // 513
+t_raw       = 14340;    // 513
+t_mask      = 14854;    // 513
+g_sus_bin   = 15368;    // 513 (precomputed Sustain EQ linear gain per bin)
+g_tr_bin    = 15882;    // 513 (precomputed Transient EQ linear gain per bin)
+
+i = 0;
+loop(fft_size,
+  win_buf[i] = 0.5 * (1.0 - cos(2.0 * $pi * i / fft_size));
+  in_ring_l[i] = 0.0;
+  in_ring_r[i] = 0.0;
+  dry_ring_l[i] = 0.0;
+  dry_ring_r[i] = 0.0;
+  i += 1;
+);
+
+i = 0;
+loop(2048,
+  out_ring_l[i] = 0.0;
+  out_ring_r[i] = 0.0;
+  i += 1;
+);
+
+k = 0;
+loop(half_fft + 1,
+  mag_fast[k] = 0.0000001;
+  mag_slow[k] = 0.0000001;
+  t_raw[k] = 0.0;
+  t_mask[k] = 0.0;
+  g_sus_bin[k] = 1.0;
+  g_tr_bin[k] = 1.0;
+  k += 1;
+);
+
+in_pos = 0;
+out_pos = 0;
+hop_cnt = 0;
+rms_env = 0.00000001;
+ring_mask = 1023;
+out_mask = 2047;
+ln10_20 = log(10.0) / 20.0;
+
+@slider
+sr_s = max(srate, 8000);
+bin_hz = sr_s / fft_size;
+hop_s = hop_size / sr_s;
+
+// Fast envelope (~6 ms) tracks attack impulse; slow envelope (~95 ms) tracks steady sustain!
+// Smooth mask release (~160 ms) keeps transient/sustain balance musically steady (zero 15-32 Hz AM modulation!)
+a_fast_att = exp(-hop_s / 0.005);
+a_fast_rel = exp(-hop_s / 0.025);
+a_slow_att = exp(-hop_s / 0.090);
+a_slow_rel = exp(-hop_s / 0.180);
+a_mask_att = exp(-hop_s / 0.012);
+a_mask_rel = exp(-hop_s / 0.160);
+rms_att_a  = exp(-hop_s / 0.030);
+rms_rel_a  = exp(-hop_s / 0.180);
+
+// Sensitivity maps ratio (fast/slow) into soft transient probability t_p in [0..1]
+// At 55% sensitivity: ratio=1.0 -> 0.0 (pure sustain), ratio >= 1.9 -> ~0.95 (pure transient)
+sens = 0.45 + (slider6 * 0.01) * 1.45;
+tr_focus = slider7 * 0.01;
+gate_db = slider8;
+wet = slider9 * 0.01;
+dry = 1.0 - wet;
+
+// Precompute smooth Gaussian log-frequency EQ curves per FFT bin (zero phase skew!)
+f_fizz = slider1;
+g_fizz_db = slider2;
+g_mud_db  = slider3;
+g_pun_db  = slider4;
+g_snp_db  = slider5;
+
+inv_2sig_fizz = 1.0 / (2.0 * 0.72 * 0.72); // ~1.4-oct smooth bell (covers 1.8-5.5 kHz @ 2.8k!)
+inv_2sig_mud  = 1.0 / (2.0 * 0.55 * 0.55); // ~1.1-oct bell centered at 210 Hz
+inv_2sig_pun  = 1.0 / (2.0 * 0.60 * 0.60); // ~1.2-oct bell centered at 90 Hz
+inv_2sig_snp  = 1.0 / (2.0 * 0.75 * 0.75); // ~1.5-oct bell centered at 7.5 kHz
+
+k = 0;
+loop(half_fft + 1,
+  fk = max(20.0, k * bin_hz);
+  // Sustain curve: fizz bell + 210 Hz mud bell
+  d_fizz = log(fk / f_fizz) / log(2.0);
+  d_mud  = log(fk / 210.0) / log(2.0);
+  sus_db = g_fizz_db * exp(-(d_fizz * d_fizz) * inv_2sig_fizz)
+         + g_mud_db  * exp(-(d_mud  * d_mud)  * inv_2sig_mud);
+  g_sus_bin[k] = exp(sus_db * ln10_20);
+
+  // Transient curve: 90 Hz punch bell + 7.5 kHz snap bell
+  d_pun = log(fk / 90.0) / log(2.0);
+  d_snp = log(fk / 7500.0) / log(2.0);
+  tr_db = g_pun_db * exp(-(d_pun * d_pun) * inv_2sig_pun)
+        + g_snp_db * exp(-(d_snp * d_snp) * inv_2sig_snp);
+  g_tr_bin[k] = exp(tr_db * ln10_20);
+  k += 1;
+);
+
+// Check if all EQ & focus controls are neutral (bit-exact bypass optimization!)
+is_neutral = (abs(g_fizz_db) < 0.001) && (abs(g_mud_db) < 0.001)
+          && (abs(g_pun_db)  < 0.001) && (abs(g_snp_db) < 0.001)
+          && (tr_focus < 0.001);
+
+@sample
+in_ring_l[in_pos] = spl0;
+in_ring_r[in_pos] = spl1;
+dry_ring_l[in_pos] = spl0;
+dry_ring_r[in_pos] = spl1;
+in_pos = (in_pos + 1) & ring_mask;
+hop_cnt += 1;
+
+hop_cnt >= hop_size ? (
+  hop_cnt = 0;
+
+  // 1. Copy windowed frame & compute frame RMS for quiet-floor gate
+  p_sum = 0.0;
+  i = 0;
+  idx = in_pos;
+  loop(fft_size,
+    w = win_buf[i];
+    xl = in_ring_l[idx];
+    xr = in_ring_r[idx];
+    p_sum += (xl * xl + xr * xr);
+    fft_l[2 * i]     = xl * w;
+    fft_l[2 * i + 1] = 0.0;
+    fft_r[2 * i]     = xr * w;
+    fft_r[2 * i + 1] = 0.0;
+    idx = (idx + 1) & ring_mask;
+    i += 1;
+  );
+
+  frame_rms = sqrt(0.5 * p_sum / fft_size + 0.0000000000000001);
+  rms_env = frame_rms > rms_env
+    ? (rms_att_a * rms_env + (1.0 - rms_att_a) * frame_rms)
+    : (rms_rel_a * rms_env + (1.0 - rms_rel_a) * frame_rms);
+  rms_db = 20.0 * log10(max(rms_env, 0.000000001));
+  // Smooth 6 dB knee above quiet gate
+  gate_amt = max(0.0, min(1.0, (rms_db - gate_db) / 6.0));
+
+  // 2. Forward FFT
+  fft(fft_l, fft_size);
+  fft_permute(fft_l, fft_size);
+  fft(fft_r, fft_size);
+  fft_permute(fft_r, fft_size);
+
+  // 3. Structural Transient vs. Sustain Decomposition (stereo-linked power -> preserves imaging!)
+  (gate_amt > 0.001) && (!is_neutral) ? (
+    k = 0;
+    loop(half_fft + 1,
+      lr = fft_l[2 * k]; li = fft_l[2 * k + 1];
+      rr = fft_r[2 * k]; ri = fft_r[2 * k + 1];
+      mag = sqrt(0.5 * (lr * lr + li * li + rr * rr + ri * ri) + 0.0000000000000001);
+
+      mf = mag_fast[k];
+      mf = mag > mf ? (a_fast_att * mf + (1.0 - a_fast_att) * mag)
+                    : (a_fast_rel * mf + (1.0 - a_fast_rel) * mag);
+      mag_fast[k] = mf;
+
+      ms = mag_slow[k];
+      ms = mag > ms ? (a_slow_att * ms + (1.0 - a_slow_att) * mag)
+                    : (a_slow_rel * ms + (1.0 - a_slow_rel) * mag);
+      mag_slow[k] = ms;
+
+      // Instantaneous transient excess ratio (fast > slow indicates transient onset!)
+      ratio = mf / max(ms, 0.000000001);
+      excess = max(0.0, ratio - 1.08);
+      tr_p = (excess * sens) / (1.0 + excess * sens);
+      t_raw[k] = tr_p;
+      k += 1;
+    );
+
+    // 5-bin smooth frequency averaging + smooth temporal glide (prevents AM roughness!)
+    k = 0;
+    loop(half_fft + 1,
+      km2 = max(0, k - 2);
+      km1 = max(0, k - 1);
+      kp1 = min(half_fft, k + 1);
+      kp2 = min(half_fft, k + 2);
+      t_sm = 0.10 * t_raw[km2] + 0.20 * t_raw[km1] + 0.40 * t_raw[k] + 0.20 * t_raw[kp1] + 0.10 * t_raw[kp2];
+      t_prev = t_mask[k];
+      t_cur = t_sm > t_prev
+        ? (a_mask_att * t_prev + (1.0 - a_mask_att) * t_sm)
+        : (a_mask_rel * t_prev + (1.0 - a_mask_rel) * t_sm);
+      t_mask[k] = t_cur;
+
+      // Exact structural re-synthesis gain:
+      // g_bin = (1 - t_cur) * g_sus + t_cur * g_tr, smoothly blended by gate_amt!
+      g_raw = (1.0 - t_cur) * g_sus_bin[k] + t_cur * g_tr_bin[k];
+      g_eff = 1.0 + gate_amt * (g_raw - 1.0);
+
+      // Optional Transient Center Focus (anchors transient side slightly toward Mid -> tighter attack!)
+      s_scale = 1.0 - gate_amt * tr_focus * t_cur * 0.45;
+
+      lr = fft_l[2 * k]; li = fft_l[2 * k + 1];
+      rr = fft_r[2 * k]; ri = fft_r[2 * k + 1];
+
+      (tr_focus > 0.001) && (k >= 2) ? (
+        mr = 0.5 * (lr + rr); mi = 0.5 * (li + ri);
+        sr = 0.5 * (lr - rr) * s_scale; si = 0.5 * (li - ri) * s_scale;
+        lr = (mr + sr) * g_eff; li = (mi + si) * g_eff;
+        rr = (mr - sr) * g_eff; ri = (mi - si) * g_eff;
+      ) : (
+        lr *= g_eff; li *= g_eff;
+        rr *= g_eff; ri *= g_eff;
+      );
+
+      fft_l[2 * k] = lr; fft_l[2 * k + 1] = li;
+      fft_r[2 * k] = rr; fft_r[2 * k + 1] = ri;
+
+      // Conjugate mirror for real IFFT
+      (k > 0) && (k < half_fft) ? (
+        mk = fft_size - k;
+        fft_l[2 * mk] = lr; fft_l[2 * mk + 1] = -li;
+        fft_r[2 * mk] = rr; fft_r[2 * mk + 1] = -ri;
+      );
+      k += 1;
+    );
+  );
+
+  // 4. Inverse FFT & 75%-overlap Hann WOLA accumulation
+  fft_ipermute(fft_l, fft_size);
+  ifft(fft_l, fft_size);
+  fft_ipermute(fft_r, fft_size);
+  ifft(fft_r, fft_size);
+
+  i = 0;
+  idx = out_pos;
+  loop(fft_size,
+    ws = win_buf[i] * ola_scale;
+    out_ring_l[idx] += fft_l[2 * i] * ws;
+    out_ring_r[idx] += fft_r[2 * i] * ws;
+    idx = (idx + 1) & out_mask;
+    i += 1;
+  );
+);
+
+// Output current OLA sample & clear slot for next wrap (matches exact pdc_delay = 1023!)
+wet_l = out_ring_l[out_pos];
+wet_r = out_ring_r[out_pos];
+out_ring_l[out_pos] = 0.0;
+out_ring_r[out_pos] = 0.0;
+out_pos = (out_pos + 1) & out_mask;
+
+// Latency-aligned dry sample (exact 1023-sample delay = dry_ring[in_pos], matching dynamic_deharsh!)
+dry_l = dry_ring_l[in_pos];
+dry_r = dry_ring_r[in_pos];
+
+spl0 = dry * dry_l + wet * wet_l;
+spl1 = dry * dry_r + wet * wet_r;

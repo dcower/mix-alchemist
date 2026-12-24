@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>__TITLE__</title>
+<style>
+  :root {
+    --bg: #0f1117; --panel: #171b24; --panel-hi: #1e2431; --border: #2a3142;
+    --text: #e6eaf2; --muted: #9aa4b8; --accent: #4cc9f0; --accent2: #80ed99;
+    --danger: #ff8787; --warn: #ffd166; --purple: #b197fc;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px 20px 36px; background: var(--bg); color: var(--text);
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; }
+  header, .controls-bar, .arch-card, .deck, .steer-box, .progress-box, .viz-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+           gap: 12px; padding: 16px 20px; margin-bottom: 14px; }
+  header h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.01em; }
+  .tab-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .tab-pills { display: flex; gap: 6px; background: var(--panel); border: 1px solid var(--border); padding: 4px; border-radius: 10px; }
+  .tab-btn { background: transparent; border: none; color: var(--muted); padding: 8px 16px; border-radius: 7px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { background: var(--accent); color: #0b0e14; }
+  .tab-pane[hidden] { display: none !important; }
+  .badges, .vol-wrap, .var-row, .steer-btns, .viz-ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .badge { font-size: 0.76rem; padding: 4px 10px; border-radius: 999px;
+           background: var(--panel-hi); border: 1px solid var(--border); color: var(--accent); }
+  .badge.ok { color: var(--accent2); }
+  .badge.warn { color: var(--warn); }
+  .progress-box, .viz-card { padding: 14px 16px; margin-bottom: 16px; }
+  .prog-head, .viz-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .prog-head h2, .viz-head h2 { margin: 0; font-size: 1rem; color: var(--text); }
+  .prog-spark { height: 34px; width: 220px; display: block; }
+  .prog-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table.prog-tbl, table.cockpit-tbl { width: 100%; border-collapse: collapse; font-size: 0.77rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.prog-tbl th, table.prog-tbl td, table.cockpit-tbl th, table.cockpit-tbl td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+  table.prog-tbl th:first-child, table.prog-tbl td:first-child, table.prog-tbl td.note-cell,
+  table.cockpit-tbl th:first-child, table.cockpit-tbl td:first-child { text-align: left; }
+  table.prog-tbl td.note-cell { max-width: 240px; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+  table.prog-tbl thead th, table.cockpit-tbl thead th { background: var(--panel-hi); color: var(--muted); font-weight: 600; cursor: pointer; user-select: none; position: sticky; top: 0; }
+  table.prog-tbl thead th:hover { color: var(--accent); }
+  table.prog-tbl tbody tr:hover { background: rgba(76, 201, 240, 0.06); }
+  table.prog-tbl tbody tr.is-cur { background: rgba(76, 201, 240, 0.13); }
+  table.prog-tbl tbody tr.is-best td:first-child { color: var(--accent2); font-weight: 700; }
+  table.prog-tbl a { color: var(--accent); text-decoration: none; }
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 0.71rem; font-weight: 600; }
+  .pill.pass { background: rgba(128, 237, 153, 0.16); color: var(--accent2); border: 1px solid rgba(128, 237, 153, 0.4); }
+  .pill.fail { background: rgba(255, 135, 135, 0.15); color: var(--danger); border: 1px solid rgba(255, 135, 135, 0.35); }
+  .pill.warn { background: rgba(255, 209, 102, 0.15); color: var(--warn); border: 1px solid rgba(255, 209, 102, 0.35); }
+  .pill.kind { background: rgba(76, 201, 240, 0.12); color: var(--accent); border: 1px solid rgba(76, 201, 240, 0.3); font-size: 0.67rem; }
+  .delta-pos { color: var(--accent2); } .delta-neg { color: var(--danger); }
+  .cell-ok { background: rgba(128, 237, 153, 0.12); color: var(--accent2); }
+  .cell-warn { background: rgba(255, 209, 102, 0.14); color: var(--warn); }
+  .cell-bad { background: rgba(255, 135, 135, 0.22); color: var(--danger); font-weight: 700; }
+  .controls-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+                  padding: 10px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 0.84rem; color: var(--muted); }
+  .arch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .arch-card { padding: 12px 14px; border-radius: 10px; }
+  .arch-card h3 { margin: 0 0 6px; font-size: 0.93rem; color: var(--accent); }
+  .arch-score { font-size: 1.12rem; font-weight: 700; margin-bottom: 8px; }
+  .fam-row { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); }
+  .fam-bar { height: 5px; background: #262d3d; border-radius: 3px; overflow: hidden; margin: 2px 0 6px; }
+  .fam-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .deck { padding: 14px 16px; margin-bottom: 12px; transition: border-color 0.15s ease; }
+  .deck.active { border-color: var(--accent); }
+  .deck-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .deck-title { font-weight: 600; font-size: 0.96rem; }
+  .deck-meta { font-size: 0.79rem; color: var(--muted); }
+  .var-row { margin-bottom: 10px; }
+  button, select { background: var(--panel-hi); color: var(--text); border: 1px solid var(--border);
+                   border-radius: 8px; padding: 6px 11px; font-size: 0.82rem; cursor: pointer; }
+  button:hover, select:hover { border-color: var(--accent); }
+  button.selected { background: var(--accent); color: #0b0e14; border-color: var(--accent); font-weight: 600; }
+  button.play-btn { min-width: 78px; font-weight: 600; }
+  .transport { display: flex; align-items: center; gap: 10px; }
+  .scrub { flex: 1; height: 10px; background: #252c3b; border-radius: 5px; cursor: pointer; overflow: hidden; }
+  .scrub-fill { height: 100%; width: 0%; background: var(--accent2); pointer-events: none; }
+  .time-lbl { font-variant-numeric: tabular-nums; font-size: 0.79rem; color: var(--muted); min-width: 74px; text-align: right; }
+  .steer-box { padding: 14px 16px; margin-top: 16px; }
+  .steer-box summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+  pre#steer-json { background: #0b0d12; border: 1px solid var(--border); border-radius: 8px;
+                   padding: 12px; overflow-x: auto; font-size: 0.78rem; margin: 10px 0 0; }
+  .viz-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .viz-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+  .canvas-wrap { position: relative; width: 100%; background: #0b0e14; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  canvas#ls-canvas { display: block; width: 100%; height: 420px; cursor: crosshair; }
+  .tooltip { position: fixed; pointer-events: none; z-index: 999; background: rgba(15, 17, 23, 0.96); border: 1px solid var(--accent);
+             border-radius: 8px; padding: 8px 10px; font-size: 0.76rem; color: var(--text); max-width: 300px; box-shadow: 0 8px 24px rgba(0,0,0,0.45); display: none; }
+  .inspector { margin-top: 10px; padding: 12px 14px; background: var(--panel-hi); border: 1px solid var(--border); border-radius: 10px; font-size: 0.8rem; }
+  .insp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-top: 8px; }
+  .kv-chip { background: #10141d; border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; font-size: 0.75rem; }
+  .river-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+  .river-item { background: #10141d; border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; }
+  .river-top { display: flex; justify-content: space-between; font-size: 0.74rem; margin-bottom: 4px; }
+  .loo-row { display: grid; grid-template-columns: 165px 1fr 78px; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.76rem; }
+  .loo-track { position: relative; height: 18px; background: #10141d; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+  .loo-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #465066; }
+  .loo-bar { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; }
+  .svg-box { width: 100%; background: #0b0e14; border: 1px solid var(--border); border-radius: 8px; padding: 6px; }
+  .svg-box svg { width: 100%; display: block; }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.75rem; color: var(--muted); margin-top: 6px; align-items: center; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  label.chk { display: inline-flex; align-items: center; gap: 5px; font-size: 0.79rem; color: var(--muted); cursor: pointer; }
+  .empty-note { color: var(--muted); font-size: 0.82rem; padding: 14px; text-align: center; background: #10141d; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Alchemist Mix &amp; Master Dashboard &mdash; __SONG_NAME__</h1>
+      <div class="deck-meta">Sample-accurate Web Audio A/B switcher &middot; 12ms click-free crossfade &middot; Interactive loss-landscape &amp; diagnostics</div>
+    </div>
+    <div class="badges">
+      <span class="badge ok">Loudness Matched: __TARGET_LUFS__ LUFS</span>
+      <span class="badge ok">True Peak &le; __TP_CEIL__ dBTP &middot; 0 Clips</span>
+      <span class="badge" id="hdr-meta-badge">Local Offline Dashboard</span>
+    </div>
+  </header>
+
+  <div class="tab-bar">
+    <div class="tab-pills">
+      <button type="button" class="tab-btn active" data-tab="audition">1. Audition &amp; Progress</button>
+      <button type="button" class="tab-btn" data-tab="landscape" id="tab-btn-landscape" hidden>2. Landscape &amp; Diagnostics</button>
+    </div>
+    <div class="deck-meta" id="tab-hint">Switch tabs anytime &mdash; audio playback continues uninterrupted</div>
+  </div>
+
+  <!-- TAB 1: AUDITION & PROGRESS -->
+  <div id="pane-audition" class="tab-pane">
+    <section id="progress-box" class="progress-box" hidden>
+      <div class="prog-head">
+        <div>
+          <h2 id="prog-title">Score Progression Across Iterations</h2>
+          <div class="deck-meta" id="prog-sub">Click any column header to sort &middot; Green &starf; marks highest score</div>
+        </div>
+        <svg id="prog-spark" class="prog-spark" viewBox="0 0 220 34" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="prog-scroll"><table class="prog-tbl" id="prog-tbl"><thead></thead><tbody></tbody></table></div>
+    </section>
+
+    <div class="controls-bar">
+      <div>Shortcuts: <strong>Space</strong> Play/Pause &middot; <strong>1&ndash;9</strong> Switch Variant &middot; <strong>L</strong> Loop</div>
+      <div class="viz-ctrl" id="series-mode-bar" hidden>
+        <button type="button" id="mode-rounds-btn" class="selected">Compare Rounds (Champions)</button>
+        <button type="button" id="mode-arch-btn">Inspect Round Archetypes (A/B/C)</button>
+        <select id="deck-round-sel" hidden></select>
+      </div>
+      <div class="vol-wrap">
+        <label for="master-vol">Monitor Gain</label>
+        <input id="master-vol" type="range" min="0" max="1" step="0.01" value="0.90" />
+      </div>
+    </div>
+
+    <div id="arch-summary" class="arch-grid"></div>
+    <div id="decks-container"></div>
+
+    <details class="steer-box">
+      <summary>Quick Steering Directives Builder (for <code>alchemist_opt.py steer</code>)</summary>
+      <div class="steer-btns" style="margin-top:10px;">
+        <button type="button" data-preset="reset">Reset Neutral</button>
+        <button type="button" data-preset="punch">More Punch (+Stem/Punch)</button>
+        <button type="button" data-preset="warm">Warmer Top (-0.8 dB Air)</button>
+        <button type="button" data-preset="wide">Wider Stage (+0.8 dB Side)</button>
+        <button type="button" data-preset="ref">Closer to Ref (+Spec/FX)</button>
+        <button type="button" id="copy-steer">Copy JSON</button>
+      </div>
+      <pre id="steer-json"></pre>
+    </details>
+  </div>
+
+  <!-- TAB 2: LANDSCAPE & DIAGNOSTICS -->
+  <div id="pane-landscape" class="tab-pane" hidden>
+    <!-- Panel 1: 2D Loss Landscape & Constraint Walls -->
+    <section class="viz-card">
+      <div class="viz-head">
+        <div>
+          <h2>1. 2D Loss Landscape &amp; Constraint Walls</h2>
+          <div class="deck-meta" id="ls-subtitle">SVD/PCA projection &amp; physical knob-pair slices &middot; Click any point to inspect recipe &amp; knob values</div>
+        </div>
+        <div class="viz-ctrl">
+          <label class="deck-meta">X:</label><select id="ls-x"></select>
+          <label class="deck-meta">Y:</label><select id="ls-y"></select>
+          <label class="deck-meta">Color:</label>
+          <select id="ls-color">
+            <option value="score">Score</option>
+            <option value="gate">Feasible / Failing Gate</option>
+            <option value="stage">Stage</option>
+            <option value="round">Round</option>
+          </select>
+          <label class="chk"><input type="checkbox" id="ls-path" checked />Path</label>
+          <label class="chk" id="ls-grid-chk-wrap" hidden><input type="checkbox" id="ls-grid-chk" checked />7&times;7 Grid</label>
+          <button type="button" id="ls-snap-grid" hidden>Snap to 7&times;7 Grid Axes</button>
+        </div>
+      </div>
+      <div class="canvas-wrap"><canvas id="ls-canvas"></canvas></div>
+      <div class="legend-row" id="ls-legend"></div>
+      <div class="deck-meta" id="ls-pca-loadings" style="margin-top:6px;"></div>
+      <div id="ls-inspector" class="inspector" hidden></div>
+    </section>
+
+    <!-- Panel 2: Section x Hard-Gate Headroom Cockpit -->
+    <section class="viz-card">
+      <div class="viz-head">
+        <div>
+          <h2>2. Section &times; Hard-Gate Headroom Cockpit</h2>
+          <div class="deck-meta">Exact window metrics &amp; distance to hard-gate cliffs (green = safe, amber = tight margin, red = breached)</div>
+        </div>
+        <div class="viz-ctrl">
+          <label class="deck-meta">Round:</label><select id="cockpit-round"></select>
+        </div>
+      </div>
+      <div class="prog-scroll"><table class="cockpit-tbl" id="cockpit-tbl"><thead></thead><tbody></tbody></table></div>
+    </section>
+
+    <!-- Panel 3: 32-Band ERB & 5-Band M/S Closing-the-Gap Scrub -->
+    <section class="viz-card">
+      <div class="viz-head">
+        <div>
+          <h2>3. 32-Band ERB &amp; 5-Band M/S &ldquo;Closing the Gap&rdquo; Scrub</h2>
+          <div class="deck-meta" id="spec-subtitle">Scrub across iterations to watch tonal balance &amp; stereo width converge toward Target</div>
+        </div>
+        <div class="viz-ctrl">
+          <label class="deck-meta">Section:</label><select id="spec-sec"></select>
+          <button type="button" id="spec-play-btn">Auto-Scrub</button>
+          <input type="range" id="spec-scrub" min="0" max="0" step="1" value="0" style="width:160px;" />
+          <span class="badge" id="spec-round-lbl">&mdash;</span>
+        </div>
+      </div>
+      <div class="viz-grid-2">
+        <div class="svg-box"><div class="deck-meta" style="padding:2px 4px 6px;">32-Band ERB Spectral Balance (dB, mean-centered)</div><svg id="erb-svg" viewBox="0 0 560 230"></svg></div>
+        <div class="svg-box"><div class="deck-meta" style="padding:2px 4px 6px;">5-Band M/S Width (dB) &amp; Stem Corridor</div><svg id="ms5-svg" viewBox="0 0 560 230"></svg></div>
+      </div>
+      <div class="legend-row" id="spec-legend">
+        <span><span class="swatch" style="background:#7d879c;"></span>Orig</span>
+        <span><span class="swatch" style="background:#4cc9f0;"></span>Ref / Target</span>
+        <span><span class="swatch" style="background:#80ed99;"></span>Selected Round</span>
+        <span id="spec-gap-stats" style="margin-left:auto;color:var(--text);"></span>
+      </div>
+    </section>
+
+    <!-- Panel 4: Knob Trajectory River & Stage-4.5 LOO Causal Attribution -->
+    <div class="viz-grid-2">
+      <section class="viz-card" style="margin-bottom:0;">
+        <div class="viz-head">
+          <div>
+            <h2>4A. Knob Trajectory River</h2>
+            <div class="deck-meta">Top-moving physical knobs across optimization milestones</div>
+          </div>
+        </div>
+        <div id="river-grid" class="river-grid"></div>
+      </section>
+      <section class="viz-card" style="margin-bottom:0;">
+        <div class="viz-head">
+          <div>
+            <h2>4B. Stage-4.5 LOO Causal Attribution</h2>
+            <div class="deck-meta">Causal score &amp; gate impact of removing each DSP module group</div>
+          </div>
+          <div class="viz-ctrl"><label class="deck-meta">Round:</label><select id="loo-round"></select></div>
+        </div>
+        <div id="loo-box"></div>
+      </section>
+    </div>
+
+    <!-- Panel 5: Pareto Frontier, Multi-Fidelity & Stage-1 Loss Anatomy -->
+    <section class="viz-card" style="margin-top:16px;">
+      <div class="viz-head">
+        <div>
+          <h2>5. Pareto Frontier, Multi-Fidelity Calibration &amp; Stage-1 Loss Anatomy</h2>
+          <div class="deck-meta">5-family tradeoffs, Tier-1 vs Tier-2 &amp; Opt vs Holdout alignment, and differentiable warm-start dynamics</div>
+        </div>
+      </div>
+      <div class="viz-grid-3">
+        <div class="svg-box">
+          <div class="viz-head" style="margin-bottom:4px;">
+            <span class="deck-meta" style="color:var(--text);font-weight:600;">Pareto Tradeoffs</span>
+            <div class="viz-ctrl">
+              <select id="par-x" style="padding:2px 6px;font-size:0.74rem;"></select>
+              <select id="par-y" style="padding:2px 6px;font-size:0.74rem;"></select>
+            </div>
+          </div>
+          <svg id="par-svg" viewBox="0 0 360 220"></svg>
+        </div>
+        <div class="svg-box">
+          <div class="viz-head" style="margin-bottom:4px;">
+            <span class="deck-meta" style="color:var(--text);font-weight:600;">Multi-Fidelity &amp; S2R</span>
+            <select id="fid-mode" style="padding:2px 6px;font-size:0.74rem;">
+              <option value="opt_hold">Opt vs Holdout Gap</option>
+              <option value="t1_t2">Tier-1 vs Tier-2</option>
+              <option value="s2r">Sim-to-Real Residuals</option>
+            </select>
+          </div>
+          <svg id="fid-svg" viewBox="0 0 360 220"></svg>
+        </div>
+        <div class="svg-box">
+          <div class="viz-head" style="margin-bottom:4px;">
+            <span class="deck-meta" style="color:var(--text);font-weight:600;" id="s1-title">Stage-1 Adam Loss Anatomy</span>
+            <select id="s1-round" style="padding:2px 6px;font-size:0.74rem;"></select>
+          </div>
+          <svg id="s1-svg" viewBox="0 0 360 220"></svg>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<div id="viz-tip" class="tooltip"></div>
+<script id="audition-manifest-data" type="application/json">__MANIFEST_JSON__</script>
+<script id="viz-payload-data" type="application/json">__VIZ_JSON__</script>
+__PLAYER_SCRIPT__
+<script>
+(function () {
+  "use strict";
+  const manifest = JSON.parse(document.getElementById("audition-manifest-data").textContent || "{}");
+  const viz = JSON.parse(document.getElementById("viz-payload-data").textContent || "null");
+  const defaultTab = "__DEFAULT_TAB__";
+  const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const fN = (v, d = 2, s = false) => (v == null || !Number.isFinite(Number(v))) ? "&mdash;" : ((s && Number(v) > 0 ? "+" : "") + Number(v).toFixed(d));
+  const clipUrl = (p) => (p.startsWith(".") || p.startsWith("/")) ? p : ("./" + p);
+
+  // --- Tabs ---
+  const tabBtns = document.querySelectorAll(".tab-btn");
+  const paneAud = document.getElementById("pane-audition");
+  const paneLs = document.getElementById("pane-landscape");
+  const lsTabBtn = document.getElementById("tab-btn-landscape");
+  let vizInitialized = false;
+  function setTab(name) {
+    const t = (name === "landscape" && viz) ? "landscape" : "audition";
+    tabBtns.forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === t));
+    paneAud.hidden = (t !== "audition");
+    paneLs.hidden = (t !== "landscape");
+    if (t === "landscape" && viz) {
+      if (!vizInitialized) { initViz(); vizInitialized = true; }
+      else { drawLandscape(); }
+    }
+  }
+  if (viz && (viz.rounds || []).length) {
+    lsTabBtn.hidden = false;
+    const nPts = ((viz.landscape || {}).points || []).length;
+    document.getElementById("hdr-meta-badge").textContent = `${viz.rounds.length} Round${viz.rounds.length > 1 ? "s" : ""} · ${nPts} Evals`;
+  }
+  tabBtns.forEach(b => b.addEventListener("click", () => {
+    const t = b.getAttribute("data-tab");
+    if (history.replaceState) history.replaceState(null, "", "#" + t);
+    setTab(t);
+  }));
+
+  // --- Tab 1: Audition Engine + Archetypes + Progress Table ---
+  const engine = new window.SeamlessABEngine({ xfadeSec: 0.012, volume: 0.90 });
+  document.getElementById("master-vol").addEventListener("input", (e) => engine.setVolume(e.target.value));
+  const famKeys = ["f_spec", "f_stem", "f_fx", "f_codec", "f_trans"];
+  const archRoot = document.getElementById("arch-summary");
+  function renderArchCards(archObj) {
+    archRoot.innerHTML = "";
+    const entries = Object.entries(archObj || {});
+    archRoot.hidden = entries.length === 0;
+    for (const [key, meta] of entries) {
+      const card = document.createElement("div");
+      card.className = "arch-card";
+      const sc = meta.score != null ? Number(meta.score).toFixed(2) : "n/a";
+      const fams = meta.families || {};
+      let bars = "";
+      for (const fk of famKeys) {
+        if (fams[fk] != null) {
+          const val = Math.max(0, Math.min(100, Number(fams[fk])));
+          bars += `<div class="fam-row"><span>${fk}</span><span>${val.toFixed(1)}</span></div><div class="fam-bar"><div class="fam-fill" style="width:${val}%"></div></div>`;
+        }
+      }
+      card.innerHTML = `<h3>${esc(meta.label || key)}</h3><div class="arch-score">Score: ${sc}</div>${bars}`;
+      archRoot.appendChild(card);
+    }
+  }
+
+  const progRows = Array.isArray(manifest.progress_rows) ? manifest.progress_rows : [];
+  if (progRows.length) {
+    document.getElementById("progress-box").hidden = false;
+    if (manifest.progress_title) document.getElementById("prog-title").textContent = manifest.progress_title;
+    const has = (k) => progRows.some(r => r && r[k] != null && r[k] !== "");
+    const cols = [
+      { k: "label", lbl: "Iter / Stage", render: (r) => `${r.is_best ? "&#9733; " : ""}${r.is_current ? "&#9679; " : ""}${r.href ? `<a href="${esc(r.href)}">${esc(r.label)}</a>` : esc(r.label || r.node_id || "?")}` },
+      ...(has("feasible") ? [{ k: "feasible", lbl: "Gate", render: (r) => r.feasible == null ? "&mdash;" : `<span class="pill ${r.feasible ? "pass" : "fail"}">${r.feasible ? "PASS" : "FAIL"}</span>${r.feas_str ? " " + esc(r.feas_str) : ""}` }] : []),
+      ...(has("mix_score_v1") ? [{ k: "mix_score_v1", lbl: "MixScore", render: (r) => `<strong>${fN(r.mix_score_v1, 2)}</strong>` }] : []),
+      ...(has("floors_str") ? [{ k: "floors_str", lbl: "Floors", render: (r) => r.floors_str ? `<span class="pill ${r.floors_str.startsWith("5/5") ? "pass" : "fail"}">${esc(r.floors_str)}</span>` : "&mdash;" }] : []),
+      ...(has("guardrail") ? [{ k: "guardrail", lbl: "Guard", render: (r) => r.guardrail ? `<span class="pill ${r.guardrail === "PASS" ? "pass" : "fail"}">${esc(r.guardrail)}</span>` : "&mdash;" }] : []),
+      { k: "score", lbl: "obj_v3", render: (r) => `<strong>${fN(r.score, 2)}</strong>` },
+      ...(has("delta_score") ? [{ k: "delta_score", lbl: "&Delta;", render: (r) => r.delta_score == null ? "&mdash;" : `<span class="${Number(r.delta_score) >= 0 ? "delta-pos" : "delta-neg"}">${fN(r.delta_score, 2, true)}</span>` }] : []),
+      ...(has("pq_mean") ? [{ k: "pq_mean", lbl: "PQ", render: (r) => fN(r.pq_mean, 3) }] : []),
+      ...(has("era_dsp") ? [{ k: "era_dsp", lbl: "Era", render: (r) => fN(r.era_dsp, 2) }] : []),
+      ...(has("v2_mean") ? [{ k: "v2_mean", lbl: "v2", render: (r) => fN(r.v2_mean, 2) }] : []),
+      ...(has("f_spec") ? [{ k: "f_spec", lbl: "Spec", render: (r) => fN(r.f_spec, 1) }] : []),
+      ...(has("f_stem") ? [{ k: "f_stem", lbl: "Stem", render: (r) => fN(r.f_stem, 1) }] : []),
+      ...(has("f_fx") ? [{ k: "f_fx", lbl: "FX", render: (r) => fN(r.f_fx, 1) }] : []),
+      ...(has("f_codec") ? [{ k: "f_codec", lbl: "Codec", render: (r) => fN(r.f_codec, 1) }] : []),
+      ...(has("f_trans") ? [{ k: "f_trans", lbl: "Trans", render: (r) => fN(r.f_trans, 1) }] : []),
+      ...(has("lufs") ? [{ k: "lufs", lbl: "LUFS", render: (r) => fN(r.lufs, 2) }] : []),
+      ...(has("tp_dbtp") ? [{ k: "tp_dbtp", lbl: "TP", render: (r) => fN(r.tp_dbtp, 2) }] : []),
+      ...(has("sub_mono") ? [{ k: "sub_mono", lbl: "Sub", render: (r) => fN(r.sub_mono, 3) }] : []),
+      ...(has("kp3_db") ? [{ k: "kp3_db", lbl: "KP3", render: (r) => fN(r.kp3_db, 2) }] : []),
+      ...(has("ms_ratio_db") ? [{ k: "ms_ratio_db", lbl: "M/S", render: (r) => fN(r.ms_ratio_db, 2) }] : []),
+      ...(has("integrity_str") ? [{ k: "integrity_str", lbl: "Int", render: (r) => esc(r.integrity_str || "") || "&mdash;" }] : []),
+      ...(has("wall_s") ? [{ k: "wall_s", lbl: "Wall", render: (r) => r.wall_s == null ? "&mdash;" : Number(r.wall_s).toFixed(1) + "s" }] : []),
+      ...(has("note") ? [{ k: "note", lbl: "Note", cls: "note-cell", render: (r) => esc(r.note || "") }] : []),
+    ];
+    let sortKey = null, sortDir = -1;
+    const bestKey = has("mix_score_v1") ? "mix_score_v1" : "score";
+    const bestVal = Math.max(...progRows.map(r => r[bestKey] != null ? Number(r[bestKey]) : -Infinity));
+    progRows.forEach(r => { if (r[bestKey] != null && Number(r[bestKey]) === bestVal) r.is_best = true; });
+    const pTbl = document.getElementById("prog-tbl");
+    const renderProg = () => {
+      const rows = sortKey ? [...progRows].sort((a, b) => {
+        const av = a[sortKey], bv = b[sortKey];
+        if (av == null && bv == null) return 0; if (av == null) return 1; if (bv == null) return -1;
+        return (typeof av === "number" && typeof bv === "number") ? (av - bv) * sortDir : String(av).localeCompare(String(bv)) * sortDir;
+      }) : progRows;
+      pTbl.querySelector("thead").innerHTML = "<tr>" + cols.map(c => `<th data-k="${c.k}">${c.lbl}${sortKey === c.k ? (sortDir > 0 ? " &#9650;" : " &#9660;") : ""}</th>`).join("") + "</tr>";
+      pTbl.querySelector("tbody").innerHTML = rows.map(r => `<tr class="${r.is_current ? "is-cur " : ""}${r.is_best ? "is-best" : ""}">${cols.map(c => `<td${c.cls ? ` class="${c.cls}"` : ""}${c.k === "note" && r.note ? ` title="${esc(r.note)}"` : ""}>${c.render(r)}</td>`).join("")}</tr>`).join("");
+      pTbl.querySelectorAll("thead th").forEach(th => th.addEventListener("click", () => {
+        const k = th.getAttribute("data-k"); sortDir = (sortKey === k) ? -sortDir : -1; sortKey = k; renderProg();
+      }));
+    };
+    renderProg();
+    const sVals = progRows.map(r => r[bestKey] != null ? Number(r[bestKey]) : null).filter(v => v != null && Number.isFinite(v));
+    if (sVals.length >= 2) {
+      const mn = Math.min(...sVals), mx = Math.max(...sVals), span = Math.max(1e-6, mx - mn);
+      const pts = sVals.map((v, i) => `${(6 + (i / (sVals.length - 1)) * 208).toFixed(1)},${(29 - ((v - mn) / span) * 24).toFixed(1)}`).join(" ");
+      document.getElementById("prog-spark").innerHTML = `<polyline fill="none" stroke="#4cc9f0" stroke-width="2" points="${pts}" />` +
+        sVals.map((v, i) => `<circle cx="${(6 + (i / (sVals.length - 1)) * 208).toFixed(1)}" cy="${(29 - ((v - mn) / span) * 24).toFixed(1)}" r="2.6" fill="${v === mx ? "#80ed99" : "#4cc9f0"}"/>`).join("");
+    }
+  }
+
+  // --- Decks (supports both single-run and multi-round + A/B/C toggle!) ---
+  const decksRoot = document.getElementById("decks-container");
+  let deckWidgets = [];
+  function buildDecks(sectionsList) {
+    engine.stopOthers(null);
+    engine.decks = [];
+    engine.activeDeck = null;
+    deckWidgets = [];
+    decksRoot.innerHTML = "";
+    for (const sec of (sectionsList || [])) {
+      const variants = (sec.variants || []).map(v => ({
+        key: v.key, label: v.label || v.key, url: clipUrl(v.path), lufs: v.lufs_out, tp: v.true_peak_dbtp
+      }));
+      if (!variants.length) continue;
+      const el = document.createElement("div");
+      el.className = "deck";
+      el.innerHTML = `<div class="deck-head"><div><span class="deck-title">${esc(sec.id)}</span>` +
+        `<span class="deck-meta"> &middot; ${esc(sec.stratum || "section")} &middot; @${Number(sec.start_s || 0).toFixed(1)}s</span></div>` +
+        `<div class="deck-meta status-lbl">Click Play or Variant to decode</div></div><div class="var-row"></div>` +
+        `<div class="transport"><button type="button" class="play-btn">Play</button>` +
+        `<button type="button" class="loop-btn selected">Loop</button><div class="scrub"><div class="scrub-fill"></div></div>` +
+        `<div class="time-lbl">0.0 / 0.0s</div></div>`;
+      decksRoot.appendChild(el);
+      const statusLbl = el.querySelector(".status-lbl"), varRow = el.querySelector(".var-row");
+      const playBtn = el.querySelector(".play-btn"), loopBtn = el.querySelector(".loop-btn");
+      const scrub = el.querySelector(".scrub"), scrubFill = el.querySelector(".scrub-fill"), timeLbl = el.querySelector(".time-lbl");
+      const defaultKey = (variants.find(v => v.key === "champion") || variants[variants.length - 1]).key;
+      const btnMap = {};
+      const deck = engine.createDeck({
+        id: sec.id, variants, defaultKey, loop: true,
+        onActiveChange: (isActive) => el.classList.toggle("active", isActive),
+        onLoadStatus: (_st, msg) => { statusLbl.textContent = msg; },
+        onStateChange: (d) => {
+          playBtn.textContent = d.playing ? "Pause" : "Play";
+          loopBtn.classList.toggle("selected", d.loop);
+          for (const [k, b] of Object.entries(btnMap)) b.classList.toggle("selected", k === d.selected);
+        }
+      });
+      variants.forEach((v, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = idx < 9 ? `${idx + 1}. ${v.label}` : v.label;
+        b.title = `${v.lufs != null ? Number(v.lufs).toFixed(1) : "?"} LUFS | ${v.tp != null ? Number(v.tp).toFixed(2) : "?"} dBTP`;
+        if (v.key === defaultKey) b.classList.add("selected");
+        b.addEventListener("click", () => deck.select(v.key));
+        varRow.appendChild(b);
+        btnMap[v.key] = b;
+      });
+      playBtn.addEventListener("click", () => deck.togglePlay());
+      loopBtn.addEventListener("click", () => deck.toggleLoop());
+      scrub.addEventListener("click", (ev) => {
+        const rect = scrub.getBoundingClientRect();
+        deck.seek((ev.clientX - rect.left) / Math.max(1, rect.width));
+      });
+      deckWidgets.push({ deck, scrubFill, timeLbl });
+    }
+  }
+
+  const roundArchs = manifest.round_archetypes || {};
+  const roundArchKeys = Object.keys(roundArchs);
+  if (manifest.is_series && roundArchKeys.length) {
+    const modeBar = document.getElementById("series-mode-bar");
+    const btnRounds = document.getElementById("mode-rounds-btn");
+    const btnArch = document.getElementById("mode-arch-btn");
+    const rSel = document.getElementById("deck-round-sel");
+    modeBar.hidden = false;
+    roundArchKeys.forEach(rk => { const o = document.createElement("option"); o.value = rk; o.textContent = rk; rSel.appendChild(o); });
+    rSel.value = roundArchKeys[roundArchKeys.length - 1];
+    const applyDeckMode = (mode) => {
+      btnRounds.classList.toggle("selected", mode === "rounds");
+      btnArch.classList.toggle("selected", mode === "arch");
+      rSel.hidden = (mode !== "arch");
+      if (mode === "rounds") {
+        archRoot.hidden = true;
+        buildDecks(manifest.sections || []);
+      } else {
+        const rObj = roundArchs[rSel.value];
+        renderArchCards(rObj ? rObj.archetypes : {});
+        const secMetaMap = Object.fromEntries((manifest.sections || []).map(s => [s.id, s]));
+        const archSecs = Object.entries((rObj && rObj.sections) || {}).map(([sid, vlist]) => ({ ...(secMetaMap[sid] || { id: sid, start_s: 0, stratum: "section" }), variants: vlist }));
+        buildDecks(archSecs);
+      }
+    };
+    btnRounds.addEventListener("click", () => applyDeckMode("rounds"));
+    btnArch.addEventListener("click", () => applyDeckMode("arch"));
+    rSel.addEventListener("change", () => applyDeckMode("arch"));
+    applyDeckMode("rounds");
+  } else {
+    renderArchCards(manifest.archetypes || {});
+    buildDecks(manifest.sections || []);
+  }
+
+  function tick() {
+    for (const w of deckWidgets) {
+      const dur = w.deck.duration || 0, cur = w.deck.getCurrentTime();
+      w.scrubFill.style.width = (dur > 0 ? Math.min(100, (cur / dur) * 100) : 0).toFixed(2) + "%";
+      w.timeLbl.textContent = `${cur.toFixed(1)} / ${dur.toFixed(1)}s`;
+    }
+    window.requestAnimationFrame(tick);
+  }
+  window.requestAnimationFrame(tick);
+
+  window.addEventListener("keydown", (ev) => {
+    if (ev.target && ["INPUT", "TEXTAREA", "SELECT"].includes(ev.target.tagName)) return;
+    const d = engine.activeDeck || (deckWidgets[0] && deckWidgets[0].deck);
+    if (!d) return;
+    if (ev.code === "Space") { ev.preventDefault(); d.togglePlay(); }
+    else if (ev.key === "l" || ev.key === "L") { d.toggleLoop(); }
+    else if (ev.key >= "1" && ev.key <= "9") { const idx = parseInt(ev.key, 10) - 1; if (d.variants[idx]) d.select(d.variants[idx].key); }
+  });
+
+  const steerPre = document.getElementById("steer-json");
+  const neutralSteer = () => ({ family_weight_multipliers: { f_spec: 1.0, f_stem: 1.0, f_fx: 1.0, f_codec: 1.0, f_trans: 1.0 }, band_target_offsets_db: {}, target_lufs_offset: 0.0, width_offset_db: 0.0, punch_bias: 0.0, locked_roles: [], allow_aggressive_rebalance: false });
+  let steerState = neutralSteer();
+  const renderSteer = () => { steerPre.textContent = JSON.stringify(steerState, null, 2); };
+  renderSteer();
+  document.querySelectorAll("[data-preset]").forEach((btn) => btn.addEventListener("click", () => {
+    const p = btn.getAttribute("data-preset");
+    if (p === "reset") steerState = neutralSteer();
+    else if (p === "punch") { steerState.family_weight_multipliers.f_stem = 1.35; steerState.punch_bias = 0.5; }
+    else if (p === "warm") { steerState.band_target_offsets_db.air = -0.8; steerState.band_target_offsets_db.brilliance = -0.5; }
+    else if (p === "wide") { steerState.width_offset_db = 0.8; }
+    else if (p === "ref") { steerState.family_weight_multipliers.f_spec = 1.35; steerState.family_weight_multipliers.f_fx = 1.35; }
+    renderSteer();
+  }));
+  document.getElementById("copy-steer").addEventListener("click", () => { if (navigator.clipboard) navigator.clipboard.writeText(steerPre.textContent).catch(() => {}); });
+
+  // =========================================================================
+  // TAB 2: LANDSCAPE & DIAGNOSTICS (5 INTERACTIVE PANELS)
+  // =========================================================================
+  const tip = document.getElementById("viz-tip");
+  const showTip = (ev, htmlTxt) => { tip.innerHTML = htmlTxt; tip.style.display = "block"; tip.style.left = Math.min(window.innerWidth - 315, ev.clientX + 14) + "px"; tip.style.top = Math.min(window.innerHeight - 160, ev.clientY + 14) + "px"; };
+  const hideTip = () => { tip.style.display = "none"; };
+  const PALETTE = ["#4cc9f0", "#80ed99", "#ffd166", "#ff8787", "#b197fc", "#f783ac", "#63e6be", "#ffa94d", "#74c0fc", "#a9e34b", "#da77f2", "#ff922b"];
+  function scoreColor(t) {
+    const c = Math.max(0, Math.min(1, t));
+    const r = Math.round(c < 0.5 ? 48 + c * 2 * 28 : 76 + (c - 0.5) * 2 * 52);
+    const g = Math.round(c < 0.5 ? 58 + c * 2 * 143 : 201 + (c - 0.5) * 2 * 36);
+    const b = Math.round(c < 0.5 ? 115 + c * 2 * 125 : 240 - (c - 0.5) * 2 * 87);
+    return `rgb(${r},${g},${b})`;
+  }
+
+  let lsScreenPts = [];
+  let lsSelectedId = null;
+  function initViz() {
+    if (!viz) return;
+    initPanel1();
+    initPanel2();
+    initPanel3();
+    initPanel4();
+    initPanel5();
+  }
+
+  // --- PANEL 1: 2D LOSS LANDSCAPE ---
+  function initPanel1() {
+    const ls = viz.landscape || {};
+    const selX = document.getElementById("ls-x"), selY = document.getElementById("ls-y");
+    const pca = ls.pca || {};
+    const ev = pca.explained_var || [0, 0];
+    const opts = [{ key: "__pc1__", label: `PC1 (${ev[0] || 0}% var)` }, { key: "__pc2__", label: `PC2 (${ev[1] || 0}% var)` }, ...(ls.knob_axes || []).map(a => ({ key: a.key, label: a.label + (a.unit ? ` (${a.unit})` : "") }))];
+    if (ls.grid) {
+      for (const [gk, gl, gu] of [[ls.grid.x_key, ls.grid.x_label, ls.grid.x_unit], [ls.grid.y_key, ls.grid.y_label, ls.grid.y_unit]]) {
+        if (!opts.some(o => o.key === gk)) opts.push({ key: gk, label: gl + (gu ? ` (${gu})` : "") });
+      }
+      document.getElementById("ls-grid-chk-wrap").hidden = false;
+      document.getElementById("ls-snap-grid").hidden = false;
+      document.getElementById("ls-snap-grid").addEventListener("click", () => { selX.value = ls.grid.x_key; selY.value = ls.grid.y_key; drawLandscape(); });
+    }
+    opts.forEach(o => {
+      const ox = document.createElement("option"); ox.value = o.key; ox.textContent = o.label; selX.appendChild(ox);
+      const oy = document.createElement("option"); oy.value = o.key; oy.textContent = o.label; selY.appendChild(oy);
+    });
+    selX.value = "__pc1__"; selY.value = "__pc2__";
+    const ldTxt = (arr) => (arr || []).map(x => `${x.knob.replace("master.", "")} (${x.weight > 0 ? "+" : ""}${x.weight})`).join(", ");
+    if ((pca.pc1_loadings || []).length) {
+      document.getElementById("ls-pca-loadings").innerHTML = `<strong>PC1 Loadings:</strong> ${esc(ldTxt(pca.pc1_loadings))} &nbsp;|&nbsp; <strong>PC2 Loadings:</strong> ${esc(ldTxt(pca.pc2_loadings))}`;
+    }
+    ["ls-x", "ls-y", "ls-color", "ls-path", "ls-grid-chk"].forEach(id => document.getElementById(id).addEventListener("change", drawLandscape));
+    const cvs = document.getElementById("ls-canvas");
+    cvs.addEventListener("mousemove", (ev) => {
+      const rect = cvs.getBoundingClientRect();
+      const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+      let best = null, bd = 14;
+      for (const sp of lsScreenPts) { const d = Math.hypot(sp.sx - mx, sp.sy - my); if (d < bd) { bd = d; best = sp; } }
+      if (best) {
+        const p = best.pt;
+        showTip(ev, `<strong>${esc(p.round_label)} / ${esc(p.stage)}</strong> (${esc(p.node_id)})<br/>Score: <strong>${fN(p.score, 2)}</strong> &middot; ${p.feasible ? '<span style="color:#80ed99">PASS</span>' : `<span style="color:#ff8787">FAIL (${esc(p.primary_failure || "gate")})</span>`}<br/>Solver: ${esc(p.solver)} [${esc(p.tier)}]` + (p.is_champion ? "<br/><span style='color:#ffd166'>&#9733; Champion</span>" : ""));
+      } else { hideTip(); }
+    });
+    cvs.addEventListener("mouseleave", hideTip);
+    cvs.addEventListener("click", (ev) => {
+      const rect = cvs.getBoundingClientRect();
+      const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+      let best = null, bd = 16;
+      for (const sp of lsScreenPts) { const d = Math.hypot(sp.sx - mx, sp.sy - my); if (d < bd) { bd = d; best = sp; } }
+      if (best) { lsSelectedId = best.pt.id; renderInspector(best.pt); drawLandscape(); }
+    });
+    window.addEventListener("resize", () => { if (!paneLs.hidden) drawLandscape(); });
+    drawLandscape();
+  }
+
+  function renderInspector(pt) {
+    const box = document.getElementById("ls-inspector");
+    box.hidden = false;
+    const fams = Object.entries(pt.families || {}).map(([k, v]) => `<span class="badge">${esc(k.replace("f_", ""))}: ${Number(v).toFixed(1)}</span>`).join(" ");
+    const fails = (pt.hard_failures || []).length ? `<div style="margin-top:6px;color:var(--danger);">Failures: ${pt.hard_failures.map(esc).join(" &middot; ")}</div>` : "";
+    const knobs = Object.entries(pt.knobs || {}).slice(0, 12).map(([k, v]) => `<div class="kv-chip"><span>${esc(k.replace("master.", ""))}</span><strong>${Number(v).toFixed(3)}</strong></div>`).join("");
+    const diff = (pt.recipe_diff || []).slice(0, 8).map(d => `<div class="kv-chip"><span>${esc(d.k.replace("master.", ""))}</span><strong class="${d.d >= 0 ? "delta-pos" : "delta-neg"}">${d.d >= 0 ? "+" : ""}${d.d}</strong></div>`).join("");
+    box.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">` +
+      `<div><strong>${esc(pt.round_label)} &middot; ${esc(pt.node_id)}</strong> [${esc(pt.stage)} / ${esc(pt.solver)} / ${esc(pt.tier)}] &mdash; Score <strong>${fN(pt.score, 2)}</strong> <span class="pill ${pt.feasible ? "pass" : "fail"}">${pt.feasible ? "PASS" : "FAIL"}</span></div>` +
+      `<div class="badges">${fams}</div></div>${fails}` +
+      (knobs ? `<div class="deck-meta" style="margin-top:8px;">Physical Knobs</div><div class="insp-grid">${knobs}</div>` : "") +
+      (diff ? `<div class="deck-meta" style="margin-top:8px;">Delta vs Round Baseline</div><div class="insp-grid">${diff}</div>` : "");
+  }
+
+  function drawLandscape() {
+    const ls = (viz && viz.landscape) || {};
+    const pts = ls.points || [];
+    const cvs = document.getElementById("ls-canvas");
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = Math.max(320, cvs.clientWidth || 900), H = 420;
+    cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr);
+    const ctx = cvs.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const pad = { l: 54, r: 22, t: 18, b: 36 }, pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    const xk = document.getElementById("ls-x").value, yk = document.getElementById("ls-y").value;
+    const colorMode = document.getElementById("ls-color").value;
+    const showPath = document.getElementById("ls-path").checked;
+    const grid = ls.grid;
+    const useGrid = !!(grid && document.getElementById("ls-grid-chk").checked && xk === grid.x_key && yk === grid.y_key);
+    const getV = (pt, k) => (k === "__pc1__") ? pt.pc1 : (k === "__pc2__" ? pt.pc2 : (pt.knobs ? pt.knobs[k] : null));
+    const valid = pts.filter(p => getV(p, xk) != null && getV(p, yk) != null);
+    let xs = valid.map(p => Number(getV(p, xk))), ys = valid.map(p => Number(getV(p, yk)));
+    if (useGrid) { xs = xs.concat(grid.x_vals); ys = ys.concat(grid.y_vals); }
+    if (!xs.length) { ctx.fillStyle = "#9aa4b8"; ctx.fillText("No points with selected axes.", W / 2 - 80, H / 2); return; }
+    let xMin = Math.min(...xs), xMax = Math.max(...xs), yMin = Math.min(...ys), yMax = Math.max(...ys);
+    if (xMax - xMin < 1e-6) { xMin -= 1; xMax += 1; }
+    if (yMax - yMin < 1e-6) { yMin -= 1; yMax += 1; }
+    const xPad = (xMax - xMin) * 0.08, yPad = (yMax - yMin) * 0.08;
+    xMin -= xPad; xMax += xPad; yMin -= yPad; yMax += yPad;
+    const sx = (v) => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+    const sy = (v) => pad.t + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+    // Gridlines
+    ctx.strokeStyle = "#1f2636"; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const gx = pad.l + (pw * i) / 4, gy = pad.t + (ph * i) / 4;
+      ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, pad.t + ph); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+      ctx.fillStyle = "#7d879c"; ctx.font = "11px monospace";
+      ctx.fillText((xMin + ((xMax - xMin) * i) / 4).toFixed(2), gx - 16, H - 10);
+      ctx.fillText((yMax - ((yMax - yMin) * i) / 4).toFixed(2), 6, gy + 4);
+    }
+
+    // Real 7x7 MasterSession Contour Heatmap Overlay
+    const allScores = valid.map(p => Number(p.score)).concat(useGrid ? (grid.cells || []).map(c => Number(c.score)) : []);
+    const scMin = Math.min(...allScores), scMax = Math.max(...allScores), scSpan = Math.max(1e-3, scMax - scMin);
+    if (useGrid && (grid.cells || []).length) {
+      const dx = (grid.x_vals[1] - grid.x_vals[0]) || 1, dy = (grid.y_vals[1] - grid.y_vals[0]) || 1;
+      for (const c of grid.cells) {
+        const x0 = sx(c.x - dx * 0.5), x1 = sx(c.x + dx * 0.5), y0 = sy(c.y + dy * 0.5), y1 = sy(c.y - dy * 0.5);
+        ctx.fillStyle = c.feasible ? scoreColor((c.score - scMin) / scSpan) : "rgba(255, 90, 90, 0.32)";
+        ctx.globalAlpha = c.feasible ? 0.42 : 0.55;
+        ctx.fillRect(x0, y0, Math.max(2, x1 - x0), Math.max(2, y1 - y0));
+        ctx.globalAlpha = 1.0;
+        if (!c.feasible) {
+          ctx.strokeStyle = "rgba(255, 135, 135, 0.75)"; ctx.lineWidth = 1;
+          ctx.strokeRect(x0 + 0.5, y0 + 0.5, Math.max(2, x1 - x0 - 1), Math.max(2, y1 - y0 - 1));
+        }
+        ctx.fillStyle = "#e6eaf2"; ctx.font = "10px monospace";
+        ctx.fillText(Number(c.score).toFixed(1), (x0 + x1) / 2 - 11, (y0 + y1) / 2 + 3);
+      }
+      // Champion crosshair on grid
+      const cxp = sx(grid.champ_x), cyp = sy(grid.champ_y);
+      ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(cxp, pad.t); ctx.lineTo(cxp, pad.t + ph); ctx.moveTo(pad.l, cyp); ctx.lineTo(pad.l + pw, cyp); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Champion Path
+    const byId = Object.fromEntries(valid.map(p => [p.id, p]));
+    if (showPath && (ls.champion_path || []).length >= 2) {
+      const pathPts = ls.champion_path.map(id => byId[id]).filter(Boolean);
+      if (pathPts.length >= 2) {
+        ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2; ctx.beginPath();
+        pathPts.forEach((p, idx) => { const px = sx(Number(getV(p, xk))), py = sy(Number(getV(p, yk))); if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+        ctx.stroke();
+      }
+    }
+
+    // Color mapping + legend
+    const stagesList = [...new Set(valid.map(p => p.stage))], roundsList = [...new Set(valid.map(p => p.round_label))], failList = [...new Set(valid.filter(p => !p.feasible).map(p => p.primary_failure || "gate_fail"))];
+    const ptColor = (p) => {
+      if (colorMode === "score") return scoreColor((Number(p.score) - scMin) / scSpan);
+      if (colorMode === "gate") return p.feasible ? "#80ed99" : PALETTE[(failList.indexOf(p.primary_failure || "gate_fail") + 3) % PALETTE.length];
+      if (colorMode === "stage") return PALETTE[stagesList.indexOf(p.stage) % PALETTE.length];
+      return PALETTE[roundsList.indexOf(p.round_label) % PALETTE.length];
+    };
+    lsScreenPts = [];
+    for (const p of valid) {
+      const px = sx(Number(getV(p, xk))), py = sy(Number(getV(p, yk)));
+      lsScreenPts.push({ sx: px, sy: py, pt: p });
+      const rad = p.is_champion ? 7 : (p.is_pareto ? 5.5 : (p.promoted ? 4.2 : 3.0));
+      ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2);
+      ctx.fillStyle = ptColor(p); ctx.globalAlpha = p.promoted ? 0.92 : 0.55; ctx.fill(); ctx.globalAlpha = 1.0;
+      if (!p.feasible) { ctx.strokeStyle = "#ff6b6b"; ctx.lineWidth = 1.4; ctx.stroke(); }
+      if (p.is_champion) { ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2.2; ctx.stroke(); }
+      if (p.id === lsSelectedId) { ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5; ctx.stroke(); }
+    }
+    const leg = document.getElementById("ls-legend");
+    if (colorMode === "score") {
+      leg.innerHTML = `<span>Score: ${scMin.toFixed(1)} <span class="swatch" style="width:60px;background:linear-gradient(90deg,#303a73,#4cc9f0,#80ed99);"></span> ${scMax.toFixed(1)}</span><span><span class="swatch" style="border:2px solid #ffd166;background:transparent;"></span>Champion</span><span><span class="swatch" style="border:2px solid #ff6b6b;background:transparent;"></span>Infeasible</span>`;
+    } else if (colorMode === "gate") {
+      leg.innerHTML = `<span><span class="swatch" style="background:#80ed99;"></span>PASS</span>` + failList.slice(0, 6).map((f, i) => `<span><span class="swatch" style="background:${PALETTE[(i + 3) % PALETTE.length]};"></span>${esc(f)}</span>`).join("");
+    } else {
+      const lst = colorMode === "stage" ? stagesList : roundsList;
+      leg.innerHTML = lst.slice(0, 12).map((nm, i) => `<span><span class="swatch" style="background:${PALETTE[i % PALETTE.length]};"></span>${esc(nm)}</span>`).join("");
+    }
+  }
+
+  // --- PANEL 2: SECTION x HARD-GATE HEADROOM COCKPIT ---
+  function initPanel2() {
+    const hr = viz.headroom || {};
+    const rKeys = Object.keys(hr);
+    const sel = document.getElementById("cockpit-round");
+    if (!rKeys.length) { document.getElementById("cockpit-tbl").innerHTML = "<tbody><tr><td class='empty-note'>No section gate metrics found.</td></tr></tbody>"; return; }
+    rKeys.forEach(k => { const o = document.createElement("option"); o.value = k; o.textContent = k; sel.appendChild(o); });
+    sel.value = rKeys[rKeys.length - 1];
+    const cls = (ok, tight) => ok ? (tight ? "cell-warn" : "cell-ok") : "cell-bad";
+    const render = () => {
+      const rows = hr[sel.value] || [];
+      const tbl = document.getElementById("cockpit-tbl");
+      tbl.querySelector("thead").innerHTML = "<tr><th>Window</th><th>Kind</th><th>LUFS</th><th>TP (&le;lim)</th><th>PLR (&ge;flr)</th><th>SubMono (&ge;0.85)</th><th>KP3 (&le;2.35)</th><th>dMS (&ge;-2.5)</th><th>dGtr (|&le;1.5|)</th><th>Whistle</th><th>Comb</th><th>Integrity</th><th>Failures</th></tr>";
+      tbl.querySelector("tbody").innerHTML = rows.map(r => {
+        const cTp = r.tp == null ? "" : cls(r.tp <= r.tp_lim, r.tp > r.tp_lim - 0.15);
+        const plrFlr = r.plr_flr != null ? r.plr_flr : 8.4;
+        const cPlr = r.plr == null ? "" : cls(r.plr >= plrFlr, r.plr < plrFlr + 0.6);
+        const cSub = r.sub == null ? "" : cls(r.sub >= 0.85, r.sub < 0.89);
+        const cKp3 = r.kp3 == null ? "" : cls(r.kp3 <= r.kp3_lim, r.kp3 > r.kp3_lim - 0.35);
+        const cDms = r.dms == null ? "" : cls(r.dms >= -2.5, r.dms < -2.0);
+        const cGtr = r.dgtr == null ? "" : cls(Math.abs(r.dgtr) <= 1.5, Math.abs(r.dgtr) > 1.2);
+        const cWh = r.whistle == null ? "" : cls(r.whistle < 11.0, r.whistle >= 8.5);
+        const cCb = r.comb == null ? "" : cls(r.comb < 12.0, r.comb >= 9.0);
+        const cInt = cls(r.int_crit === 0, r.int_flags > 0);
+        const intTxt = r.kind === "hotspot" ? `${r.int_flags}/${r.int_crit}c (ov=${fN(r.overshoot_db, 1)})` : `${r.int_flags}/${r.int_crit}c`;
+        return `<tr><td><strong>${esc(r.id)}</strong></td><td><span class="pill kind">${esc(r.kind)}</span></td><td>${fN(r.lufs, 1)}</td><td class="${cTp}">${fN(r.tp, 2)}</td><td class="${cPlr}">${fN(r.plr, 2)}</td><td class="${cSub}">${fN(r.sub, 3)}</td><td class="${cKp3}">${fN(r.kp3, 2)}</td><td class="${cDms}">${fN(r.dms, 2, true)}</td><td class="${cGtr}">${fN(r.dgtr, 2, true)}</td><td class="${cWh}">${fN(r.whistle, 1)}</td><td class="${cCb}">${fN(r.comb, 1)}</td><td class="${cInt}">${intTxt}</td><td style="text-align:left;color:var(--danger);">${(r.failures || []).map(esc).join("; ") || "&mdash;"}</td></tr>`;
+      }).join("");
+    };
+    sel.addEventListener("change", render);
+    render();
+  }
+
+  // --- PANEL 3: 32-BAND ERB & 5-BAND M/S SCRUB ---
+  function initPanel3() {
+    const sp = viz.spectral || {};
+    const secSel = document.getElementById("spec-sec"), scrub = document.getElementById("spec-scrub"), lbl = document.getElementById("spec-round-lbl");
+    const rLabels = (viz.rounds || []).map(r => r.short_label);
+    const secs = sp.sections || [];
+    if (!secs.length || !rLabels.length) {
+      document.getElementById("erb-svg").innerHTML = `<text x="280" y="115" fill="#9aa4b8" text-anchor="middle" font-size="13">No clip spectral profiles available (run without --no-spectra).</text>`;
+      return;
+    }
+    secs.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s === "__mean__" ? "All Opt Sections (Mean)" : s; secSel.appendChild(o); });
+    scrub.max = Math.max(0, rLabels.length - 1); scrub.value = scrub.max;
+    let playTimer = null;
+    const playBtn = document.getElementById("spec-play-btn");
+    playBtn.addEventListener("click", () => {
+      if (playTimer) { clearInterval(playTimer); playTimer = null; playBtn.textContent = "Auto-Scrub"; playBtn.classList.remove("selected"); }
+      else {
+        playBtn.textContent = "Stop"; playBtn.classList.add("selected");
+        playTimer = setInterval(() => { scrub.value = (Number(scrub.value) + 1) % rLabels.length; renderSpec(); }, 700);
+      }
+    });
+    function renderSpec() {
+      const sid = secSel.value, rlbl = rLabels[Number(scrub.value)] || rLabels[0];
+      lbl.textContent = rlbl;
+      const ent = (sp.by_section || {})[sid] || {};
+      const orig = ent.orig, ref = ent.ref, cur = (ent.rounds || {})[rlbl];
+      const freqs = sp.freqs_hz || [];
+      // Left SVG: 32-band ERB
+      const erbSvg = document.getElementById("erb-svg");
+      const allE = [...(orig ? orig.erb32_db : []), ...(ref ? ref.erb32_db : []), ...(cur ? cur.erb32_db : [])];
+      if (!allE.length) { erbSvg.innerHTML = `<text x="280" y="115" fill="#9aa4b8" text-anchor="middle" font-size="12">No ERB data for ${esc(rlbl)}.</text>`; }
+      else {
+        const yMin = Math.floor(Math.min(...allE) - 2), yMax = Math.ceil(Math.max(...allE) + 2);
+        const px = (i) => 42 + (i / Math.max(1, 31)) * 504;
+        const py = (v) => 16 + (1 - (v - yMin) / Math.max(1e-3, yMax - yMin)) * 184;
+        let g = "";
+        for (let t = 0; t <= 4; t++) {
+          const yv = yMin + ((yMax - yMin) * t) / 4, yy = py(yv);
+          g += `<line x1="42" y1="${yy.toFixed(1)}" x2="546" y2="${yy.toFixed(1)}" stroke="#1f2636"/>` +
+               `<text x="36" y="${(yy + 3).toFixed(1)}" fill="#7d879c" font-size="10" text-anchor="end">${yv.toFixed(0)}</text>`;
+        }
+        [0, 6, 12, 18, 24, 31].forEach(bi => {
+          const hz = freqs[bi] || 0;
+          g += `<text x="${px(bi).toFixed(1)}" y="218" fill="#7d879c" font-size="10" text-anchor="middle">${hz >= 1000 ? (hz / 1000).toFixed(1) + "k" : Math.round(hz)}</text>`;
+        });
+        const poly = (arr) => arr.map((v, i) => `${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(" ");
+        if (cur && ref) {
+          const fillPts = cur.erb32_db.map((v, i) => `${px(i).toFixed(1)},${py(v).toFixed(1)}`).concat([...ref.erb32_db].reverse().map((v, i) => `${px(31 - i).toFixed(1)},${py(v).toFixed(1)}`)).join(" ");
+          g += `<polygon points="${fillPts}" fill="rgba(128,237,153,0.14)"/>`;
+        }
+        if (orig) g += `<polyline fill="none" stroke="#7d879c" stroke-width="1.6" stroke-dasharray="4,3" points="${poly(orig.erb32_db)}"/>`;
+        if (ref) g += `<polyline fill="none" stroke="#4cc9f0" stroke-width="2.2" points="${poly(ref.erb32_db)}"/>`;
+        if (cur) g += `<polyline fill="none" stroke="#80ed99" stroke-width="2.4" points="${poly(cur.erb32_db)}"/>`;
+        erbSvg.innerHTML = g;
+        if (cur && ref) {
+          const maeCur = cur.erb32_db.reduce((a, v, i) => a + Math.abs(v - ref.erb32_db[i]), 0) / cur.erb32_db.length;
+          const maeOrig = orig ? orig.erb32_db.reduce((a, v, i) => a + Math.abs(v - ref.erb32_db[i]), 0) / orig.erb32_db.length : null;
+          document.getElementById("spec-gap-stats").innerHTML = `ERB MAE vs Ref: <strong>${maeCur.toFixed(2)} dB</strong>` + (maeOrig != null ? ` (Orig: ${maeOrig.toFixed(2)} dB, &Delta; <span class="${maeCur <= maeOrig ? "delta-pos" : "delta-neg"}">${(maeCur - maeOrig).toFixed(2)} dB</span>)` : "");
+        }
+      }
+      // Right SVG: 5-band M/S grouped bars
+      const msSvg = document.getElementById("ms5-svg");
+      const bands = sp.ms_bands || ["low_mid", "mid", "upper_mid", "presence", "air"];
+      const mVals = bands.flatMap(b => [orig && orig.ms5_db ? orig.ms5_db[b] : null, ref && ref.ms5_db ? ref.ms5_db[b] : null, cur && cur.ms5_db ? cur.ms5_db[b] : null]).filter(v => v != null);
+      if (!mVals.length) { msSvg.innerHTML = `<text x="280" y="115" fill="#9aa4b8" text-anchor="middle" font-size="12">No M/S band data.</text>`; return; }
+      const mMin = Math.min(-18, Math.floor(Math.min(...mVals) - 2)), mMax = Math.max(0, Math.ceil(Math.max(...mVals) + 2));
+      const my = (v) => 16 + (1 - (v - mMin) / Math.max(1e-3, mMax - mMin)) * 180;
+      let mg = "";
+      for (let t = 0; t <= 4; t++) {
+        const yv = mMin + ((mMax - mMin) * t) / 4, yy = my(yv);
+        mg += `<line x1="42" y1="${yy.toFixed(1)}" x2="546" y2="${yy.toFixed(1)}" stroke="#1f2636"/><text x="36" y="${(yy + 3).toFixed(1)}" fill="#7d879c" font-size="10" text-anchor="end">${yv.toFixed(0)}</text>`;
+      }
+      const bw = 20, step = 500 / bands.length;
+      bands.forEach((b, i) => {
+        const gx = 54 + i * step;
+        const series = [[orig && orig.ms5_db ? orig.ms5_db[b] : null, "#7d879c"], [ref && ref.ms5_db ? ref.ms5_db[b] : null, "#4cc9f0"], [cur && cur.ms5_db ? cur.ms5_db[b] : null, "#80ed99"]];
+        series.forEach(([val, col], j) => {
+          if (val == null) return;
+          const yy = my(val), bh = Math.max(2, 196 - yy);
+          mg += `<rect x="${(gx + j * (bw + 3)).toFixed(1)}" y="${yy.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" rx="3" fill="${col}" opacity="0.88"><title>${b}: ${val.toFixed(1)} dB</title></rect>`;
+        });
+        mg += `<text x="${(gx + 32).toFixed(1)}" y="216" fill="#9aa4b8" font-size="10" text-anchor="middle">${esc(b)}</text>`;
+      });
+      msSvg.innerHTML = mg;
+    }
+    secSel.addEventListener("change", renderSpec);
+    scrub.addEventListener("input", renderSpec);
+    renderSpec();
+  }
+
+  // --- PANEL 4: KNOB RIVER & STAGE-4.5 LOO ---
+  function initPanel4() {
+    const kl = viz.knobs_loo || {};
+    const rGrid = document.getElementById("river-grid");
+    const ms = kl.milestones || [], kn = kl.knob_river || [];
+    if (!kn.length) { rGrid.innerHTML = `<div class="empty-note">No varying physical knobs recorded.</div>`; }
+    else {
+      rGrid.innerHTML = kn.map(item => {
+        const vals = item.values || [];
+        const finite = vals.filter(v => v != null);
+        const first = finite[0], last = finite[finite.length - 1], d = (first != null && last != null) ? (last - first) : 0;
+        const span = Math.max(1e-6, item.max - item.min);
+        const pts = vals.map((v, i) => v == null ? null : `${(4 + (i / Math.max(1, vals.length - 1)) * 192).toFixed(1)},${(30 - ((v - item.min) / span) * 24).toFixed(1)}`).filter(Boolean).join(" ");
+        return `<div class="river-item"><div class="river-top"><strong title="${esc(item.key)}">${esc(item.label)}</strong><span class="${d >= 0 ? "delta-pos" : "delta-neg"}">${fN(last, 2)}${esc(item.unit)} (${fN(d, 2, true)})</span></div>` +
+          `<svg viewBox="0 0 200 34" style="width:100%;height:34px;display:block;"><polyline fill="none" stroke="#4cc9f0" stroke-width="1.8" points="${pts}"/></svg>` +
+          `<div class="deck-meta" style="display:flex;justify-content:space-between;font-size:0.69rem;"><span>${esc(ms[0] || "")}: ${fN(first, 2)}</span><span>${esc(ms[ms.length - 1] || "")}: ${fN(last, 2)}</span></div></div>`;
+      }).join("");
+    }
+    const looMap = kl.loo_by_round || {}, lSel = document.getElementById("loo-round"), lBox = document.getElementById("loo-box");
+    const lKeys = Object.keys(looMap);
+    if (!lKeys.length) { lBox.innerHTML = `<div class="empty-note">No Stage-4.5 LOO ablation records found.</div>`; return; }
+    lKeys.forEach(k => { const o = document.createElement("option"); o.value = k; o.textContent = k; lSel.appendChild(o); });
+    lSel.value = lKeys[lKeys.length - 1];
+    const renderLoo = () => {
+      const items = looMap[lSel.value] || [];
+      if (!items.length) { lBox.innerHTML = `<div class="empty-note">No LOO ablations for ${esc(lSel.value)}.</div>`; return; }
+      const maxAbs = Math.max(0.5, ...items.map(it => Math.abs(Number(it.delta_score || 0))));
+      lBox.innerHTML = items.map(it => {
+        // causal_gain = base_score - ablated_score = -delta_score (positive means keeping this module HELPED)
+        const gain = -Number(it.delta_score || 0);
+        const pct = Math.min(48, (Math.abs(gain) / maxAbs) * 48);
+        const left = gain >= 0 ? 50 : (50 - pct);
+        const col = it.dropped ? "#ffd166" : (it.feasible === false ? "#4cc9f0" : "#80ed99");
+        const tag = it.dropped ? "DROPPED" : (it.feasible === false ? "KEPT (GATE)" : "KEPT");
+        return `<div class="loo-row" title="${esc(it.reason || "")} ${esc((it.hard_failures || []).join("; "))}">` +
+          `<div style="overflow:hidden;text-overflow:ellipsis;"><strong>${esc(it.group)}</strong><div class="deck-meta" style="font-size:0.68rem;">${esc(it.reason || "")}</div></div>` +
+          `<div class="loo-track"><div class="loo-mid"></div><div class="loo-bar" style="left:${left.toFixed(1)}%;width:${Math.max(2, pct).toFixed(1)}%;background:${col};"></div></div>` +
+          `<div style="text-align:right;"><span class="pill ${it.dropped ? "warn" : "pass"}">${tag}</span><div class="deck-meta" style="font-size:0.7rem;">${fN(gain, 2, true)} pts</div></div></div>`;
+      }).join("");
+    };
+    lSel.addEventListener("change", renderLoo);
+    renderLoo();
+  }
+
+  // --- PANEL 5: PARETO, MULTI-FIDELITY & STAGE-1 LOSS ---
+  function initPanel5() {
+    const pf = viz.pareto_fidelity || {};
+    // 5A: Pareto
+    const pxSel = document.getElementById("par-x"), pySel = document.getElementById("par-y");
+    const fOpts = ["f_spec", "f_stem", "f_fx", "f_codec", "f_trans", "score"];
+    fOpts.forEach(f => { const a = document.createElement("option"); a.value = f; a.textContent = f; pxSel.appendChild(a); const b = document.createElement("option"); b.value = f; b.textContent = f; pySel.appendChild(b); });
+    pxSel.value = "f_spec"; pySel.value = "f_stem";
+    const renderPar = () => {
+      const pts = (pf.pareto || []).filter(p => p[pxSel.value] != null && p[pySel.value] != null);
+      const svg = document.getElementById("par-svg");
+      if (!pts.length) { svg.innerHTML = `<text x="180" y="110" fill="#9aa4b8" text-anchor="middle" font-size="12">No feasible Pareto nodes.</text>`; return; }
+      const xs = pts.map(p => Number(p[pxSel.value])), ys = pts.map(p => Number(p[pySel.value]));
+      const x0 = Math.min(...xs) - 1, x1 = Math.max(...xs) + 1, y0 = Math.min(...ys) - 1, y1 = Math.max(...ys) + 1;
+      const sx = (v) => 36 + ((v - x0) / Math.max(1e-3, x1 - x0)) * 308;
+      const sy = (v) => 190 - ((v - y0) / Math.max(1e-3, y1 - y0)) * 168;
+      let s = `<line x1="36" y1="190" x2="344" y2="190" stroke="#2a3142"/><line x1="36" y1="22" x2="36" y2="190" stroke="#2a3142"/>`;
+      s += `<text x="190" y="212" fill="#9aa4b8" font-size="10" text-anchor="middle">${esc(pxSel.value)}</text><text x="12" y="106" fill="#9aa4b8" font-size="10" transform="rotate(-90 12 106)" text-anchor="middle">${esc(pySel.value)}</text>`;
+      for (const p of pts) {
+        const cx = sx(Number(p[pxSel.value])), cy = sy(Number(p[pySel.value]));
+        s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${p.is_champion ? 5.5 : 3.8}" fill="${p.is_champion ? "#ffd166" : "#4cc9f0"}" opacity="0.88"><title>${esc(p.round)} / ${esc(p.stage)} | score=${fN(p.score, 2)} | ${pxSel.value}=${fN(p[pxSel.value], 1)}, ${pySel.value}=${fN(p[pySel.value], 1)}</title></circle>`;
+      }
+      svg.innerHTML = s;
+    };
+    pxSel.addEventListener("change", renderPar); pySel.addEventListener("change", renderPar); renderPar();
+
+    // 5B: Multi-Fidelity & S2R
+    const fSel = document.getElementById("fid-mode");
+    const renderFid = () => {
+      const m = fSel.value, svg = document.getElementById("fid-svg");
+      if (m === "opt_hold") {
+        const arr = pf.opt_holdout || [];
+        if (!arr.length) { svg.innerHTML = `<text x="180" y="110" fill="#9aa4b8" text-anchor="middle" font-size="12">No Opt vs Holdout records.</text>`; return; }
+        const vals = arr.flatMap(a => [a.opt_score, a.holdout_score]).filter(v => v != null);
+        const mn = Math.min(...vals) - 2, mx = Math.max(...vals) + 2;
+        const sy = (v) => 186 - ((v - mn) / Math.max(1e-3, mx - mn)) * 160;
+        const step = 304 / Math.max(1, arr.length);
+        let s = `<line x1="36" y1="186" x2="344" y2="186" stroke="#2a3142"/>`;
+        arr.forEach((a, i) => {
+          const x = 42 + i * step, bw = Math.max(5, Math.min(14, step * 0.35));
+          const y1 = sy(a.opt_score), y2 = sy(a.holdout_score);
+          s += `<rect x="${x.toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${(186 - y1).toFixed(1)}" fill="#4cc9f0" rx="2"><title>${esc(a.round)} Opt: ${fN(a.opt_score, 2)}</title></rect>`;
+          s += `<rect x="${(x + bw + 2).toFixed(1)}" y="${y2.toFixed(1)}" width="${bw.toFixed(1)}" height="${(186 - y2).toFixed(1)}" fill="#80ed99" rx="2"><title>${esc(a.round)} Holdout: ${fN(a.holdout_score, 2)} (gap=${fN(a.gap, 2)})</title></rect>`;
+          s += `<text x="${(x + bw).toFixed(1)}" y="204" fill="#9aa4b8" font-size="9" text-anchor="middle">${esc(a.round)}</text>`;
+        });
+        svg.innerHTML = s;
+      } else if (m === "t1_t2") {
+        const arr = pf.fidelity_pairs || [];
+        if (!arr.length) { svg.innerHTML = `<text x="180" y="110" fill="#9aa4b8" text-anchor="middle" font-size="12">No matched Tier-1 vs Tier-2 pairs.</text>`; return; }
+        const vals = arr.flatMap(a => [a.t1_score, a.t2_score]);
+        const lo = Math.min(...vals) - 1, hi = Math.max(...vals) + 1;
+        const sx = (v) => 36 + ((v - lo) / Math.max(1e-3, hi - lo)) * 304, sy = (v) => 188 - ((v - lo) / Math.max(1e-3, hi - lo)) * 164;
+        let s = `<line x1="36" y1="188" x2="340" y2="24" stroke="#3b4559" stroke-dasharray="4,3"/>`;
+        for (const a of arr) {
+          s += `<circle cx="${sx(a.t1_score).toFixed(1)}" cy="${sy(a.t2_score).toFixed(1)}" r="4" fill="${a.feasible ? "#80ed99" : "#ff8787"}"><title>${esc(a.round)} ${esc(a.stage)}: T1=${fN(a.t1_score, 2)} -> ${esc(a.tier_hi)}=${fN(a.t2_score, 2)}</title></circle>`;
+        }
+        s += `<text x="190" y="212" fill="#9aa4b8" font-size="10" text-anchor="middle">Tier-1 Score</text><text x="12" y="106" fill="#9aa4b8" font-size="10" transform="rotate(-90 12 106)" text-anchor="middle">Tier-2 Score</text>`;
+        svg.innerHTML = s;
+      } else {
+        const arr = pf.s2r || [];
+        if (!arr.length) { svg.innerHTML = `<text x="180" y="110" fill="#9aa4b8" text-anchor="middle" font-size="12">No Sim-to-Real pairs recorded.</text>`; return; }
+        const last = arr[arr.length - 1], res = last.residuals || {};
+        const ks = Object.keys(res).slice(0, 6);
+        let s = `<text x="12" y="20" fill="#e6eaf2" font-size="11" font-weight="600">Latest S2R (${esc(last.round)}): Live - Sim</text>`;
+        ks.forEach((k, i) => {
+          const v = Number(res[k]), y = 42 + i * 28, w = Math.min(120, Math.abs(v) * 20);
+          s += `<text x="12" y="${y + 12}" fill="#9aa4b8" font-size="10">${esc(k)}</text>` +
+               `<rect x="145" y="${y + 2}" width="${Math.max(3, w).toFixed(1)}" height="12" rx="3" fill="${Math.abs(v) > 0.5 ? "#ffd166" : "#80ed99"}"/>` +
+               `<text x="${(152 + w).toFixed(1)}" y="${y + 12}" fill="#e6eaf2" font-size="10">${v >= 0 ? "+" : ""}${v.toFixed(3)}</text>`;
+        });
+        svg.innerHTML = s;
+      }
+    };
+    fSel.addEventListener("change", renderFid); renderFid();
+
+    // 5C: Stage-1 Adam Loss Anatomy (or Round Score Trajectory fallback)
+    const s1Map = pf.stage1_traces || {}, s1Sel = document.getElementById("s1-round"), s1Svg = document.getElementById("s1-svg");
+    const s1Keys = Object.keys(s1Map);
+    if (s1Keys.length) {
+      s1Keys.forEach(k => { const o = document.createElement("option"); o.value = k; o.textContent = k; s1Sel.appendChild(o); });
+      s1Sel.value = s1Keys[s1Keys.length - 1];
+      const renderS1 = () => {
+        const tr = s1Map[s1Sel.value] || [];
+        if (!tr.length) return;
+        const maxS = Math.max(1, ...tr.map(t => Number(t.step || 0)));
+        const keys = [["total", "#4cc9f0"], ["erb", "#80ed99"], ["ms", "#ffd166"], ["lufs", "#b197fc"], ["peak_hinge", "#ff8787"]];
+        const allV = tr.flatMap(t => keys.map(([k]) => Number(t[k] || 0))).filter(v => Number.isFinite(v));
+        const mx = Math.max(1e-3, ...allV);
+        const sx = (st) => 34 + (st / maxS) * 312, sy = (v) => 186 - (Math.max(0, v) / mx) * 164;
+        let s = `<line x1="34" y1="186" x2="346" y2="186" stroke="#2a3142"/>`;
+        for (const [k, col] of keys) {
+          const pts = tr.filter(t => t[k] != null).map(t => `${sx(Number(t.step)).toFixed(1)},${sy(Number(t[k])).toFixed(1)}`).join(" ");
+          if (pts) s += `<polyline fill="none" stroke="${col}" stroke-width="${k === "total" ? 2.2 : 1.4}" points="${pts}"/>`;
+        }
+        s += `<text x="190" y="210" fill="#9aa4b8" font-size="10" text-anchor="middle">Adam Step (Total / ERB / MS / LUFS / Peak)</text>`;
+        s1Svg.innerHTML = s;
+      };
+      s1Sel.addEventListener("change", renderS1); renderS1();
+    } else {
+      s1Sel.hidden = true;
+      document.getElementById("s1-title").textContent = "Round Score Trajectory";
+      const rds = (viz.rounds || []).filter(r => r.score != null);
+      if (rds.length) {
+        const vals = rds.map(r => Number(r.mix_score_v1 != null ? r.mix_score_v1 : r.score));
+        const mn = Math.min(...vals) - 1, mx = Math.max(...vals) + 1;
+        const pts = vals.map((v, i) => `${(34 + (i / Math.max(1, vals.length - 1)) * 310).toFixed(1)},${(184 - ((v - mn) / Math.max(1e-3, mx - mn)) * 158).toFixed(1)}`).join(" ");
+        s1Svg.innerHTML = `<polyline fill="none" stroke="#4cc9f0" stroke-width="2.2" points="${pts}"/>` +
+          vals.map((v, i) => {
+            const x = 34 + (i / Math.max(1, vals.length - 1)) * 310, y = 184 - ((v - mn) / Math.max(1e-3, mx - mn)) * 158;
+            return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${rds[i].feasible ? "#80ed99" : "#ffd166"}"><title>${esc(rds[i].short_label)}: ${v.toFixed(2)}</title></circle>`;
+          }).join("") +
+          `<text x="190" y="210" fill="#9aa4b8" font-size="10" text-anchor="middle">Headline Score Across Rounds (Stage-1 Adam trace active on new runs)</text>`;
+      }
+    }
+  }
+
+  // Initial tab selection
+  const hashTab = (window.location.hash || "").replace("#", "");
+  setTab(hashTab === "landscape" || hashTab === "audition" ? hashTab : defaultTab);
+})();
+</script>
+</body>
+</html>

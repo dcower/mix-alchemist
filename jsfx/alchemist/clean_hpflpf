@@ -1,0 +1,114 @@
+desc:Clean HPF/LPF (sample-rate safe) [alchemist]
+//tags: filter highpass lowpass utility
+//author: alchemist
+//
+// Drop-in replacement for the stock RBJ high-pass/low-pass utility with identical slider1..3
+// layout (HPF Hz, 0 = off | LPF Hz, 22000 = off | Gain dB). At the default 12 dB/oct slopes it
+// computes the same RBJ Butterworth biquads, so swapping it in is a null-level change at normal
+// sample rates. What it adds:
+//   * every cutoff is clamped to 0.45 * srate, and an LPF requested at/above that is switched off
+//     (an LPF at 15.5 kHz on a device running at <= 31 kHz otherwise becomes an unstable biquad and
+//     can trip REAPER's auto-mute on project load);
+//   * pass-through while srate is unknown/invalid, and coefficients recomputed whenever srate changes;
+//   * a non-finite state guard (resets filter memory instead of emitting NaN/inf);
+//   * optional 24 dB/oct Butterworth slopes for each filter (two cascaded biquads).
+// Zero latency (pdc 0).
+
+slider1:0<0,1000,1>HPF (Hz, 0 = off)
+slider2:22000<1000,22000,10>LPF (Hz, 22000 = off)
+slider3:0<-20,20,0.1>Gain (dB)
+slider4:0<0,1,1{12 dB/oct,24 dB/oct}>HPF Slope
+slider5:0<0,1,1{12 dB/oct,24 dB/oct}>LPF Slope
+
+in_pin:left input
+in_pin:right input
+out_pin:left output
+out_pin:right output
+
+@init
+ext_tail_size = -1;
+pdc_delay = 0;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+sr_seen = -1;
+
+function biq_hp(f, q) instance(b0, b1, b2, a1, a2) local(w, cw, sw, al, a0)
+(
+  w = 2 * $pi * f / srate; cw = cos(w); sw = sin(w); al = sw / (2 * q); a0 = 1 + al;
+  b0 = ((1 + cw) / 2) / a0; b1 = (-(1 + cw)) / a0; b2 = ((1 + cw) / 2) / a0;
+  a1 = (-2 * cw) / a0; a2 = (1 - al) / a0;
+);
+
+function biq_lp(f, q) instance(b0, b1, b2, a1, a2) local(w, cw, sw, al, a0)
+(
+  w = 2 * $pi * f / srate; cw = cos(w); sw = sin(w); al = sw / (2 * q); a0 = 1 + al;
+  b0 = ((1 - cw) / 2) / a0; b1 = (1 - cw) / a0; b2 = ((1 - cw) / 2) / a0;
+  a1 = (-2 * cw) / a0; a2 = (1 - al) / a0;
+);
+
+function biq_reset() instance(xl1, xl2, yl1, yl2, xr1, xr2, yr1, yr2)
+(
+  xl1 = xl2 = yl1 = yl2 = xr1 = xr2 = yr1 = yr2 = 0;
+);
+
+// Direct form I, same topology as the stock utility (keeps 12 dB/oct swaps at null level).
+function biq_l(x) instance(b0, b1, b2, a1, a2, xl1, xl2, yl1, yl2) local(y)
+(
+  y = b0 * x + b1 * xl1 + b2 * xl2 - a1 * yl1 - a2 * yl2;
+  xl2 = xl1; xl1 = x; yl2 = yl1; yl1 = y;
+  y;
+);
+
+function biq_r(x) instance(b0, b1, b2, a1, a2, xr1, xr2, yr1, yr2) local(y)
+(
+  y = b0 * x + b1 * xr1 + b2 * xr2 - a1 * yr1 - a2 * yr2;
+  xr2 = xr1; xr1 = x; yr2 = yr1; yr1 = y;
+  y;
+);
+
+function is_finite(v) ( v == v && abs(v) < 1000000000 );
+
+function recalc()
+(
+  sr_ok = (srate == srate) && srate >= 8000 && srate <= 1536000;
+  f_max = 0.45 * srate;
+  hp_on = sr_ok && slider1 > 0;
+  lp_on = sr_ok && slider2 < 22000 && slider2 < f_max;
+  f_hp = min(max(slider1, 1), f_max);
+  f_lp = min(max(slider2, 20), f_max);
+  hp24 = slider4 >= 0.5;
+  lp24 = slider5 >= 0.5;
+  hp24 ? ( hpA.biq_hp(f_hp, 0.5411961); hpB.biq_hp(f_hp, 1.3065630); ) : hpA.biq_hp(f_hp, sqrt(0.5));
+  lp24 ? ( lpA.biq_lp(f_lp, 0.5411961); lpB.biq_lp(f_lp, 1.3065630); ) : lpA.biq_lp(f_lp, sqrt(0.5));
+  gain = 10 ^ (slider3 / 20);
+  sr_seen = srate;
+);
+
+hpA.biq_reset(); hpB.biq_reset(); lpA.biq_reset(); lpB.biq_reset();
+recalc();
+
+@slider
+recalc();
+
+@block
+srate != sr_seen ? (
+  recalc();
+  hpA.biq_reset(); hpB.biq_reset(); lpA.biq_reset(); lpB.biq_reset();
+);
+
+@sample
+l = spl0; r = spl1;
+hp_on ? (
+  l = hpA.biq_l(l); r = hpA.biq_r(r);
+  hp24 ? ( l = hpB.biq_l(l); r = hpB.biq_r(r); );
+);
+lp_on ? (
+  l = lpA.biq_l(l); r = lpA.biq_r(r);
+  lp24 ? ( l = lpB.biq_l(l); r = lpB.biq_r(r); );
+);
+(is_finite(l) && is_finite(r)) ? (
+  spl0 = l * gain; spl1 = r * gain;
+) : (
+  hpA.biq_reset(); hpB.biq_reset(); lpA.biq_reset(); lpB.biq_reset();
+  spl0 *= gain; spl1 *= gain;
+);

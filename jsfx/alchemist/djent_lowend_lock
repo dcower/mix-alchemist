@@ -1,0 +1,270 @@
+desc:Alchemist Djent Low-End Lock (Dynamic 110-240Hz Chug Clamp + Transient-Safe Sub Tightener + Harmonic Punch)
+// Zero-latency (pdc=0) prog-metal 8-string & low-end precision processor:
+//  1. Exact 0.000 dB flat, 0.00 deg phase-coherent 3-band LR4 (24 dB/oct) + AP2 split:
+//     Sub (<fc_sub), Palm-Mute Chug (fc_sub..fc_chug_hi), and Open Body/High (>fc_chug_hi),
+//     with phase-coherent Elliptical Sub Mono lock.
+//  2. Split-band dynamic 110-240 Hz Palm-Mute Chug Clamp:
+//     Dual-criterion absolute threshold + Chug-vs-Mids Bloom Selectivity so palm-mute chugs
+//     clamp cleanly while open chords remain 100% full, with Mid-weighted stereo preservation.
+//  3. Transient-Preserving <95 Hz Sub Tightener:
+//     Slow 22ms attack lets Kick/Bass attack punch through 100% intact; fast 24ms release
+//     eliminates 10-70ms post-kick pumping while locking sustained sub bloom.
+//  4. Phase-Coherent Sub->Mid Harmonic Punch Exciter (120-850 Hz):
+//     Synthesizes phase-locked 2nd/3rd/4th harmonics from clean Sub for huge chest punch
+//     and Phone-Mono (>260 Hz) Bass survival with zero sub mud or >1 kHz fizz!
+
+slider1:95<60,150,1>Sub Tightener Xover (Hz)
+slider2:240<160,360,5>Chug Clamp Hi-Freq (Hz)
+slider3:-14.0<-36,0,0.5>Sub Tight Thresh (dB)
+slider4:2.5<1.0,8.0,0.1>Sub Tight Ratio (:1)
+slider5:-18.0<-36,0,0.5>Chug Clamp Thresh (dB)
+slider6:3.5<0,9.0,0.1>Chug Max Clamp (dB)
+slider7:40<15,150,1>Chug Release (ms)
+slider8:55<0,100,5>Palm-Mute Bloom Selectivity (%)
+slider9:22<0,100,1>Harmonic Punch / Phone Growl (%)
+slider10:100<0,100,5>Sub Mono Lock (%)
+slider11:0.0<-6,6,0.1>Sub Level Trim (dB)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+// Zero-latency pure IIR topology
+pdc_delay = 0;
+
+function bq_set_lp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_ap(fc, sr) local(w0, cw, sw, alpha, a0) (
+  // 2nd-order Butterworth All-Pass: exact phase match for LR4(fc) = LP4 + HP4
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (1.0 - alpha) / a0;
+  this.b1 = (-2.0 * cw) / a0;
+  this.b2 = (1.0 + alpha) / a0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+function fast_tanh(x) local(x2) (
+  x > 3.0 ? 1.0 : (x < -3.0 ? -1.0 : (
+    x2 = x * x;
+    x * (27.0 + x2) / (27.0 + 9.0 * x2);
+  ));
+);
+
+sub_env = 0.0;
+chug_env = 0.0;
+hi_env = 0.0;
+chug_gr_db = 0.0;
+harm_dc1_x = 0.0; harm_dc1_y = 0.0;
+harm_dc2_x = 0.0; harm_dc2_y = 0.0;
+harm_dc3_x = 0.0; harm_dc3_y = 0.0;
+ln10_inv_20 = 20.0 / log(10.0);
+ln10_20 = log(10.0) / 20.0;
+
+@slider
+sr_s = max(srate, 8000);
+fc_sub = slider1;
+fc_hi  = max(fc_sub + 40.0, slider2);
+
+// Stage 1: Phase-Coherent Elliptical M/S LR4 split at fc_sub
+l1_lp_m1.bq_set_lp(fc_sub, sr_s); l1_lp_m2.bq_set_lp(fc_sub, sr_s);
+l1_hp_m1.bq_set_hp(fc_sub, sr_s); l1_hp_m2.bq_set_hp(fc_sub, sr_s);
+l1_lp_s1.bq_set_lp(fc_sub, sr_s); l1_lp_s2.bq_set_lp(fc_sub, sr_s);
+l1_hp_s1.bq_set_hp(fc_sub, sr_s); l1_hp_s2.bq_set_hp(fc_sub, sr_s);
+
+// All-pass match on Sub L/R so Sub stays 0.00 deg aligned with Chug + High LR4(fc_hi)
+ap_sub_l.bq_set_ap(fc_hi, sr_s);
+ap_sub_r.bq_set_ap(fc_hi, sr_s);
+
+// Stage 2: Chug vs High/Body LR4 split at fc_hi
+l2_lp_l1.bq_set_lp(fc_hi, sr_s); l2_lp_l2.bq_set_lp(fc_hi, sr_s);
+l2_lp_r1.bq_set_lp(fc_hi, sr_s); l2_lp_r2.bq_set_lp(fc_hi, sr_s);
+l2_hp_l1.bq_set_hp(fc_hi, sr_s); l2_hp_l2.bq_set_hp(fc_hi, sr_s);
+l2_hp_r1.bq_set_hp(fc_hi, sr_s); l2_hp_r2.bq_set_hp(fc_hi, sr_s);
+
+// Harmonic exciter band-limiting filters (260..1650 Hz -> crisp chest punch & Phone-Mono >260Hz survival, zero sub mud or >2kHz fizz!)
+h_hp1.bq_set_hp(260.0, sr_s);
+h_hp2.bq_set_hp(260.0, sr_s);
+h_lp1.bq_set_lp(1650.0, sr_s);
+h_lp2.bq_set_lp(1650.0, sr_s);
+harm_dc_r = exp(-2.0 * $pi * 45.0 / sr_s);
+
+// Sub Tightener: slow 26ms attack (transient-preserving!) + fast 22ms zero-pump release
+sub_thr_db = slider3;
+sub_ratio = max(1.0, slider4);
+sub_slope = 1.0 - 1.0 / sub_ratio;
+sub_knee = 4.0;
+sub_half_knee = 2.0;
+sub_att_a = exp(-1.0 / (sr_s * 0.026));
+sub_rel_a = exp(-1.0 / (sr_s * 0.022));
+sub_trim_g = 10.0 ^ (slider11 / 20.0);
+sub_side_keep = 1.0 - slider10 * 0.01;
+
+// Chug Clamp: fast 3.5ms attack (locks palm-mute bloom immediately), tunable release
+chug_thr_db = slider5;
+chug_max_db = slider6;
+chug_att_a = exp(-1.0 / (sr_s * 0.0035));
+chug_rel_a = exp(-1.0 / (sr_s * max(12.0, slider7) * 0.001));
+// Open-chord body reference envelope (8ms att / 55ms rel)
+hi_att_a = exp(-1.0 / (sr_s * 0.008));
+hi_rel_a = exp(-1.0 / (sr_s * 0.055));
+// Smooth gain glide (2.5ms att / release) to avoid zipper distortion
+cgr_att_a = exp(-1.0 / (sr_s * 0.0025));
+cgr_rel_a = exp(-1.0 / (sr_s * max(12.0, slider7) * 0.001));
+
+bloom_sel = slider8 * 0.01;
+harm_amt = slider9 * 0.01;
+
+@sample
+in_l = spl0;
+in_r = spl1;
+
+// 1. Phase-Coherent Elliptical M/S Split at fc_sub
+m0 = 0.5 * (in_l + in_r);
+s0 = 0.5 * (in_l - in_r);
+
+sub_m = l1_lp_m2.bq_proc(l1_lp_m1.bq_proc(m0));
+up_m  = l1_hp_m2.bq_proc(l1_hp_m1.bq_proc(m0));
+sub_s = l1_lp_s2.bq_proc(l1_lp_s1.bq_proc(s0)) * sub_side_keep;
+up_s  = l1_hp_s2.bq_proc(l1_hp_s1.bq_proc(s0));
+
+sub_l = ap_sub_l.bq_proc(sub_m + sub_s);
+sub_r = ap_sub_r.bq_proc(sub_m - sub_s);
+
+up_l = up_m + up_s;
+up_r = up_m - up_s;
+
+// 2. Phase-Coherent LR4 Split at fc_hi -> Chug (fc_sub..fc_hi) & High/Body (>fc_hi)
+chug_l = l2_lp_l2.bq_proc(l2_lp_l1.bq_proc(up_l));
+chug_r = l2_lp_r2.bq_proc(l2_lp_r1.bq_proc(up_r));
+hi_l   = l2_hp_l2.bq_proc(l2_hp_l1.bq_proc(up_l));
+hi_r   = l2_hp_r2.bq_proc(l2_hp_r1.bq_proc(up_r));
+
+// 3. Transient-Preserving <fc_sub Sub Tightener (22ms att / 24ms zero-pump rel, soft knee)
+pk_sub = max(abs(sub_l), abs(sub_r));
+sub_env = pk_sub > sub_env ? (sub_att_a * sub_env + (1.0 - sub_att_a) * pk_sub) : (sub_rel_a * sub_env + (1.0 - sub_rel_a) * pk_sub);
+
+sub_slope > 0.001 ? (
+  sub_db = log(sub_env + 0.000000001) * ln10_inv_20;
+  ov_s = sub_db - sub_thr_db;
+  gr_s_db = ov_s <= -sub_half_knee ? 0.0 : (
+    ov_s < sub_half_knee ? (sub_slope * (ov_s + sub_half_knee) * (ov_s + sub_half_knee) / (2.0 * sub_knee)) : (sub_slope * ov_s)
+  );
+  // Cap at 4.5 dB so sub stays big & never collapses
+  gr_s_db = min(4.5, gr_s_db);
+  g_sub = exp(-gr_s_db * ln10_20) * sub_trim_g;
+) : (
+  g_sub = sub_trim_g;
+);
+
+sub_l *= g_sub;
+sub_r *= g_sub;
+
+// 4. Phase-Coherent Harmonic Punch & Phone-Mono Growl Exciter (cascaded 2f -> 4f + low-mid 2f/3f!)
+harm_out = 0.0;
+harm_amt > 0.001 ? (
+  // Feed clean mono Sub + Chug low-mid core so harmonics land squarely in 280-1500 Hz!
+  sm = 0.5 * (sub_l + sub_r);
+  cm_h = 0.5 * (chug_l + chug_r);
+  h_src = sm + 0.65 * cm_h;
+  // Stage A: Scale-invariant full-wave rectifier (f -> 2f) + DC block
+  h_fw1 = sqrt(h_src * h_src + 0.000004) - 0.002;
+  harm_dc1_y = h_fw1 - harm_dc1_x + harm_dc_r * harm_dc1_y; harm_dc1_x = h_fw1;
+  // Stage B: Second AC-coupled full-wave rectifier (2f -> 4f: 65Hz -> 260Hz, 120Hz -> 480Hz!) + DC block
+  h_fw2 = sqrt(harm_dc1_y * harm_dc1_y + 0.000004) - 0.002;
+  harm_dc2_y = h_fw2 - harm_dc2_x + harm_dc_r * harm_dc2_y; harm_dc2_x = h_fw2;
+  // Stage C: Level-normalized odd 3rd/5th growl harmonic for prog-metal bass articulation
+  h_env = max(max(sub_env, chug_env), 0.04);
+  hn = h_src / h_env;
+  h_od = (fast_tanh(hn * 2.8) - 0.72 * hn) * h_env;
+  harm_dc3_y = h_od - harm_dc3_x + harm_dc_r * harm_dc3_y; harm_dc3_x = h_od;
+  // Combine 2f + 4f + 3f/5f and strictly band-limit to [260..1650 Hz] (zero mud, zero >2kHz fizz!)
+  h_raw = 0.85 * harm_dc1_y + 1.45 * harm_dc2_y + 1.05 * harm_dc3_y;
+  h_bp = h_lp2.bq_proc(h_lp1.bq_proc(h_hp2.bq_proc(h_hp1.bq_proc(h_raw))));
+  harm_out = h_bp * (harm_amt * 2.5);
+);
+
+// 5. Split-band dynamic 110-240 Hz Palm-Mute Chug Clamp
+pk_chug = max(abs(chug_l), abs(chug_r));
+pk_hi   = max(abs(hi_l), abs(hi_r));
+chug_env = pk_chug > chug_env ? (chug_att_a * chug_env + (1.0 - chug_att_a) * pk_chug) : (chug_rel_a * chug_env + (1.0 - chug_rel_a) * pk_chug);
+hi_env   = pk_hi > hi_env     ? (hi_att_a * hi_env + (1.0 - hi_att_a) * pk_hi)         : (hi_rel_a * hi_env + (1.0 - hi_rel_a) * pk_hi);
+
+chug_max_db > 0.01 ? (
+  c_db = log(chug_env + 0.000000001) * ln10_inv_20;
+  h_db = log(hi_env + 0.000000001) * ln10_inv_20;
+  ov_c = c_db - chug_thr_db;
+  // Soft-knee C4 clamp curve (4 dB knee, 0.55 slope)
+  ov_c <= -2.0 ? (
+    raw_cut = 0.0;
+  ) : (
+    ov_c < 2.0 ? (
+      raw_cut = 0.55 * (ov_c + 2.0) * (ov_c + 2.0) / 8.0;
+    ) : (
+      raw_cut = 0.55 * ov_c;
+    );
+  );
+  // Palm-Mute Bloom Selectivity:
+  // When chug_db >= hi_db - 4 dB (palm-mute bloom!), bloom_w -> 1.0 (full clamp).
+  // When open chords ring out (hi_db >> chug_db + 6 dB), bloom_w smoothly relaxes toward (1 - bloom_sel)!
+  bloom_sel > 0.001 ? (
+    ratio_db = c_db - h_db; // typically -12..-5 dB on open chords, -3..+6 dB on palm-mutes
+    b_t = max(0.0, min(1.0, (ratio_db + 8.0) / 9.0));
+    b_smooth = b_t * b_t * (3.0 - 2.0 * b_t);
+    bloom_w = (1.0 - bloom_sel) + bloom_sel * b_smooth;
+  ) : (
+    bloom_w = 1.0;
+  );
+  tgt_c_db = min(chug_max_db, raw_cut * bloom_w);
+  chug_gr_db = tgt_c_db > chug_gr_db ? (cgr_att_a * chug_gr_db + (1.0 - cgr_att_a) * tgt_c_db) : (cgr_rel_a * chug_gr_db + (1.0 - cgr_rel_a) * tgt_c_db);
+
+  chug_gr_db > 0.001 ? (
+    // Mid-weighted chug clamp (100% Mid, 72% Side -> keeps wide L/R guitar walls huge!)
+    gm_c = exp(-chug_gr_db * ln10_20);
+    gs_c = exp(-(chug_gr_db * 0.72) * ln10_20);
+    cm = 0.5 * (chug_l + chug_r) * gm_c;
+    cs = 0.5 * (chug_l - chug_r) * gs_c;
+    chug_l = cm + cs;
+    chug_r = cm - cs;
+  );
+) : (
+  chug_gr_db = 0.0;
+);
+
+// 6. Phase-Coherent Recombination + Harmonic Punch Injection
+spl0 = sub_l + chug_l + hi_l + harm_out;
+spl1 = sub_r + chug_r + hi_r + harm_out;

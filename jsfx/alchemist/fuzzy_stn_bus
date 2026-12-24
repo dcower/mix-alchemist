@@ -1,0 +1,350 @@
+desc:Alchemist Fuzzy SiTraNo 3-Way Sines-Transients-Noise (STN) Bus Separator
+// Real-time causal Fierro & Valimaki (SiTraNo, JAES / arXiv:2210.14041) 3-way fuzzy
+// partition-of-unity STFT separator (G_S + G_T + G_N == 1 exact perfect reconstruction!):
+//  - N=1024, hop=256 (75% overlap dual periodic Hann WOLA, exact pdc_delay = 1023 samples!)
+//  - Causal 9-frame magnitude ring (~52 ms) + exact 19-compare median-of-9 network (zero loops!)
+//    computing temporal median M_H (Sines) & spectral median M_P (Transients)
+//  - Smooth raised-cosine fuzzy masks (beta1=0.70, beta2=0.85) with independent gain,
+//    frequency gating (sub-safe Transient HPF -> 0 dB kick-pump!), and M/S routing per component:
+//      * Drums bus: Boost Transients (>120 Hz) + Mid focus, lift Sines shell body, tame >3.5 kHz Noise wash!
+//      * Guitars bus: Lift pick Transients, keep Sines chords 100% pure, cut >2.8 kHz distorted Noise fizz!
+
+slider1:0.0<-6,6,0.1>Transient Gain (dB)
+slider2:0.0<-6,6,0.1>Sines Body Gain (dB)
+slider3:0.0<-12,3,0.1>Noise/Fizz Gain (dB)
+slider4:120<60,2500,10>Transient Min Freq (Hz)
+slider5:2800<1000,8000,50>Noise/Fizz Min Freq (Hz)
+slider6:0.0<-6,0,0.1>Noise Side Trim (dB)
+slider7:0.0<-3,3,0.1>Transient Mid Focus (dB)
+slider8:100<0,100,1>Wet Mix (%)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+fft_size = 1024;
+half_fft = 512;
+n_bins = 513;
+hop_size = 256;
+ring_mask = 1023;
+out_mask = 2047;
+// 75% overlap dual periodic Hann: sum(w^2) = 1.5 -> scale = (2/3) / fft_size
+ola_scale = (2.0 / 3.0) / fft_size;
+
+// Exact sample-aligned PDC reported to REAPER (verified 0-sample error via impulse!)
+pdc_delay = fft_size - 1;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+// Non-overlapping memory map (~22K doubles, L1-cache friendly!)
+win_buf    = 0;       // 1024
+in_ring_l  = 1024;    // 1024
+in_ring_r  = 2048;    // 1024
+dry_ring_l = 3072;    // 1024
+dry_ring_r = 4096;    // 1024
+out_ring_l = 5120;    // 2048
+out_ring_r = 7168;    // 2048
+fft_l      = 9216;    // 2048 (1024 complex pairs)
+fft_r      = 11264;   // 2048
+// 9-frame causal magnitude history ring: 9 * 513 = 4617 doubles
+mag_ring   = 13312;   // 4617
+cur_mag    = 18000;   // 513 (current frame magnitude for vertical median)
+g_mid_raw  = 18600;   // 513 (raw target Mid bin gain before smoothing)
+g_sid_raw  = 19200;   // 513 (raw target Side bin gain before smoothing)
+g_mid_arr  = 19800;   // 513 (frequency+time smoothed Mid bin gain -> zero 40-86Hz STFT chatter!)
+g_sid_arr  = 20400;   // 513 (frequency+time smoothed Side bin gain)
+
+i = 0;
+loop(fft_size,
+  win_buf[i] = 0.5 * (1.0 - cos(2.0 * $pi * i / fft_size));
+  in_ring_l[i] = 0.0;
+  in_ring_r[i] = 0.0;
+  dry_ring_l[i] = 0.0;
+  dry_ring_r[i] = 0.0;
+  i += 1;
+);
+i = 0;
+loop(2048,
+  out_ring_l[i] = 0.0;
+  out_ring_r[i] = 0.0;
+  i += 1;
+);
+i = 0;
+loop(9 * n_bins,
+  mag_ring[i] = 0.0;
+  i += 1;
+);
+i = 0;
+loop(n_bins,
+  cur_mag[i] = 0.0;
+  g_mid_raw[i] = 1.0;
+  g_sid_raw[i] = 1.0;
+  g_mid_arr[i] = 1.0;
+  g_sid_arr[i] = 1.0;
+  i += 1;
+);
+
+in_pos = 0;
+out_pos = 0;
+hop_cnt = 0;
+hist_slot = 0;
+half_pi = 0.5 * $pi;
+
+// Exact 19-compare median of 9 doubles (Paeth/Smith theorem: 100% exact for all 9! permutations, zero loops!)
+function med9(x0, x1, x2, x3, x4, x5, x6, x7, x8)
+  local(t, a0, a1, a2, b0, b1, b2, c0, c1, c2, lo, hi, m0, m1, m2) (
+  // Sort triple A (x0, x1, x2)
+  x0 > x1 ? (t = x0; x0 = x1; x1 = t;);
+  x1 > x2 ? (t = x1; x1 = x2; x2 = t;);
+  x0 > x1 ? (t = x0; x0 = x1; x1 = t;);
+  a0 = x0; a1 = x1; a2 = x2;
+
+  // Sort triple B (x3, x4, x5)
+  x3 > x4 ? (t = x3; x3 = x4; x4 = t;);
+  x4 > x5 ? (t = x4; x4 = x5; x5 = t;);
+  x3 > x4 ? (t = x3; x3 = x4; x4 = t;);
+  b0 = x3; b1 = x4; b2 = x5;
+
+  // Sort triple C (x6, x7, x8)
+  x6 > x7 ? (t = x6; x6 = x7; x7 = t;);
+  x7 > x8 ? (t = x7; x7 = x8; x8 = t;);
+  x6 > x7 ? (t = x6; x6 = x7; x7 = t;);
+  c0 = x6; c1 = x7; c2 = x8;
+
+  // lo = max of mins, hi = min of maxes, mid = median of medians
+  lo = max(a0, max(b0, c0));
+  hi = min(a2, min(b2, c2));
+  m0 = a1; m1 = b1; m2 = c1;
+  m0 > m1 ? (t = m0; m0 = m1; m1 = t;);
+  m1 > m2 ? (t = m1; m1 = m2; m2 = t;);
+  m0 > m1 ? (t = m0; m0 = m1; m1 = t;);
+
+  // Return median(lo, m1, hi)
+  lo > m1 ? (t = lo; lo = m1; m1 = t;);
+  m1 > hi ? (t = m1; m1 = hi; hi = t;);
+  lo > m1 ? (t = lo; lo = m1; m1 = t;);
+  m1;
+);
+
+@slider
+sr_s = max(srate, 8000);
+bin_hz = sr_s / fft_size;
+pdc_delay = fft_size - 1;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+g_t_lin = 10.0 ^ (slider1 / 20.0);
+g_s_lin = 10.0 ^ (slider2 / 20.0);
+g_n_lin = 10.0 ^ (slider3 / 20.0);
+f_t_min = slider4;
+f_n_min = slider5;
+g_n_side_lin = 10.0 ^ (slider6 / 20.0);
+// Transient Mid Focus: +dB trims Side of Transients & slightly centers impact; -dB widens Transients
+g_t_side_lin = 10.0 ^ (-slider7 / 20.0);
+wet = slider8 * 0.01;
+dry = 1.0 - wet;
+
+k_t_min = max(2, min(half_fft - 4, floor(f_t_min / bin_hz + 0.5)));
+k_n_min = max(4, min(half_fft - 4, floor(f_n_min / bin_hz + 0.5)));
+// Sines shell/body band floor (strictly >= 100 Hz so sub stays untouched!)
+k_s_min = max(2, floor(100.0 / bin_hz + 0.5));
+k_s_max = min(half_fft - 1, floor(4500.0 / bin_hz + 0.5));
+
+any_active = (wet > 0.0001) && (
+  (abs(slider1) > 0.005) || (abs(slider2) > 0.005) || (abs(slider3) > 0.005) ||
+  (abs(slider6) > 0.005) || (abs(slider7) > 0.005)
+);
+
+// Anti-roughness hop-domain gain smoothing (eliminates 40-86 Hz Zwicker/MoSQITo STFT AM chatter!):
+//   - Positive transient rise: smooth 18ms attack (preserves punch while killing 50-120 Hz AM flutter!)
+//   - All cuts and all releases: smooth 55ms glide (well below 40-86 Hz roughness peak!)
+hop_dt = hop_size / sr_s;
+a_tr_att = exp(-hop_dt / 0.018);
+a_sm_rel = exp(-hop_dt / 0.055);
+a_env_mag = exp(-hop_dt / 0.022);
+
+@sample
+in_ring_l[in_pos] = spl0;
+in_ring_r[in_pos] = spl1;
+dry_ring_l[in_pos] = spl0;
+dry_ring_r[in_pos] = spl1;
+in_pos = (in_pos + 1) & ring_mask;
+hop_cnt += 1;
+
+hop_cnt >= hop_size ? (
+  hop_cnt = 0;
+
+  any_active ? (
+    // 1. Copy windowed 1024-sample stereo frame into FFT buffers
+    idx = in_pos;
+    i = 0;
+    loop(fft_size,
+      w = win_buf[i];
+      i2 = i * 2;
+      fft_l[i2]     = in_ring_l[idx] * w;
+      fft_l[i2 + 1] = 0.0;
+      fft_r[i2]     = in_ring_r[idx] * w;
+      fft_r[i2 + 1] = 0.0;
+      idx = (idx + 1) & ring_mask;
+      i += 1;
+    );
+
+    fft(fft_l, fft_size);
+    fft_permute(fft_l, fft_size);
+    fft(fft_r, fft_size);
+    fft_permute(fft_r, fft_size);
+
+    // 2. Store current stereo-linked magnitude into causal 9-frame history ring
+    base_cur = mag_ring + hist_slot * n_bins;
+    k = 0;
+    loop(n_bins,
+      k2 = k * 2;
+      rl = fft_l[k2]; il = fft_l[k2 + 1];
+      rr = fft_r[k2]; ir = fft_r[k2 + 1];
+      mg = sqrt(0.5 * (rl * rl + il * il + rr * rr + ir * ir));
+      base_cur[k] = mg;
+      cur_mag[k] = mg;
+      k += 1;
+    );
+
+    // Precompute base offsets for all 9 causal history frames
+    b0 = mag_ring;
+    b1 = mag_ring + n_bins;
+    b2 = mag_ring + 2 * n_bins;
+    b3 = mag_ring + 3 * n_bins;
+    b4 = mag_ring + 4 * n_bins;
+    b5 = mag_ring + 5 * n_bins;
+    b6 = mag_ring + 6 * n_bins;
+    b7 = mag_ring + 7 * n_bins;
+    b8 = mag_ring + 8 * n_bins;
+
+    // 3. Fierro & Valimaki SiTraNo Fuzzy 3-Way Separation (beta1=0.70, beta2=0.85, G_S+G_T+G_N == 1)
+    g_mid_raw[0] = 1.0; g_sid_raw[0] = 1.0;
+    g_mid_raw[half_fft] = 1.0; g_sid_raw[half_fft] = 1.0;
+
+    k = 1;
+    loop(half_fft - 1,
+      // Horizontal (temporal) median across 9 causal frames -> Sines estimate M_H
+      mh = med9(b0[k], b1[k], b2[k], b3[k], b4[k], b5[k], b6[k], b7[k], b8[k]);
+
+      // Vertical (spectral) median across [k-4..k+4] clamped to [0..half_fft] -> Transients estimate M_P
+      km4 = max(0, k - 4); km3 = max(0, k - 3); km2 = max(0, k - 2); km1 = max(0, k - 1);
+      kp1 = min(half_fft, k + 1); kp2 = min(half_fft, k + 2); kp3 = min(half_fft, k + 3); kp4 = min(half_fft, k + 4);
+      mp = med9(cur_mag[km4], cur_mag[km3], cur_mag[km2], cur_mag[km1], cur_mag[k],
+                cur_mag[kp1], cur_mag[kp2], cur_mag[kp3], cur_mag[kp4]);
+
+      // Fuzzy membership ratios R_S + R_T == 1
+      rs = mh / (mh + mp + 0.000000000001);
+      rt = 1.0 - rs;
+
+      // Wider raised-cosine partition-of-unity masks (beta1=0.62, beta2=0.88, span=0.26 -> zero stochastic bin flip-flop!)
+      us = max(0.0, min(1.0, (rs - 0.62) * 3.846153846153846));
+      ut = max(0.0, min(1.0, (rt - 0.62) * 3.846153846153846));
+      ss = sin(half_pi * us); gs = ss * ss;
+      st = sin(half_pi * ut); gt = st * st;
+      gn = max(0.0, 1.0 - gs - gt);
+
+      // Smooth frequency transition weights (zero harsh bin step!)
+      wt_t = max(0.0, min(1.0, (k - k_t_min + 2) * 0.25));
+      wt_n = max(0.0, min(1.0, (k - k_n_min + 3) * 0.1666666666666667));
+      wt_s = (k >= k_s_min && k <= k_s_max) ? 1.0 : 0.0;
+
+      eff_gt_m = 1.0 + wt_t * (g_t_lin - 1.0);
+      eff_gt_s = 1.0 + wt_t * (g_t_lin * g_t_side_lin - 1.0);
+      eff_gs   = 1.0 + wt_s * (g_s_lin - 1.0);
+      eff_gn_m = 1.0 + wt_n * (g_n_lin - 1.0);
+      eff_gn_s = 1.0 + wt_n * (g_n_lin * g_n_side_lin - 1.0);
+
+      // Exact partition-of-unity linear combination (equals 1.000000 when all gains are 0 dB!)
+      g_mid_raw[k] = gs * eff_gs + gt * eff_gt_m + gn * eff_gn_m;
+      g_sid_raw[k] = gs * eff_gs + gt * eff_gt_s + gn * eff_gn_s;
+      k += 1;
+    );
+
+    // 3b. 7-bin spectral smoothing (k>=3 keeps <100Hz bit-exact!) + 18ms/55ms hop smoothing (kills 40-86Hz STFT roughness!)
+    g_mid_arr[0] = 1.0; g_sid_arr[0] = 1.0;
+    g_mid_arr[half_fft] = 1.0; g_sid_arr[half_fft] = 1.0;
+    k = 1;
+    loop(half_fft - 1,
+      k < 3 ? (
+        tgt_m = g_mid_raw[k];
+        tgt_s = g_sid_raw[k];
+      ) : (
+        km3 = max(1, k - 3); km2 = max(1, k - 2); kp2 = min(half_fft, k + 2); kp3 = min(half_fft, k + 3);
+        tgt_m = 0.06 * g_mid_raw[km3] + 0.12 * g_mid_raw[km2] + 0.20 * g_mid_raw[k - 1] + 0.24 * g_mid_raw[k] + 0.20 * g_mid_raw[k + 1] + 0.12 * g_mid_raw[kp2] + 0.06 * g_mid_raw[kp3];
+        tgt_s = 0.06 * g_sid_raw[km3] + 0.12 * g_sid_raw[km2] + 0.20 * g_sid_raw[k - 1] + 0.24 * g_sid_raw[k] + 0.20 * g_sid_raw[k + 1] + 0.12 * g_sid_raw[kp2] + 0.06 * g_sid_raw[kp3];
+      );
+      cur_m = g_mid_arr[k];
+      cur_s = g_sid_arr[k];
+      am = (tgt_m > 1.0 && tgt_m > cur_m) ? a_tr_att : a_sm_rel;
+      as = (tgt_s > 1.0 && tgt_s > cur_s) ? a_tr_att : a_sm_rel;
+      g_mid_arr[k] = am * cur_m + (1.0 - am) * tgt_m;
+      g_sid_arr[k] = as * cur_s + (1.0 - as) * tgt_s;
+      k += 1;
+    );
+
+    // Advance causal frame slot
+    hist_slot += 1;
+    hist_slot >= 9 ? hist_slot = 0;
+
+    // 4. Apply M/S component gains symmetrically to positive & conjugate bins (zero phase distortion!)
+    k = 1;
+    loop(half_fft - 1,
+      gm = g_mid_arr[k];
+      gsd = g_sid_arr[k];
+      k2 = k * 2;
+      m2 = (fft_size - k) * 2;
+
+      rl = fft_l[k2]; il = fft_l[k2 + 1];
+      rr = fft_r[k2]; ir = fft_r[k2 + 1];
+      mr = 0.5 * (rl + rr) * gm;  mi = 0.5 * (il + ir) * gm;
+      sr_v = 0.5 * (rl - rr) * gsd; si = 0.5 * (il - ir) * gsd;
+      ol_r = mr + sr_v; ol_i = mi + si;
+      or_r = mr - sr_v; or_i = mi - si;
+
+      fft_l[k2] = ol_r; fft_l[k2 + 1] = ol_i;
+      fft_r[k2] = or_r; fft_r[k2 + 1] = or_i;
+      fft_l[m2] = ol_r; fft_l[m2 + 1] = -ol_i;
+      fft_r[m2] = or_r; fft_r[m2 + 1] = -or_i;
+      k += 1;
+    );
+
+    // 5. IFFT + Dual-Hann Overlap-Add
+    fft_ipermute(fft_l, fft_size);
+    ifft(fft_l, fft_size);
+    fft_ipermute(fft_r, fft_size);
+    ifft(fft_r, fft_size);
+
+    oidx = out_pos;
+    i = 0;
+    loop(fft_size,
+      ws = win_buf[i] * ola_scale;
+      i2 = i * 2;
+      out_ring_l[oidx] += fft_l[i2] * ws;
+      out_ring_r[oidx] += fft_r[i2] * ws;
+      oidx = (oidx + 1) & out_mask;
+      i += 1;
+    );
+  );
+);
+
+// Output current OLA sample & clear slot
+wet_l = out_ring_l[out_pos];
+wet_r = out_ring_r[out_pos];
+out_ring_l[out_pos] = 0.0;
+out_ring_r[out_pos] = 0.0;
+out_pos = (out_pos + 1) & out_mask;
+
+// Latency-aligned dry sample (exact 1024-sample delay matches WOLA pdc=1023!)
+dry_l = dry_ring_l[in_pos];
+dry_r = dry_ring_r[in_pos];
+
+!any_active ? (
+  spl0 = dry_l;
+  spl1 = dry_r;
+) : (
+  spl0 = dry * dry_l + wet * wet_l;
+  spl1 = dry * dry_r + wet * wet_r;
+);

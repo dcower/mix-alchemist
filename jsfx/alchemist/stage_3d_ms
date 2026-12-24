@@ -1,0 +1,612 @@
+desc:Alchemist 3D Depth & 4-Band Cytomic-SVF M/S Stage (Zero-Latency, Zero-Zipper)
+// Unified zero-latency (pdc_delay = 0) stereo depth, whistle guard & banded M/S architect:
+//  1. Stage 1 - Fixed-Pole Cytomic-SVF Dynamic Whistle Guard + Quiet Phase Collar:
+//       - 4 targeted narrowband detectors (3670, 5600, 1156, 2312 Hz) with 4ms gain smoothing
+//         (zero coefficient stepping / zero >8k crackle) + quiet-only correlation guard.
+//  2. Stage 2 - Phase-Coherent LR4+AP2 Sub-Mono Crossover (<180 Hz):
+//       - 0.0000 deg Mid-vs-Side phase skew across 20 Hz - 20 kHz, 0.00000 dB flat Mid.
+//  3. Stage 3 - 4-Band Cytomic-SVF M/S Width & Adaptive Narrow-Passage Opening:
+//       - Wide Mode: controlled 1-5 kHz Side pullback (phone_mono + ms5 match), silky >6k
+//         Side shelf, and clean Mid presence anchor (0 smear).
+//       - Narrow Mode (180ms RMS / 70ms glide): opens narrow centered sections
+//         with 200-900 Hz Side warmth + Narrow Side Boost.
+//  4. Stage 4 - Asymmetric Mid/Side 3D Front-to-Back Separation (Side 250-2500 Hz):
+//       - Mid stays 100% linear & upfront; Side (250-2500 Hz) gets subtle warm 2nd-harmonic
+//         density + 4-tap allpass-diffused micro-ER depth (cancels 100% in mono fold!).
+
+slider1:100<0,150,1>Whistle Guard Scale (%)
+slider2:-18.5<-90.0,-10.0,0.5>Quiet Side Guard Thresh (dBFS)
+slider3:0.56<0.35,1.00,0.02>Quiet Side Min Scale (1.0=Off)
+slider4:155<60,220,1>Sub Mono HPF (Hz)
+slider5:100<0,100,1>Sub Mono Amount (%)
+slider6:0.0<-6.0,6.0,0.1>Wide Side Low-Mid 420Hz (dB)
+slider7:-2.0<-8.0,4.0,0.1>Wide Side UMid 1.65kHz (dB)
+slider8:-2.0<-8.0,4.0,0.1>Wide Side Pres 3.6kHz (dB)
+slider9:-2.5<-8.0,4.0,0.1>Wide Side Air Shelf 6.2kHz (dB)
+slider10:0.0<-6.0,4.0,0.1>Wide Broadband Side Trim (dB)
+slider11:0.5<-3.0,3.0,0.1>Wide Mid Make-Up (dB)
+slider12:0.5<-4.0,4.0,0.1>Wide Mid Pres 2.8kHz (dB)
+slider13:0.34<0.15,0.75,0.01>Narrow Gate Center Corr
+slider14:2.4<-2.0,6.0,0.1>Narrow Side Boost (dB)
+slider15:1.8<-2.0,5.0,0.1>Narrow Side 420Hz Warmth (dB)
+slider16:0.06<0.0,0.45,0.01>Phase Guard Min Corr
+slider17:8<0,30,1>Side 250-2500Hz 2nd-Harm (%)
+slider18:10<0,35,1>Side 250-2500Hz Micro-ER Depth (%)
+slider19:100<0,100,1>Wet Mix (%)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+ext_tail_size = -1;
+pdc_delay = 0;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+sr_cur = -1;
+ctrl_cnt = 0;
+
+// Circular buffers for Side Micro-ER (4096) & 1-stage micro-allpass (512)
+er_mask = 4095;
+er_buf = 0;       // 0..4095
+ap_mask = 511;
+ap_buf = 4096;    // 4096..4607
+memset(0, 0.0, 4608);
+er_w = 0;
+ap_w = 0;
+
+// Stage 1 Whistle & Quiet Collar state
+e1_c = 0.000000000001; e1_lo = 0.000000000001; e1_hi = 0.000000000001; cut1 = 0.0;
+e2_c = 0.000000000001; e2_lo = 0.000000000001; e2_hi = 0.000000000001; cut2 = 0.0;
+e3_c = 0.000000000001; e3_lo = 0.000000000001; e3_hi = 0.000000000001; cut3 = 0.0;
+e4_c = 0.000000000001; e4_lo = 0.000000000001; e4_hi = 0.000000000001; cut4 = 0.0;
+
+env_rms_sq = 0.000000000001;
+env_l2 = 0.000000000001;
+env_r2 = 0.000000000001;
+env_lr = 0.0;
+q_side_mul = 1.0;
+
+// Stage 3 Adaptive Narrow & Phase Guard state
+in_em = 0.000000001;
+in_es = 0.000000001;
+out_em = 0.000000001;
+out_es = 0.000000001;
+nar_g = 0.0;
+pg_g = 1.0;
+
+// Stage 4 Side 2nd-Harm & ER state
+h2_rms_sq = 0.000000001;
+h2_hp_x = 0.0; h2_hp_y = 0.0;
+h2_lp_y = 0.0;
+er_hp_x = 0.0; er_hp_y = 0.0;
+er_lp_y = 0.0;
+
+// ---- Cytomic SVF Primitives ----
+function svf_reset() (
+  this.ic1 = 0.0; this.ic2 = 0.0;
+  this.ic1l = 0.0; this.ic2l = 0.0;
+  this.ic1r = 0.0; this.ic2r = 0.0;
+  this.m_sm = 0.0; this.m_tgt = 0.0;
+);
+
+// Fixed-pole Cytomic SVF for dynamic whistle notch (L/R)
+function svf_set_notch(f_hz, q_eq, sr) local(fc, g) (
+  fc = min(max(f_hz, 30.0), 0.44 * sr);
+  g = tan($pi * fc / sr);
+  this.k = 1.0 / max(q_eq * 0.85, 0.3);
+  this.a1 = 1.0 / (1.0 + g * (g + this.k));
+  this.a2 = g * this.a1;
+  this.a3 = g * this.a2;
+);
+
+function svf_proc_notch_lr() local(v3l, v1l, v2l, v3r, v1r, v2r) (
+  this.m_sm = c_m_sm * this.m_sm + (1.0 - c_m_sm) * this.m_tgt;
+  v3l = yl - this.ic2l;
+  v1l = this.a1 * this.ic1l + this.a2 * v3l;
+  v2l = this.ic2l + this.a2 * this.ic1l + this.a3 * v3l;
+  this.ic1l = 2.0 * v1l - this.ic1l;
+  this.ic2l = 2.0 * v2l - this.ic2l;
+  v3r = yr - this.ic2r;
+  v1r = this.a1 * this.ic1r + this.a2 * v3r;
+  v2r = this.ic2r + this.a2 * this.ic1r + this.a3 * v3r;
+  this.ic1r = 2.0 * v1r - this.ic1r;
+  this.ic2r = 2.0 * v2r - this.ic2r;
+  yl += this.m_sm * (this.k * v1l);
+  yr += this.m_sm * (this.k * v1r);
+);
+
+// Cytomic SVF Bell (mono channel)
+function svf_set_bell(f_hz, gain_db, q, sr) local(fc, g, A) (
+  abs(gain_db) < 0.001 ? (
+    this.bypass = 1;
+    this.m1 = 0.0;
+  ) : (
+    this.bypass = 0;
+    A = 10.0 ^ (gain_db / 40.0);
+    fc = min(max(f_hz, 20.0), 0.44 * sr);
+    g = tan($pi * fc / sr);
+    this.k = 1.0 / max(q * A, 0.1);
+    this.a1 = 1.0 / (1.0 + g * (g + this.k));
+    this.a2 = g * this.a1;
+    this.a3 = g * this.a2;
+    this.m1 = this.k * (A * A - 1.0);
+  );
+);
+
+function svf_proc_bell(x) local(v3, v1, v2) (
+  this.bypass ? x : (
+    v3 = x - this.ic2;
+    v1 = this.a1 * this.ic1 + this.a2 * v3;
+    v2 = this.ic2 + this.a2 * this.ic1 + this.a3 * v3;
+    this.ic1 = 2.0 * v1 - this.ic1;
+    this.ic2 = 2.0 * v2 - this.ic2;
+    x + this.m1 * v1;
+  );
+);
+
+// Cytomic SVF High Shelf (mono channel, exact verified half-gain at fc)
+function svf_set_hshelf(f_hz, gain_db, sr) local(fc, g, A) (
+  abs(gain_db) < 0.001 ? (
+    this.bypass = 1;
+  ) : (
+    this.bypass = 0;
+    A = 10.0 ^ (gain_db / 40.0);
+    fc = min(max(f_hz, 20.0), 0.44 * sr);
+    g = tan($pi * fc / sr) * sqrt(A);
+    this.k = 1.4142135623730951;
+    this.a1 = 1.0 / (1.0 + g * (g + this.k));
+    this.a2 = g * this.a1;
+    this.a3 = g * this.a2;
+    this.m0 = A * A;
+    this.m1 = this.k * (1.0 - A) * A;
+    this.m2 = 1.0 - A * A;
+  );
+);
+
+function svf_proc_hshelf(x) local(v3, v1, v2) (
+  this.bypass ? x : (
+    v3 = x - this.ic2;
+    v1 = this.a1 * this.ic1 + this.a2 * v3;
+    v2 = this.ic2 + this.a2 * this.ic1 + this.a3 * v3;
+    this.ic1 = 2.0 * v1 - this.ic1;
+    this.ic2 = 2.0 * v2 - this.ic2;
+    this.m0 * x + this.m1 * v1 + this.m2 * v2;
+  );
+);
+
+// Cytomic SVF 2nd-order HPF / LPF (for Stage 4 250-2500Hz Side isolation)
+function svf_set_hp_lp(f_hz, sr) local(fc, g) (
+  fc = min(max(f_hz, 20.0), 0.44 * sr);
+  g = tan($pi * fc / sr);
+  this.k = 1.4142135623730951;
+  this.a1 = 1.0 / (1.0 + g * (g + this.k));
+  this.a2 = g * this.a1;
+  this.a3 = g * this.a2;
+);
+
+function svf_proc_hp(x) local(v3, v1, v2) (
+  v3 = x - this.ic2;
+  v1 = this.a1 * this.ic1 + this.a2 * v3;
+  v2 = this.ic2 + this.a2 * this.ic1 + this.a3 * v3;
+  this.ic1 = 2.0 * v1 - this.ic1;
+  this.ic2 = 2.0 * v2 - this.ic2;
+  x - this.k * v1 - v2;
+);
+
+function svf_proc_lp(x) local(v3, v1, v2) (
+  v3 = x - this.ic2;
+  v1 = this.a1 * this.ic1 + this.a2 * v3;
+  v2 = this.ic2 + this.a2 * this.ic1 + this.a3 * v3;
+  this.ic1 = 2.0 * v1 - this.ic1;
+  this.ic2 = 2.0 * v2 - this.ic2;
+  v2;
+);
+
+// ---- Biquad Primitives (for Whistle Detectors + LR4/AP2 Phase-Matched Crossover) ----
+function bq_reset() (
+  this.x1l=this.x2l=this.y1l=this.y2l=0.0;
+  this.x1r=this.x2r=this.y1r=this.y2r=0.0;
+  this.z1=0.0; this.z2=0.0;
+  this.b0=1.0; this.b1=0.0; this.b2=0.0; this.a1=0.0; this.a2=0.0;
+);
+
+function bq_l(x) local(y) (
+  y = this.b0*x + this.b1*this.x1l + this.b2*this.x2l - this.a1*this.y1l - this.a2*this.y2l;
+  (abs(y) < 1000000.0) ? 0 : (this.x1l=this.x2l=this.y1l=this.y2l=0.0; y=x;);
+  this.x2l = this.x1l; this.x1l = x;
+  this.y2l = this.y1l; this.y1l = y;
+  y;
+);
+
+function bq_r(x) local(y) (
+  y = this.b0*x + this.b1*this.x1r + this.b2*this.x2r - this.a1*this.y1r - this.a2*this.y2r;
+  (abs(y) < 1000000.0) ? 0 : (this.x1r=this.x2r=this.y1r=this.y2r=0.0; y=x;);
+  this.x2r = this.x1r; this.x1r = x;
+  this.y2r = this.y1r; this.y1r = y;
+  y;
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+function set_bp(f_hz, q, sr) local(fc, w0, cw, sw, alpha, a0) (
+  fc = min(max(f_hz, 30.0), 0.44 * sr);
+  w0 = 2.0 * $pi * fc / sr;
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw / (2.0 * max(q, 0.3));
+  a0 = 1.0 + alpha;
+  this.b0 = alpha / a0; this.b1 = 0.0; this.b2 = -alpha / a0;
+  this.a1 = (-2.0 * cw) / a0; this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * min(max(fc, 20.0), 0.44 * sr) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_ap(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * min(max(fc, 20.0), 0.44 * sr) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (1.0 - alpha) / a0;
+  this.b1 = (-2.0 * cw) / a0;
+  this.b2 = (1.0 + alpha) / a0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function setup_all(sr) local(q_det_c, q_det_f) (
+  // Stage 1: Whistle detectors & Cytomic SVF notches (calibrated verified calibration)
+  q_det_c = 6.5;
+  q_det_f = 4.2;
+  bw_norm = (q_det_c / q_det_f) * 0.9966;
+
+  w_scale = max(0.0, slider1 * 0.01);
+  w_max1 = 8.0 * w_scale; w_max2 = 3.4 * w_scale;
+  w_max3 = 3.2 * w_scale; w_max4 = 3.8 * w_scale;
+  a_1 = w_max1 > 0.05; a_2 = w_max2 > 0.05;
+  a_3 = w_max3 > 0.05; a_4 = w_max4 > 0.05;
+  ex_thresh = 1.25; slope = 1.55; q_notch = 3.8;
+
+  b1_c.set_bp(3670.0, q_det_c, sr); b1_lo.set_bp(3670.0 * 0.77, q_det_f, sr); b1_hi.set_bp(min(3670.0 * 1.29, 0.43 * sr), q_det_f, sr);
+  eq1.svf_set_notch(3670.0, q_notch, sr);
+  b2_c.set_bp(5600.0, q_det_c, sr); b2_lo.set_bp(5600.0 * 0.77, q_det_f, sr); b2_hi.set_bp(min(5600.0 * 1.29, 0.43 * sr), q_det_f, sr);
+  eq2.svf_set_notch(5600.0, q_notch, sr);
+  b3_c.set_bp(1156.0, q_det_c, sr); b3_lo.set_bp(1156.0 * 0.77, q_det_f, sr); b3_hi.set_bp(min(1156.0 * 1.29, 0.43 * sr), q_det_f, sr);
+  eq3.svf_set_notch(1156.0, q_notch, sr);
+  b4_c.set_bp(2312.0, q_det_c, sr); b4_lo.set_bp(2312.0 * 0.77, q_det_f, sr); b4_hi.set_bp(min(2312.0 * 1.29, 0.43 * sr), q_det_f, sr);
+  eq4.svf_set_notch(2312.0, q_notch, sr);
+
+  // Stage 2: Elliptical LR4+AP2 Sub-Mono crossover
+  fc_sub = slider4;
+  mono_amt = slider5 * 0.01;
+  s_hp1.bq_set_hp(fc_sub, sr);
+  s_hp2.bq_set_hp(fc_sub, sr);
+  m_ap.bq_set_ap(fc_sub, sr);
+  s_ap.bq_set_ap(fc_sub, sr);
+
+  // Stage 3: 4-Band Cytomic-SVF M/S Width & Narrow Opening
+  svf_s_lmid.svf_set_bell(420.0, slider6, 0.72, sr);
+  svf_s_umid.svf_set_bell(1650.0, slider7, 0.75, sr);
+  svf_s_pres.svf_set_bell(3600.0, slider8, 0.75, sr);
+  svf_s_air.svf_set_hshelf(6200.0, slider9, sr);
+  svf_m_pres.svf_set_bell(2800.0, slider12, 0.65, sr);
+  svf_nar_lmid.svf_set_bell(420.0, slider15, 0.72, sr);
+
+  wide_trim_g = 10.0 ^ (slider10 / 20.0);
+  wide_mid_g = 10.0 ^ (slider11 / 20.0);
+  nar_boost_g = 10.0 ^ (slider14 / 20.0);
+
+  // Stage 4: Side 250-2500Hz Isolation & Micro-ER Taps
+  svf_bp_hp.svf_set_hp_lp(250.0, sr);
+  svf_bp_lp.svf_set_hp_lp(2500.0, sr);
+  svf_mbp_hp.svf_set_hp_lp(300.0, sr);
+  svf_mbp_lp.svf_set_hp_lp(2200.0, sr);
+
+  er_t1 = max(8, min(er_mask - 4, floor(0.00673 * sr + 0.5)));
+  er_t2 = max(8, min(er_mask - 4, floor(0.01091 * sr + 0.5)));
+  er_t3 = max(8, min(er_mask - 4, floor(0.01627 * sr + 0.5)));
+  er_t4 = max(8, min(er_mask - 4, floor(0.02273 * sr + 0.5)));
+  ap_len = max(12, min(ap_mask - 4, floor(0.00431 * sr + 0.5)));
+
+  // Time constants
+  att_d = exp(-1.0 / (0.012 * sr));
+  rel_d = exp(-1.0 / (0.085 * sr));
+  att_r = exp(-1.0 / (0.060 * sr));
+  rel_r = exp(-1.0 / (0.250 * sr));
+  c_corr = exp(-1.0 / (0.220 * sr));
+  c_side = exp(-1.0 / (0.350 * sr));
+  c_m_sm = exp(-1.0 / (0.004 * sr));
+  pwr_a = exp(-1.0 / (0.450 * sr));
+  ctl_a = exp(-1.0 / (0.220 * sr));
+  pg_pwr_a = exp(-1.0 / (0.180 * sr));
+  pg_ctl_a = exp(-1.0 / (0.070 * sr));
+  h2_rms_a = exp(-1.0 / (0.080 * sr));
+  h2_hp_r = exp(-2.0 * $pi * 140.0 / sr);
+  h2_lp_a = exp(-2.0 * $pi * 2800.0 / sr);
+  er_hp_r = exp(-2.0 * $pi * 200.0 / sr);
+  er_lp_a = exp(-2.0 * $pi * 2800.0 / sr);
+);
+
+function update_eq(force) (
+  a_1 ? ( eq1.m_tgt = exp(-cut1 * 0.11512925465) - 1.0; ) : ( eq1.m_tgt = 0.0; );
+  a_2 ? ( eq2.m_tgt = exp(-cut2 * 0.11512925465) - 1.0; ) : ( eq2.m_tgt = 0.0; );
+  a_3 ? ( eq3.m_tgt = exp(-cut3 * 0.11512925465) - 1.0; ) : ( eq3.m_tgt = 0.0; );
+  a_4 ? ( eq4.m_tgt = exp(-cut4 * 0.11512925465) - 1.0; ) : ( eq4.m_tgt = 0.0; );
+  force ? (
+    eq1.m_sm = eq1.m_tgt; eq2.m_sm = eq2.m_tgt;
+    eq3.m_sm = eq3.m_tgt; eq4.m_sm = eq4.m_tgt;
+  );
+);
+
+@slider
+sr = max(srate, 8000);
+q_thresh_db = slider2;
+q_side_min = min(max(slider3, 0.35), 1.0);
+has_qside = (q_thresh_db > -89.0) && (q_side_min < 0.995);
+
+nar_center = slider13;
+nar_lo = nar_center - 0.14;
+nar_span = 0.28;
+
+pg_r = slider16;
+pg_ratio_max = pg_r > 0.005 ? ((1.0 - pg_r) / (1.0 + pg_r)) : 999.0;
+
+h2_amt = min(max(slider17 * 0.01, 0.0), 0.30);
+er_amt = min(max(slider18 * 0.01, 0.0), 0.35);
+has_s4_3d = (h2_amt > 0.0005) || (er_amt > 0.0005);
+
+mix_wet = min(max(slider19 * 0.01, 0.0), 1.0);
+
+setup_all(sr);
+update_eq(0);
+
+@sample
+sr = max(srate, 8000);
+sr != sr_cur ? (
+  sr_cur = sr;
+  b1_c.bq_reset(); b1_lo.bq_reset(); b1_hi.bq_reset(); eq1.svf_reset();
+  b2_c.bq_reset(); b2_lo.bq_reset(); b2_hi.bq_reset(); eq2.svf_reset();
+  b3_c.bq_reset(); b3_lo.bq_reset(); b3_hi.bq_reset(); eq3.svf_reset();
+  b4_c.bq_reset(); b4_lo.bq_reset(); b4_hi.bq_reset(); eq4.svf_reset();
+  s_hp1.bq_reset(); s_hp2.bq_reset(); m_ap.bq_reset(); s_ap.bq_reset();
+  svf_s_lmid.svf_reset(); svf_s_umid.svf_reset(); svf_s_pres.svf_reset(); svf_s_air.svf_reset();
+  svf_m_pres.svf_reset(); svf_nar_lmid.svf_reset();
+  svf_bp_hp.svf_reset(); svf_bp_lp.svf_reset();
+  svf_mbp_hp.svf_reset(); svf_mbp_lp.svf_reset();
+  setup_all(sr);
+  update_eq(1);
+);
+
+xl = spl0; xr = spl1;
+mix_wet > 0.0001 ? (
+  // ---- STAGE 1: CYTOMIC SVF WHISTLE GUARD + QUIET PHASE COLLAR ----
+  dm = 0.5 * (xl + xr);
+  ds = 0.5 * (xl - xr);
+  sig_sq = 0.5 * (xl * xl + xr * xr);
+  above_floor = sig_sq > 0.000000001;
+
+  a_1 ? (
+    c_m = b1_c.bq_l(dm); c_s = b1_c.bq_r(ds);
+    l_m = b1_lo.bq_l(dm); l_s = b1_lo.bq_r(ds);
+    h_m = b1_hi.bq_l(dm); h_s = b1_hi.bq_r(ds);
+    vc = (c_m*c_m + c_s*c_s) * bw_norm; vl = l_m*l_m + l_s*l_s; vh = h_m*h_m + h_s*h_s;
+    cc = vc > e1_c ? att_d : rel_d; e1_c = cc * e1_c + (1.0 - cc) * vc;
+    cl = vl > e1_lo ? att_d : rel_d; e1_lo = cl * e1_lo + (1.0 - cl) * vl;
+    ch = vh > e1_hi ? att_d : rel_d; e1_hi = ch * e1_hi + (1.0 - ch) * vh;
+  );
+
+  a_2 ? (
+    c_m = b2_c.bq_l(dm); c_s = b2_c.bq_r(ds);
+    l_m = b2_lo.bq_l(dm); l_s = b2_lo.bq_r(ds);
+    h_m = b2_hi.bq_l(dm); h_s = b2_hi.bq_r(ds);
+    vc = (c_m*c_m + c_s*c_s) * bw_norm; vl = l_m*l_m + l_s*l_s; vh = h_m*h_m + h_s*h_s;
+    cc = vc > e2_c ? att_d : rel_d; e2_c = cc * e2_c + (1.0 - cc) * vc;
+    cl = vl > e2_lo ? att_d : rel_d; e2_lo = cl * e2_lo + (1.0 - cl) * vl;
+    ch = vh > e2_hi ? att_d : rel_d; e2_hi = ch * e2_hi + (1.0 - ch) * vh;
+  );
+
+  a_3 ? (
+    c_m = b3_c.bq_l(dm); c_s = b3_c.bq_r(ds);
+    l_m = b3_lo.bq_l(dm); l_s = b3_lo.bq_r(ds);
+    h_m = b3_hi.bq_l(dm); h_s = b3_hi.bq_r(ds);
+    vc = (c_m*c_m + c_s*c_s) * bw_norm; vl = l_m*l_m + l_s*l_s; vh = h_m*h_m + h_s*h_s;
+    cc = vc > e3_c ? att_d : rel_d; e3_c = cc * e3_c + (1.0 - cc) * vc;
+    cl = vl > e3_lo ? att_d : rel_d; e3_lo = cl * e3_lo + (1.0 - cl) * vl;
+    ch = vh > e3_hi ? att_d : rel_d; e3_hi = ch * e3_hi + (1.0 - ch) * vh;
+  );
+
+  a_4 ? (
+    c_m = b4_c.bq_l(dm); c_s = b4_c.bq_r(ds);
+    l_m = b4_lo.bq_l(dm); l_s = b4_lo.bq_r(ds);
+    h_m = b4_hi.bq_l(dm); h_s = b4_hi.bq_r(ds);
+    vc = (c_m*c_m + c_s*c_s) * bw_norm; vl = l_m*l_m + l_s*l_s; vh = h_m*h_m + h_s*h_s;
+    cc = vc > e4_c ? att_d : rel_d; e4_c = cc * e4_c + (1.0 - cc) * vc;
+    cl = vl > e4_lo ? att_d : rel_d; e4_lo = cl * e4_lo + (1.0 - cl) * vl;
+    ch = vh > e4_hi ? att_d : rel_d; e4_hi = ch * e4_hi + (1.0 - ch) * vh;
+  );
+
+  ctrl_cnt += 1;
+  ctrl_cnt >= 16 ? (
+    ctrl_cnt = 0;
+    a_1 ? (
+      ex1 = above_floor ? (4.342944819 * (log(max(e1_c, 0.000000000001)) - 0.5 * (log(max(e1_lo, 0.000000000001)) + log(max(e1_hi, 0.000000000001))))) : 0.0;
+      cut1 = min(w_max1, max(0.0, (ex1 - ex_thresh) * slope));
+    ) : ( cut1 = 0.0; );
+    a_2 ? (
+      ex2 = above_floor ? (4.342944819 * (log(max(e2_c, 0.000000000001)) - 0.5 * (log(max(e2_lo, 0.000000000001)) + log(max(e2_hi, 0.000000000001))))) : 0.0;
+      cut2 = min(w_max2, max(0.0, (ex2 - ex_thresh) * slope));
+    ) : ( cut2 = 0.0; );
+    a_3 ? (
+      ex3 = above_floor ? (4.342944819 * (log(max(e3_c, 0.000000000001)) - 0.5 * (log(max(e3_lo, 0.000000000001)) + log(max(e3_hi, 0.000000000001))))) : 0.0;
+      cut3 = min(w_max3, max(0.0, (ex3 - ex_thresh) * slope));
+    ) : ( cut3 = 0.0; );
+    a_4 ? (
+      ex4 = above_floor ? (4.342944819 * (log(max(e4_c, 0.000000000001)) - 0.5 * (log(max(e4_lo, 0.000000000001)) + log(max(e4_hi, 0.000000000001))))) : 0.0;
+      cut4 = min(w_max4, max(0.0, (ex4 - ex_thresh) * slope));
+    ) : ( cut4 = 0.0; );
+    update_eq(0);
+  );
+
+  yl = xl; yr = xr;
+  a_1 ? ( eq1.svf_proc_notch_lr(); );
+  a_2 ? ( eq2.svf_proc_notch_lr(); );
+  a_3 ? ( eq3.svf_proc_notch_lr(); );
+  a_4 ? ( eq4.svf_proc_notch_lr(); );
+
+  has_qside ? (
+    cr = sig_sq > env_rms_sq ? att_r : rel_r;
+    env_rms_sq = cr * env_rms_sq + (1.0 - cr) * sig_sq;
+    rms_db = 4.342944819 * log(max(env_rms_sq, 0.000000000001));
+    qt = min(max((q_thresh_db - rms_db) / 8.0, 0.0), 1.0);
+    q_smooth = qt * qt * (3.0 - 2.0 * qt);
+
+    env_l2 = c_corr * env_l2 + (1.0 - c_corr) * (yl * yl);
+    env_r2 = c_corr * env_r2 + (1.0 - c_corr) * (yr * yr);
+    env_lr = c_corr * env_lr + (1.0 - c_corr) * (yl * yr);
+    corr_est = env_lr / max(sqrt(max(env_l2 * env_r2, 0.000000000001)), 0.000000000001);
+    corr_need = min(max((0.32 - corr_est) / 0.42, 0.0), 1.0);
+    tgt_s = 1.0 - q_smooth * corr_need * (1.0 - q_side_min);
+    q_side_mul = c_side * q_side_mul + (1.0 - c_side) * tgt_s;
+
+    ym = 0.5 * (yl + yr);
+    ys = 0.5 * (yl - yr) * q_side_mul;
+  ) : (
+    q_smooth = 0.0;
+    ym = 0.5 * (yl + yr);
+    ys = 0.5 * (yl - yr);
+  );
+
+  // ---- STAGE 2: PHASE-COHERENT ELLIPTICAL SUB-MONO CROSSOVER (<180 Hz) ----
+  eff_mono_amt = mono_amt;
+  mono_amt > 0.0001 ? (
+    m_out = m_ap.bq_proc(ym);
+    s_hp = s_hp2.bq_proc(s_hp1.bq_proc(ys));
+    eff_mono_amt < 0.9999 ? (
+      s_al = s_ap.bq_proc(ys);
+      s_base = eff_mono_amt * s_hp + (1.0 - eff_mono_amt) * s_al;
+    ) : (
+      s_base = s_hp;
+    );
+  ) : (
+    m_out = ym;
+    s_base = ys;
+  );
+
+  // ---- STAGE 3: 4-BAND CYTOMIC-SVF M/S WIDTH & ADAPTIVE NARROW OPENING ----
+  s_wide = svf_s_air.svf_proc_hshelf(
+             svf_s_pres.svf_proc_bell(
+               svf_s_umid.svf_proc_bell(
+                 svf_s_lmid.svf_proc_bell(s_base)
+               )
+             )
+           ) * wide_trim_g;
+
+  // Smooth Narrow-Section detector from elliptical input (450ms RMS / 220ms glide)
+  in_em = pwr_a * in_em + (1.0 - pwr_a) * (m_out * m_out);
+  in_es = pwr_a * in_es + (1.0 - pwr_a) * (s_base * s_base);
+  in_tot = in_em + in_es;
+  in_tot > 0.0000001 ? (
+    corr_in = (in_em - in_es) / in_tot;
+    nar_tgt = max(0.0, min(1.0, (corr_in - nar_lo) / nar_span));
+  ) : (
+    nar_tgt = nar_g;
+  );
+  nar_g = ctl_a * nar_g + (1.0 - ctl_a) * nar_tgt;
+
+  // Linear Mid anchor (0 smear) + single-path Side (zero parallel filter comb!)
+  m_stage = svf_m_pres.svf_proc_bell(m_out * wide_mid_g);
+  nar_mul = nar_boost_g > wide_trim_g ? (1.0 + nar_g * ((nar_boost_g / max(wide_trim_g, 0.01)) - 1.0)) : 1.0;
+  s_stage = s_wide * nar_mul;
+
+  // ---- STAGE 4: ASYMMETRIC SIDE (250-2500Hz) 2ND-HARMONIC + MICRO-ER DEPTH ----
+  has_s4_3d ? (
+    s_bp = svf_bp_lp.svf_proc_lp(svf_bp_hp.svf_proc_hp(s_stage));
+    s_extra = 0.0;
+
+    // 4a. Subtle warm 2nd-harmonic density exclusively on Side (250-2500 Hz -> 500-5000 Hz)
+    h2_amt > 0.0005 ? (
+      h2_rms_sq = h2_rms_a * h2_rms_sq + (1.0 - h2_rms_a) * (s_bp * s_bp);
+      h2_norm = max(sqrt(h2_rms_sq), 0.035);
+      h2_u = s_bp / h2_norm;
+      h2_raw = (h2_u * h2_u) / (1.0 + 0.5 * abs(h2_u));
+      // 140 Hz DC-block HPF + 2800 Hz air smoothing
+      h2_hp_y = h2_raw - h2_hp_x + h2_hp_r * h2_hp_y;
+      h2_hp_x = h2_raw;
+      h2_lp_y = (1.0 - h2_lp_a) * h2_hp_y + h2_lp_a * h2_lp_y;
+      s_extra += h2_lp_y * h2_norm * (0.28 * h2_amt);
+    );
+
+    // 4b. 4-tap coprime micro-ER + 1-stage micro-allpass depth exclusively into Side (0 mono comb!)
+    er_amt > 0.0005 ? (
+      m_bp = svf_mbp_lp.svf_proc_lp(svf_mbp_hp.svf_proc_hp(m_stage));
+      er_in = s_bp + (0.30 * nar_g) * m_bp;
+      er_buf[er_w] = er_in;
+      et1 = er_buf[(er_w - er_t1) & er_mask];
+      et2 = er_buf[(er_w - er_t2) & er_mask];
+      et3 = er_buf[(er_w - er_t3) & er_mask];
+      et4 = er_buf[(er_w - er_t4) & er_mask];
+      er_w = (er_w + 1) & er_mask;
+
+      er_raw = 0.48 * et1 - 0.42 * et2 + 0.36 * et3 - 0.30 * et4;
+      ap_r = ap_buf[(ap_w - ap_len) & ap_mask];
+      ap_v = er_raw + 0.35 * ap_r;
+      ap_buf[ap_w] = ap_v;
+      ap_w = (ap_w + 1) & ap_mask;
+      er_diff = ap_r - 0.35 * ap_v;
+
+      er_hp_y = er_diff - er_hp_x + er_hp_r * er_hp_y;
+      er_hp_x = er_diff;
+      er_lp_y = (1.0 - er_lp_a) * er_hp_y + er_lp_a * er_lp_y;
+      s_extra += er_lp_y * (0.65 * er_amt);
+    );
+
+    s_stage += s_extra;
+  );
+
+  // Smooth slow output Phase-Correlation Guard
+  pg_r > 0.005 ? (
+    out_em = pg_pwr_a * out_em + (1.0 - pg_pwr_a) * (m_stage * m_stage);
+    out_es = pg_pwr_a * out_es + (1.0 - pg_pwr_a) * (s_stage * s_stage);
+    out_tot = out_em + out_es;
+    (out_tot > 0.0000001) && (out_es > pg_ratio_max * max(out_em, 0.0000000001)) ? (
+      pg_tgt = sqrt(pg_ratio_max * max(out_em, 0.0000000001) / max(out_es, 0.0000000001));
+      pg_tgt = max(0.32, min(1.0, pg_tgt));
+    ) : (
+      pg_tgt = 1.0;
+    );
+    pg_g = pg_ctl_a * pg_g + (1.0 - pg_ctl_a) * pg_tgt;
+  ) : (
+    pg_g = 1.0;
+  );
+
+  s_final = s_stage * pg_g;
+  out_l = m_stage + s_final;
+  out_r = m_stage - s_final;
+
+  mix_wet < 0.9999 ? (
+    spl0 = xl + mix_wet * (out_l - xl);
+    spl1 = xr + mix_wet * (out_r - xr);
+  ) : (
+    spl0 = out_l;
+    spl1 = out_r;
+  );
+) : (
+  spl0 = xl;
+  spl1 = xr;
+);

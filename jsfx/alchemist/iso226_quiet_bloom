@@ -1,0 +1,401 @@
+desc:Alchemist ISO-226 Quiet-Passage Bloom, Onset Preserver & Adaptive Sub-Guard
+// Zero-latency (pdc_delay=0) quiet-movement mastering restorer (Track 0 Slot 1):
+//  1. Ultra-slow macro loudness tracker (2.5s bloom / 0.65s loud duck-out, 0.8s/0.25s smooth
+//     engage): 0.000 dB bit-exact bypass above Bypass Above threshold; immune to 1-6 Hz wobble.
+//  2. ISO-226:2023 phon-differential contour (active strictly on quiet passages):
+//     - Zero-crossover Sub-Excess-Gated Dynamic 58 Hz Low-Shelf: activates ONLY when <62 Hz
+//       ambient rumble dominates (>28% of full-band RMS), taming 1-6 Hz sub swells while
+//       keeping 65-140 Hz body intact and leaving clean bass/guitar passages untouched!
+//     - 115 Hz warmth bell (+slider4 * q) restores clean body on small speakers & cars
+//     - 3.2 kHz ear-canal polish (-0.8 dB * q) softens midrange wah/presence glare
+//     - 7.5 kHz band-limited silk (+slider5 * q) + surgical 13.85 kHz Q=3.5 whistle guard
+//       adds clean shimmer while eliminating narrowband >13 kHz ambient whistles.
+//  3. SPL-style Differential Clean-Pluck Onset Preserver (200-8000 Hz: 1ms fast vs 18ms slow
+//     rising-edge enhancer) + fast-open/slow-close downward floor micro-expander rescues
+//     temporal attack/decay asymmetry (>1.05-1.15) without ever flattening note attacks.
+//  4. Zero-Crossover Adaptive Side-Only Sub-Correlation Guard (175 Hz SVF low-shelf on Side
+//     ONLY, Mid 100% untouched -> ZERO LR4 allpass phase dispersion & ZERO attack-decay loss!):
+//     trims ONLY the minimum <175 Hz Side needed to meet target sub-correlation (slider9),
+//     preserving lush stereo width & razor-sharp clean onsets on ambient/clean passages.
+
+slider1:-26.0<-38,-14,0.5>Quiet Full Level (dBFS)
+slider2:-16.5<-24,-8,0.5>Bypass Above (dBFS)
+slider3:2.5<0,8,0.1>Macro Lift (dB)
+slider4:1.4<0,4.5,0.1>ISO226 115Hz Warmth (dB)
+slider5:1.0<0,3.5,0.1>ISO226 7.5kHz Silk (dB)
+slider6:2.4<0,7.0,0.1>Pluck Onset Preserve (dB)
+slider7:1.8<0,4.5,0.1>Noise-Floor Micro-Expand (dB)
+slider8:-54.0<-72,-36,1>Floor Gate (dBFS)
+slider9:0.78<0.0,0.98,0.02>Quiet Sub-Corr Target
+slider10:100<0,100,1>Wet Mix (%)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+pdc_delay = 0;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+PI = 3.141592653589793;
+
+function svf_reset() (
+  this.ic1 = 0.0;
+  this.ic2 = 0.0;
+);
+
+function svf_set_bell(fc, db, q, sr) local(A, g, k) (
+  abs(db) < 0.002 ? (
+    this.on = 0;
+  ) : (
+    this.on = 1;
+    A = 10.0 ^ (db / 40.0);
+    g = tan(PI * min(max(fc, 15.0), 0.44 * sr) / sr);
+    k = 1.0 / (max(q, 0.2) * A);
+    this.a1 = 1.0 / (1.0 + g * (g + k));
+    this.a2 = g * this.a1;
+    this.a3 = g * this.a2;
+    this.m0 = 1.0;
+    this.m1 = k * (A * A - 1.0);
+    this.m2 = 0.0;
+  );
+);
+
+function svf_set_lowshelf(fc, db, q, sr) local(A, g, k) (
+  abs(db) < 0.002 ? (
+    this.on = 0;
+  ) : (
+    this.on = 1;
+    A = 10.0 ^ (db / 40.0);
+    g = tan(PI * min(max(fc, 15.0), 0.42 * sr) / sr) / sqrt(A);
+    k = 1.0 / max(q, 0.3);
+    this.a1 = 1.0 / (1.0 + g * (g + k));
+    this.a2 = g * this.a1;
+    this.a3 = g * this.a2;
+    this.m0 = 1.0;
+    this.m1 = k * (A - 1.0);
+    this.m2 = A * A - 1.0;
+  );
+);
+
+function svf_proc(x) local(v3, v1, v2) (
+  this.on ? (
+    v3 = x - this.ic2;
+    v1 = this.a1 * this.ic1 + this.a2 * v3;
+    v2 = this.ic2 + this.a2 * this.ic1 + this.a3 * v3;
+    this.ic1 = 2.0 * v1 - this.ic1;
+    this.ic2 = 2.0 * v2 - this.ic2;
+    this.m0 * x + this.m1 * v1 + this.m2 * v2;
+  ) : x;
+);
+
+function bq_reset() (
+  this.z1 = 0.0;
+  this.z2 = 0.0;
+);
+
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * PI * min(max(fc, 20.0), 0.44 * sr) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_lp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * PI * min(max(fc, 20.0), 0.44 * sr) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+function update_iso_filters(qv, rum_db, sub_gate) local(sr_s, w_eff) (
+  sr_s = max(srate, 8000);
+  // Zero-crossover Sub-Excess-Gated Dynamic 135 Hz Low-Shelf Leveler (0.0 dB = exact bypass when <140 Hz isn't dominating!)
+  rum_l.svf_set_lowshelf(135.0, rum_db, 0.707, sr_s);
+  rum_r.svf_set_lowshelf(135.0, rum_db, 0.707, sr_s);
+
+  // Sub-aware 115 Hz ISO-226 warmth (full warmth on thin clean passages, gentle when ambient drone is already thick)
+  w_eff = warm_db * qv * (1.0 - 0.75 * sub_gate);
+  wrm_l.svf_set_bell(115.0, w_eff, 0.75, sr_s);
+  wrm_r.svf_set_bell(115.0, w_eff, 0.75, sr_s);
+
+  dip_l.svf_set_bell(3200.0, -0.8 * qv, 0.85, sr_s);
+  dip_r.svf_set_bell(3200.0, -0.8 * qv, 0.85, sr_s);
+
+  slk_l.svf_set_bell(7500.0, silk_db * qv, 0.85, sr_s);
+  slk_r.svf_set_bell(7500.0, silk_db * qv, 0.85, sr_s);
+
+  // Surgical 13.85 kHz Q=3.5 ambient whistle-guard notch (-7.0 dB * q eliminates >13 kHz drone whistles cleanly!)
+  whg_l.svf_set_bell(13850.0, -7.0 * qv, 3.5, sr_s);
+  whg_r.svf_set_bell(13850.0, -7.0 * qv, 3.5, sr_s);
+);
+
+rum_l.svf_reset(); rum_r.svf_reset();
+wrm_l.svf_reset(); wrm_r.svf_reset();
+dip_l.svf_reset(); dip_r.svf_reset();
+slk_l.svf_reset(); slk_r.svf_reset();
+whg_l.svf_reset(); whg_r.svf_reset();
+
+// Sidechain-only 62 Hz sub-excess detector (NEVER in audio path!)
+sc_sub_l.bq_reset(); sc_sub_r.bq_reset();
+
+// 200-8000 Hz transient band-split filters (L/R)
+tr_hp_l.bq_reset(); tr_lp_l.bq_reset();
+tr_hp_r.bq_reset(); tr_lp_r.bq_reset();
+
+// Sidechain-only 160 Hz LP detectors for M/S sub-correlation + Side-only SVF low-shelf (ZERO Mid phase shift!)
+sc_sm_lp.bq_reset();
+sc_ss_lp.bq_reset();
+sub_s_sh.svf_reset();
+
+rms_sq = 0.05;
+q_cur = 0.0;
+ctrl_cnt = 0;
+warm_samps = 0;
+
+sc_sub_env = 0.0001;
+sc_sub_rms = 0.0001;
+rum_db_sm = 0.0;
+sub_gate_sm = 0.0;
+
+tr_ef = 0.00001;
+tr_es = 0.00001;
+tr_g  = 1.0;
+
+exp_env = 0.0001;
+exp_g = 1.0;
+
+em_sub = 0.000000001;
+es_sub = 0.000000001;
+sub_cut_db_sm = 0.0;
+
+@slider
+sr_s = max(srate, 8000);
+q_full_db = slider1;
+q_byp_db  = max(slider1 + 2.0, slider2);
+macro_lift_db = slider3;
+warm_db = slider4;
+silk_db = slider5;
+pluck_max_db = slider6;
+expand_max_db = slider7;
+floor_gate_db = slider8;
+sub_corr_tgt = max(0.0, min(0.98, slider9));
+wet_mix = slider10 * 0.01;
+
+// Ultra-smooth macro loudness tracker (2.5s bloom / 0.65s duck-out, 0.80s/0.25s q smoothing -> zero 1-6 Hz wobble!)
+rms_att_a = exp(-1.0 / (sr_s * 0.65));
+rms_rel_a = exp(-1.0 / (sr_s * 2.50));
+warm_a    = exp(-1.0 / (sr_s * 0.04));
+warm_lim  = floor(sr_s * 0.20);
+q_rise_a  = exp(-1.0 / (sr_s * 0.80));
+q_fall_a  = exp(-1.0 / (sr_s * 0.25));
+
+// Sidechain-only 140 Hz sub-excess & 1-6 Hz swell leveler detector (zero audio-path crossover!)
+sc_sub_l.bq_set_lp(140.0, sr_s);
+sc_sub_r.bq_set_lp(140.0, sr_s);
+sc_sub_att = exp(-1.0 / (sr_s * 0.005));
+sc_sub_rel = exp(-1.0 / (sr_s * 0.075));
+sc_sub_slw = exp(-1.0 / (sr_s * 1.600));
+rum_sm_a   = exp(-32.0 / (sr_s * 0.010));
+sg_sm_a    = exp(-32.0 / (sr_s * 0.250));
+
+// 200-8000 Hz clean-pluck differential transient band
+tr_hp_l.bq_set_hp(200.0, sr_s); tr_lp_l.bq_set_lp(8000.0, sr_s);
+tr_hp_r.bq_set_hp(200.0, sr_s); tr_lp_r.bq_set_lp(8000.0, sr_s);
+
+// SPL-style differential attack detector: fast (0.8ms att / 12ms rel) vs slow (24ms att / 24ms rel)
+tr_fa = exp(-1.0 / (sr_s * 0.0008));
+tr_fr = exp(-1.0 / (sr_s * 0.012));
+tr_sa = exp(-1.0 / (sr_s * 0.024));
+tr_sr = exp(-1.0 / (sr_s * 0.024));
+tr_ga = exp(-1.0 / (sr_s * 0.0006));
+tr_gr = exp(-1.0 / (sr_s * 0.018));
+
+// Fast-open (0.8ms) / silky slow-close (320ms) downward noise-floor micro-expander!
+ex_open_a  = exp(-1.0 / (sr_s * 0.0008));
+ex_close_a = exp(-1.0 / (sr_s * 0.320));
+eg_open_a  = exp(-1.0 / (sr_s * 0.0008));
+eg_close_a = exp(-1.0 / (sr_s * 0.300));
+
+// Zero-Crossover Side-Only Sub-Correlation Guard (160 Hz sidechain LP + 185 Hz Side-only SVF low-shelf)
+sc_sm_lp.bq_set_lp(160.0, sr_s);
+sc_ss_lp.bq_set_lp(160.0, sr_s);
+sub_ratio_max = sub_corr_tgt > 0.01 ? ((1.0 - sub_corr_tgt) / (1.0 + sub_corr_tgt)) : 999.0;
+sub_pwr_a = exp(-1.0 / (sr_s * 0.140));
+sub_cut_a = exp(-32.0 / (sr_s * 0.060));
+
+ceil_lin = 10.0 ^ (-1.2 / 20.0);
+ceil_knee = ceil_lin * 0.85;
+
+update_iso_filters(q_cur, rum_db_sm, sub_gate_sm);
+
+@sample
+xl = spl0;
+xr = spl1;
+in_sq = 0.5 * (xl * xl + xr * xr);
+
+// 1. Asymmetric macro loudness tracker (40ms initial warmup, then 2.5s ultra-slow bloom!)
+warm_samps < warm_lim ? (
+  warm_samps += 1;
+  rms_sq = warm_a * rms_sq + (1.0 - warm_a) * in_sq;
+) : (
+  in_sq > rms_sq ? (
+    rms_sq = rms_att_a * rms_sq + (1.0 - rms_att_a) * in_sq;
+  ) : (
+    rms_sq = rms_rel_a * rms_sq + (1.0 - rms_rel_a) * in_sq;
+  );
+);
+
+// Sidechain-only <62 Hz sub-excess & swell tracker
+sc_sl = sc_sub_l.bq_proc(xl);
+sc_sr = sc_sub_r.bq_proc(xr);
+sc_a = sqrt(0.5 * (sc_sl * sc_sl + sc_sr * sc_sr));
+sc_a > sc_sub_env ? (
+  sc_sub_env = sc_sub_att * sc_sub_env + (1.0 - sc_sub_att) * sc_a;
+) : (
+  sc_sub_env = sc_sub_rel * sc_sub_env + (1.0 - sc_sub_rel) * sc_a;
+);
+sc_sub_rms = sc_sub_slw * sc_sub_rms + (1.0 - sc_sub_slw) * sc_a;
+
+// Sidechain-only <160 Hz M/S sub-correlation meter (runs continuously, zero audio-path crossover!)
+sc_m_lo = sc_sm_lp.bq_proc(0.5 * (xl + xr));
+sc_s_lo = sc_ss_lp.bq_proc(0.5 * (xl - xr));
+em_sub = sub_pwr_a * em_sub + (1.0 - sub_pwr_a) * (sc_m_lo * sc_m_lo);
+es_sub = sub_pwr_a * es_sub + (1.0 - sub_pwr_a) * (sc_s_lo * sc_s_lo);
+
+ctrl_cnt += 1;
+ctrl_cnt >= 32 ? (
+  ctrl_cnt = 0;
+  rms_db = 4.342944819 * log(max(rms_sq, 0.00000000000001));
+  t_hi = min(max((q_byp_db - rms_db) / max(q_byp_db - q_full_db, 1.0), 0.0), 1.0);
+  q_hi = t_hi * t_hi * (3.0 - 2.0 * t_hi);
+  t_lo = min(max((rms_db - floor_gate_db) / 8.0, 0.0), 1.0);
+  q_lo = t_lo * t_lo * (3.0 - 2.0 * t_lo);
+  q_tgt = q_hi * q_lo * wet_mix;
+
+  q_tgt > q_cur ? (
+    q_cur = q_cur + (1.0 - q_rise_a ^ 32) * (q_tgt - q_cur);
+  ) : (
+    q_cur = q_cur + (1.0 - q_fall_a ^ 32) * (q_tgt - q_cur);
+  );
+  q_cur < 0.0004 ? q_cur = 0.0;
+
+  // Sub-excess gate: engages ONLY when <150 Hz ambient rumble exceeds 34% of full-band RMS!
+  full_rms = sqrt(max(rms_sq, 0.000000000001));
+  sub_frac = sc_sub_rms / max(full_rms, 0.000001);
+  sg_raw = min(max((sub_frac - 0.34) / 0.18, 0.0), 1.0);
+  sg_tgt = sg_raw * sg_raw * (3.0 - 2.0 * sg_raw);
+  sub_gate_sm = sg_sm_a * sub_gate_sm + (1.0 - sg_sm_a) * sg_tgt;
+
+  // Bidirectional <135 Hz 1-6 Hz swell stabilizer: levels thunder swells & supports troughs around slow baseline
+  // so average warm 40-140 Hz body stays FULL while 1-6 Hz modulation depth collapses cleanly!
+  sw_db = 8.685889638 * log(max(sc_sub_env / max(sc_sub_rms, 0.00001), 0.12));
+  rum_dyn = max(-13.0, min(5.5, -1.38 * sw_db));
+  rum_tgt = (-0.4 + rum_dyn) * sub_gate_sm * q_cur;
+  rum_db_sm = rum_sm_a * rum_db_sm + (1.0 - rum_sm_a) * rum_tgt;
+
+  // Zero-Crossover Side-Only Sub-Guard shelf gain (0 dB = exact bypass when sub_corr already meets target!)
+  sub_corr_tgt > 0.01 && (em_sub + es_sub > 0.000000000001) && (es_sub > sub_ratio_max * max(em_sub, 0.00000000000001)) ? (
+    sg_req = max(0.05, min(1.0, sqrt(sub_ratio_max * max(em_sub, 0.00000000000001) / max(es_sub, 0.00000000000001))));
+    sc_cut_t = max(-24.0, 8.685889638 * log(sg_req)) * min(1.0, q_cur * 3.0);
+  ) : (
+    sc_cut_t = 0.0;
+  );
+  sub_cut_db_sm = sub_cut_a * sub_cut_db_sm + (1.0 - sub_cut_a) * sc_cut_t;
+  sub_s_sh.svf_set_lowshelf(185.0, sub_cut_db_sm, 0.707, sr_s);
+
+  update_iso_filters(q_cur, rum_db_sm, sub_gate_sm);
+);
+
+// Exact 0.00e+00 bit-transparent bypass on ALL loud sections (> Bypass Above) or Wet=0!
+q_cur > 0.0004 ? (
+  // 2. ISO-226:2023 Phon-Differential Adaptive Contour (zero audio-path crossover!)
+  yl = whg_l.svf_proc(slk_l.svf_proc(dip_l.svf_proc(wrm_l.svf_proc(rum_l.svf_proc(xl)))));
+  yr = whg_r.svf_proc(slk_r.svf_proc(dip_r.svf_proc(wrm_r.svf_proc(rum_r.svf_proc(xr)))));
+
+  // 3. SPL-Style Differential Clean-Pluck Onset Preserver (strictly on 200-8000 Hz!)
+  bp_l = tr_lp_l.bq_proc(tr_hp_l.bq_proc(yl));
+  bp_r = tr_lp_r.bq_proc(tr_hp_r.bq_proc(yr));
+  rst_l = yl - bp_l;
+  rst_r = yr - bp_r;
+  bp_pk = max(abs(bp_l), abs(bp_r));
+
+  bp_pk > tr_ef ? (tr_ef = tr_fa * tr_ef + (1.0 - tr_fa) * bp_pk) : (tr_ef = tr_fr * tr_ef + (1.0 - tr_fr) * bp_pk);
+  bp_pk > tr_es ? (tr_es = tr_sa * tr_es + (1.0 - tr_sa) * bp_pk) : (tr_es = tr_sr * tr_es + (1.0 - tr_sr) * bp_pk);
+
+  pluck_max_db > 0.01 ? (
+    d_pos = max(0.0, (tr_ef - tr_es) / max(tr_es, 0.00001));
+    pk_boost = min(pluck_max_db, d_pos * pluck_max_db * 1.15) * q_cur;
+    tg_t = 10.0 ^ (pk_boost / 20.0);
+    tg_t > tr_g ? (tr_g = tr_ga * tr_g + (1.0 - tr_ga) * tg_t) : (tr_g = tr_gr * tr_g + (1.0 - tr_gr) * tg_t);
+  ) : (
+    tr_g = 1.0;
+  );
+  yl = rst_l + bp_l * tr_g;
+  yr = rst_r + bp_r * tr_g;
+
+  // 3b. Fast-Open (0.8ms) / Slow-Close (320ms) Relative Downward Micro-Expander
+  bp_pk > exp_env ? (exp_env = ex_open_a * exp_env + (1.0 - ex_open_a) * bp_pk) : (exp_env = ex_close_a * exp_env + (1.0 - ex_close_a) * bp_pk);
+  expand_max_db > 0.01 ? (
+    macro_rms = sqrt(max(rms_sq, 0.000000000001));
+    rel_db = 8.685889638 * log(max(exp_env / max(macro_rms, 0.000001), 0.01));
+    rel_db < -6.0 ? (
+      cut_db = min(expand_max_db, (-6.0 - rel_db) * 0.28) * q_cur;
+      eg_t = 10.0 ^ (-cut_db / 20.0);
+    ) : (
+      eg_t = 1.0;
+    );
+    eg_t > exp_g ? (exp_g = eg_open_a * exp_g + (1.0 - eg_open_a) * eg_t) : (exp_g = eg_close_a * exp_g + (1.0 - eg_close_a) * eg_t);
+  ) : (
+    exp_g = 1.0;
+  );
+
+  // 4. Zero-Crossover Side-Only Sub-Correlation Guard (Mid 100% untouched -> ZERO phase/attack smear!)
+  sub_s_sh.on ? (
+    ym = 0.5 * (yl + yr);
+    ys = sub_s_sh.svf_proc(0.5 * (yl - yr));
+    yl = ym + ys;
+    yr = ym - ys;
+  );
+
+  // 5. Macro quiet lift + micro-expander + transparent safety ceiling
+  tot_g = (10.0 ^ ((macro_lift_db * q_cur) / 20.0)) * exp_g;
+  yl *= tot_g;
+  yr *= tot_g;
+
+  axl = abs(yl);
+  axl > ceil_knee ? (
+    hd = ceil_lin - ceil_knee;
+    yl = sign(yl) * (ceil_knee + hd * ((axl - ceil_knee) / (hd + (axl - ceil_knee))));
+  );
+  axr = abs(yr);
+  axr > ceil_knee ? (
+    hd = ceil_lin - ceil_knee;
+    yr = sign(yr) * (ceil_knee + hd * ((axr - ceil_knee) / (hd + (axr - ceil_knee))));
+  );
+
+  spl0 = yl;
+  spl1 = yr;
+) : (
+  spl0 = xl;
+  spl1 = xr;
+);

@@ -1,0 +1,102 @@
+desc:Alchemist Live-Drum Soft-Knee Downward Bleed Expander (Zero-Latency)
+// Exact 1:1 zero-latency (pdc=0) JSFX twin of DiffBleedExpander:
+//  - Band-limited sidechain detector (80-3500 Hz) ignores >4 kHz cymbal spill
+//    and sub-80 Hz rumble while opening fast on drum shell attacks.
+//  - Smooth 6 dB soft-knee downward expansion attenuates inter-hit bleed without
+//    chattering or cutting off natural snare/tom decay tails.
+//  - Neutral at ratio=1.0 or max_atten=0.0 (bit-exact bypass).
+
+slider1:-32.0<-42.0,-14.0,0.5>Threshold (dBFS)
+slider2:1.00<1.00,4.00,0.05>Expansion Ratio (:1)
+slider3:0.0<0.0,14.0,0.2>Max Bleed Attenuation (dB)
+slider4:1.5<0.5,8.0,0.1>Attack (ms)
+slider5:110.0<40.0,240.0,2.0>Release (ms)
+slider6:80.0<40.0,250.0,5.0>Sidechain HPF (Hz)
+slider7:3500.0<1500.0,8000.0,50.0>Sidechain LPF (Hz)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+pdc_delay = 0;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+ln10_inv_10 = 10.0 / log(10.0);
+ln10_20 = log(10.0) / 20.0;
+
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * max(20.0, min(fc, 0.44 * sr)) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+function bq_set_lp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * max(200.0, min(fc, 0.44 * sr)) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+function bq_clr() ( this.z1 = 0.0; this.z2 = 0.0; );
+
+sc_hp_l.bq_clr(); sc_hp_r.bq_clr();
+sc_lp_l.bq_clr(); sc_lp_r.bq_clr();
+env_sc = 0.0;
+
+function update_params() (
+  sr_s = max(srate, 8000);
+  thr_db = slider1;
+  slope = max(0.0, slider2 - 1.0);
+  max_att = max(0.0, slider3);
+  att_a = exp(-1.0 / (sr_s * max(0.2, slider4) * 0.001));
+  rel_a = exp(-1.0 / (sr_s * max(10.0, slider5) * 0.001));
+  sc_hp_l.bq_set_hp(slider6, sr_s);
+  sc_hp_r.bq_set_hp(slider6, sr_s);
+  sc_lp_l.bq_set_lp(slider7, sr_s);
+  sc_lp_r.bq_set_lp(slider7, sr_s);
+  active = (slope > 0.001) && (max_att > 0.01);
+);
+update_params();
+
+@slider
+update_params();
+
+@sample
+!active ? (
+  spl0 = spl0;
+  spl1 = spl1;
+) : (
+  sl = sc_lp_l.bq_proc(sc_hp_l.bq_proc(spl0));
+  sr_v = sc_lp_r.bq_proc(sc_hp_r.bq_proc(spl1));
+  pwr = 0.5 * (sl * sl + sr_v * sr_v);
+  env_sc = pwr > env_sc ? (att_a * env_sc + (1.0 - att_a) * pwr) : (rel_a * env_sc + (1.0 - rel_a) * pwr);
+  env_db = log(env_sc + 0.000000000001) * ln10_inv_10;
+  under = thr_db - env_db;
+  under <= -3.0 ? (
+    att_db = 0.0;
+  ) : (
+    att_db = under < 3.0 ? (slope * (under + 3.0) * (under + 3.0) / 12.0) : (slope * under);
+    att_db = min(att_db, max_att);
+  );
+  g = exp(-att_db * ln10_20);
+  spl0 *= g;
+  spl1 *= g;
+);

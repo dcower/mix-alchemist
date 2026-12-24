@@ -1,0 +1,117 @@
+desc:Alchemist Dual-Mono Unlinked Parallel Compressor (Rear Bus)
+// Unlinked Dual-Mono Parallel technique: independent UNLINKED L & R fast FET-style
+// parallel compressors with pre-comp HPF (never muddies <100 Hz sub!) + subtle
+// FET-style even-order transformer warmth. Thickens midrange density & sustain
+// on wide stereo guitars/synths WITHOUT collapsing M/S width or drum punch!
+
+slider1:90<20,250,5>Wet HPF (Hz)
+slider2:-24<-45,-6,0.5>Threshold (dB)
+slider3:4.0<1.5,12.0,0.5>Ratio (:1)
+slider4:4.0<0.5,30.0,0.5>Attack (ms)
+slider5:65<20,250,5>Release (ms)
+slider6:12<0,40,1>FET Transformer Warmth (%)
+slider7:-11.0<-60,0,0.5>Parallel Wet Level (dB)
+slider8:0.0<-6,6,0.1>Dry Level Trim (dB)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+function bq_clr() ( this.z1 = 0.0; this.z2 = 0.0; );
+
+hp_l.bq_clr(); hp_r.bq_clr();
+env_l = 0.0;
+env_r = 0.0;
+dc_l_x = 0.0; dc_l_y = 0.0;
+dc_r_x = 0.0; dc_r_y = 0.0;
+ln10_inv_20 = 20.0 / log(10.0);
+ln10_20 = log(10.0) / 20.0;
+
+function update_params() (
+  sr_s = max(srate, 8000);
+  hp_l.bq_set_hp(slider1, sr_s);
+  hp_r.bq_set_hp(slider1, sr_s);
+
+  thr_db = slider2;
+  ratio = max(1.01, slider3);
+  slope = 1.0 - 1.0 / ratio;
+  knee_db = 4.0;
+  half_knee = knee_db * 0.5;
+
+  att_a = exp(-1.0 / (sr_s * max(slider4, 0.2) * 0.001));
+  rel_a = exp(-1.0 / (sr_s * max(slider5, 10.0) * 0.001));
+
+  warm_k = (slider6 * 0.01) * 0.28;
+  // Auto-makeup calibrated to ~55% of threshold depth so wet path sits hot & punchy
+  auto_mk_db = max(0.0, (-thr_db - 12.0) * slope * 0.55);
+  wet_g = slider7 <= -59.5 ? 0.0 : (10.0 ^ ((slider7 + auto_mk_db) / 20.0));
+  dry_g = 10.0 ^ (slider8 / 20.0);
+  dc_r = exp(-2.0 * $pi * 22.0 / sr_s);
+);
+update_params();
+
+@slider
+update_params();
+
+@sample
+in_l = spl0;
+in_r = spl1;
+
+// 1. Pre-comp HPF on parallel path only (keeps sub-100Hz crystal clean & mono-locked)
+wl = hp_l.bq_proc(in_l);
+wr = hp_r.bq_proc(in_r);
+
+// 2. COMPLETELY UNLINKED Dual-Mono L & R FET detectors (preserves/enhances stereo M/S!)
+al = abs(wl);
+env_l = al > env_l ? (att_a * env_l + (1.0 - att_a) * al) : (rel_a * env_l + (1.0 - rel_a) * al);
+env_l_db = log(env_l + 0.000000001) * ln10_inv_20;
+ov_l = env_l_db - thr_db;
+gr_l_db = ov_l <= -half_knee ? 0.0 : (
+  ov_l < half_knee ? (slope * (ov_l + half_knee) * (ov_l + half_knee) / (2.0 * knee_db)) : (slope * ov_l)
+);
+wl *= exp(-gr_l_db * ln10_20);
+
+ar = abs(wr);
+env_r = ar > env_r ? (att_a * env_r + (1.0 - att_a) * ar) : (rel_a * env_r + (1.0 - rel_a) * ar);
+env_r_db = log(env_r + 0.000000001) * ln10_inv_20;
+ov_r = env_r_db - thr_db;
+gr_r_db = ov_r <= -half_knee ? 0.0 : (
+  ov_r < half_knee ? (slope * (ov_r + half_knee) * (ov_r + half_knee) / (2.0 * knee_db)) : (slope * ov_r)
+);
+wr *= exp(-gr_r_db * ln10_20);
+
+// 3. Subtle FET-style asymmetric even-order transformer warmth on wet path + DC blocker
+warm_k > 0.0001 ? (
+  cl = max(-2.0, min(2.0, wl));
+  cr = max(-2.0, min(2.0, wr));
+  sl = cl + warm_k * (cl * cl) - 0.12 * warm_k * (cl * cl * cl);
+  sr_v = cr + warm_k * (cr * cr) - 0.12 * warm_k * (cr * cr * cr);
+  dc_l_y = sl - dc_l_x + dc_r * dc_l_y; dc_l_x = sl;
+  dc_r_y = sr_v - dc_r_x + dc_r * dc_r_y; dc_r_x = sr_v;
+  wl = dc_l_y;
+  wr = dc_r_y;
+);
+
+// 4. Additive Rear-Bus parallel blend
+spl0 = in_l * dry_g + wl * wet_g;
+spl1 = in_r * dry_g + wr * wet_g;

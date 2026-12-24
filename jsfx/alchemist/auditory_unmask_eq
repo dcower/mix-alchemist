@@ -1,0 +1,494 @@
+desc:Alchemist Auditory Unmask EQ (24-Bark Masking & Entropy Dynamic Mastering EQ)
+// Perceptual dynamic perceptual dynamic mastering EQ:
+// 75%-overlap Hann WOLA STFT (N=2048, hop=512, exact pdc_delay=2047).
+// 1. Partitions stereo-linked power into 24 Bark critical bands.
+// 2. Computes per-band Johnston Spectral Flatness (SFM) -> Tonality Index alpha_b.
+// 3. Convolves band energy with Schroeder asymmetric Bark spreading (10 dB/Bark upward,
+//    25 dB/Bark downward) to estimate simultaneous excitation C_b & masking threshold T_b.
+// 4. Dynamically Tames dominant upward-masking & high-SFM noisy/fizz bands (1.6x stronger
+//    on noisy fizz than tonal notes) and Recovers buried tonal musical details.
+// 5. Enforces perceptual zero-net-loudness gain conservation + FULL-BAND Quiet Guard
+//    (0% move below Quiet Guard across ALL 24 bands so quiet ambient passages stay pristine!).
+
+slider1:30<0,100,1>Tame (%)
+slider2:25<0,100,1>Recover (%)
+slider3:0.0<-2.0,2.0,0.05>Bright Tilt (dB/oct)
+slider4:90<30,400,5>Low Limit (Hz)
+slider5:14000<4000,18000,100>High Limit (Hz)
+slider6:2.5<0.0,6.0,0.1>Max Move (dB)
+slider7:-24<-45,-10,1>Quiet Guard (dBFS)
+slider8:100<0,100,1>Wet (%)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+fft_size = 2048;
+half_fft = 1024;
+hop_size = 512;
+n_bark = 24;
+ola_scale = (2.0 / 3.0) / fft_size;
+
+pdc_delay = fft_size - 1; // Exact 2047-sample latency
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+// Non-overlapping memory layout (~32K doubles)
+win_buf     = 0;        // 2048
+in_ring_l   = 2048;     // 2048
+in_ring_r   = 4096;     // 2048
+dry_ring_l  = 6144;     // 2048
+dry_ring_r  = 8192;     // 2048
+out_ring_l  = 10240;    // 4096 (mask 4095)
+out_ring_r  = 14336;    // 4096
+fft_l       = 18432;    // 4096 (2048 complex pairs)
+fft_r       = 22528;    // 4096
+pwr_bin     = 26624;    // 1025
+bin_b0      = 27652;    // 1025
+bin_b1      = 28680;    // 1025
+bin_wt      = 29708;    // 1025
+bark_edges  = 30740;    // 25
+bark_klo    = 30768;    // 24
+bark_khi    = 30796;    // 24
+bark_fc     = 30824;    // 24
+bark_ref    = 30852;    // 24
+bark_mask   = 30880;    // 24
+bark_B      = 30908;    // 24
+bark_E      = 30936;    // 24
+bark_alpha  = 30964;    // 24
+bark_C      = 30992;    // 24
+bark_T      = 31020;    // 24
+bark_dG     = 31048;    // 24
+bark_sm     = 31076;    // 24
+bark_state  = 31104;    // 24
+spread_mat  = 31136;    // 576 (24x24)
+hp_wt       = 31712;    // 1025 (150 Hz 2nd-order Butterworth HPF mag^2 weights for Quiet Guard)
+
+// Standard 24 Zwicker Bark critical band edges (Hz)
+bark_edges[0]  = 20.0;    bark_edges[1]  = 100.0;   bark_edges[2]  = 200.0;
+bark_edges[3]  = 300.0;   bark_edges[4]  = 400.0;   bark_edges[5]  = 510.0;
+bark_edges[6]  = 630.0;   bark_edges[7]  = 770.0;   bark_edges[8]  = 920.0;
+bark_edges[9]  = 1080.0;  bark_edges[10] = 1270.0;  bark_edges[11] = 1480.0;
+bark_edges[12] = 1720.0;  bark_edges[13] = 2000.0;  bark_edges[14] = 2320.0;
+bark_edges[15] = 2700.0;  bark_edges[16] = 3150.0;  bark_edges[17] = 3700.0;
+bark_edges[18] = 4400.0;  bark_edges[19] = 5300.0;  bark_edges[20] = 6400.0;
+bark_edges[21] = 7700.0;  bark_edges[22] = 9500.0;  bark_edges[23] = 12000.0;
+bark_edges[24] = 15500.0;
+
+// Periodic Hann window & zero rings
+i = 0;
+loop(fft_size,
+  win_buf[i] = 0.5 * (1.0 - cos(2.0 * $pi * i / fft_size));
+  in_ring_l[i] = 0.0;
+  in_ring_r[i] = 0.0;
+  dry_ring_l[i] = 0.0;
+  dry_ring_r[i] = 0.0;
+  i += 1;
+);
+i = 0;
+loop(4096,
+  out_ring_l[i] = 0.0;
+  out_ring_r[i] = 0.0;
+  i += 1;
+);
+b = 0;
+loop(n_bark,
+  bark_state[b] = 0.0;
+  bark_dG[b] = 0.0;
+  bark_fc[b] = sqrt(bark_edges[b] * bark_edges[b + 1]);
+  b += 1;
+);
+
+// Precompute row-normalized 24x24 Schroeder asymmetric Bark spreading matrix
+// dz = i - j: i = excited/masked band, j = masker band -> -10 dB/Bark upward, -25 dB/Bark downward
+ln10_10 = log(10.0) / 10.0;
+ln10_inv_10 = 10.0 / log(10.0);
+ln10_20 = log(10.0) / 20.0;
+fft_pwr_norm = 1.0 / ((fft_size * 0.25) * (fft_size * 0.25));
+
+i = 0;
+loop(n_bark,
+  row_sum = 0.0;
+  j = 0;
+  loop(n_bark,
+    dz = (i - j) + 0.474;
+    s_db = 15.81 + 7.5 * dz - 17.5 * sqrt(1.0 + dz * dz);
+    sv = exp(s_db * ln10_10);
+    spread_mat[i * n_bark + j] = sv;
+    row_sum += sv;
+    j += 1;
+  );
+  inv_rs = 1.0 / max(row_sum, 0.0000000001);
+  j = 0;
+  loop(n_bark,
+    spread_mat[i * n_bark + j] *= inv_rs;
+    j += 1;
+  );
+  i += 1;
+);
+
+in_pos = 0;
+out_pos = 0;
+hop_cnt = 0;
+ring_mask = 2047;
+out_mask = 4095;
+rms_db_env = -60.0;
+rms_init = 0;
+rms_warm_hops = 0;
+ref_off_env = -40.0;
+ref_init = 0;
+
+function hz_to_bark(f) (
+  13.0 * atan(0.00076 * f) + 3.5 * atan((f / 7500.0) * (f / 7500.0));
+);
+
+function update_tables() local(sr_s, bin_hz, b, flo, fhi, klo, khi, k, fk, zb, z_pos, b0, b1, wt, slope_exp, r_sum, r_mean, r_cnt, fc, m_lo, m_hi, air_f, bass_f) (
+  sr_s = max(srate, 8000.0);
+  bin_hz = sr_s / fft_size;
+
+  // Slope exponent for analytical perceptual mastering contour:
+  // Baseline = -3.15 dB/oct + natural 3rd-order acoustic air rolloff above 4.6 kHz
+  // (matches realistic mastered rock/metal Bark critical-band energy across all 24 bands!)
+  slope_exp = (3.15 - bright_tilt) / 3.0103;
+
+  // Compute Bark bin ranges, analytical critical-band reference contour R_b, and smooth [low_lim..high_lim] mask
+  r_mean = 0.0;
+  r_cnt = 0;
+  b = 0;
+  loop(n_bark,
+    flo = bark_edges[b];
+    fhi = min(bark_edges[b + 1], sr_s * 0.48);
+    klo = max(1, min(half_fft - 1, floor(flo / bin_hz + 0.5)));
+    khi = max(klo, min(half_fft - 1, floor(fhi / bin_hz)));
+    bark_klo[b] = klo;
+    bark_khi[b] = khi;
+
+    // Integrate analytical contour across actual FFT bins inside band b
+    r_sum = 0.0;
+    k = klo;
+    loop(khi - klo + 1,
+      fk = max(20.0, k * bin_hz);
+      // Realistic mastered acoustic contour: pink tilt + low-end foundation (<220 Hz) + 3rd-order HF air rolloff (>4.6 kHz)
+      air_f = fk / 4600.0;
+      bass_f = 220.0 / fk;
+      r_sum += ((1000.0 / fk) ^ slope_exp) * (1.0 + 0.85 * (bass_f ^ 1.15)) / (1.0 + air_f * air_f * air_f);
+      k += 1;
+    );
+    bark_ref[b] = log(r_sum + 0.000000000001) * ln10_inv_10;
+    (b >= 3 && b <= 18) ? (
+      r_mean += bark_ref[b];
+      r_cnt += 1;
+    );
+
+    // Smooth frequency limit mask (0 below 0.7*low_lim, 1 above 1.35*low_lim; 1 below 0.8*high_lim, 0 above 1.15*high_lim)
+    fc = bark_fc[b];
+    m_lo = max(0.0, min(1.0, (log(fc) - log(low_lim * 0.70)) / log(1.90)));
+    m_hi = max(0.0, min(1.0, (log(high_lim * 1.15) - log(fc)) / log(1.45)));
+    bark_mask[b] = m_lo * m_hi;
+    b += 1;
+  );
+  r_mean /= max(r_cnt, 1);
+  b = 0;
+  loop(n_bark,
+    bark_ref[b] -= r_mean;
+    b += 1;
+  );
+
+  // Precompute smooth Bark-space bin interpolation indices [bin_b0, bin_b1, bin_wt]
+  // and 150 Hz 2nd-order Butterworth HPF mag^2 weights for Quiet Guard (zero extra FFT)
+  k = 0;
+  loop(half_fft + 1,
+    fk = k * bin_hz;
+    (k == 0 || k == half_fft) ? (
+      hp_wt[k] = 0.0;
+    ) : (
+      hp_r = fk / 150.0;
+      hp_r2 = hp_r * hp_r;
+      hp_r4 = hp_r2 * hp_r2;
+      hp_wt[k] = hp_r4 / (1.0 + hp_r4);
+    );
+    zb = hz_to_bark(fk);
+    // Band centers sit at 0.5, 1.5, ..., 23.5
+    z_pos = max(0.0, min(n_bark - 1.0001, zb - 0.5));
+    b0 = floor(z_pos);
+    b1 = min(n_bark - 1, b0 + 1);
+    wt = z_pos - b0;
+    bin_b0[k] = b0;
+    bin_b1[k] = b1;
+    bin_wt[k] = wt;
+    k += 1;
+  );
+);
+
+@slider
+tame_amt = slider1 * 0.01;
+rec_amt = slider2 * 0.01;
+bright_tilt = slider3;
+low_lim = slider4;
+high_lim = slider5;
+max_move_db = slider6;
+quiet_guard_db = slider7;
+wet = slider8 * 0.01;
+dry = 1.0 - wet;
+
+sr_s = max(srate, 8000.0);
+hop_s = hop_size / sr_s;
+// Slow psychoacoustic ballistics (35 ms att / 180 ms rel) -> ZERO roughness modulation & ZERO kick pump!
+// Macro-section dB-domain Quiet Guard (150 Hz HPF + 1.50s att / 2.00s rel) -> ZERO sub-hit false triggers!
+g_att_a = exp(-hop_s / 0.035);
+g_rel_a = exp(-hop_s / 0.180);
+rms_att_a = exp(-hop_s / 1.500);
+rms_rel_a = exp(-hop_s / 2.000);
+ref_sm_a = exp(-hop_s / 0.220);
+
+update_tables();
+
+@sample
+in_ring_l[in_pos] = spl0;
+in_ring_r[in_pos] = spl1;
+dry_ring_l[in_pos] = spl0;
+dry_ring_r[in_pos] = spl1;
+in_pos = (in_pos + 1) & ring_mask;
+hop_cnt += 1;
+
+hop_cnt >= hop_size ? (
+  hop_cnt = 0;
+
+  // 1. Copy windowed 2048-sample frame
+  idx = in_pos;
+  i = 0;
+  loop(fft_size,
+    w = win_buf[i];
+    xl = in_ring_l[idx];
+    xr = in_ring_r[idx];
+    i2 = i * 2;
+    fft_l[i2] = xl * w; fft_l[i2 + 1] = 0.0;
+    fft_r[i2] = xr * w; fft_r[i2 + 1] = 0.0;
+    idx = (idx + 1) & ring_mask;
+    i += 1;
+  );
+
+  // 2. Forward FFT + permute
+  fft(fft_l, fft_size); fft_permute(fft_l, fft_size);
+  fft(fft_r, fft_size); fft_permute(fft_r, fft_size);
+
+  (tame_amt > 0.0001 || rec_amt > 0.0001) && max_move_db > 0.0001 ? (
+    // 3. Stereo-linked per-bin power + 150 Hz HPF Parseval power for macro-loudness Quiet Guard
+    hp_pwr_sum = 0.0;
+    k = 0;
+    loop(half_fft + 1,
+      k2 = k * 2;
+      rl = fft_l[k2]; il = fft_l[k2 + 1];
+      rr = fft_r[k2]; ir = fft_r[k2 + 1];
+      pk_st = 0.5 * (rl * rl + il * il + rr * rr + ir * ir) * fft_pwr_norm;
+      pwr_bin[k] = pk_st;
+      hp_pwr_sum += pk_st * hp_wt[k];
+      k += 1;
+    );
+    // Exact Hann Parseval factor: mean(hann^2) / mean(hann)^2 = 1.5, stereo sine power = 0.5 -> 0.5 / 1.5 = 1/3
+    hp_frame_pwr = hp_pwr_sum / 3.0;
+    frame_db = max(-60.0, log(hp_frame_pwr + 0.000000000000000001) * ln10_inv_10);
+    // Wait until 2048-sample STFT ring is full (4 hops = 46.4 ms) before latching macro dB tracker
+    rms_warm_hops < 4 ? (
+      rms_db_env = frame_db;
+      rms_warm_hops += 1;
+      rms_init = 1;
+    ) : (
+      rms_db_env = frame_db > rms_db_env ? (rms_att_a * rms_db_env + (1.0 - rms_att_a) * frame_db) : (rms_rel_a * rms_db_env + (1.0 - rms_rel_a) * frame_db);
+    );
+
+    // FULL-BAND Quiet Guard: 0% EQ move below quiet_guard_db, 100% above quiet_guard_db + 8 dB!
+    quiet_scale = max(0.0, min(1.0, (rms_db_env - quiet_guard_db) / 8.0));
+
+    // 4. 24-Bark power B_b, energy E_b, and Johnston SFM -> calibrated tonality alpha_b
+    ref_num = 0.0;
+    ref_den = 0.0;
+    b = 0;
+    loop(n_bark,
+      klo = bark_klo[b];
+      khi = bark_khi[b];
+      nb = khi - klo + 1;
+      sum_p = 0.0;
+      sum_ln = 0.0;
+      k = klo;
+      loop(nb,
+        pk = pwr_bin[k] + 0.000000000000000001;
+        sum_p += pk;
+        sum_ln += log(pk);
+        k += 1;
+      );
+      bark_B[b] = sum_p;
+      eb = log(sum_p + 0.000000000000000001) * ln10_inv_10;
+      bark_E[b] = eb;
+
+      // Per-band Spectral Flatness Measure SFM = geom_mean / arith_mean in (0, 1]
+      am = sum_p / nb;
+      sfm_db = (sum_ln / nb - log(am + 0.000000000000000001)) * ln10_inv_10;
+      // Calibrated to real prog-metal STFT dynamic range: SFM -1.2 dB (0.76 fizz) -> alpha=0; -10.2 dB (0.095 tonal) -> alpha=1
+      bark_alpha[b] = max(0.0, min(1.0, (-sfm_db - 1.2) / 9.0));
+
+      (b >= 3 && b <= 18) ? (
+        // Unweighted Bark-band anchor across core 300 Hz - 4.8 kHz so low-end power doesn't skew midrange tilt!
+        ref_num += (eb - bark_ref[b]);
+        ref_den += 1.0;
+      );
+      b += 1;
+    );
+
+    // Smooth reference anchor level
+    cur_ref_off = ref_num / max(ref_den, 0.000000000001);
+    ref_init == 0 ? (
+      ref_off_env = cur_ref_off;
+      ref_init = 1;
+    ) : (
+      ref_off_env = ref_sm_a * ref_off_env + (1.0 - ref_sm_a) * cur_ref_off;
+    );
+
+    // 5. Schroeder asymmetric Bark spreading -> excitation C_i & Johnston masking threshold T_i
+    i = 0;
+    loop(n_bark,
+      ci = 0.0;
+      row_off = i * n_bark;
+      j = 0;
+      loop(n_bark,
+        ci += spread_mat[row_off + j] * bark_B[j];
+        j += 1;
+      );
+      bark_C[i] = ci;
+      ai = bark_alpha[i];
+      // Johnston (1988) tone-masking-noise vs noise-masking-tone offset
+      offset_i = ai * min(26.0, 14.5 + i) + (1.0 - ai) * 5.5;
+      bark_T[i] = log(ci + 0.000000000000000001) * ln10_inv_10 - offset_i;
+      i += 1;
+    );
+
+    // 6. Compute Dominant-Masker (Tame) vs Masked-Tonal-Detail (Recover) gains
+    w_sum = 0.0;
+    g_wsum = 0.0;
+    i = 0;
+    loop(n_bark,
+      ei = bark_E[i];
+      ri = ref_off_env + bark_ref[i];
+      ai = bark_alpha[i];
+      mi = bark_mask[i];
+
+      // A. Tame: spectral excess above contour + upward masking burden onto bands i+1, i+2
+      ex_ref = max(0.0, (ei - ri) - 0.6);
+      up_mask = 0.0;
+      i < n_bark - 1 ? (
+        sp1 = spread_mat[(i + 1) * n_bark + i] * bark_B[i];
+        up1 = max(0.0, (log(sp1 + 0.000000000000000001) * ln10_inv_10) - bark_E[i + 1] + 5.0);
+        up_mask += up1;
+      );
+      i < n_bark - 2 ? (
+        sp2 = spread_mat[(i + 2) * n_bark + i] * bark_B[i];
+        up2 = max(0.0, (log(sp2 + 0.000000000000000001) * ln10_inv_10) - bark_E[i + 2] + 7.0);
+        up_mask += 0.5 * up2;
+      );
+      // Noisy/fizz bands (1 - alpha -> 1) get tamed 1.6x harder than clean tonal notes!
+      m_tame = (0.72 * ex_ref + 0.28 * min(up_mask, 8.0)) * (1.0 + 0.60 * (1.0 - ai));
+
+      // B. Recover: buried tonal bands below contour or near simultaneous masking threshold T_i
+      def_ref = max(0.0, (ri - ei) - 0.6);
+      def_msk = max(0.0, (bark_T[i] + 4.0) - ei);
+      // Tonal gate so broadband noise/hiss isn't lifted while musical leads/bass/chords unmask cleanly
+      tonal_gate = max(0.0, min(1.0, (ai - 0.15) / 0.45));
+      m_rec = tonal_gate * (0.70 * def_ref + 0.30 * min(def_msk, 6.0));
+
+      raw_dg = rec_amt * 0.85 * m_rec - tame_amt * 0.95 * m_tame;
+      raw_dg = max(-max_move_db, min(0.80 * max_move_db, raw_dg)) * mi * quiet_scale;
+      bark_dG[i] = raw_dg;
+
+      // Stevens' power-law perceptual loudness weight (I^0.3 ~ sones) for perceptual zero-net-loudness conservation!
+      wi = ((bark_B[i] + 0.000000000001) ^ 0.30) * mi;
+      w_sum += wi;
+      g_wsum += wi * raw_dg;
+      i += 1;
+    );
+
+    // 7. Zero-net-loudness conservation + 1-pass Bark smoothing + temporal ballistics
+    mean_dg = g_wsum / max(w_sum, 0.000000000001);
+    i = 0;
+    loop(n_bark,
+      dg = bark_dG[i] - mean_dg * bark_mask[i];
+      bark_dG[i] = max(-max_move_db, min(0.85 * max_move_db, dg));
+      i += 1;
+    );
+
+    // 1-pass [0.20, 0.60, 0.20] Bark smoothing for organic minimum-ringing EQ curve
+    i = 0;
+    loop(n_bark,
+      im1 = max(0, i - 1);
+      ip1 = min(n_bark - 1, i + 1);
+      bark_sm[i] = 0.20 * bark_dG[im1] + 0.60 * bark_dG[i] + 0.20 * bark_dG[ip1];
+      i += 1;
+    );
+
+    i = 0;
+    loop(n_bark,
+      tgt = bark_sm[i];
+      st = bark_state[i];
+      abs(tgt) > abs(st) ? (
+        st = g_att_a * st + (1.0 - g_att_a) * tgt;
+      ) : (
+        st = g_rel_a * st + (1.0 - g_rel_a) * tgt;
+      );
+      bark_state[i] = st;
+      i += 1;
+    );
+
+    // 8. Apply smooth Bark-interpolated zero-phase real gain symmetrically to bins k and N-k
+    k = 1;
+    loop(half_fft - 1,
+      b0 = bin_b0[k];
+      b1 = bin_b1[k];
+      wt = bin_wt[k];
+      g_db = bark_state[b0] + wt * (bark_state[b1] - bark_state[b0]);
+      abs(g_db) > 0.0001 ? (
+        g = exp(g_db * ln10_20);
+        k2 = k * 2;
+        m2 = (fft_size - k) * 2;
+        fft_l[k2] *= g; fft_l[k2 + 1] *= g;
+        fft_l[m2] *= g; fft_l[m2 + 1] *= g;
+        fft_r[k2] *= g; fft_r[k2 + 1] *= g;
+        fft_r[m2] *= g; fft_r[m2 + 1] *= g;
+      );
+      k += 1;
+    );
+  ) : (
+    b = 0;
+    loop(n_bark,
+      bark_state[b] *= g_rel_a;
+      b += 1;
+    );
+  );
+
+  // 9. Inverse permute + IFFT + Hann WOLA accumulation
+  fft_ipermute(fft_l, fft_size); ifft(fft_l, fft_size);
+  fft_ipermute(fft_r, fft_size); ifft(fft_r, fft_size);
+
+  oidx = out_pos;
+  i = 0;
+  loop(fft_size,
+    ws = win_buf[i] * ola_scale;
+    i2 = i * 2;
+    out_ring_l[oidx] += fft_l[i2] * ws;
+    out_ring_r[oidx] += fft_r[i2] * ws;
+    oidx = (oidx + 1) & out_mask;
+    i += 1;
+  );
+);
+
+wet_l = out_ring_l[out_pos];
+wet_r = out_ring_r[out_pos];
+out_ring_l[out_pos] = 0.0;
+out_ring_r[out_pos] = 0.0;
+out_pos = (out_pos + 1) & out_mask;
+
+dry_l = dry_ring_l[in_pos];
+dry_r = dry_ring_r[in_pos];
+
+spl0 = dry * dry_l + wet * wet_l;
+spl1 = dry * dry_r + wet * wet_r;

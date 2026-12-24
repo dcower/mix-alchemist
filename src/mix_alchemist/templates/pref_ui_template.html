@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>__TITLE__</title>
+<style>
+  :root {
+    --bg: #0c0f16; --panel: #141923; --panel-hi: #1b2230; --panel-deep: #0e121a;
+    --border: #283144; --text: #e8edf6; --muted: #94a0b8;
+    --cyan: #4cc9f0; --mint: #80ed99; --amber: #ffd166; --violet: #b197fc; --rose: #ff7b89;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 18px 20px 44px; background: radial-gradient(circle at 18% 0%, #161d2e 0%, var(--bg) 52%);
+    color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1320px; margin: 0 auto; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 14px; padding: 16px 20px; margin-bottom: 14px;
+  }
+  header h1 { margin: 0; font-size: 1.24rem; letter-spacing: -0.015em; display: flex; align-items: center; gap: 10px; }
+  .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--cyan), var(--mint)); box-shadow: 0 0 12px var(--cyan); }
+  .sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; padding: 10px 14px; margin-bottom: 14px;
+  }
+  button, select {
+    background: var(--panel-hi); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 12px; font-size: 0.82rem; font-weight: 500; cursor: pointer;
+    transition: border-color 0.14s ease, background 0.14s ease, transform 0.08s ease;
+  }
+  button:hover, select:hover { border-color: var(--cyan); }
+  button:active { transform: translateY(1px); }
+  button.active, button.primary { background: var(--cyan); color: #081018; border-color: var(--cyan); font-weight: 700; }
+  button.mint { background: var(--mint); color: #08140d; border-color: var(--mint); font-weight: 700; }
+  button.ghost { background: transparent; }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 0.74rem; padding: 4px 10px;
+    border-radius: 999px; background: var(--panel-hi); border: 1px solid var(--border); color: var(--cyan);
+    font-variant-numeric: tabular-nums;
+  }
+  .badge.mint { color: var(--mint); border-color: rgba(128,237,153,0.35); }
+  .badge.amber { color: var(--amber); border-color: rgba(255,209,102,0.35); }
+  .badge.violet { color: var(--violet); border-color: rgba(177,151,252,0.35); }
+
+  /* Progress Header */
+  .prog-strip { padding: 12px 16px; margin-bottom: 14px; }
+  .prog-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .prog-track { height: 8px; background: var(--panel-deep); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+  .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--mint)); transition: width 0.25s ease; }
+
+  /* Main Studio Grid */
+  .studio-grid { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(350px, 0.92fr); gap: 16px; align-items: start; }
+  @media (max-width: 1040px) { .studio-grid { grid-template-columns: 1fr; } }
+
+  /* A/B Stage */
+  .stage { padding: 16px 18px; }
+  .sec-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; align-items: center; }
+  .sec-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px; }
+  .sec-btn { padding: 5px 11px; font-size: 0.78rem; border-radius: 999px; }
+  .sec-btn.active { background: var(--violet); color: #0c0918; border-color: var(--violet); font-weight: 700; }
+
+  .wave-box {
+    position: relative; background: var(--panel-deep); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 10px 6px; margin-bottom: 12px;
+  }
+  canvas#wave-cv { width: 100%; height: 92px; display: block; cursor: pointer; border-radius: 6px; }
+  .transport { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+  .time-readout { font-variant-numeric: tabular-nums; font-size: 0.8rem; color: var(--muted); min-width: 84px; }
+  .status-txt { font-size: 0.76rem; color: var(--muted); margin-left: auto; }
+
+  .ab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  @media (max-width: 640px) { .ab-grid { grid-template-columns: 1fr; } }
+  .mix-card {
+    background: var(--panel-deep); border: 2px solid var(--border); border-radius: 12px; padding: 14px;
+    cursor: pointer; transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .mix-card.side-a.listening { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(76,201,240,0.16), inset 0 0 28px rgba(76,201,240,0.06); }
+  .mix-card.side-b.listening { border-color: var(--mint); box-shadow: 0 0 0 3px rgba(128,237,153,0.16), inset 0 0 28px rgba(128,237,153,0.06); }
+  .mix-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .mix-tag { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.02em; }
+  .side-a .mix-tag { color: var(--cyan); }
+  .side-b .mix-tag { color: var(--mint); }
+  .on-air {
+    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; padding: 3px 8px; border-radius: 999px;
+    text-transform: uppercase; opacity: 0.25; background: var(--panel-hi); color: var(--muted);
+  }
+  .side-a.listening .on-air { opacity: 1; background: rgba(76,201,240,0.2); color: var(--cyan); }
+  .side-b.listening .on-air { opacity: 1; background: rgba(128,237,153,0.2); color: var(--mint); }
+  .mix-name { font-size: 0.88rem; font-weight: 600; min-height: 20px; }
+  .chip-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .chip { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font-size: 0.71rem; font-variant-numeric: tabular-nums; }
+  .chip span { display: block; color: var(--muted); font-size: 0.65rem; }
+  .vote-btn { width: 100%; padding: 10px 12px; font-size: 0.9rem; font-weight: 700; border-radius: 9px; }
+  .side-a .vote-btn { background: rgba(76,201,240,0.14); border-color: rgba(76,201,240,0.55); color: var(--cyan); }
+  .side-a .vote-btn:hover { background: var(--cyan); color: #071018; }
+  .side-b .vote-btn { background: rgba(128,237,153,0.14); border-color: rgba(128,237,153,0.55); color: var(--mint); }
+  .side-b .vote-btn:hover { background: var(--mint); color: #07140d; }
+
+  .info-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 9px 12px; background: var(--panel-deep); border: 1px solid var(--border); border-radius: 9px;
+    font-size: 0.77rem; color: var(--muted);
+  }
+  .kbd {
+    display: inline-block; padding: 1px 6px; border-radius: 4px; background: var(--panel-hi);
+    border: 1px solid var(--border); color: var(--text); font-size: 0.72rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* Right Intelligence Column */
+  .intel-col { display: flex; flex-direction: column; gap: 14px; }
+  .panel-pad { padding: 14px 16px; }
+  .panel-pad h2 { margin: 0 0 2px; font-size: 0.98rem; }
+  .radar-wrap { display: grid; grid-template-columns: 185px 1fr; gap: 12px; align-items: center; margin-top: 10px; }
+  @media (max-width: 560px) { .radar-wrap { grid-template-columns: 1fr; } }
+  svg#taste-radar { width: 185px; height: 185px; display: block; margin: 0 auto; }
+
+  .axis-row { margin-bottom: 8px; }
+  .axis-ends { display: flex; justify-content: space-between; font-size: 0.72rem; margin-bottom: 3px; }
+  .axis-ends .neg { color: var(--violet); }
+  .axis-ends .pos { color: var(--mint); }
+  .axis-ends .val { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bi-track { position: relative; height: 8px; background: var(--panel-deep); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+  .bi-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #4a556e; }
+  .bi-fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; transition: left 0.22s ease, width 0.22s ease; }
+
+  /* Top-5 Table */
+  table.rank-tbl { width: 100%; border-collapse: collapse; font-size: 0.77rem; font-variant-numeric: tabular-nums; margin-top: 8px; }
+  table.rank-tbl th, table.rank-tbl td { padding: 6px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+  table.rank-tbl th:nth-child(2), table.rank-tbl td:nth-child(2) { text-align: left; }
+  table.rank-tbl th { color: var(--muted); font-weight: 600; font-size: 0.71rem; }
+  table.rank-tbl tr.top1 td:nth-child(2) { color: var(--mint); font-weight: 700; }
+  .mini-play { padding: 3px 8px; font-size: 0.71rem; border-radius: 6px; }
+  .mini-play.playing { background: var(--amber); color: #161004; border-color: var(--amber); font-weight: 700; }
+
+  /* Lower Row: PCA Taste Map + Export & History */
+  .lower-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 960px) { .lower-grid { grid-template-columns: 1fr; } }
+  canvas#pca-cv { width: 100%; height: 240px; display: block; background: var(--panel-deep); border: 1px solid var(--border); border-radius: 10px; margin-top: 8px; }
+  .hist-list { max-height: 155px; overflow-y: auto; margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .hist-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: var(--panel-deep); border: 1px solid var(--border); border-radius: 7px; padding: 5px 9px; font-size: 0.75rem;
+  }
+  pre#json-preview {
+    background: var(--panel-deep); border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+    max-height: 220px; overflow: auto; font-size: 0.72rem; color: #b9c6df; margin: 8px 0 0;
+  }
+  .banner-done {
+    padding: 12px 14px; border-radius: 10px; margin-bottom: 12px;
+    background: linear-gradient(90deg, rgba(128,237,153,0.14), rgba(76,201,240,0.12));
+    border: 1px solid rgba(128,237,153,0.45); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card">
+    <div>
+      <h1><span class="logo-dot"></span>Alchemist 2.0 &middot; 5-Click Human Preference Studio &mdash; __SONG_NAME__</h1>
+      <div class="sub">Active Bayesian Bradley-Terry (Unit-Whitened PCA-4 &middot; Expected Volume Removal <code>vol_rem</code>) &middot; Zero-Gap Web Audio A/B Switcher</div>
+    </div>
+    <div class="row">
+      <span class="badge mint" id="hdr-algo-badge">PCA-4 &middot; &beta;=1.0 &middot; &lambda;=0.10</span>
+      <span class="badge violet" id="hdr-unc-badge">Posterior Vol: 100%</span>
+      <button type="button" class="mint" id="btn-export-top">Export user_pref_weights.json</button>
+    </div>
+  </header>
+
+  <div class="card pill-bar">
+    <div class="row">
+      <label class="sub" for="pool-sel" style="margin:0;">Mix Pool:</label>
+      <select id="pool-sel"></select>
+      <button type="button" id="btn-prior" title="Toggle neutral MixScore_v2 residual prior vs cold-start zero prior">Prior: Warm MixScore_v2</button>
+      <button type="button" id="btn-blind" class="active" title="Hide mix labels while listening so you judge purely by ear">Blind A/B: ON</button>
+      <select id="budget-sel" title="Target click budget">
+        <option value="5">5-Click Fast Mode</option>
+        <option value="8" selected>8-Click Precision (&tau; &ge; 0.82)</option>
+      </select>
+    </div>
+    <div class="row">
+      <button type="button" id="btn-undo" disabled>Undo</button>
+      <button type="button" id="btn-reset" class="ghost">Reset Session</button>
+    </div>
+  </div>
+
+  <div class="card prog-strip">
+    <div class="prog-top">
+      <div>
+        <strong id="prog-label">Click 0 / 8</strong>
+        <span class="sub" id="prog-sub" style="margin-left:8px;">Listen to A &amp; B seamlessly, then vote for the mix that feels better to your ears.</span>
+      </div>
+      <div class="row">
+        <span class="badge" id="pair-info-badge">vol_rem: &mdash;</span>
+        <span class="badge amber" id="pair-split-badge">Prior Split: 50% / 50%</span>
+      </div>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+  </div>
+
+  <div id="done-banner" class="banner-done" hidden>
+    <div>
+      <strong style="color:var(--mint);">Target clicks reached!</strong>
+      <span class="sub" style="color:var(--text);margin-left:6px;">Your personalized taste vector is converged &amp; ready for <code>DiffJudge</code> &mdash; keep clicking to refine further or export now.</span>
+    </div>
+    <div class="row">
+      <button type="button" class="mint" id="btn-export-banner">Download user_pref_weights.json</button>
+      <button type="button" id="btn-copy-banner">Copy JSON</button>
+    </div>
+  </div>
+
+  <div class="studio-grid">
+    <!-- LEFT: SYNCHRONIZED SEAMLESS A/B STAGE -->
+    <section class="card stage">
+      <div class="sec-row" id="sec-row"></div>
+
+      <div class="wave-box">
+        <canvas id="wave-cv"></canvas>
+        <div class="transport">
+          <button type="button" id="btn-play" class="primary" style="min-width:86px;">Play</button>
+          <button type="button" id="btn-loop" class="active">Loop</button>
+          <span class="time-readout" id="time-readout">0.0 / 0.0s</span>
+          <label class="sub" for="vol-slider" style="margin:0;">Vol</label>
+          <input id="vol-slider" type="range" min="0" max="1" step="0.01" value="0.90" style="width:92px;" />
+          <span class="status-txt" id="audio-status">Press Space or click Mix A / Mix B to start</span>
+        </div>
+      </div>
+
+      <div class="ab-grid">
+        <div class="mix-card side-a listening" id="card-a">
+          <div class="mix-head">
+            <span class="mix-tag">MIX A</span>
+            <span class="on-air" id="air-a">ON AIR</span>
+          </div>
+          <div class="mix-name" id="name-a">Blind Candidate A</div>
+          <div class="chip-grid" id="chips-a"></div>
+          <button type="button" class="vote-btn" id="vote-a">Prefer Mix A (1)</button>
+        </div>
+
+        <div class="mix-card side-b" id="card-b">
+          <div class="mix-head">
+            <span class="mix-tag">MIX B</span>
+            <span class="on-air" id="air-b">STANDBY</span>
+          </div>
+          <div class="mix-name" id="name-b">Blind Candidate B</div>
+          <div class="chip-grid" id="chips-b"></div>
+          <button type="button" class="vote-btn" id="vote-b">Prefer Mix B (2)</button>
+        </div>
+      </div>
+
+      <div class="info-bar">
+        <div>
+          Shortcuts: <span class="kbd">A</span> Listen A &middot; <span class="kbd">B</span> Listen B &middot;
+          <span class="kbd">Space</span> Play/Pause &middot; <span class="kbd">1</span> Vote A &middot;
+          <span class="kbd">2</span> Vote B &middot; <span class="kbd">L</span> Loop &middot; <span class="kbd">R</span> Reveal
+        </div>
+        <button type="button" id="btn-skip" style="padding:4px 10px;font-size:0.75rem;">Tie / Next Pair</button>
+      </div>
+    </section>
+
+    <!-- RIGHT: LIVE TASTE RADAR + TOP-5 RANKED MIXES -->
+    <div class="intel-col">
+      <section class="card panel-pad">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <h2>Live Personalized Taste Profile</h2>
+            <div class="sub">Projected from MAP weights <code>w_user</code> in unit-whitened PCA-4</div>
+          </div>
+          <span class="badge" id="pca-var-badge">PCA-4</span>
+        </div>
+        <div class="radar-wrap">
+          <svg id="taste-radar" viewBox="0 0 200 200"></svg>
+          <div id="taste-bars"></div>
+        </div>
+      </section>
+
+      <section class="card panel-pad">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <h2>Live Top-5 Ranked Mixes</h2>
+            <div class="sub">Instant audition of your personalized #1&ndash;#5 winners</div>
+          </div>
+          <button type="button" id="btn-stop-aud" class="ghost" hidden style="padding:4px 9px;font-size:0.74rem;">Back to A/B Pair</button>
+        </div>
+        <table class="rank-tbl">
+          <thead>
+            <tr><th>#</th><th>Candidate</th><th>Personal</th><th>MS v2</th><th>LUFS</th><th>Hear</th></tr>
+          </thead>
+          <tbody id="top5-body"></tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+
+  <!-- LOWER: 2D PCA TASTE MAP + COMPARISON LOG / DIFFJUDGE JSON EXPORT -->
+  <div class="lower-grid">
+    <section class="card panel-pad">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h2>PCA Taste Manifold &amp; Decision Hyperplane</h2>
+          <div class="sub">PC1 vs PC2 &middot; Dashed line = current 50/50 hyperplane &middot; Rings = active A/B pair</div>
+        </div>
+        <span class="badge mint" id="top1-badge">Top #1: &mdash;</span>
+      </div>
+      <canvas id="pca-cv"></canvas>
+    </section>
+
+    <section class="card panel-pad">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h2>Comparison History &amp; DiffJudge Export</h2>
+          <div class="sub">1-click export matching <code>DiffJudge</code> <code>user_pref_vec</code> contract</div>
+        </div>
+        <div class="row">
+          <button type="button" id="btn-copy-json" style="padding:5px 10px;font-size:0.76rem;">Copy JSON</button>
+          <button type="button" id="btn-export-json" class="mint" style="padding:5px 10px;font-size:0.76rem;">Download JSON</button>
+        </div>
+      </div>
+      <div id="hist-list" class="hist-list"></div>
+      <details style="margin-top:8px;">
+        <summary class="sub" style="cursor:pointer;color:var(--cyan);">Inspect live <code>user_pref_weights.json</code> payload</summary>
+        <pre id="json-preview"></pre>
+      </details>
+    </section>
+  </div>
+</div>
+
+<script id="pref-studio-data" type="application/json">__PREF_PAYLOAD_JSON__</script>
+<script>
+(function () {
+  "use strict";
+
+  // =========================================================================
+  // 1. PURE-JS ACTIVE BAYESIAN BRADLEY-TERRY ENGINE (1:1 PARITY WITH PYTHON)
+  // =========================================================================
+  function sigmoid(x) {
+    const c = Math.max(-25, Math.min(25, x));
+    return 1.0 / (1.0 + Math.exp(-c));
+  }
+
+  function dot(a, b) {
+    let s = 0.0;
+    for (let i = 0; i < a.length; i++) s += a[i] * b[i];
+    return s;
+  }
+
+  function solveLinear(A, b) {
+    const n = b.length;
+    const M = A.map((row, i) => row.concat([b[i]]));
+    for (let col = 0; col < n; col++) {
+      let piv = col;
+      for (let r = col + 1; r < n; r++) {
+        if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+      }
+      if (piv !== col) { const tmp = M[col]; M[col] = M[piv]; M[piv] = tmp; }
+      const diag = Math.abs(M[col][col]) < 1e-12 ? 1e-12 : M[col][col];
+      for (let j = col; j <= n; j++) M[col][j] /= diag;
+      for (let r = 0; r < n; r++) {
+        if (r === col) continue;
+        const f = M[r][col];
+        for (let j = col; j <= n; j++) M[r][j] -= f * M[col][j];
+      }
+    }
+    return M.map(row => row[n]);
+  }
+
+  function invertMatrix(A) {
+    const n = A.length;
+    const M = A.map((row, i) => {
+      const id = new Array(n).fill(0);
+      id[i] = 1.0;
+      return row.concat(id);
+    });
+    for (let col = 0; col < n; col++) {
+      let piv = col;
+      for (let r = col + 1; r < n; r++) {
+        if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+      }
+      if (piv !== col) { const tmp = M[col]; M[col] = M[piv]; M[piv] = tmp; }
+      const diag = Math.abs(M[col][col]) < 1e-12 ? 1e-12 : M[col][col];
+      for (let j = 0; j < 2 * n; j++) M[col][j] /= diag;
+      for (let r = 0; r < n; r++) {
+        if (r === col) continue;
+        const f = M[r][col];
+        for (let j = 0; j < 2 * n; j++) M[r][j] -= f * M[col][j];
+      }
+    }
+    return M.map(row => row.slice(n));
+  }
+
+  function matDet(A) {
+    const n = A.length;
+    const M = A.map(r => r.slice());
+    let det = 1.0;
+    for (let col = 0; col < n; col++) {
+      let piv = col;
+      for (let r = col + 1; r < n; r++) {
+        if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+      }
+      if (Math.abs(M[piv][col]) < 1e-14) return 0.0;
+      if (piv !== col) { const t = M[col]; M[col] = M[piv]; M[piv] = t; det = -det; }
+      det *= M[col][col];
+      for (let r = col + 1; r < n; r++) {
+        const f = M[r][col] / M[col][col];
+        for (let j = col + 1; j < n; j++) M[r][j] -= f * M[col][j];
+      }
+    }
+    return Math.abs(det);
+  }
+
+  function fitBtMap(deltas, ys, d, lam, wPrior, beta) {
+    const w0 = wPrior ? wPrior.slice() : new Array(d).fill(0.0);
+    if (!deltas.length) {
+      const Sigma0 = Array.from({ length: d }, (_, i) =>
+        Array.from({ length: d }, (_, j) => (i === j ? 1.0 / lam : 0.0))
+      );
+      return { w: w0, Sigma: Sigma0 };
+    }
+    const Dmat = deltas.map(dv => dv.map(v => v * beta));
+    let w = w0.slice();
+    const buildHess = (wv) => {
+      const H = Array.from({ length: d }, (_, i) =>
+        Array.from({ length: d }, (_, j) => (i === j ? lam : 0.0))
+      );
+      const g = wv.map((v, i) => lam * (v - w0[i]));
+      for (let m = 0; m < Dmat.length; m++) {
+        const dv = Dmat[m];
+        const p = sigmoid(dot(dv, wv));
+        const err = p - ys[m];
+        const wt = Math.max(p * (1.0 - p), 1e-5);
+        for (let i = 0; i < d; i++) {
+          g[i] += dv[i] * err;
+          for (let j = 0; j < d; j++) H[i][j] += wt * dv[i] * dv[j];
+        }
+      }
+      return { H, g };
+    };
+    for (let it = 0; it < 30; it++) {
+      const { H, g } = buildHess(w);
+      const step = solveLinear(H, g);
+      let norm2 = 0.0;
+      for (let i = 0; i < d; i++) { w[i] -= step[i]; norm2 += step[i] * step[i]; }
+      if (Math.sqrt(norm2) < 1e-8) break;
+    }
+    const { H } = buildHess(w);
+    return { w, Sigma: invertMatrix(H) };
+  }
+
+  function selectNextPairVolRem(zList, w, Sigma, askedSet, beta) {
+    const n = zList.length;
+    const d = w.length;
+    let best = { score: -1.0, a: 0, b: Math.min(1, n - 1), pBar: 0.5, varZ: 1.0 };
+    const dv = new Array(d);
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const key = i + ":" + j;
+        if (askedSet.has(key)) continue;
+        for (let k = 0; k < d; k++) dv[k] = (zList[i][k] - zList[j][k]) * beta;
+        const muZ = dot(dv, w);
+        let varZ = 0.0;
+        for (let r = 0; r < d; r++) {
+          let rowDot = 0.0;
+          for (let c = 0; c < d; c++) rowDot += Sigma[r][c] * dv[c];
+          varZ += dv[r] * rowDot;
+        }
+        varZ = Math.max(varZ, 1e-10);
+        const pBar = sigmoid(muZ / Math.sqrt(1.0 + (Math.PI / 8.0) * varZ));
+        const score = Math.min(pBar, 1.0 - pBar) * Math.sqrt(varZ);
+        if (score > best.score) best = { score, a: i, b: j, pBar, varZ };
+      }
+    }
+    return best;
+  }
+
+  function projectToPhysical13d(wPc, space) {
+    const k = space.k_pca;
+    const d13 = space.feature_names.length;
+    const wPhys = new Array(d13).fill(0.0);
+    for (let j = 0; j < k; j++) {
+      const scale = wPc[j] / Math.max(1e-8, space.pc_sd[j]);
+      const vtRow = space.vt[j];
+      for (let m = 0; m < d13; m++) wPhys[m] += scale * vtRow[m];
+    }
+    let nrm = 0.0;
+    for (let m = 0; m < d13; m++) nrm += wPhys[m] * wPhys[m];
+    nrm = Math.sqrt(nrm) || 1.0;
+    return { raw: wPhys, unit: wPhys.map(v => v / nrm) };
+  }
+
+  // Expose pure BT engine for automated verification / console inspection
+  window.AlchemistBT = { sigmoid, fitBtMap, selectNextPairVolRem, projectToPhysical13d };
+
+  // =========================================================================
+  // 2. SAMPLE-ACCURATE ZERO-GAP WEB AUDIO A/B ENGINE
+  // =========================================================================
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  class SeamlessABEngine {
+    constructor() {
+      this.ctx = null;
+      this.masterGain = null;
+      this.bufCache = new Map();
+      this.activeSide = "A"; // "A", "B", or "SOLO"
+      this.urls = { A: null, B: null, SOLO: null };
+      this.buffers = { A: null, B: null, SOLO: null };
+      this.sources = { A: null, B: null, SOLO: null };
+      this.gains = { A: null, B: null, SOLO: null };
+      this.playing = false;
+      this.loop = true;
+      this.offset = 0.0;
+      this.startedAt = 0.0;
+      this.duration = 0.0;
+      this.volume = 0.9;
+      this.loadToken = 0;
+      this.onStatus = () => {};
+      this.onState = () => {};
+      this.onBuffersReady = () => {};
+    }
+
+    ensureCtx() {
+      if (!this.ctx) {
+        this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = this.volume;
+        this.masterGain.connect(this.ctx.destination);
+      }
+      if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+    }
+
+    async fetchBuffer(url) {
+      if (!url) return null;
+      if (this.bufCache.has(url)) return this.bufCache.get(url);
+      this.ensureCtx();
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error("HTTP " + resp.status + " for " + url);
+      const arr = await resp.arrayBuffer();
+      const decoded = await this.ctx.decodeAudioData(arr);
+      if (this.bufCache.size > 48) {
+        const oldest = this.bufCache.keys().next().value;
+        this.bufCache.delete(oldest);
+      }
+      this.bufCache.set(url, decoded);
+      return decoded;
+    }
+
+    async loadPair(urlA, urlB, keepPlaying) {
+      const tok = ++this.loadToken;
+      const wasPlaying = keepPlaying && this.playing;
+      const prevTime = this.getCurrentTime();
+      this.stopSources();
+      this.urls.A = urlA;
+      this.urls.B = urlB;
+      this.urls.SOLO = null;
+      this.buffers.SOLO = null;
+      if (this.activeSide === "SOLO") this.activeSide = "A";
+      this.onStatus("Loading A/B clips...");
+      try {
+        const [bufA, bufB] = await Promise.all([this.fetchBuffer(urlA), this.fetchBuffer(urlB)]);
+        if (tok !== this.loadToken) return;
+        this.buffers.A = bufA;
+        this.buffers.B = bufB;
+        this.duration = Math.min(bufA ? bufA.duration : 0, bufB ? bufB.duration : (bufA ? bufA.duration : 0));
+        this.offset = this.duration > 0 ? (prevTime % this.duration) : 0;
+        this.onBuffersReady(bufA, bufB);
+        this.onStatus("Ready · Seamless 12ms A/B crossfade");
+        if (wasPlaying) this.startFrom(this.offset);
+        this.onState();
+      } catch (e) {
+        if (tok !== this.loadToken) return;
+        this.onStatus("Audio decode error: " + e.message);
+      }
+    }
+
+    async playSolo(url, label) {
+      const tok = ++this.loadToken;
+      this.stopSources();
+      this.urls.SOLO = url;
+      this.onStatus("Loading " + label + "...");
+      try {
+        const buf = await this.fetchBuffer(url);
+        if (tok !== this.loadToken) return;
+        this.buffers.SOLO = buf;
+        this.activeSide = "SOLO";
+        this.duration = buf.duration;
+        this.offset = 0;
+        this.onBuffersReady(buf, null);
+        this.startFrom(0);
+        this.onStatus("Auditioning Top Mix: " + label);
+        this.onState();
+      } catch (e) {
+        if (tok !== this.loadToken) return;
+        this.onStatus("Audio error: " + e.message);
+      }
+    }
+
+    stopSources() {
+      for (const k of ["A", "B", "SOLO"]) {
+        if (this.sources[k]) {
+          try { this.sources[k].onended = null; this.sources[k].stop(); } catch (_) {}
+          this.sources[k] = null;
+        }
+        if (this.gains[k]) {
+          try { this.gains[k].disconnect(); } catch (_) {}
+          this.gains[k] = null;
+        }
+      }
+      this.playing = false;
+    }
+
+    startFrom(posSec) {
+      this.ensureCtx();
+      this.stopSources();
+      const keys = this.activeSide === "SOLO" ? ["SOLO"] : ["A", "B"];
+      const activeBuf = this.buffers[keys[0]];
+      if (!activeBuf) return;
+      const dur = this.duration || activeBuf.duration;
+      const startOff = Math.max(0, Math.min(dur - 0.02, posSec));
+      const t0 = this.ctx.currentTime + 0.015;
+      for (const k of keys) {
+        const b = this.buffers[k];
+        if (!b) continue;
+        const src = this.ctx.createBufferSource();
+        src.buffer = b;
+        src.loop = this.loop;
+        src.loopStart = 0;
+        src.loopEnd = dur;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(k === this.activeSide ? 1.0 : 0.0, t0);
+        src.connect(g);
+        g.connect(this.masterGain);
+        src.start(t0, startOff);
+        if (k === keys[0]) {
+          src.onended = () => {
+            if (!this.loop && this.playing) {
+              this.playing = false;
+              this.offset = 0;
+              this.onState();
+            }
+          };
+        }
+        this.sources[k] = src;
+        this.gains[k] = g;
+      }
+      this.startedAt = t0 - startOff;
+      this.offset = startOff;
+      this.playing = true;
+      this.onState();
+    }
+
+    async togglePlay() {
+      if (this.playing) {
+        this.offset = this.getCurrentTime();
+        this.stopSources();
+        this.onState();
+      } else {
+        if (this.activeSide !== "SOLO" && (!this.buffers.A || !this.buffers.B) && this.urls.A && this.urls.B) {
+          await this.loadPair(this.urls.A, this.urls.B, false);
+        }
+        this.startFrom(this.offset);
+      }
+    }
+
+    async switchSide(side, autoPlay) {
+      const wasSolo = this.activeSide === "SOLO";
+      this.activeSide = side;
+      if (wasSolo && this.urls.A && this.urls.B) {
+        await this.loadPair(this.urls.A, this.urls.B, true);
+        if (!this.playing && autoPlay) this.startFrom(0);
+        return;
+      }
+      if (!this.buffers.A || !this.buffers.B) {
+        if (this.urls.A && this.urls.B) await this.loadPair(this.urls.A, this.urls.B, false);
+      }
+      if (this.playing && this.gains.A && this.gains.B && this.ctx) {
+        const now = this.ctx.currentTime;
+        const fade = 0.012;
+        for (const k of ["A", "B"]) {
+          const g = this.gains[k].gain;
+          g.cancelScheduledValues(now);
+          g.setValueAtTime(g.value, now);
+          g.linearRampToValueAtTime(k === side ? 1.0 : 0.0, now + fade);
+        }
+      } else if (autoPlay) {
+        this.startFrom(this.offset);
+      }
+      this.onState();
+    }
+
+    seek(frac) {
+      if (this.duration <= 0) return;
+      const target = Math.max(0, Math.min(this.duration - 0.02, frac * this.duration));
+      this.offset = target;
+      if (this.playing) this.startFrom(target);
+      this.onState();
+    }
+
+    toggleLoop() {
+      this.loop = !this.loop;
+      for (const k of ["A", "B", "SOLO"]) {
+        if (this.sources[k]) this.sources[k].loop = this.loop;
+      }
+      this.onState();
+    }
+
+    setVolume(v) {
+      this.volume = v;
+      if (this.masterGain && this.ctx) this.masterGain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.01);
+    }
+
+    getCurrentTime() {
+      if (!this.playing || !this.ctx || this.duration <= 0) return this.offset;
+      const el = Math.max(0, this.ctx.currentTime - this.startedAt);
+      return this.loop ? (el % this.duration) : Math.min(this.duration, el);
+    }
+  }
+
+  // =========================================================================
+  // 3. STUDIO STATE & RENDERING
+  // =========================================================================
+  const payload = JSON.parse(document.getElementById("pref-studio-data").textContent || "{}");
+  const pools = payload.pools || [];
+  const tasteAxes = payload.taste_axes || [];
+  const hp = payload.hyperparams || { k_pca: 4, beta: 1.0, lam: 0.10, default_budget: 8 };
+  const engine = new SeamlessABEngine();
+
+  const state = {
+    poolIdx: 0,
+    secId: null,
+    warmPrior: true,
+    blind: true,
+    budget: hp.default_budget || 8,
+    comparisons: [], // { step, a, b, winner: "A"|"B", pBefore, volRem }
+    skipped: new Set(),
+    w: [],
+    Sigma: [],
+    priorDet: 1.0,
+    curPair: { a: 0, b: 1, score: 0, pBar: 0.5 },
+    soloId: null,
+    wavePeaksA: null,
+    wavePeaksB: null,
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const fN = (v, d = 2) => (v == null || !Number.isFinite(Number(v))) ? "—" : Number(v).toFixed(d);
+  const curPool = () => pools[state.poolIdx];
+  const clipUrl = (rel) => (rel.startsWith("/") || rel.startsWith("http") || rel.startsWith("./")) ? rel : ("./" + rel);
+
+  function computePeaks(buf, bins) {
+    if (!buf) return null;
+    const ch = buf.getChannelData(0);
+    const step = Math.max(1, Math.floor(ch.length / bins));
+    const out = new Float32Array(bins);
+    for (let i = 0; i < bins; i++) {
+      let mx = 0.0;
+      const start = i * step;
+      const end = Math.min(ch.length, start + step);
+      for (let j = start; j < end; j += 4) {
+        const a = Math.abs(ch[j]);
+        if (a > mx) mx = a;
+      }
+      out[i] = mx;
+    }
+    return out;
+  }
+
+  function recomputeModel(pickNewPair) {
+    const pool = curPool();
+    const space = pool.space;
+    const zList = pool.candidates.map(c => c.z_pc);
+    const wPrior = state.warmPrior ? space.w_prior : new Array(space.k_pca).fill(0.0);
+    const deltas = [];
+    const ys = [];
+    const asked = new Set(state.skipped);
+    for (const cmp of state.comparisons) {
+      const i = Math.min(cmp.a, cmp.b), j = Math.max(cmp.a, cmp.b);
+      asked.add(i + ":" + j);
+      const dv = zList[cmp.a].map((v, idx) => v - zList[cmp.b][idx]);
+      deltas.push(dv);
+      ys.push(cmp.winner === "A" ? 1.0 : 0.0);
+    }
+    const priorFit = fitBtMap([], [], space.k_pca, hp.lam, wPrior, hp.beta);
+    state.priorDet = Math.max(1e-18, matDet(priorFit.Sigma));
+    const fit = fitBtMap(deltas, ys, space.k_pca, hp.lam, wPrior, hp.beta);
+    state.w = fit.w;
+    state.Sigma = fit.Sigma;
+    if (pickNewPair) {
+      state.curPair = selectNextPairVolRem(zList, state.w, state.Sigma, asked, hp.beta);
+    }
+  }
+
+  function computeTasteProfile() {
+    const pool = curPool();
+    const proj = projectToPhysical13d(state.w, pool.space);
+    const axes = tasteAxes.map(ax => {
+      const raw = dot(ax.weights, proj.unit);
+      // Smooth tanh scaling into [-1, +1] so taste shifts are immediately readable
+      const score = Math.tanh(raw * 2.1);
+      return { id: ax.id, pos: ax.pos, neg: ax.neg, desc: ax.desc, score };
+    });
+    return { proj, axes };
+  }
+
+  function rankCandidates() {
+    const pool = curPool();
+    const scores = pool.candidates.map((c, idx) => ({ idx, c, raw: dot(c.z_pc, state.w) }));
+    const mn = Math.min(...scores.map(s => s.raw));
+    const mx = Math.max(...scores.map(s => s.raw));
+    const span = Math.max(1e-6, mx - mn);
+    return scores
+      .map(s => ({ ...s, norm: 100.0 * (s.raw - mn) / span }))
+      .sort((a, b) => b.raw - a.raw);
+  }
+
+  function buildExportPayload() {
+    const pool = curPool();
+    const { proj, axes } = computeTasteProfile();
+    const ranked = rankCandidates();
+    const tasteMap = {};
+    for (const ax of axes) tasteMap[ax.id] = Number(ax.score.toFixed(4));
+    return {
+      schema_version: "alchemist_user_pref_v1",
+      created_at_utc: new Date().toISOString(),
+      song_name: payload.song_name,
+      pool_id: pool.id,
+      n_clicks: state.comparisons.length,
+      prior_mode: state.warmPrior ? "warm_v2" : "cold_zero",
+      hyperparams: { k_pca: pool.space.k_pca, beta: hp.beta, lam: hp.lam, acquisition: "vol_rem" },
+      feature_names: pool.space.feature_names,
+      w_pc: state.w.map(v => Number(v.toFixed(6))),
+      sigma_pc: state.Sigma.map(r => r.map(v => Number(v.toFixed(6)))),
+      w_phys_13d: proj.raw.map(v => Number(v.toFixed(6))),
+      user_pref_vec: proj.unit.map(v => Number(v.toFixed(6))),
+      taste_axes: tasteMap,
+      pca_transform: {
+        mu: pool.space.mu, sd: pool.space.sd, vt: pool.space.vt, pc_sd: pool.space.pc_sd,
+      },
+      comparisons: state.comparisons.map(c => ({
+        step: c.step,
+        a_id: pool.candidates[c.a].id,
+        b_id: pool.candidates[c.b].id,
+        winner: c.winner,
+        p_before: Number(c.pBefore.toFixed(4)),
+        vol_rem: Number(c.volRem.toFixed(4)),
+      })),
+      top5_ranked: ranked.slice(0, 5).map((r, i) => ({
+        rank: i + 1, id: r.c.id, label: r.c.label,
+        bt_score: Number(r.raw.toFixed(4)), personal_pct: Number(r.norm.toFixed(1)), ms2: r.c.ms2,
+      })),
+    };
+  }
+
+  function renderSections() {
+    const pool = curPool();
+    const row = $("sec-row");
+    row.innerHTML = '<span class="sec-label">Section:</span>';
+    for (const s of pool.sections) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "sec-btn" + (s.id === state.secId ? " active" : "");
+      b.textContent = s.label;
+      b.addEventListener("click", () => {
+        if (state.secId === s.id) return;
+        state.secId = s.id;
+        state.soloId = null;
+        renderSections();
+        loadCurrentPairAudio(true);
+        renderTop5();
+      });
+      row.appendChild(b);
+    }
+  }
+
+  function renderMixCard(side, cand) {
+    const k = side.toLowerCase();
+    const nameEl = $("name-" + k);
+    const chipsEl = $("chips-" + k);
+    const cardEl = $("card-" + k);
+    const airEl = $("air-" + k);
+    const listening = engine.activeSide === side;
+    cardEl.classList.toggle("listening", listening);
+    airEl.textContent = listening ? (engine.playing ? "ON AIR · PLAYING" : "SELECTED") : "STANDBY";
+    if (state.blind) {
+      nameEl.textContent = "Blind Candidate " + side + " (press R to reveal)";
+      chipsEl.innerHTML =
+        '<div class="chip"><span>Mode</span>Blind A/B</div>' +
+        '<div class="chip"><span>Level</span>Matched</div>' +
+        '<div class="chip"><span>Switch</span>Click / ' + side + '</div>';
+    } else {
+      const m = cand.metrics || {};
+      nameEl.textContent = cand.label + "  [" + cand.floors + "/5]";
+      chipsEl.innerHTML =
+        '<div class="chip"><span>MixScore v2</span>' + fN(cand.ms2, 1) + '</div>' +
+        '<div class="chip"><span>LUFS / PLR</span>' + fN(m.lufs, 1) + ' / ' + fN(m.plr, 1) + '</div>' +
+        '<div class="chip"><span>Punch / Int6</span>' + fN(m.punch, 2) + ' / ' + esc(m.int6 || "—") + '</div>';
+    }
+  }
+
+  function renderRadarAndBars() {
+    const { axes } = computeTasteProfile();
+    const n = axes.length;
+    const cx = 100, cy = 100, R = 68;
+    let svg = "";
+    for (const ring of [0.25, 0.5, 0.75, 1.0]) {
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const ang = -Math.PI / 2 + (2 * Math.PI * i) / n;
+        pts.push((cx + Math.cos(ang) * R * ring).toFixed(1) + "," + (cy + Math.sin(ang) * R * ring).toFixed(1));
+      }
+      svg += `<polygon points="${pts.join(" ")}" fill="none" stroke="${ring === 0.5 ? "#3b4761" : "#222a3a"}" stroke-width="${ring === 0.5 ? 1.3 : 1}" stroke-dasharray="${ring === 0.5 ? "3,3" : ""}"/>`;
+    }
+    const polyPts = [];
+    for (let i = 0; i < n; i++) {
+      const ang = -Math.PI / 2 + (2 * Math.PI * i) / n;
+      const x2 = cx + Math.cos(ang) * R, y2 = cy + Math.sin(ang) * R;
+      svg += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#263046" stroke-width="1"/>`;
+      const rad = R * (0.5 + 0.48 * axes[i].score);
+      polyPts.push((cx + Math.cos(ang) * rad).toFixed(1) + "," + (cy + Math.sin(ang) * rad).toFixed(1));
+      const lx = cx + Math.cos(ang) * (R + 18), ly = cy + Math.sin(ang) * (R + 14);
+      const shortLbl = axes[i].pos.split(" ")[0];
+      svg += `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" fill="#9fb0cc" font-size="8.5" font-weight="600">${esc(shortLbl)}</text>`;
+    }
+    svg += `<polygon points="${polyPts.join(" ")}" fill="rgba(76,201,240,0.22)" stroke="#4cc9f0" stroke-width="2"/>`;
+    for (const pt of polyPts) {
+      const [px, py] = pt.split(",");
+      svg += `<circle cx="${px}" cy="${py}" r="3" fill="#80ed99"/>`;
+    }
+    $("taste-radar").innerHTML = svg;
+
+    $("taste-bars").innerHTML = axes.map(ax => {
+      const pct = Math.min(50, Math.abs(ax.score) * 50);
+      const left = ax.score >= 0 ? 50 : (50 - pct);
+      const color = ax.score >= 0 ? "var(--mint)" : "var(--violet)";
+      const sign = ax.score >= 0 ? "+" : "";
+      return `<div class="axis-row" title="${esc(ax.desc)}">` +
+        `<div class="axis-ends"><span class="neg">${esc(ax.neg)}</span><span class="val">${sign}${(ax.score * 100).toFixed(0)}%</span><span class="pos">${esc(ax.pos)}</span></div>` +
+        `<div class="bi-track"><div class="bi-mid"></div><div class="bi-fill" style="left:${left.toFixed(1)}%;width:${pct.toFixed(1)}%;background:${color};"></div></div></div>`;
+    }).join("");
+  }
+
+  function renderTop5() {
+    const ranked = rankCandidates();
+    const top5 = ranked.slice(0, 5);
+    $("top1-badge").textContent = "Top #1: " + (top5[0] ? top5[0].c.id : "—");
+    $("btn-stop-aud").hidden = (state.soloId == null);
+    $("top5-body").innerHTML = top5.map((r, i) => {
+      const isPlaying = state.soloId === r.c.id && engine.playing;
+      return `<tr class="${i === 0 ? "top1" : ""}">` +
+        `<td>${i + 1}</td>` +
+        `<td>${esc(r.c.label)}</td>` +
+        `<td>${r.norm.toFixed(0)}%</td>` +
+        `<td>${fN(r.c.ms2, 1)}</td>` +
+        `<td>${fN(r.c.metrics && r.c.metrics.lufs, 1)}</td>` +
+        `<td><button type="button" class="mini-play ${isPlaying ? "playing" : ""}" data-aud="${esc(r.c.id)}">${isPlaying ? "Playing" : "&#9654;"}</button></td>` +
+        `</tr>`;
+    }).join("");
+    $("top5-body").querySelectorAll("[data-aud]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cid = btn.getAttribute("data-aud");
+        const cand = curPool().candidates.find(x => x.id === cid);
+        if (!cand) return;
+        const url = clipUrl(cand.clips[state.secId]);
+        state.soloId = cid;
+        engine.playSolo(url, cand.label);
+        renderTop5();
+      });
+    });
+  }
+
+  function renderPcaMap() {
+    const cv = $("pca-cv");
+    const dpr = window.devicePixelRatio || 1;
+    const W = cv.clientWidth || 540, H = cv.clientHeight || 240;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    }
+    const ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const pool = curPool();
+    const ranked = rankCandidates();
+    const normMap = new Map(ranked.map(r => [r.idx, r.norm / 100.0]));
+    const xs = pool.candidates.map(c => c.z_pc[0] || 0);
+    const ys = pool.candidates.map(c => c.z_pc[1] || 0);
+    const pad = 26;
+    const xMin = Math.min(...xs) - 0.35, xMax = Math.max(...xs) + 0.35;
+    const yMin = Math.min(...ys) - 0.35, yMax = Math.max(...ys) + 0.35;
+    const tx = (x) => pad + ((x - xMin) / Math.max(1e-6, xMax - xMin)) * (W - 2 * pad);
+    const ty = (y) => (H - pad) - ((y - yMin) / Math.max(1e-6, yMax - yMin)) * (H - 2 * pad);
+
+    // Subtle axes at 0
+    ctx.strokeStyle = "#222b3d"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad, ty(0)); ctx.lineTo(W - pad, ty(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(tx(0), pad); ctx.lineTo(tx(0), H - pad); ctx.stroke();
+
+    // Current decision hyperplane in PC1-PC2 plane (w0*x + w1*y = 0)
+    const w0 = state.w[0] || 0, w1 = state.w[1] || 0;
+    const wNorm = Math.hypot(w0, w1);
+    if (wNorm > 1e-4) {
+      const dx = -w1 / wNorm, dy = w0 / wNorm;
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = "rgba(255,209,102,0.75)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(tx(-dx * 4), ty(-dy * 4));
+      ctx.lineTo(tx(dx * 4), ty(dy * 4));
+      ctx.stroke();
+      // Preference gradient arrow
+      ctx.setLineDash([]);
+      ctx.strokeStyle = "#80ed99"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(tx(0), ty(0));
+      ctx.lineTo(tx((w0 / wNorm) * 1.1), ty((w1 / wNorm) * 1.1));
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Plot all candidates colored by personal utility
+    pool.candidates.forEach((c, idx) => {
+      const u = normMap.get(idx) || 0.5;
+      const rCol = Math.round(130 - 60 * u);
+      const gCol = Math.round(115 + 122 * u);
+      const bCol = Math.round(230 - 70 * u);
+      const px = tx(c.z_pc[0] || 0), py = ty(c.z_pc[1] || 0);
+      ctx.fillStyle = `rgb(${rCol},${gCol},${bCol})`;
+      ctx.beginPath(); ctx.arc(px, py, idx === ranked[0].idx ? 5.5 : 3.8, 0, Math.PI * 2); ctx.fill();
+      if (idx === state.curPair.a || idx === state.curPair.b) {
+        const isA = idx === state.curPair.a;
+        ctx.strokeStyle = isA ? "#4cc9f0" : "#80ed99";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(px, py, 8.5, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = isA ? "#4cc9f0" : "#80ed99";
+        ctx.font = "700 10px -apple-system, sans-serif";
+        ctx.fillText(isA ? "A" : "B", px + 10, py + 3);
+      }
+    });
+    ctx.fillStyle = "#8a97b0"; ctx.font = "10px -apple-system, sans-serif";
+    ctx.fillText("PC1", W - 26, H - 8);
+    ctx.fillText("PC2", 8, 16);
+  }
+
+  function renderHistoryAndExport() {
+    const pool = curPool();
+    const list = $("hist-list");
+    if (!state.comparisons.length) {
+      list.innerHTML = '<div class="sub" style="padding:8px 2px;">No comparisons yet &mdash; vote on Mix A vs Mix B to start Bayesian posterior updates.</div>';
+    } else {
+      list.innerHTML = state.comparisons.slice().reverse().map(c => {
+        const aLbl = pool.candidates[c.a].id, bLbl = pool.candidates[c.b].id;
+        const winCol = c.winner === "A" ? "var(--cyan)" : "var(--mint)";
+        return `<div class="hist-item">` +
+          `<span><strong>#${c.step}</strong> &middot; ${esc(aLbl)} vs ${esc(bLbl)}</span>` +
+          `<span style="color:${winCol};font-weight:700;">Won: ${c.winner} (${esc(c.winner === "A" ? aLbl : bLbl)})</span>` +
+          `</div>`;
+      }).join("");
+    }
+    $("json-preview").textContent = JSON.stringify(buildExportPayload(), null, 2);
+  }
+
+  function renderAll() {
+    const pool = curPool();
+    const clicks = state.comparisons.length;
+    const pct = Math.min(100, (clicks / state.budget) * 100);
+    $("prog-label").textContent = `Click ${clicks} / ${state.budget}`;
+    $("prog-fill").style.width = pct.toFixed(1) + "%";
+    $("done-banner").hidden = clicks < state.budget;
+    $("btn-undo").disabled = clicks === 0;
+    $("pca-var-badge").textContent = `PCA-${pool.space.k_pca} (${pool.space.explained_var_pct}% var)`;
+
+    const postDet = Math.max(1e-18, matDet(state.Sigma));
+    const volRatio = Math.min(100, Math.round(100 * Math.sqrt(postDet / state.priorDet)));
+    $("hdr-unc-badge").textContent = `Posterior Vol: ${volRatio}%`;
+    $("pair-info-badge").textContent = `vol_rem: ${state.curPair.score.toFixed(3)}`;
+    const pA = Math.round(state.curPair.pBar * 100);
+    $("pair-split-badge").textContent = `Model Split: ${pA}% A / ${100 - pA}% B`;
+
+    renderMixCard("A", pool.candidates[state.curPair.a]);
+    renderMixCard("B", pool.candidates[state.curPair.b]);
+    renderRadarAndBars();
+    renderTop5();
+    renderPcaMap();
+    renderHistoryAndExport();
+  }
+
+  function loadCurrentPairAudio(keepPlaying) {
+    const pool = curPool();
+    const cA = pool.candidates[state.curPair.a];
+    const cB = pool.candidates[state.curPair.b];
+    if (!cA || !cB) return;
+    state.soloId = null;
+    engine.loadPair(clipUrl(cA.clips[state.secId]), clipUrl(cB.clips[state.secId]), keepPlaying);
+  }
+
+  function recordVote(winner) {
+    const wasPlaying = engine.playing;
+    state.comparisons.push({
+      step: state.comparisons.length + 1,
+      a: state.curPair.a, b: state.curPair.b,
+      winner, pBefore: state.curPair.pBar, volRem: state.curPair.score,
+    });
+    recomputeModel(true);
+    renderAll();
+    loadCurrentPairAudio(wasPlaying);
+  }
+
+  function downloadWeightsJson() {
+    const blob = new Blob([JSON.stringify(buildExportPayload(), null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "user_pref_weights.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+
+  function copyWeightsJson() {
+    const txt = JSON.stringify(buildExportPayload(), null, 2);
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+  }
+
+  // Waveform + playhead animation loop
+  function drawWave() {
+    const cv = $("wave-cv");
+    const dpr = window.devicePixelRatio || 1;
+    const W = cv.clientWidth || 640, H = cv.clientHeight || 92;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    }
+    const ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const peaks = (engine.activeSide === "B" && state.wavePeaksB) ? state.wavePeaksB : state.wavePeaksA;
+    const mid = H / 2;
+    const color = engine.activeSide === "B" ? "#80ed99" : (engine.activeSide === "SOLO" ? "#ffd166" : "#4cc9f0");
+    if (peaks) {
+      const bw = W / peaks.length;
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.72;
+      for (let i = 0; i < peaks.length; i++) {
+        const h = Math.max(2, peaks[i] * (H * 0.86));
+        ctx.fillRect(i * bw, mid - h / 2, Math.max(1, bw - 0.8), h);
+      }
+      ctx.globalAlpha = 1.0;
+    } else {
+      ctx.strokeStyle = "#2b364d";
+      ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(W, mid); ctx.stroke();
+    }
+
+    const dur = engine.duration || 0;
+    const cur = engine.getCurrentTime();
+    $("time-readout").textContent = `${cur.toFixed(1)} / ${dur.toFixed(1)}s`;
+    if (dur > 0) {
+      const px = (cur / dur) * W;
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.fillRect(0, 0, px, H);
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
+    }
+    window.requestAnimationFrame(drawWave);
+  }
+
+  // Wire Engine callbacks
+  engine.onStatus = (msg) => { $("audio-status").textContent = msg; };
+  engine.onBuffersReady = (bufA, bufB) => {
+    state.wavePeaksA = computePeaks(bufA, 180);
+    state.wavePeaksB = computePeaks(bufB, 180);
+  };
+  engine.onState = () => {
+    $("btn-play").textContent = engine.playing ? "Pause" : "Play";
+    $("btn-loop").classList.toggle("active", engine.loop);
+    const pool = curPool();
+    renderMixCard("A", pool.candidates[state.curPair.a]);
+    renderMixCard("B", pool.candidates[state.curPair.b]);
+    renderTop5();
+  };
+
+  // Wire Controls
+  pools.forEach((p, idx) => {
+    const o = document.createElement("option");
+    o.value = String(idx); o.textContent = p.label;
+    $("pool-sel").appendChild(o);
+  });
+  function initPool(idx) {
+    engine.stopSources();
+    state.poolIdx = idx;
+    state.secId = curPool().default_section;
+    state.comparisons = [];
+    state.skipped = new Set();
+    state.soloId = null;
+    state.wavePeaksA = null;
+    state.wavePeaksB = null;
+    recomputeModel(true);
+    renderSections();
+    renderAll();
+    loadCurrentPairAudio(false);
+  }
+
+  $("pool-sel").addEventListener("change", (e) => initPool(parseInt(e.target.value, 10) || 0));
+  $("budget-sel").addEventListener("change", (e) => { state.budget = parseInt(e.target.value, 10) || 8; renderAll(); });
+  $("btn-prior").addEventListener("click", () => {
+    state.warmPrior = !state.warmPrior;
+    $("btn-prior").textContent = state.warmPrior ? "Prior: Warm MixScore_v2" : "Prior: Cold Zero";
+    recomputeModel(state.comparisons.length === 0);
+    renderAll();
+    if (state.comparisons.length === 0) loadCurrentPairAudio(engine.playing);
+  });
+  $("btn-blind").addEventListener("click", () => {
+    state.blind = !state.blind;
+    $("btn-blind").classList.toggle("active", state.blind);
+    $("btn-blind").textContent = state.blind ? "Blind A/B: ON" : "Blind A/B: OFF (Revealed)";
+    renderAll();
+  });
+  $("btn-undo").addEventListener("click", () => {
+    if (!state.comparisons.length) return;
+    const prev = state.comparisons.pop();
+    recomputeModel(false);
+    state.curPair = { a: prev.a, b: prev.b, score: prev.volRem, pBar: prev.pBefore };
+    renderAll();
+    loadCurrentPairAudio(engine.playing);
+  });
+  $("btn-reset").addEventListener("click", () => initPool(state.poolIdx));
+  $("btn-skip").addEventListener("click", () => {
+    const i = Math.min(state.curPair.a, state.curPair.b), j = Math.max(state.curPair.a, state.curPair.b);
+    state.skipped.add(i + ":" + j);
+    recomputeModel(true);
+    renderAll();
+    loadCurrentPairAudio(engine.playing);
+  });
+
+  $("card-a").addEventListener("click", (ev) => { if (ev.target.id !== "vote-a") engine.switchSide("A", true); });
+  $("card-b").addEventListener("click", (ev) => { if (ev.target.id !== "vote-b") engine.switchSide("B", true); });
+  $("vote-a").addEventListener("click", (ev) => { ev.stopPropagation(); recordVote("A"); });
+  $("vote-b").addEventListener("click", (ev) => { ev.stopPropagation(); recordVote("B"); });
+  $("btn-play").addEventListener("click", () => engine.togglePlay());
+  $("btn-loop").addEventListener("click", () => engine.toggleLoop());
+  $("vol-slider").addEventListener("input", (e) => engine.setVolume(parseFloat(e.target.value)));
+  $("wave-cv").addEventListener("click", (ev) => {
+    const r = ev.currentTarget.getBoundingClientRect();
+    engine.seek((ev.clientX - r.left) / Math.max(1, r.width));
+  });
+  $("btn-stop-aud").addEventListener("click", () => {
+    state.soloId = null;
+    engine.switchSide("A", engine.playing);
+    renderTop5();
+  });
+  $("btn-export-top").addEventListener("click", downloadWeightsJson);
+  $("btn-export-json").addEventListener("click", downloadWeightsJson);
+  $("btn-export-banner").addEventListener("click", downloadWeightsJson);
+  $("btn-copy-json").addEventListener("click", copyWeightsJson);
+  $("btn-copy-banner").addEventListener("click", copyWeightsJson);
+
+  window.addEventListener("keydown", (ev) => {
+    if (ev.target && ["INPUT", "TEXTAREA", "SELECT"].includes(ev.target.tagName)) return;
+    if (ev.code === "Space") { ev.preventDefault(); engine.togglePlay(); }
+    else if (ev.key === "a" || ev.key === "A") { engine.switchSide("A", true); }
+    else if (ev.key === "b" || ev.key === "B") { engine.switchSide("B", true); }
+    else if (ev.key === "1") { recordVote("A"); }
+    else if (ev.key === "2") { recordVote("B"); }
+    else if (ev.key === "l" || ev.key === "L") { engine.toggleLoop(); }
+    else if (ev.key === "r" || ev.key === "R") { $("btn-blind").click(); }
+  });
+
+  if (pools.length) {
+    initPool(0);
+    window.requestAnimationFrame(drawWave);
+  }
+})();
+</script>
+</body>
+</html>

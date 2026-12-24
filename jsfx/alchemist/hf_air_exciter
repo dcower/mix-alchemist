@@ -1,0 +1,112 @@
+desc:Alchemist Parallel HF Harmonic Air Exciter (ADAA1 Even-Order, Zero-Latency)
+// Exact 1:1 zero-latency (pdc=0) JSFX twin of DiffHFExciter:
+//  1. 2nd-order Butterworth HPF (>4.5-9.5 kHz) extracts HF air band.
+//  2. Closed-form 1st-order ADAA even-order harmonic shaper f0(x) = x^2/(1+|x|)
+//     synthesizes silky upper-air sheen with minimal aliasing at 1x sample rate.
+//  3. Post-shaper HPF(fc) + LPF(de_harsh) blocks DC/intermod & >16 kHz fizz.
+//  4. Parallel air blend (0% = bit-exact bypass).
+
+slider1:5500.0<4500,9500,50>Exciter HPF (Hz)
+slider2:1.20<0.50,4.00,0.05>Harmonic Drive
+slider3:0.0<0.0,35.0,0.5>Air Blend (%)
+slider4:15500.0<11000,17500,100>Anti-Fizz LPF (Hz)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+pdc_delay = 0;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * max(100.0, min(fc, 0.44 * sr)) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+function bq_set_lp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * max(1000.0, min(fc, 0.44 * sr)) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+function bq_clr() ( this.z1 = 0.0; this.z2 = 0.0; );
+
+function even_f0(x) local(ax) (
+  ax = abs(x);
+  (x * x) / (1.0 + ax);
+);
+function even_F1(x) local(u, s) (
+  u = abs(x);
+  s = x >= 0.0 ? 1.0 : -1.0;
+  s * (0.5 * u * u - u + log(1.0 + u));
+);
+function adaa1_even(x) local(dx, y) (
+  dx = x - this.xp;
+  abs(dx) < 0.0001 ? (
+    y = even_f0(0.5 * (x + this.xp));
+  ) : (
+    y = (even_F1(x) - even_F1(this.xp)) / dx;
+  );
+  this.xp = x;
+  y;
+);
+
+pre_hp_l.bq_clr(); pre_hp_r.bq_clr();
+post_hp_l.bq_clr(); post_hp_r.bq_clr();
+post_lp_l.bq_clr(); post_lp_r.bq_clr();
+sh_l.xp = 0.0; sh_r.xp = 0.0;
+
+function update_params() (
+  sr_s = max(srate, 8000);
+  fc_hz = max(4500.0, min(9500.0, slider1));
+  drv = max(0.5, min(4.0, slider2));
+  inv_drv = 1.0 / drv;
+  blend = max(0.0, min(0.35, slider3 * 0.01));
+  lp_hz = max(11000.0, min(17500.0, slider4));
+
+  pre_hp_l.bq_set_hp(fc_hz, sr_s);
+  pre_hp_r.bq_set_hp(fc_hz, sr_s);
+  post_hp_l.bq_set_hp(fc_hz, sr_s);
+  post_hp_r.bq_set_hp(fc_hz, sr_s);
+  post_lp_l.bq_set_lp(lp_hz, sr_s);
+  post_lp_r.bq_set_lp(lp_hz, sr_s);
+);
+update_params();
+
+@slider
+update_params();
+
+@sample
+blend <= 0.00001 ? (
+  spl0 = spl0;
+  spl1 = spl1;
+) : (
+  hl = pre_hp_l.bq_proc(spl0);
+  hr = pre_hp_r.bq_proc(spl1);
+  al = sh_l.adaa1_even(hl * drv) * inv_drv;
+  ar = sh_r.adaa1_even(hr * drv) * inv_drv;
+  al = post_lp_l.bq_proc(post_hp_l.bq_proc(al));
+  ar = post_lp_r.bq_proc(post_hp_r.bq_proc(ar));
+  spl0 += blend * al;
+  spl1 += blend * ar;
+);

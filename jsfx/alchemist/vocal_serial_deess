@@ -1,0 +1,191 @@
+desc:Alchemist Serial Fast Peak FET -> Dual-Release Opto -> Split-Band De-Esser (Zero Latency)
+// 1:1 JSFX twin of DiffVocalChannel (pdc_delay = 0):
+//  1. Stage 1: Fast Peak Fast Peak FET (1 ms att, 25-120 ms rel, 2-8:1 soft-knee)
+//     + subtle GR-scaled ADAA1 even-order FET sheen (<= 4%).
+//  2. Stage 2: Smooth Dual-Release Dual-Release Opto (30 ms RMS, 10 ms att, 60/500 ms rel,
+//     2:1 ratio capped by opto_cap_db) + channel makeup trim.
+//  3. Stage 3: Split-Band 4.8-9.2 kHz De-Esser (0 dB peak Q=1.4 BPF detector +
+//     subtractive dynamic bell -> 0.000 dB flat when inactive).
+
+slider1:-8.0<-30,-8,0.1>Fast Peak FET Threshold (dB)
+slider2:2.0<1.0,8.0,0.1>Fast Peak FET Ratio (:1)
+slider3:60.0<25,120,1>Fast Peak FET Release (ms)
+slider4:-10.0<-28,-10,0.1>Dual-Release Opto Threshold (dB)
+slider5:0.0<0.0,6.0,0.1>Dual-Release Opto GR Cap (dB)
+slider6:0.0<-3.0,6.0,0.1>Channel Makeup (dB)
+slider7:6800.0<4800,9200,50>De-Esser Center Freq (Hz)
+slider8:-10.0<-30,-10,0.1>De-Esser Threshold (dB)
+slider9:0.0<0.0,7.5,0.1>De-Esser Max Cut (dB)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+pdc_delay = 0;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+ln10_inv_10 = 10.0 / log(10.0);
+ln10_inv_20 = 20.0 / log(10.0);
+ln10_20 = log(10.0) / 20.0;
+
+function fast_tanh(x) local(x2) (
+  x > 3.0 ? 1.0 : (x < -3.0 ? -1.0 : (
+    x2 = x * x;
+    x * (27.0 + x2) / (27.0 + 9.0 * x2);
+  ));
+);
+
+// 0 dB-peak Bandpass Biquad (exact bilinear twin of Cytomic SVF BP freqz)
+function bq_set_bp(fc, q, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * max(15.0, min(fc, 0.44 * sr)) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw / (2.0 * max(q, 0.1));
+  a0 = 1.0 + alpha;
+  this.b0 = alpha / a0;
+  this.b1 = 0.0;
+  this.b2 = -alpha / a0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+function bq_clr() ( this.z1 = 0.0; this.z2 = 0.0; );
+
+// Closed-form 1st-order ADAA for even_quad_f0(x) = x^2 / (1 + |x|)
+function even_quad_f0(x) ( (x * x) / (1.0 + abs(x)); );
+function even_quad_F1(x) local(u, sgn) (
+  u = abs(x);
+  sgn = x >= 0.0 ? 1.0 : -1.0;
+  sgn * (0.5 * u * u - u + log(1.0 + u));
+);
+function adaa1_even(x) local(dx, f1x, out) (
+  f1x = even_quad_F1(x);
+  dx = x - this.xp;
+  abs(dx) < 0.0001 ? (
+    out = even_quad_f0(0.5 * (x + this.xp));
+  ) : (
+    out = (f1x - this.f1p) / dx;
+  );
+  this.xp = x;
+  this.f1p = f1x;
+  out;
+);
+function adaa1_clr() ( this.xp = 0.0; this.f1p = 0.0; );
+
+function soft_knee_gr(ov, slope, max_gr) local(gr) (
+  ov <= -2.0 ? 0.0 : (
+    gr = ov < 2.0 ? (slope * (ov + 2.0) * (ov + 2.0) * 0.125) : (slope * ov);
+    min(gr, max_gr);
+  );
+);
+
+// Causal 16-sample peak-block AR detector (1:1 twin of frame_ar_env(..., hop=16, pool="max"), pdc=0)
+function blk16_max_ar(x, att16, rel16) (
+  this.pk = max(this.pk, x);
+  this.idx += 1;
+  this.idx >= 16 ? (
+    this.cur = this.pk > this.cur ? (att16 * this.cur + (1.0 - att16) * this.pk)
+                                  : (rel16 * this.cur + (1.0 - rel16) * this.pk);
+    this.pk = 0.0;
+    this.idx = 0;
+  );
+  this.sm += 0.25 * (this.cur - this.sm);
+  this.sm;
+);
+function blk16_clr() ( this.pk = 0.0; this.cur = 0.0; this.sm = 0.0; this.idx = 0; );
+
+// Explicit state reset on @init (REAPER seek / ysfx reset=True)
+sib_bp_l.bq_clr(); sib_bp_r.bq_clr();
+ad_l.adaa1_clr(); ad_r.adaa1_clr();
+fet_det.blk16_clr();
+sib_det.blk16_clr();
+opto_rms2 = 0.0;
+opto_fast = 1.0;
+opto_slow = 1.0;
+
+function update_params() (
+  sr_s = max(srate, 8000);
+  pdc_delay = 0;
+
+  // Stage 1: FET Peak FET (16-sample block-max AR matching frame_ar_env hop=16)
+  fet_thr_db = slider1;
+  fet_ratio = max(1.0, slider2);
+  fet_slope = 1.0 - 1.0 / fet_ratio;
+  fet_att_16 = exp(-16.0 / (sr_s * 0.001));
+  fet_rel_16 = exp(-16.0 / (sr_s * max(slider3, 5.0) * 0.001));
+
+  // Stage 2: Opto Dual-Release Opto
+  opto_thr_db = slider4;
+  opto_cap_db = max(0.0, min(6.0, slider5));
+  opto_rms_a = exp(-1.0 / (sr_s * 0.030));
+  opto_att_a = exp(-1.0 / (sr_s * 0.010));
+  opto_fast_r = exp(-1.0 / (sr_s * 0.060));
+  opto_slow_r = exp(-1.0 / (sr_s * 0.500));
+  makeup_g = 10.0 ^ (slider6 / 20.0);
+
+  // Stage 3: Split-Band 4.8-9.2 kHz De-Esser
+  sib_bp_l.bq_set_bp(slider7, 1.4, sr_s);
+  sib_bp_r.bq_set_bp(slider7, 1.4, sr_s);
+  sib_thr = max(10.0 ^ (slider8 / 20.0), 0.000001);
+  sib_max_cut_db = max(0.0, min(7.5, slider9));
+  sib_max_atten = 1.0 - 10.0 ^ (-sib_max_cut_db / 20.0);
+  sib_att_16 = exp(-16.0 / (sr_s * 0.0005));
+  sib_rel_16 = exp(-16.0 / (sr_s * 0.028));
+);
+update_params();
+
+@slider
+update_params();
+
+@sample
+xl = spl0;
+xr = spl1;
+
+// === STAGE 1: FET Peak FET ===
+pk_in = max(abs(xl), abs(xr));
+env_fet = fet_det.blk16_max_ar(pk_in, fet_att_16, fet_rel_16);
+gr_fet = soft_knee_gr(log(max(env_fet, 0.000001)) * ln10_inv_20 - fet_thr_db, fet_slope, 12.0);
+g_fet = exp(-gr_fet * ln10_20);
+y1l = xl * g_fet;
+y1r = xr * g_fet;
+
+// Subtle GR-scaled ADAA1 even-order FET harmonic sheen (<= 4%, 0 when inactive)
+sh_l = ad_l.adaa1_even(y1l);
+sh_r = ad_r.adaa1_even(y1r);
+sheen_k = 0.04 * min(1.0, max(0.0, gr_fet * (1.0 / 6.0)));
+y1l += sheen_k * sh_l;
+y1r += sheen_k * sh_r;
+
+// === STAGE 2: Opto Dual-Release Opto (60 ms / 500 ms) + Makeup ===
+p_op = 0.5 * (y1l * y1l + y1r * y1r);
+opto_rms2 = opto_rms_a * opto_rms2 + (1.0 - opto_rms_a) * p_op;
+opto_rms_db = log(max(opto_rms2, 0.000000000001)) * ln10_inv_10;
+opto_raw_db = max(0.0, 0.5 * (opto_rms_db - opto_thr_db));
+opto_gr_db = opto_cap_db > 0.0001 ? (opto_cap_db * fast_tanh(opto_raw_db / opto_cap_db)) : 0.0;
+tgt_opto = exp(-opto_gr_db * ln10_20);
+opto_fast = tgt_opto < opto_fast ? (opto_att_a * opto_fast + (1.0 - opto_att_a) * tgt_opto)
+                                 : (opto_fast_r * opto_fast + (1.0 - opto_fast_r) * tgt_opto);
+opto_slow = tgt_opto < opto_slow ? (opto_att_a * opto_slow + (1.0 - opto_att_a) * tgt_opto)
+                                 : (opto_slow_r * opto_slow + (1.0 - opto_slow_r) * tgt_opto);
+g_opto = (0.65 * opto_fast + 0.35 * opto_slow) * makeup_g;
+y2l = y1l * g_opto;
+y2r = y1r * g_opto;
+
+// === STAGE 3: Split-Band 4.8-9.2 kHz De-Esser (Subtractive Dynamic Bell) ===
+s_l = sib_bp_l.bq_proc(y2l);
+s_r = sib_bp_r.bq_proc(y2r);
+sib_pk = max(abs(s_l), abs(s_r));
+env_sib = sib_det.blk16_max_ar(sib_pk, sib_att_16, sib_rel_16);
+sib_ov = max(env_sib / sib_thr, 1.0);
+sib_raw_atten = max(0.0, 1.0 - 1.0 / (1.0 + 0.85 * (sib_ov - 1.0)));
+sib_atten = sib_max_atten > 0.0001 ? (sib_max_atten * fast_tanh(sib_raw_atten / sib_max_atten)) : 0.0;
+
+spl0 = y2l - sib_atten * s_l;
+spl1 = y2r - sib_atten * s_r;

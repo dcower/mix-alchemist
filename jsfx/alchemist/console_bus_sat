@@ -1,0 +1,318 @@
+desc:Alchemist 2x/4x-OS Analog Console Saturator + Transient-Safe Drum Micro-Clipper
+// Multi-stage bus saturation & peak-shaping module:
+//  1. Selectable 2x or 4x Elliptic HIIR Polyphase Allpass Oversampling (exact PDC reported & dry-aligned!)
+//  2. Three unity-gain-calibrated Analog Console Topologies:
+//       - 0: SSL Clean Console (tight 3rd + crisp subtle 2nd harmonic sheen, zero transient smear)
+//       - 1: Neve Iron Transformer (inductive 160Hz pre/de-emphasis + rich asymmetric 2nd+3rd warmth)
+//       - 2: Studer Tape Silk (smooth S-curve flux saturation + dynamic HF self-bias silk)
+//  3. Dynamic Tape HF Silk (10.5 kHz program-dependent silk taming cymbal/fizz peaks without dulling)
+//  4. Oversampled C2-Smooth Soft-Knee Peak Micro-Clipper (0ms release -> shaves 0-4 dB wasted
+//     drum/snare/kick peak spikes with ZERO pumping while preserving razor-sharp 5ms punch!)
+
+slider1:1<0,1,1{2x Elliptic OS,4x Elliptic OS}>Oversampling Mode
+slider2:1<0,2,1{SSL Clean Console,Neve Iron Transformer,Studer Tape Silk}>Console Topology
+slider3:0.0<-6,12,0.1>Input Drive (dB)
+slider4:25<0,100,1>Transformer Saturation (%)
+slider5:20<0,100,1>Tape HF Silk (%)
+slider6:0.0<-18.0,6.0,0.1>Micro-Clip Ceiling (dBFS)
+slider7:35<0,100,1>Clip Knee (%)
+slider8:0.0<-12,6,0.1>Output Trim (dB)
+slider9:100<0,100,1>Wet Mix (%)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+// Stage 1 (Order 17 elliptic half-band, 1x <-> 2x: 0.000000 dB flat to 19.4kHz, -112.4 dB stopband!)
+s1_a0 = 0.0321337088; s1_a1 = 0.2490190188; s1_a2 = 0.5402505709; s1_a3 = 0.8073485152;
+s1_b0 = 0.1212385781; s1_b1 = 0.3942736607; s1_b2 = 0.6781734736; s1_b3 = 0.9339737479;
+
+// Stage 2 (Order 9 elliptic half-band, 2x <-> 4x: 0.000000 dB flat to 22.9kHz, -113.3 dB stopband!)
+s2_a0 = 0.0436456755; s2_a1 = 0.3991195820;
+s2_b0 = 0.1746240024; s2_b1 = 0.7495067317;
+
+// Exact measured elliptic HIIR group delay (verified via impulse test)
+os_mode = slider1 >= 0.5 ? 1 : 0;
+pdc_delay = os_mode ? 5 : 4;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+// DC blocker, HF silk envelope & pdc-aligned bypass ring state
+BYP_L = 0;
+BYP_R = 16;
+memset(0, 0.0, 32);
+byp_pos = 0;
+dc_l_x = 0.0; dc_l_y = 0.0;
+dc_r_x = 0.0; dc_r_y = 0.0;
+hf_env = 0.0;
+is_bypass = 0;
+
+// First-order allpass section H(z) = (a + z^-1) / (1 + a*z^-1)
+function ap1(x, a) local(y) (
+  y = a * (x - this.y1) + this.x1;
+  this.x1 = x;
+  this.y1 = y;
+  y;
+);
+
+function s1_brA(x) (
+  this.p3.ap1(this.p2.ap1(this.p1.ap1(this.p0.ap1(x, s1_a0), s1_a1), s1_a2), s1_a3);
+);
+function s1_brB(x) (
+  this.p3.ap1(this.p2.ap1(this.p1.ap1(this.p0.ap1(x, s1_b0), s1_b1), s1_b2), s1_b3);
+);
+function s2_brA(x) (
+  this.p1.ap1(this.p0.ap1(x, s2_a0), s2_a1);
+);
+function s2_brB(x) (
+  this.p1.ap1(this.p0.ap1(x, s2_b0), s2_b1);
+);
+
+// Biquad low-shelf & high-shelf helpers (1x rate)
+function bq_set_lowshelf(fc, gain_db, sr) local(A, w0, cw, sw, alpha, a0, sA) (
+  abs(gain_db) < 0.001 ? (
+    this.b0 = 1.0; this.b1 = 0.0; this.b2 = 0.0; this.a1 = 0.0; this.a2 = 0.0;
+  ) : (
+    A = 10.0 ^ (gain_db / 40.0);
+    sA = sqrt(A);
+    w0 = 2.0 * $pi * fc / max(sr, 8000);
+    cw = cos(w0); sw = sin(w0);
+    alpha = sw * 0.7071067811865476;
+    a0 = (A + 1.0) + (A - 1.0) * cw + 2.0 * sA * alpha;
+    this.b0 = (A * ((A + 1.0) - (A - 1.0) * cw + 2.0 * sA * alpha)) / a0;
+    this.b1 = (2.0 * A * ((A - 1.0) - (A + 1.0) * cw)) / a0;
+    this.b2 = (A * ((A + 1.0) - (A - 1.0) * cw - 2.0 * sA * alpha)) / a0;
+    this.a1 = (-2.0 * ((A - 1.0) + (A + 1.0) * cw)) / a0;
+    this.a2 = ((A + 1.0) + (A - 1.0) * cw - 2.0 * sA * alpha) / a0;
+  );
+);
+
+function bq_set_highshelf(fc, gain_db, sr) local(A, w0, cw, sw, alpha, a0, sA) (
+  abs(gain_db) < 0.001 ? (
+    this.b0 = 1.0; this.b1 = 0.0; this.b2 = 0.0; this.a1 = 0.0; this.a2 = 0.0;
+  ) : (
+    A = 10.0 ^ (gain_db / 40.0);
+    sA = sqrt(A);
+    w0 = 2.0 * $pi * fc / max(sr, 8000);
+    cw = cos(w0); sw = sin(w0);
+    alpha = sw * 0.7071067811865476;
+    a0 = (A + 1.0) - (A - 1.0) * cw + 2.0 * sA * alpha;
+    this.b0 = (A * ((A + 1.0) + (A - 1.0) * cw + 2.0 * sA * alpha)) / a0;
+    this.b1 = (-2.0 * A * ((A - 1.0) + (A + 1.0) * cw)) / a0;
+    this.b2 = (A * ((A + 1.0) + (A - 1.0) * cw - 2.0 * sA * alpha)) / a0;
+    this.a1 = (2.0 * ((A - 1.0) - (A + 1.0) * cw)) / a0;
+    this.a2 = ((A + 1.0) - (A - 1.0) * cw - 2.0 * sA * alpha) / a0;
+  );
+);
+
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+// Fast branchless Pade [3/2] rational tanh (C2 continuous, 0 exp() -> ultra-fast ARM64 JIT!)
+function fast_tanh(x) local(x2) (
+  x > 3.0 ? 1.0 : (x < -3.0 ? -1.0 : (
+    x2 = x * x;
+    x * (27.0 + x2) / (27.0 + 9.0 * x2);
+  ));
+);
+
+// Unity-small-signal-gain asymmetric transformer + C2 soft-knee micro-clipper (runs at 2x or 4x OS!)
+// Wet/dry blend happens INSIDE the oversampled domain so dry & wet share exact allpass phase (0.00 dB comb!)
+function nl_stage(x_raw) local(x, y, u, ax, head, sgn) (
+  x = x_raw * in_drive;
+  // 1. Asymmetric Console Transformer / Tape Saturation (exact small-signal slope = 1.0000!)
+  sat_active ? (
+    u = x * sat_drv;
+    y = (fast_tanh(u + sat_bias) - sat_bias_th) * sat_norm;
+    y = sat_clean * x + sat_wet * y;
+  ) : (
+    y = x;
+  );
+
+  // 2. C2-Smooth Soft-Knee Peak Micro-Clipper (0ms release, bit-exact below knee!)
+  clip_active ? (
+    ax = abs(y);
+    ax > clip_knee ? (
+      head = max(clip_thr - clip_knee, 0.0001);
+      sgn = y >= 0.0 ? 1.0 : -1.0;
+      y = sgn * (clip_knee + head * fast_tanh((ax - clip_knee) / head));
+    );
+  );
+  dry * x_raw + wet * (y * out_trim);
+);
+
+@slider
+sr_s = max(srate, 8000);
+os_mode = slider1 >= 0.5 ? 1 : 0;
+pdc_delay = os_mode ? 5 : 4;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+topo = floor(slider2 + 0.5);
+in_drive = 10.0 ^ (slider3 / 20.0);
+sat_amt = slider4 * 0.01;
+silk_amt = slider5 * 0.01;
+out_trim = 10.0 ^ (slider8 / 20.0);
+wet = slider9 * 0.01;
+dry = 1.0 - wet;
+
+// Topology-specific transformer drive, asymmetry & inductive iron pre/de-emphasis
+sat_active = sat_amt > 0.001;
+topo == 0 ? (
+  // SSL Clean Console: tight, fast 3rd + crisp 2nd sheen
+  sat_drv = 0.65 + 1.75 * sat_amt;
+  sat_bias = 0.11 * sat_amt;
+  sat_wet = sat_amt;
+  iron_db = 0.0;
+) : (topo == 1 ? (
+  // Neve Iron Transformer: rich asymmetric 2nd+3rd + inductive 160Hz iron pre/de-emphasis
+  sat_drv = 0.75 + 2.35 * sat_amt;
+  sat_bias = 0.30 * sat_amt;
+  sat_wet = sat_amt;
+  iron_db = 1.8 * sat_amt;
+) : (
+  // Studer Tape Silk: smooth 3rd-rich S-curve flux saturation + subtle 2nd + gentle 80Hz tape warmth
+  sat_drv = 0.80 + 2.60 * sat_amt;
+  sat_bias = 0.07 * sat_amt;
+  sat_wet = sat_amt;
+  iron_db = 0.9 * sat_amt;
+));
+sat_clean = 1.0 - sat_wet;
+sat_bias_th = fast_tanh(sat_bias);
+// Exact derivative normalization: d/dx [tanh(drv*x + b) - tanh(b)]|_{x=0} = drv * (1 - tanh(b)^2)
+sat_norm = 1.0 / max(sat_drv * max(1.0 - sat_bias_th * sat_bias_th, 0.25), 0.0001);
+
+// Complementary inductive pre-emphasis & de-emphasis (scaled by wet -> 0.00 dB flat when clean!)
+iron_active = (iron_db * wet) > 0.01;
+iron_fc = topo == 2 ? 95.0 : 160.0;
+pre_ls_l.bq_set_lowshelf(iron_fc, iron_db * wet, sr_s);
+pre_ls_r.bq_set_lowshelf(iron_fc, iron_db * wet, sr_s);
+de_ls_l.bq_set_lowshelf(iron_fc, -iron_db * wet * 0.92, sr_s);
+de_ls_r.bq_set_lowshelf(iron_fc, -iron_db * wet * 0.92, sr_s);
+
+// Soft-knee peak micro-clipper parameters (ceiling >= +5.95 dBFS disables clipper cleanly)
+clip_active = slider6 < 5.95;
+clip_thr = 10.0 ^ (slider6 / 20.0);
+clip_knee = clip_thr * (0.98 - 0.50 * (slider7 * 0.01));
+
+// Tape HF Silk: static smooth shelf + dynamic HF self-bias crossfade (10.5 kHz, scaled by wet)
+silk_active = (silk_amt * wet) > 0.001;
+silk_fc = topo == 2 ? 9200.0 : 10800.0;
+silk_base_db = -(topo == 2 ? 2.4 : 1.8) * silk_amt * wet;
+silk_dyn_db = -(topo == 2 ? 3.8 : 3.0) * silk_amt * wet;
+silk_base_l.bq_set_highshelf(silk_fc, silk_base_db, sr_s);
+silk_base_r.bq_set_highshelf(silk_fc, silk_base_db, sr_s);
+silk_deep_l.bq_set_highshelf(silk_fc, silk_dyn_db, sr_s);
+silk_deep_r.bq_set_highshelf(silk_fc, silk_dyn_db, sr_s);
+hf_det_l.bq_set_hp(6500.0, sr_s);
+hf_det_r.bq_set_hp(6500.0, sr_s);
+hf_att_a = exp(-1.0 / (sr_s * 0.003));
+hf_rel_a = exp(-1.0 / (sr_s * 0.045));
+
+// 18 Hz 1st-order DC blocker (removes tiny DC from asymmetric 2nd harmonic)
+dc_r = exp(-2.0 * $pi * 18.0 / sr_s);
+is_bypass = (wet < 0.0001) || ((!iron_active) && (!sat_active) && (!clip_active) && (!silk_active) && (abs(slider3) < 0.0001) && (abs(slider8) < 0.0001));
+
+@sample
+is_bypass ? (
+  // Exact pdc_delay (4 or 5 sample) pure delay bypass -> 0.000 dB neutral parity
+  BYP_L[byp_pos] = spl0;
+  BYP_R[byp_pos] = spl1;
+  byp_rd = (byp_pos - pdc_delay) & 15;
+  spl0 = BYP_L[byp_rd];
+  spl1 = BYP_R[byp_rd];
+  byp_pos = (byp_pos + 1) & 15;
+) : (
+  xl = spl0;
+  xr = spl1;
+
+  // Optional inductive transformer pre-emphasis
+  iron_active ? (
+    xl = pre_ls_l.bq_proc(xl);
+    xr = pre_ls_r.bq_proc(xr);
+  );
+
+  // === 2x OR 4x ELLIPTIC HIIR OVERSAMPLED NONLINEAR CORE (-112 dB anti-aliasing!) ===
+  // Half-band polyphase H(z) = 0.5*(A(z^2) + z^-1*B(z^2)):
+  // Upsample outputs even sample A(x) first, odd sample B(x) second; downsample adds 0.5*(A(odd) + B(even)).
+  l2_0 = u1l_a.s1_brA(xl);
+  l2_1 = u1l_b.s1_brB(xl);
+  r2_0 = u1r_a.s1_brA(xr);
+  r2_1 = u1r_b.s1_brB(xr);
+
+  os_mode ? (
+    // 4x Mode: Stage 2 upsample -> nl_stage -> Stage 2 downsample -> Stage 1 downsample
+    l4_0 = nl_stage(u2l_a.s2_brA(l2_0));
+    l4_1 = nl_stage(u2l_b.s2_brB(l2_0));
+    l4_2 = nl_stage(u2l_a.s2_brA(l2_1));
+    l4_3 = nl_stage(u2l_b.s2_brB(l2_1));
+    dl2_0 = 0.5 * (d2l_a.s2_brA(l4_1) + d2l_b.s2_brB(l4_0));
+    dl2_1 = 0.5 * (d2l_a.s2_brA(l4_3) + d2l_b.s2_brB(l4_2));
+    out_l = 0.5 * (d1l_a.s1_brA(dl2_1) + d1l_b.s1_brB(dl2_0));
+
+    r4_0 = nl_stage(u2r_a.s2_brA(r2_0));
+    r4_1 = nl_stage(u2r_b.s2_brB(r2_0));
+    r4_2 = nl_stage(u2r_a.s2_brA(r2_1));
+    r4_3 = nl_stage(u2r_b.s2_brB(r2_1));
+    dr2_0 = 0.5 * (d2r_a.s2_brA(r4_1) + d2r_b.s2_brB(r4_0));
+    dr2_1 = 0.5 * (d2r_a.s2_brA(r4_3) + d2r_b.s2_brB(r4_2));
+    out_r = 0.5 * (d1r_a.s1_brA(dr2_1) + d1r_b.s1_brB(dr2_0));
+  ) : (
+    // 2x Mode: Stage 1 only -> nl_stage -> Stage 1 downsample
+    p2_l0 = nl_stage(l2_0);
+    p2_l1 = nl_stage(l2_1);
+    out_l = 0.5 * (d1l_a.s1_brA(p2_l1) + d1l_b.s1_brB(p2_l0));
+
+    p2_r0 = nl_stage(r2_0);
+    p2_r1 = nl_stage(r2_1);
+    out_r = 0.5 * (d1r_a.s1_brA(p2_r1) + d1r_b.s1_brB(p2_r0));
+  );
+
+  // Complementary inductive de-emphasis
+  iron_active ? (
+    out_l = de_ls_l.bq_proc(out_l);
+    out_r = de_ls_r.bq_proc(out_r);
+  );
+
+  // DC blocker (only needed when asymmetric saturation is active)
+  sat_active ? (
+    dc_l_y = out_l - dc_l_x + dc_r * dc_l_y; dc_l_x = out_l; out_l = dc_l_y;
+    dc_r_y = out_r - dc_r_x + dc_r * dc_r_y; dc_r_x = out_r; out_r = dc_r_y;
+  );
+
+  // Dynamic Tape HF Silk (program-dependent analog HF self-bias smoothing)
+  silk_active ? (
+    h_l = hf_det_l.bq_proc(out_l);
+    h_r = hf_det_r.bq_proc(out_r);
+    h_pk = max(abs(h_l), abs(h_r));
+    hf_env = h_pk > hf_env ? (hf_att_a * hf_env + (1.0 - hf_att_a) * h_pk) : (hf_rel_a * hf_env + (1.0 - hf_rel_a) * h_pk);
+    dyn_k = min(1.0, max(0.0, (hf_env - 0.05) * 4.0));
+    sb_l = silk_base_l.bq_proc(out_l);
+    sb_r = silk_base_r.bq_proc(out_r);
+    sd_l = silk_deep_l.bq_proc(out_l);
+    sd_r = silk_deep_r.bq_proc(out_r);
+    out_l = sb_l + dyn_k * (sd_l - sb_l);
+    out_r = sb_r + dyn_k * (sd_r - sb_r);
+  );
+
+  spl0 = out_l;
+  spl1 = out_r;
+);

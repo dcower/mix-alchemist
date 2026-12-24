@@ -1,0 +1,250 @@
+desc:Alchemist Sub-Band LFO Stabilizer & Phase-Coherent Sub Mono
+// Song-agnostic per-track sub-band LFO stabilizer & elliptical mono processor (pdc_delay = 0):
+//  - Coherent 24 dB/oct HPF + 12 dB/oct LPF optional top/bottom trim.
+//  - LR4 crossover split at fc (140-260 Hz) with spectral-ratio dominance gate.
+//  - Smooth elliptical sub mono (<fc) and fast-vs-slow RMS LFO envelope stabilizer
+//    (disengages smoothly above high-RMS bypass threshold so loud passages stay transparent).
+
+slider1:0<0,140,1>Sub HPF 24dB/oct (Hz, 0=Off)
+slider2:22000<4000,22000,50>LPF 12dB/oct (Hz, 22000=Off)
+slider3:0.0<-12.0,12.0,0.1>Output Gain (dB)
+slider4:175<140,260,5>LR4 Crossover fc (Hz)
+slider5:95<0,100,1>Sub (<fc) Elliptical Mono (%)
+slider6:92<0,100,1>Sub (<fc) LFO Stabilizer (%)
+slider7:9.5<0.0,12.0,0.25>Sub Stabilizer Max Up (dB)
+slider8:9.5<0.0,12.0,0.25>Sub Stabilizer Max Down (dB)
+slider9:0.2<0.0,3.0,0.1>Sub Stabilizer Deadband (dB)
+slider10:0.0<-9.0,9.0,0.1>Sub (<fc) Level Trim (dB)
+slider11:-19.0<-30.0,0.0,0.5>High-RMS Stabilizer Bypass (dBFS, 0=Always)
+slider12:1.0<-20.0,12.0,0.5>Sub-Dominance Gate (lo-hi dB, -20=Always)
+slider13:0.0<-6.0,6.0,0.1>Loud-Pass Output Boost (dB)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+ext_tail_size = -1;
+pdc_delay = 0;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+sr_seen = -1;
+
+ln10_20 = log(10.0) / 20.0;
+
+p_fast = 0.000000000001;
+p_slow = 0.000000000001;
+p_slow_m = 0.000000000001;
+hi_slow = 0.000000000001;
+bb_rms = 0.000000000001;
+g_stab = 1.0;
+dom_sm = 0.0;
+loud_sm = 0.0;
+
+function bq_reset() (
+  this.z1 = 0.0; this.z2 = 0.0;
+  this.z1r = 0.0; this.z2r = 0.0;
+  this.b0 = 1.0; this.b1 = 0.0; this.b2 = 0.0;
+  this.a1 = 0.0; this.a2 = 0.0;
+);
+
+function bq_set_hp(fc, q, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * min(max(fc, 10.0), 0.45 * sr) / sr;
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw / (2.0 * max(q, 0.1));
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_lp(fc, q, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * min(max(fc, 20.0), 0.45 * sr) / sr;
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw / (2.0 * max(q, 0.1));
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_l(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+function bq_r(x) local(y) (
+  y = this.b0 * x + this.z1r;
+  this.z1r = this.b1 * x - this.a1 * y + this.z2r;
+  this.z2r = this.b2 * x - this.a2 * y;
+  y;
+);
+
+function is_finite(v) ( v == v && abs(v) < 1000000000.0 );
+
+function reset_filters() (
+  hpA.bq_reset(); hpB.bq_reset(); lpTop.bq_reset();
+  xo_lp1.bq_reset(); xo_lp2.bq_reset();
+  xo_hp1.bq_reset(); xo_hp2.bq_reset();
+);
+
+function recalc() local(sr_s, f_max, fc_xo) (
+  sr_s = max(srate, 8000);
+  f_max = 0.45 * sr_s;
+  hp_on = slider1 > 1.0;
+  lp_on = slider2 < 21950 && slider2 < f_max;
+
+  hpA.bq_set_hp(max(slider1, 10.0), 0.5411961, sr_s);
+  hpB.bq_set_hp(max(slider1, 10.0), 1.3065630, sr_s);
+  lpTop.bq_set_lp(slider2, 0.7071067811865476, sr_s);
+
+  out_gain = exp(slider3 * ln10_20);
+
+  fc_xo = min(max(slider4, 80.0), min(500.0, f_max));
+  xo_lp1.bq_set_lp(fc_xo, 0.7071067811865476, sr_s);
+  xo_lp2.bq_set_lp(fc_xo, 0.7071067811865476, sr_s);
+  xo_hp1.bq_set_hp(fc_xo, 0.7071067811865476, sr_s);
+  xo_hp2.bq_set_hp(fc_xo, 0.7071067811865476, sr_s);
+
+  mono_amt = min(max(slider5 * 0.01, 0.0), 1.0);
+  stab_amt = min(max(slider6 * 0.01, 0.0), 1.0);
+  max_up_db = max(0.0, slider7);
+  max_dn_db = max(0.0, slider8);
+  deadband_db = max(0.0, slider9);
+  sub_trim_g = exp(slider10 * ln10_20);
+  hi_byp_db = slider11;
+  sub_dom_thr = slider12;
+  loud_boost_g = exp(slider13 * ln10_20);
+
+  f_att_a = exp(-1.0 / (0.008 * sr_s));
+  f_rel_a = exp(-1.0 / (0.014 * sr_s));
+  s_att_a = exp(-1.0 / (0.450 * sr_s));
+  s_rel_a = exp(-1.0 / (0.800 * sr_s));
+  bb_att_a = exp(-1.0 / (0.080 * sr_s));
+  bb_rel_a = exp(-1.0 / (0.450 * sr_s));
+  g_sm_a  = exp(-1.0 / (0.012 * sr_s));
+  dom_sm_a = exp(-1.0 / (0.350 * sr_s));
+  loud_sm_a = exp(-1.0 / (1.200 * sr_s));
+
+  sr_seen = srate;
+);
+
+reset_filters();
+recalc();
+
+@slider
+recalc();
+
+@block
+srate != sr_seen ? (
+  reset_filters();
+  recalc();
+);
+
+@sample
+l = spl0;
+r = spl1;
+
+hp_on ? (
+  l = hpB.bq_l(hpA.bq_l(l));
+  r = hpB.bq_r(hpA.bq_r(r));
+);
+lp_on ? (
+  l = lpTop.bq_l(l);
+  r = lpTop.bq_r(r);
+);
+
+bb_inst = 0.5 * (l * l + r * r);
+bb_rms = bb_inst > bb_rms ? (bb_att_a * bb_rms + (1.0 - bb_att_a) * bb_inst) : (bb_rel_a * bb_rms + (1.0 - bb_rel_a) * bb_inst);
+
+sub_l = xo_lp2.bq_l(xo_lp1.bq_l(l));
+sub_r = xo_lp2.bq_r(xo_lp1.bq_r(r));
+hi_l  = xo_hp2.bq_l(xo_hp1.bq_l(l));
+hi_r  = xo_hp2.bq_r(xo_hp1.bq_r(r));
+
+p_sub_raw = 0.5 * (sub_l * sub_l + sub_r * sub_r);
+p_hi_raw  = 0.5 * (hi_l * hi_l + hi_r * hi_r);
+p_slow = p_sub_raw > p_slow ? (s_att_a * p_slow + (1.0 - s_att_a) * p_sub_raw) : (s_rel_a * p_slow + (1.0 - s_rel_a) * p_sub_raw);
+hi_slow = p_hi_raw > hi_slow ? (s_att_a * hi_slow + (1.0 - s_att_a) * p_hi_raw) : (s_rel_a * hi_slow + (1.0 - s_rel_a) * p_hi_raw);
+
+sub_db = 4.342944819 * log(max(p_slow, 0.000000000001));
+hi_db  = 4.342944819 * log(max(hi_slow, 0.000000000001));
+lo_minus_hi = sub_db - hi_db;
+
+sub_dom_thr > -19.5 ? (
+  dom_t = min(1.0, max(0.0, (lo_minus_hi - (sub_dom_thr - 1.5)) / 3.0));
+  dom_tgt = dom_t * dom_t * (3.0 - 2.0 * dom_t);
+) : (
+  dom_tgt = 1.0;
+);
+dom_sm = dom_sm_a * dom_sm + (1.0 - dom_sm_a) * dom_tgt;
+
+eff_mono = mono_amt * dom_sm;
+m_sub = 0.5 * (sub_l + sub_r);
+s_sub = 0.5 * (sub_l - sub_r) * (1.0 - eff_mono);
+sub_l = m_sub + s_sub;
+sub_r = m_sub - s_sub;
+
+p_inst = 0.5 * (sub_l * sub_l + sub_r * sub_r);
+p_fast = p_inst > p_fast ? (f_att_a * p_fast + (1.0 - f_att_a) * p_inst) : (f_rel_a * p_fast + (1.0 - f_rel_a) * p_inst);
+p_slow_m = p_inst > p_slow_m ? (s_att_a * p_slow_m + (1.0 - s_att_a) * p_inst) : (s_rel_a * p_slow_m + (1.0 - s_rel_a) * p_inst);
+
+bb_db = 4.342944819 * log(max(bb_rms, 0.000000000001));
+fl_t = min(1.0, max(0.0, (sub_db + 68.0) / 6.0));
+fl_gate = fl_t * fl_t * (3.0 - 2.0 * fl_t);
+
+hi_byp_db < -0.5 ? (
+  hi_t = min(1.0, max(0.0, (hi_byp_db - bb_db) / 3.0));
+  hi_gate = hi_t * hi_t * (3.0 - 2.0 * hi_t);
+) : (
+  hi_gate = 1.0;
+);
+
+stab_amt > 0.001 ? (
+  eff_gate = stab_amt * fl_gate * hi_gate * dom_sm;
+  eff_gate > 0.001 ? (
+    diff_db = 4.342944819 * (log(max(p_slow_m, 0.000000000001)) - log(max(p_fast, 0.000000000001)));
+    diff_db > deadband_db ? (
+      up_db = min(max_up_db, (diff_db - deadband_db) * 0.95);
+      g_tgt = exp(up_db * ln10_20);
+    ) : (diff_db < -deadband_db ? (
+      dn_db = min(max_dn_db, (-diff_db - deadband_db) * 0.85);
+      g_tgt = exp(-dn_db * ln10_20);
+    ) : (
+      g_tgt = 1.0;
+    ));
+    g_raw = 1.0 + eff_gate * (g_tgt - 1.0);
+  ) : (
+    g_raw = 1.0;
+  );
+  g_stab = g_sm_a * g_stab + (1.0 - g_sm_a) * g_raw;
+  sub_l *= g_stab;
+  sub_r *= g_stab;
+);
+
+sub_l *= (1.0 + dom_sm * (sub_trim_g - 1.0));
+sub_r *= (1.0 + dom_sm * (sub_trim_g - 1.0));
+
+loud_tgt = (1.0 - hi_gate) * (1.0 - dom_sm);
+loud_sm = loud_sm_a * loud_sm + (1.0 - loud_sm_a) * loud_tgt;
+g_out = out_gain * (1.0 + loud_sm * (loud_boost_g - 1.0));
+
+l_out = sub_l + hi_l;
+r_out = sub_r + hi_r;
+
+(is_finite(l_out) && is_finite(r_out)) ? (
+  spl0 = l_out * g_out;
+  spl1 = r_out * g_out;
+) : (
+  reset_filters();
+  p_fast = 0.000000000001; p_slow = 0.000000000001; hi_slow = 0.000000000001; bb_rms = 0.000000000001; g_stab = 1.0; dom_sm = 0.0; loud_sm = 0.0;
+  spl0 *= out_gain;
+  spl1 *= out_gain;
+);

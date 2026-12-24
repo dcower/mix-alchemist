@@ -1,0 +1,403 @@
+desc:Alchemist Phase-Coherent 6-Band M/S Contour + Velvet Quadrature & Dual-Grain Detune Stage
+// Stereo Cohesion & 3D Depth Stage (pdc_delay = 0):
+//  1. Exact 0.000-deg Phase-Coherent 6-Band LR4+AP2 M/S Stereo Contour:
+//       - Sub (<slider1): Strict mono lock (0-100%)
+//       - 5 psychoacoustic stereo contour bands: 150-400Hz / 400-1kHz / 1k-2.5kHz / 2.5k-6kHz / >6kHz
+//       - Mid passes through exact matching AP2(f1..f5) cascade -> 0.000000 deg relative M/S phase shift!
+//       - Optional Program-Adaptive Narrow-Section Auto-Widen: gently lifts 400Hz-2.5kHz Side ONLY when
+//         smoothed M/S < -6.2 dB (opens narrow passages without widening already-wide heavy walls!).
+//  2. Band-Limited Velvet-Allpass + 90-deg Niemitalo Quadrature Decorrelator (350 Hz - 4.8 kHz ONLY):
+//       - 3-stage coprime velvet allpass diffuser (0.000 dB flat) -> exact 90-deg quadrature pair
+//         (0.05 dB mono flatness, ic = -0.003 orthogonal, ZERO <350Hz mud, ZERO >6kHz cymbal hash!).
+//  3. Dual-Grain Detune Shifter (+-cents, 11ms L / 17ms R, 380 Hz - 4.5 kHz ONLY):
+//       - 4-point Hermite cubic interpolation + constant-power sin/cos crossfade (0 dB tremolo).
+
+slider1:150<80,300,5>Sub Mono Crossover (Hz)
+slider2:100<0,100,1>Sub Mono Lock (%)
+slider3:0.0<-12.0,6.0,0.1>150-400Hz Side Trim (dB)
+slider4:0.0<-12.0,6.0,0.1>400Hz-1kHz Side Trim (dB)
+slider5:0.0<-12.0,6.0,0.1>1k-2.5kHz Side Trim (dB)
+slider6:0.0<-12.0,6.0,0.1>2.5k-6kHz Side Trim (dB)
+slider7:0.0<-12.0,6.0,0.1>>6kHz Side Trim (dB)
+slider8:0.0<0,60,0.5>Velvet Quadrature Width (%)
+slider9:0.0<0,50,0.5>Dual-Grain Detune Mix (%)
+slider10:8.5<2.0,18.0,0.5>Dual-Grain Detune (+-cents)
+slider11:0.0<0,6.0,0.1>Narrow Auto-Widen 400-2.5k (dB)
+slider12:100<0,100,1>Wet Mix (%)
+slider13:0<0,1,1{Velvet+Quad,Mono-Flat Pure Quad}>Quad Mode
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+pdc_delay = 0;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+// Memory layout (disjoint ring buffers):
+// Velvet 3-stage prime allpass diffuser buffers (scaled by srate/44100, max 1024 each)
+MEM_VP0 = 0;      // 0..1023
+MEM_VP1 = 1024;   // 1024..2047
+MEM_VP2 = 2048;   // 2048..3071
+// Dual-grain detune ring buffer (power of 2 = 4096)
+MEM_MP  = 4096;   // 4096..8191
+MP_LEN  = 4096;
+MP_MASK = 4095;
+
+// Clear buffers cleanly on @init
+memset(0, 0.0, 8192);
+vp0_i = 0; vp1_i = 0; vp2_i = 0;
+mp_w = 0;
+mp_ph_l = 0.0;
+mp_ph_r = 0.25;
+
+// Exact Olli Niemitalo 90-degree quadrature allpass coefficients (a_k^2)
+// H_A(z) = z^-1 * prod (c - z^-2)/(1 - c*z^-2), H_B(z) = prod (c - z^-2)/(1 - c*z^-2)
+qa0 = 0.6923878 * 0.6923878;
+qa1 = 0.9360654322959 * 0.9360654322959;
+qa2 = 0.9882295226860 * 0.9882295226860;
+qa3 = 0.9987488452737 * 0.9987488452737;
+
+qb0 = 0.4021921162426 * 0.4021921162426;
+qb1 = 0.8561710882420 * 0.8561710882420;
+qb2 = 0.9722909545651 * 0.9722909545651;
+qb3 = 0.9952884791278 * 0.9952884791278;
+
+qa_z1 = 0.0;
+
+// Narrow-section M/S tracker state
+ms_em = 0.000001;
+ms_es = 0.000001;
+nar_smooth = 0.0;
+
+// ---- Biquad / LR4 / AP2 Primitives ----
+function bq_lp2(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * min(max(fc, 20.0), sr * 0.45) / sr;
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_hp2(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * min(max(fc, 20.0), sr * 0.45) / sr;
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_ap2(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * min(max(fc, 20.0), sr * 0.45) / sr;
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (1.0 - alpha) / a0;
+  this.b1 = (-2.0 * cw) / a0;
+  this.b2 = 1.0;
+  this.a1 = this.b1;
+  this.a2 = this.b0;
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+function bq_clear() (
+  this.z1 = 0.0; this.z2 = 0.0;
+);
+
+function lr4_lp_set(fc, sr) (
+  this.s1.bq_lp2(fc, sr);
+  this.s2.bq_lp2(fc, sr);
+);
+function lr4_hp_set(fc, sr) (
+  this.s1.bq_hp2(fc, sr);
+  this.s2.bq_hp2(fc, sr);
+);
+function lr4_clear() (
+  this.s1.bq_clear();
+  this.s2.bq_clear();
+);
+function lr4_proc(x) (
+  this.s2.bq_proc(this.s1.bq_proc(x));
+);
+
+// Niemitalo 2nd-order quadrature allpass section: H(z) = (c - z^-2) / (1 - c*z^-2)
+function qap2(x, c) local(y) (
+  y = c * (x + this.y2) - this.x2;
+  this.x2 = this.x1; this.x1 = x;
+  this.y2 = this.y1; this.y1 = y;
+  y;
+);
+function qap2_clear() (
+  this.x1 = 0.0; this.x2 = 0.0;
+  this.y1 = 0.0; this.y2 = 0.0;
+);
+
+// Deterministic state clear on @init / reset() (zero tail bleed across sections/renders!)
+s_lp_f3.lr4_clear(); s_hp_f3.lr4_clear();
+s_lp_f2.lr4_clear(); s_hp_f2.lr4_clear();
+s_lp_f1.lr4_clear(); s_hp_f1.lr4_clear();
+s_ap_b2_f1.bq_clear(); s_ap_lo_f4.bq_clear(); s_ap_lo_f5.bq_clear();
+s_lp_f4.lr4_clear(); s_hp_f4.lr4_clear();
+s_lp_f5.lr4_clear(); s_hp_f5.lr4_clear();
+s_ap_b3_f5.bq_clear(); s_ap_hi_f1.bq_clear(); s_ap_hi_f2.bq_clear();
+m_ap_f1.bq_clear(); m_ap_f2.bq_clear(); m_ap_f3.bq_clear(); m_ap_f4.bq_clear(); m_ap_f5.bq_clear();
+vel_hp.lr4_clear(); vel_lp.lr4_clear();
+mp_hp.lr4_clear(); mp_lp.lr4_clear();
+qa_s0.qap2_clear(); qa_s1.qap2_clear(); qa_s2.qap2_clear(); qa_s3.qap2_clear();
+qb_s0.qap2_clear(); qb_s1.qap2_clear(); qb_s2.qap2_clear(); qb_s3.qap2_clear();
+
+// 4-point Hermite cubic interpolation on MEM_MP circular buffer
+function mp_read_hermite(delay_f) local(rf, i0, f, xm1, x0, x1, x2, c0, c1, c2, c3) (
+  rf = mp_w - delay_f;
+  i0 = floor(rf);
+  f = rf - i0;
+  xm1 = MEM_MP[(i0 - 1) & MP_MASK];
+  x0  = MEM_MP[i0 & MP_MASK];
+  x1  = MEM_MP[(i0 + 1) & MP_MASK];
+  x2  = MEM_MP[(i0 + 2) & MP_MASK];
+  c0 = x0;
+  c1 = 0.5 * (x1 - xm1);
+  c2 = xm1 - 2.5 * x0 + 2.0 * x1 - 0.5 * x2;
+  c3 = 0.5 * (x2 - xm1) + 1.5 * (x0 - x1);
+  ((c3 * f + c2) * f + c1) * f + c0;
+);
+
+@slider
+sr_s = max(srate, 8000);
+pdc_delay = 0;
+
+f1 = min(max(slider1, 80.0), 300.0);
+f2 = 400.0;
+f3 = 1000.0;
+f4 = 2500.0;
+f5 = 6000.0;
+
+sub_mono = slider2 * 0.01;
+g0_raw = 1.0 - sub_mono;
+g1_raw = 10.0 ^ (slider3 / 20.0);
+g2_raw = 10.0 ^ (slider4 / 20.0);
+g3_raw = 10.0 ^ (slider5 / 20.0);
+g4_raw = 10.0 ^ (slider6 / 20.0);
+g5_raw = 10.0 ^ (slider7 / 20.0);
+
+vel_mix = slider8 * 0.01;
+mp_mix = slider9 * 0.01;
+mp_cents = slider10;
+nar_max_db = slider11;
+wet = slider12 * 0.01;
+dry = 1.0 - wet;
+quad_pure = slider13 >= 0.5 ? 1 : 0;
+
+contour_active = (sub_mono > 0.0001) ||
+                 (abs(slider3) > 0.001) || (abs(slider4) > 0.001) ||
+                 (abs(slider5) > 0.001) || (abs(slider6) > 0.001) ||
+                 (abs(slider7) > 0.001) || (nar_max_db > 0.001);
+spatial_active = (vel_mix > 0.0001) || (mp_mix > 0.0001);
+any_active = (wet > 0.0001) && (contour_active || spatial_active);
+
+// Effective wet/dry blended band gains (exact 0.000 dB comb at any wet%!)
+g0 = dry + wet * g0_raw;
+g1 = dry + wet * g1_raw;
+g2 = dry + wet * g2_raw;
+g3 = dry + wet * g3_raw;
+g4 = dry + wet * g4_raw;
+g5 = dry + wet * g5_raw;
+
+// Setup 6-band balanced binary LR4+AP2 tree for Side
+s_lp_f3.lr4_lp_set(f3, sr_s); s_hp_f3.lr4_hp_set(f3, sr_s);
+s_lp_f2.lr4_lp_set(f2, sr_s); s_hp_f2.lr4_hp_set(f2, sr_s);
+s_lp_f1.lr4_lp_set(f1, sr_s); s_hp_f1.lr4_hp_set(f1, sr_s);
+s_ap_b2_f1.bq_ap2(f1, sr_s);
+s_ap_lo_f4.bq_ap2(f4, sr_s); s_ap_lo_f5.bq_ap2(f5, sr_s);
+
+s_lp_f4.lr4_lp_set(f4, sr_s); s_hp_f4.lr4_hp_set(f4, sr_s);
+s_lp_f5.lr4_lp_set(f5, sr_s); s_hp_f5.lr4_hp_set(f5, sr_s);
+s_ap_b3_f5.bq_ap2(f5, sr_s);
+s_ap_hi_f1.bq_ap2(f1, sr_s); s_ap_hi_f2.bq_ap2(f2, sr_s);
+
+// Setup exact phase-matching AP2 cascade for Mid (0.000000 deg relative M/S phase error!)
+m_ap_f1.bq_ap2(f1, sr_s);
+m_ap_f2.bq_ap2(f2, sr_s);
+m_ap_f3.bq_ap2(f3, sr_s);
+m_ap_f4.bq_ap2(f4, sr_s);
+m_ap_f5.bq_ap2(f5, sr_s);
+
+// Band-limiting filters for Velvet (350-4800 Hz; Pure Quad 350-4500 Hz) and Dual-Grain Detune (380-4500 Hz)
+vel_hp.lr4_hp_set(350.0, sr_s);
+vel_lp.lr4_lp_set(quad_pure ? 4500.0 : 4800.0, sr_s);
+mp_hp.lr4_hp_set(380.0, sr_s);
+mp_lp.lr4_lp_set(4500.0, sr_s);
+
+// Velvet 3-stage prime allpass diffuser lengths (scaled cleanly to srate, <= 1000 samples)
+sr_scale = sr_s / 44100.0;
+vp0_len = min(max(floor(59.0 * sr_scale + 0.5), 16), 1000);
+vp1_len = min(max(floor(131.0 * sr_scale + 0.5), 32), 1000);
+vp2_len = min(max(floor(223.0 * sr_scale + 0.5), 48), 1000);
+vp0_g = 0.62; vp1_g = -0.58; vp2_g = 0.52;
+
+// Dual-grain detune parameters (28 ms dual Hann/sin grains, 11 ms L / 17 ms R base delay)
+mp_grain = max(floor(0.028 * sr_s + 0.5), 128);
+mp_base_l = max(floor(0.011 * sr_s + 0.5), 32);
+mp_base_r = max(floor(0.017 * sr_s + 0.5), 48);
+mp_rat_up = 2.0 ^ (mp_cents / 1200.0);
+mp_rat_dn = 2.0 ^ (-mp_cents / 1200.0);
+mp_dp_l = (mp_rat_up - 1.0) / mp_grain;
+mp_dp_r = (1.0 - mp_rat_dn) / mp_grain;
+
+// Narrow-section auto-widen detector smoothing (180 ms RMS, 120 ms gain smooth)
+ms_alpha = exp(-1.0 / (sr_s * 0.180));
+nar_alpha = exp(-1.0 / (sr_s * 0.120));
+
+@sample
+!any_active ? (
+  // Bit-exact 0.00e+00 bypass when neutral or wet=0%
+  spl0 = spl0;
+  spl1 = spl1;
+) : (
+  in_l = spl0;
+  in_r = spl1;
+  m_in = 0.5 * (in_l + in_r);
+  s_in = 0.5 * (in_l - in_r);
+
+  // ---- STAGE 1: PHASE-COHERENT 6-BAND LR4+AP2 M/S STEREO CONTOUR ----
+  contour_active ? (
+    // Optional program-adaptive narrow-section widening (400Hz-2.5kHz ONLY when M/S < -6.2 dB)
+    nar_max_db > 0.001 ? (
+      ms_em = ms_alpha * ms_em + (1.0 - ms_alpha) * (m_in * m_in);
+      ms_es = ms_alpha * ms_es + (1.0 - ms_alpha) * (s_in * s_in);
+      ms_db = 4.342944819 * log((ms_es + 0.000000000001) / (ms_em + 0.000000000001));
+      nar_tgt = min(1.0, max(0.0, (-6.2 - ms_db) / 3.2));
+      nar_smooth = nar_alpha * nar_smooth + (1.0 - nar_alpha) * nar_tgt;
+      nar_g2 = 10.0 ^ ((nar_smooth * nar_max_db) / 20.0);
+      nar_g3 = 10.0 ^ ((nar_smooth * nar_max_db * 0.65) / 20.0);
+      eff_g2 = dry + wet * (g2_raw * nar_g2);
+      eff_g3 = dry + wet * (g3_raw * nar_g3);
+    ) : (
+      eff_g2 = g2;
+      eff_g3 = g3;
+    );
+
+    // Split Side through balanced binary 6-band LR4+AP2 tree
+    s_lo = s_lp_f3.lr4_proc(s_in);
+    s_hi = s_hp_f3.lr4_proc(s_in);
+
+    s_ll = s_lp_f2.lr4_proc(s_lo);
+    b2_raw = s_hp_f2.lr4_proc(s_lo);
+    b0 = s_lp_f1.lr4_proc(s_ll);
+    b1 = s_hp_f1.lr4_proc(s_ll);
+    b2 = s_ap_b2_f1.bq_proc(b2_raw);
+    lo_sum = g0 * b0 + g1 * b1 + eff_g2 * b2;
+    lo_al = s_ap_lo_f5.bq_proc(s_ap_lo_f4.bq_proc(lo_sum));
+
+    b3_raw = s_lp_f4.lr4_proc(s_hi);
+    s_hh = s_hp_f4.lr4_proc(s_hi);
+    b4 = s_lp_f5.lr4_proc(s_hh);
+    b5 = s_hp_f5.lr4_proc(s_hh);
+    b3 = s_ap_b3_f5.bq_proc(b3_raw);
+    hi_sum = eff_g3 * b3 + g4 * b4 + g5 * b5;
+    hi_al = s_ap_hi_f2.bq_proc(s_ap_hi_f1.bq_proc(hi_sum));
+
+    s_out = lo_al + hi_al;
+    // Exact phase-matched Mid through identical AP2(f1..f5) cascade
+    m_out = m_ap_f5.bq_proc(m_ap_f4.bq_proc(m_ap_f3.bq_proc(m_ap_f2.bq_proc(m_ap_f1.bq_proc(m_in)))));
+
+    out_l = m_out + s_out;
+    out_r = m_out - s_out;
+  ) : (
+    out_l = in_l;
+    out_r = in_r;
+  );
+
+  // ---- STAGE 2: BAND-LIMITED VELVET-ALLPASS + 90-DEG QUADRATURE DECORRELATOR ----
+  vel_mix > 0.0001 ? (
+    v_src = vel_lp.lr4_proc(vel_hp.lr4_proc(m_in));
+    quad_pure ? (
+      // Pure 350-4500 Hz Niemitalo 90-deg Quadrature Side Injection (EXACT 0.000 dB mono flat!)
+      va_raw = qa_s3.qap2(qa_s2.qap2(qa_s1.qap2(qa_s0.qap2(v_src, qa0), qa1), qa2), qa3);
+      va = qa_z1; qa_z1 = va_raw;
+      vb = qb_s3.qap2(qb_s2.qap2(qb_s1.qap2(qb_s0.qap2(v_src, qb0), qb1), qb2), qb3);
+      vq_side = 0.7071067811865476 * (va - vb) * (vel_mix * wet);
+      out_l += vq_side;
+      out_r -= vq_side;
+    ) : (
+      // 3-stage coprime velvet Schroeder allpass diffuser (|V(w)| == 1.000000!)
+      d0 = MEM_VP0[vp0_i];
+      u0 = v_src - vp0_g * d0;
+      MEM_VP0[vp0_i] = u0;
+      v0 = d0 + vp0_g * u0;
+      vp0_i += 1; vp0_i >= vp0_len ? vp0_i = 0;
+
+      d1 = MEM_VP1[vp1_i];
+      u1 = v0 - vp1_g * d1;
+      MEM_VP1[vp1_i] = u1;
+      v1 = d1 + vp1_g * u1;
+      vp1_i += 1; vp1_i >= vp1_len ? vp1_i = 0;
+
+      d2 = MEM_VP2[vp2_i];
+      u2 = v1 - vp2_g * d2;
+      MEM_VP2[vp2_i] = u2;
+      v2 = d2 + vp2_g * u2;
+      vp2_i += 1; vp2_i >= vp2_len ? vp2_i = 0;
+
+      // Exact 90-degree Niemitalo quadrature pair
+      va_raw = qa_s3.qap2(qa_s2.qap2(qa_s1.qap2(qa_s0.qap2(v2, qa0), qa1), qa2), qa3);
+      va = qa_z1; qa_z1 = va_raw;
+      vb = qb_s3.qap2(qb_s2.qap2(qb_s1.qap2(qb_s0.qap2(v2, qb0), qb1), qb2), qb3);
+
+      vg = vel_mix * wet;
+      out_l += vg * va;
+      out_r += vg * vb;
+    );
+  );
+
+  // ---- STAGE 3: DUAL-GRAIN MICRO-PITCH SHIFTER (+-cents, 11/17 ms, 380-4500 Hz) ----
+  mp_mix > 0.0001 ? (
+    mp_src = mp_lp.lr4_proc(mp_hp.lr4_proc(m_in));
+    MEM_MP[mp_w] = mp_src;
+
+    // Left (+cents): delay sweeps from base_l + grain down to base_l
+    pLA = mp_ph_l;
+    pLB = pLA + 0.5; pLB >= 1.0 ? pLB -= 1.0;
+    dLA = mp_base_l + (1.0 - pLA) * mp_grain;
+    dLB = mp_base_l + (1.0 - pLB) * mp_grain;
+    wLA = sin($pi * pLA);
+    wLB = sin($pi * pLB);
+    mp_l = wLA * mp_read_hermite(dLA) + wLB * mp_read_hermite(dLB);
+
+    // Right (-cents): delay sweeps from base_r up to base_r + grain
+    pRA = mp_ph_r;
+    pRB = pRA + 0.5; pRB >= 1.0 ? pRB -= 1.0;
+    dRA = mp_base_r + pRA * mp_grain;
+    dRB = mp_base_r + pRB * mp_grain;
+    wRA = sin($pi * pRA);
+    wRB = sin($pi * pRB);
+    mp_r = wRA * mp_read_hermite(dRA) + wRB * mp_read_hermite(dRB);
+
+    mp_ph_l += mp_dp_l; mp_ph_l >= 1.0 ? mp_ph_l -= 1.0;
+    mp_ph_r += mp_dp_r; mp_ph_r >= 1.0 ? mp_ph_r -= 1.0;
+    mp_w = (mp_w + 1) & MP_MASK;
+
+    mg = mp_mix * wet;
+    out_l += mg * mp_l;
+    out_r += mg * mp_r;
+  );
+
+  spl0 = out_l;
+  spl1 = out_r;
+);

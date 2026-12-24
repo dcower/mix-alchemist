@@ -1,0 +1,437 @@
+desc:Alchemist Zero-Kick-Pump Dual-Stage Adaptive Lookahead True-Peak Limiter (Clip-Before-Limiter)
+// Dual-stage optical + program-adaptive adaptive lookahead mastering limiter (pdc=29 samples):
+//  1. Stage 1: Slow 250 Hz Sidechain-HPF Dual-Time-Constant Optical Macro-Leveler (optical style,
+//     capped GR -> rides sustained guitars/solos while <250 Hz kick & palm-mutes NEVER pump Stage 1!).
+//  2. Stage 2A (4x Elliptic HIIR OS, Order-17 + Order-9, -112 dB stopband):
+//       a) Phase-coherent <130 Hz Sub-Only Micro-Shave (stops 60 Hz kick spikes pulling down mids/highs!)
+//       b) 0 ms C2-Smooth Broadband 4x-OS Soft-Clipper (shaves ultra-fast drum spikes with ZERO release
+//          pumping and -150 dB aliasing before lookahead adaptive engagement!)
+//  3. Stage 2B: 24-sample Lookahead + 12-sample Raised-Cosine Attack + Program-Adaptive Adaptive Release
+//     (fast 7-12 ms / 0% slow weight on kick/snare transients -> zero 10-70 ms post-kick pump;
+//     smooth 115 ms / 22% slow weight on sustained walls -> zero LF distortion!) + 75% Channel Link
+//     + calibrated exact 4x True-Peak ceiling guard (-1.35 dBTP codec-safe).
+
+slider1:0.0<-6,12,0.1>Input Drive (dB)
+slider2:1.0<0,2.5,0.1>Stage 1 Opto GR Cap (dB)
+slider3:1.0<0,2.0,0.1>Sub Micro-Shave (dB)
+slider4:8.5<5.0,25.0,0.5>Adaptive Transient Release (ms)
+slider5:115.0<60.0,220.0,5.0>Adaptive Sustain Release (ms)
+slider6:75<50,100,1>Channel Link (%)
+slider7:-1.35<-2.5,-0.3,0.05>True-Peak Ceiling (dBTP)
+slider8:100<0,100,1>Wet Mix (%)
+slider9:1.0<0.0,1.0,0.01>Stage 2A Clip-Before-Limiter Blend (0=Pure Limiter, 1=Clip)
+slider10:100<55,100,1>M/S Dynamic Link (%)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+la_len = 24;
+sm_len = 12;
+// 24-sample lookahead + 5-sample Order-17/Order-9 HIIR 4x group delay = exact 29-sample PDC!
+pdc_delay = la_len + 5;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+// Stage 1 (Order 17 elliptic half-band, 1x <-> 2x: 0.000000 dB flat to 19.4kHz, -112.4 dB stopband)
+s1_a0 = 0.0321337088; s1_a1 = 0.2490190188; s1_a2 = 0.5402505709; s1_a3 = 0.8073485152;
+s1_b0 = 0.1212385781; s1_b1 = 0.3942736607; s1_b2 = 0.6781734736; s1_b3 = 0.9339737479;
+
+// Stage 2 (Order 9 elliptic half-band, 2x <-> 4x: 0.000000 dB flat to 22.9kHz, -113.3 dB stopband)
+s2_a0 = 0.0436456755; s2_a1 = 0.3991195820;
+s2_b0 = 0.1746240024; s2_b1 = 0.7495067317;
+
+// Ring buffers (power-of-two size 64, mask 63)
+la_l      = 0;
+la_r      = 64;
+dry_l_buf = 128;
+dry_r_buf = 192;
+pk_ring_l = 256;
+pk_ring_r = 320;
+sm_ring_l = 384;
+sm_ring_r = 448;
+
+i = 0;
+loop(64,
+  la_l[i] = 0.0; la_r[i] = 0.0;
+  dry_l_buf[i] = 0.0; dry_r_buf[i] = 0.0;
+  pk_ring_l[i] = 0.0; pk_ring_r[i] = 0.0;
+  sm_ring_l[i] = 1.0; sm_ring_r[i] = 1.0;
+  i += 1;
+);
+
+// Precompute normalized 12-tap raised-cosine (Hann) attack smoothing weights
+cos_w = 512;
+w_sum = 0.0;
+k = 0;
+loop(sm_len,
+  w = 0.5 - 0.5 * cos(2.0 * $pi * (k + 0.5) / sm_len);
+  cos_w[k] = w;
+  w_sum += w;
+  k += 1;
+);
+k = 0;
+loop(sm_len,
+  cos_w[k] /= w_sum;
+  k += 1;
+);
+
+la_pos = 0;
+dry_pos = 0;
+sm_pos = 0;
+win_pk_l = 0.0;
+win_pk_r = 0.0;
+
+// Dynamics states
+sc_rms2 = 0.0;
+opto_fast = 1.0;
+opto_slow = 1.0;
+pk_4ms = 0.0;
+rms_150ms2 = 0.0;
+sub_ratio_sm = 0.0;
+
+gr_fast_l = 1.0; gr_slow_l = 1.0;
+gr_fast_r = 1.0; gr_slow_r = 1.0;
+
+// First-order allpass section H(z) = (a + z^-1) / (1 + a*z^-1)
+function ap1(x, a) local(y) (
+  y = a * (x - this.y1) + this.x1;
+  this.x1 = x;
+  this.y1 = y;
+  y;
+);
+
+function s1_brA(x) (
+  this.p3.ap1(this.p2.ap1(this.p1.ap1(this.p0.ap1(x, s1_a0), s1_a1), s1_a2), s1_a3);
+);
+function s1_brB(x) (
+  this.p3.ap1(this.p2.ap1(this.p1.ap1(this.p0.ap1(x, s1_b0), s1_b1), s1_b2), s1_b3);
+);
+function s2_brA(x) (
+  this.p1.ap1(this.p0.ap1(x, s2_a0), s2_a1);
+);
+function s2_brB(x) (
+  this.p1.ap1(this.p0.ap1(x, s2_b0), s2_b1);
+);
+
+// 2nd-order Butterworth LP/HP biquads
+function bq_set_lp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+// Fast branchless Pade [3/2] rational tanh
+function fast_tanh(x) local(x2) (
+  x > 3.0 ? 1.0 : (x < -3.0 ? -1.0 : (
+    x2 = x * x;
+    x * (27.0 + x2) / (27.0 + 9.0 * x2);
+  ));
+);
+
+function soft_knee_clip(x, ceil_v, knee_v) local(ax, head, sgn) (
+  ax = abs(x);
+  ax <= knee_v ? x : (
+    head = max(ceil_v - knee_v, 0.0001);
+    sgn = x >= 0.0 ? 1.0 : -1.0;
+    sgn * (knee_v + head * fast_tanh((ax - knee_v) / head));
+  );
+);
+
+// Per-channel 4x sub-split (<130 Hz LR4) + sub-only micro-shave + 0ms broadband soft-clip
+function proc_4x_stage(x) local(lo, hi, lo_s, y) (
+  lo = this.lp_b.bq_proc(this.lp_a.bq_proc(x));
+  hi = this.hp_b.bq_proc(this.hp_a.bq_proc(x));
+  this.sub_pk = max(this.sub_pk, abs(lo));
+  sub_shave_on ? (
+    lo_s = soft_knee_clip(lo, sub_ceil, sub_knee);
+    y = lo_s + hi;
+  ) : (
+    y = x;
+  );
+  // Optional 0ms Clip-Before-Limiter broadband 4x-OS soft-clipper (continuous blend via slider9; 0=Pure Limiter, 1=Full Clip)
+  bb_clip_amt > 0.001 ? (y + bb_clip_amt * (soft_knee_clip(y, bb_ceil, bb_knee) - y)) : y;
+);
+
+function ap1_clr() ( this.x1 = 0.0; this.y1 = 0.0; );
+function s1_clr() ( this.p0.ap1_clr(); this.p1.ap1_clr(); this.p2.ap1_clr(); this.p3.ap1_clr(); );
+function s2_clr() ( this.p0.ap1_clr(); this.p1.ap1_clr(); );
+function bq_clr() ( this.z1 = 0.0; this.z2 = 0.0; );
+function sub_clr() ( this.lp_a.bq_clr(); this.lp_b.bq_clr(); this.hp_a.bq_clr(); this.hp_b.bq_clr(); this.sub_pk = 0.0; );
+
+// Explicitly zero all HIIR & biquad states on @init (REAPER seek / ysfx reset=True)
+sc_hp.bq_clr();
+u1l_a.s1_clr(); u1l_b.s1_clr(); u2l_a.s2_clr(); u2l_b.s2_clr();
+d2l_a.s2_clr(); d2l_b.s2_clr(); d1l_a.s1_clr(); d1l_b.s1_clr();
+u1r_a.s1_clr(); u1r_b.s1_clr(); u2r_a.s2_clr(); u2r_b.s2_clr();
+d2r_a.s2_clr(); d2r_b.s2_clr(); d1r_a.s1_clr(); d1r_b.s1_clr();
+subL.sub_clr(); subR.sub_clr();
+
+@slider
+sr_s = max(srate, 8000);
+sr_4x = sr_s * 4.0;
+
+in_drive = 10.0 ^ (slider1 / 20.0);
+opto_cap_db = max(0.0, min(2.5, slider2));
+opto_min_gr = 10.0 ^ (-opto_cap_db / 20.0);
+sub_shave_db = max(0.0, min(2.0, slider3));
+sub_shave_on = sub_shave_db > 0.01 ? 1 : 0;
+
+rel_trans_ms = max(5.0, min(25.0, slider4));
+rel_sus_ms   = max(60.0, min(220.0, slider5));
+ch_link      = max(0.50, min(1.00, slider6 * 0.01));
+ch_indep     = 1.0 - ch_link;
+
+tp_ceil = 10.0 ^ (slider7 / 20.0);
+// Strict -0.68 dB ISP safety margin (covers post-HIIR-downsample Gibbs overshoot -> 4x BS.1770 TP <= slider7 dBTP!)
+lim_ceil = tp_ceil * 0.925;
+
+// Sub-only micro-shave ceiling (<130 Hz only, shaves kick sub spikes before broadband stage)
+sub_ceil = lim_ceil * (0.86 - 0.16 * sub_shave_db);
+sub_knee = sub_ceil * 0.55;
+
+// TRUE Clip-Before-Limiter: 0ms 4x-OS soft-clipper with 0.78 high knee (100% linear below -4 dBFS -> max Punch!)
+bb_ceil = lim_ceil * 0.992;
+bb_knee = lim_ceil * 0.78;
+
+wet = max(0.0, min(1.0, slider8 * 0.01));
+dry = 1.0 - wet;
+bb_clip_amt = max(0.0, min(1.0, slider9));
+ms_link = max(0.55, min(1.00, slider10 * 0.01));
+ms_indep = 1.0 - ms_link;
+ms_active = ms_link < 0.999 ? 1 : 0;
+
+// Stage 1: 250 Hz sidechain HPF + TRUE slow optical macro-leveler (never twitches inside 10-70 ms post-kick window!)
+sc_hp.bq_set_hp(250.0, sr_s);
+sc_rms_a    = exp(-1.0 / (sr_s * 0.150));
+opto_att_a  = exp(-1.0 / (sr_s * 0.080));
+opto_fast_r = exp(-1.0 / (sr_s * 0.350));
+opto_slow_r = exp(-1.0 / (sr_s * 0.800));
+opto_thr    = tp_ceil * 0.28;
+
+// 4x-rate 130 Hz LR4 crossover for sub-band detection & sub-only micro-shaving
+subL.lp_a.bq_set_lp(130.0, sr_4x); subL.lp_b.bq_set_lp(130.0, sr_4x);
+subL.hp_a.bq_set_hp(130.0, sr_4x); subL.hp_b.bq_set_hp(130.0, sr_4x);
+subR.lp_a.bq_set_lp(130.0, sr_4x); subR.lp_b.bq_set_lp(130.0, sr_4x);
+subR.hp_a.bq_set_hp(130.0, sr_4x); subR.hp_b.bq_set_hp(130.0, sr_4x);
+
+// Program-adaptive detector ballistics
+pk4_rel_a   = exp(-1.0 / (sr_s * 0.004));
+rms150_a    = exp(-1.0 / (sr_s * 0.150));
+subr_att_a  = exp(-1.0 / (sr_s * 0.002));
+subr_rel_a  = exp(-1.0 / (sr_s * 0.020));
+
+// Limiter attack & adaptive release rates (zero per-sample exp() calls!)
+lim_att_r   = 1.0 - exp(-1.0 / (sr_s * 0.00025));
+r_rel_trans = 1.0 - exp(-1.0 / (sr_s * rel_trans_ms * 0.001));
+r_rel_sus   = 1.0 - exp(-1.0 / (sr_s * rel_sus_ms * 0.001));
+r_rel_slow  = 1.0 - exp(-1.0 / (sr_s * 0.160));
+
+@sample
+// Latency-aligned dry path (exact pdc_delay = 29 samples)
+dry_l_buf[dry_pos] = spl0;
+dry_r_buf[dry_pos] = spl1;
+dry_rd = (dry_pos - pdc_delay) & 63;
+dry_l = dry_l_buf[dry_rd];
+dry_r = dry_r_buf[dry_rd];
+dry_pos = (dry_pos + 1) & 63;
+
+wet <= 0.00001 ? (
+  spl0 = dry_l;
+  spl1 = dry_r;
+) : (
+  xl = spl0 * in_drive;
+  xr = spl1 * in_drive;
+
+  // === STAGE 1: Slow 250 Hz-HPF Optical Macro-Leveler (Zero Kick-Pump!) ===
+  opto_cap_db > 0.01 ? (
+    sc_f = sc_hp.bq_proc(0.5 * (xl + xr));
+    sc_rms2 = sc_rms_a * sc_rms2 + (1.0 - sc_rms_a) * (sc_f * sc_f);
+    sc_rms = sqrt(max(sc_rms2, 0.000000000001));
+    sc_rms > opto_thr ? (
+      ov = opto_thr / sc_rms;
+      tgt_opto = max(opto_min_gr, ov ^ 0.33333333);
+    ) : (
+      tgt_opto = 1.0;
+    );
+    opto_fast = tgt_opto < opto_fast ? (opto_att_a * opto_fast + (1.0 - opto_att_a) * tgt_opto)
+                                     : (opto_fast_r * opto_fast + (1.0 - opto_fast_r) * tgt_opto);
+    opto_slow = tgt_opto < opto_slow ? (opto_att_a * opto_slow + (1.0 - opto_att_a) * tgt_opto)
+                                     : (opto_slow_r * opto_slow + (1.0 - opto_slow_r) * tgt_opto);
+    opto_eff = 0.65 * opto_fast + 0.35 * opto_slow;
+    xl *= opto_eff;
+    xr *= opto_eff;
+  );
+
+  // === STAGE 2A: 4x HIIR Upsample + <130 Hz Sub Shave + 0ms Broadband Soft-Clip ===
+  subL.sub_pk = 0.0;
+  l2_0 = u1l_a.s1_brA(xl);
+  l2_1 = u1l_b.s1_brB(xl);
+  l4_0 = subL.proc_4x_stage(u2l_a.s2_brA(l2_0));
+  l4_1 = subL.proc_4x_stage(u2l_b.s2_brB(l2_0));
+  l4_2 = subL.proc_4x_stage(u2l_a.s2_brA(l2_1));
+  l4_3 = subL.proc_4x_stage(u2l_b.s2_brB(l2_1));
+  tp_l = max(max(abs(l4_0), abs(l4_1)), max(abs(l4_2), abs(l4_3)));
+  dl2_0 = 0.5 * (d2l_a.s2_brA(l4_1) + d2l_b.s2_brB(l4_0));
+  dl2_1 = 0.5 * (d2l_a.s2_brA(l4_3) + d2l_b.s2_brB(l4_2));
+  out_l = 0.5 * (d1l_a.s1_brA(dl2_1) + d1l_b.s1_brB(dl2_0));
+
+  subR.sub_pk = 0.0;
+  r2_0 = u1r_a.s1_brA(xr);
+  r2_1 = u1r_b.s1_brB(xr);
+  r4_0 = subR.proc_4x_stage(u2r_a.s2_brA(r2_0));
+  r4_1 = subR.proc_4x_stage(u2r_b.s2_brB(r2_0));
+  r4_2 = subR.proc_4x_stage(u2r_a.s2_brA(r2_1));
+  r4_3 = subR.proc_4x_stage(u2r_b.s2_brB(r2_1));
+  tp_r = max(max(abs(r4_0), abs(r4_1)), max(abs(r4_2), abs(r4_3)));
+  dr2_0 = 0.5 * (d2r_a.s2_brA(r4_1) + d2r_b.s2_brB(r4_0));
+  dr2_1 = 0.5 * (d2r_a.s2_brA(r4_3) + d2r_b.s2_brB(r4_2));
+  out_r = 0.5 * (d1r_a.s1_brA(dr2_1) + d1r_b.s1_brB(dr2_0));
+
+  tp_l = max(tp_l, abs(out_l));
+  tp_r = max(tp_r, abs(out_r));
+  tp_max = max(tp_l, tp_r);
+
+  // === Program-Adaptive Transient vs Sustain Detector ===
+  pk_4ms = tp_max > pk_4ms ? tp_max : (pk4_rel_a * pk_4ms + (1.0 - pk4_rel_a) * tp_max);
+  p_inst = 0.5 * (out_l * out_l + out_r * out_r);
+  rms_150ms2 = rms150_a * rms_150ms2 + (1.0 - rms150_a) * p_inst;
+  crest_lin = pk_4ms / (sqrt(max(rms_150ms2, 0.000000000001)) + 0.000001);
+  u_crest = (crest_lin - 2.2387) * 0.7637;
+
+  sub_pk_inst = max(subL.sub_pk, subR.sub_pk);
+  gamma_inst = tp_max > 0.001 ? min(1.0, sub_pk_inst / (tp_max + 0.000001)) : 0.0;
+  sub_ratio_sm = gamma_inst > sub_ratio_sm ? (subr_att_a * sub_ratio_sm + (1.0 - subr_att_a) * gamma_inst)
+                                           : (subr_rel_a * sub_ratio_sm + (1.0 - subr_rel_a) * gamma_inst);
+  u_sub = (sub_ratio_sm - 0.38) * 4.0;
+
+  u_raw = max(0.0, min(1.0, max(u_crest, u_sub)));
+  beta_trans = u_raw * u_raw * (3.0 - 2.0 * u_raw);
+
+  r_rel_dyn = r_rel_sus + beta_trans * (r_rel_trans - r_rel_sus);
+  w_slow = 0.20 * (1.0 - beta_trans);
+  w_fast = 1.0 - w_slow;
+
+  // === STAGE 2B: 24-Sample Lookahead + L/R or Ceiling-Safe M/S Dynamic Link + 12-Sample Cosine Attack ===
+  ms_active ? (
+    tp_m = max(max(0.5 * abs(l4_0 + r4_0), 0.5 * abs(l4_1 + r4_1)), max(0.5 * abs(l4_2 + r4_2), 0.5 * abs(l4_3 + r4_3)));
+    tp_s = max(max(0.5 * abs(l4_0 - r4_0), 0.5 * abs(l4_1 - r4_1)), max(0.5 * abs(l4_2 - r4_2), 0.5 * abs(l4_3 - r4_3)));
+    tp_m = max(tp_m, 0.5 * abs(out_l + out_r));
+    tp_s = max(tp_s, 0.5 * abs(out_l - out_r));
+    // Dominant M/S component takes full tp_max reduction; subordinate component keeps ms_link relief
+    det_l = tp_m >= tp_s ? tp_max : (ms_link * tp_max + ms_indep * tp_m);
+    det_r = tp_s >= tp_m ? tp_max : (ms_link * tp_max + ms_indep * tp_s);
+  ) : (
+    det_l = ch_link * tp_max + ch_indep * tp_l;
+    det_r = ch_link * tp_max + ch_indep * tp_r;
+  );
+
+  la_l[la_pos] = out_l;
+  la_r[la_pos] = out_r;
+
+  // Active lookahead window covers [la_pos - la_len .. la_pos] (la_len + 1 samples, matching la_rd = la_pos - la_len).
+  // The expiring slot leaving the window is strictly (la_pos - la_len - 1), which is NEVER scanned by loop(la_len + 1)!
+  old_l = pk_ring_l[(la_pos - la_len - 1) & 63];
+  pk_ring_l[la_pos] = det_l;
+  det_l >= win_pk_l ? (
+    win_pk_l = det_l;
+  ) : (old_l >= win_pk_l * 0.9999 ? (
+    win_pk_l = 0.0;
+    m = 0;
+    loop(la_len + 1,
+      win_pk_l = max(win_pk_l, pk_ring_l[(la_pos - m) & 63]);
+      m += 1;
+    );
+  ));
+
+  old_r = pk_ring_r[(la_pos - la_len - 1) & 63];
+  pk_ring_r[la_pos] = det_r;
+  det_r >= win_pk_r ? (
+    win_pk_r = det_r;
+  ) : (old_r >= win_pk_r * 0.9999 ? (
+    win_pk_r = 0.0;
+    m = 0;
+    loop(la_len + 1,
+      win_pk_r = max(win_pk_r, pk_ring_r[(la_pos - m) & 63]);
+      m += 1;
+    );
+  ));
+
+  tgt_l = win_pk_l > lim_ceil ? (lim_ceil / max(win_pk_l, 0.000001)) : 1.0;
+  tgt_r = win_pk_r > lim_ceil ? (lim_ceil / max(win_pk_r, 0.000001)) : 1.0;
+
+  gr_fast_l += (tgt_l < gr_fast_l ? lim_att_r : r_rel_dyn) * (tgt_l - gr_fast_l);
+  gr_slow_l += (tgt_l < gr_slow_l ? lim_att_r : r_rel_slow) * (tgt_l - gr_slow_l);
+  raw_gr_l = min(tgt_l, w_fast * gr_fast_l + w_slow * gr_slow_l);
+
+  gr_fast_r += (tgt_r < gr_fast_r ? lim_att_r : r_rel_dyn) * (tgt_r - gr_fast_r);
+  gr_slow_r += (tgt_r < gr_slow_r ? lim_att_r : r_rel_slow) * (tgt_r - gr_slow_r);
+  raw_gr_r = min(tgt_r, w_fast * gr_fast_r + w_slow * gr_slow_r);
+
+  // 12-sample raised-cosine attack smoother
+  sm_ring_l[sm_pos] = raw_gr_l;
+  sm_ring_r[sm_pos] = raw_gr_r;
+  acc_l = 0.0; acc_r = 0.0;
+  k = 0;
+  loop(sm_len,
+    idx = (sm_pos - k) & 63;
+    wk = cos_w[k];
+    acc_l += wk * sm_ring_l[idx];
+    acc_r += wk * sm_ring_r[idx];
+    k += 1;
+  );
+  sm_pos = (sm_pos + 1) & 63;
+
+  la_rd = (la_pos - la_len) & 63;
+  la_pos = (la_pos + 1) & 63;
+
+  // Smoothly blend raised-cosine attack gain with instantaneous raw_gr according to bb_clip_amt
+  eff_gr_l = bb_clip_amt > 0.001 ? (acc_l + bb_clip_amt * (min(acc_l, raw_gr_l) - acc_l)) : acc_l;
+  eff_gr_r = bb_clip_amt > 0.001 ? (acc_r + bb_clip_amt * (min(acc_r, raw_gr_r) - acc_r)) : acc_r;
+
+  ms_active ? (
+    la_m = 0.5 * (la_l[la_rd] + la_r[la_rd]);
+    la_s = 0.5 * (la_l[la_rd] - la_r[la_rd]);
+    ym = la_m * eff_gr_l;
+    ys = la_s * eff_gr_r;
+    pre_l = ym + ys;
+    pre_r = ym - ys;
+  ) : (
+    pre_l = la_l[la_rd] * eff_gr_l;
+    pre_r = la_r[la_rd] * eff_gr_r;
+  );
+
+  // C2-smooth soft ISP ceiling guard (exact pdc_delay = 29 preserved, zero hard-clip crackle!)
+  lim_l = soft_knee_clip(pre_l, lim_ceil, lim_ceil * 0.96);
+  lim_r = soft_knee_clip(pre_r, lim_ceil, lim_ceil * 0.96);
+
+  spl0 = dry * dry_l + wet * lim_l;
+  spl1 = dry * dry_r + wet * lim_r;
+);

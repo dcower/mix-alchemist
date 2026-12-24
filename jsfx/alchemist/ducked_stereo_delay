@@ -1,0 +1,140 @@
+desc:Alchemist Ducked Stereo Delay (Bandpass BPF + Fractional Stereo Delay + Dry-Keyed Ducker)
+// Zero-latency (pdc=0) Band-Limited BPF (300-4800 Hz) -> fractional-sample stereo feedback delay
+// (20-380 ms, fb 0..0.45) -> dry-keyed sidechain ducker (0..9 dB, 5 ms att / 120 ms rel).
+// Supports Insert (dry+wet, self-keyed), Aux (wet-only, self-keyed), and Aux (wet-only, ch 3/4 key).
+// 1:1 twin of PyTorch DiffDuckedStereoDelay (diff_fdn.py).
+
+slider1:120.0<20,380,0.5>Delay L (ms)
+slider2:180.0<20,380,0.5>Delay R (ms)
+slider3:0.22<0.0,0.45,0.01>Feedback
+slider4:300<150,800,5>Bandpass HPF (Hz)
+slider5:4800<2000,9000,50>Bandpass LPF (Hz)
+slider6:4.5<0.0,9.0,0.1>Duck Depth (dB)
+slider7:-24.0<-40,-6,0.5>Duck Thresh (dB)
+slider8:0.0<0.0,100.0,0.5>Wet Mix (%)
+slider9:0<0,2,1{Insert (Self Key),Aux (Self Key),Aux (Ext SC 3/4)}>Output Mode
+
+in_pin:Left Input
+in_pin:Right Input
+in_pin:Key Left (Aux Ext SC)
+in_pin:Key Right (Aux Ext SC)
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+pdc_delay = 0; pdc_bot_ch = 0; pdc_top_ch = 2;
+ln10_20 = log(10.0) / 20.0;
+ln10_inv_10 = 10.0 / log(10.0);
+
+function svf_clr() ( this.ic1eq = 0.0; this.ic2eq = 0.0; );
+function svf_set(fc, sr) local(g) (
+  g = tan($pi * min(max(fc, 15.0), 0.44 * sr) / max(sr, 8000));
+  this.k = 1.4142135623730951;
+  this.a1 = 1.0 / (1.0 + g * (g + this.k));
+  this.a2 = g * this.a1;
+  this.a3 = g * this.a2;
+);
+function svf_hp(v0) local(v3, v1, v2) (
+  v3 = v0 - this.ic2eq;
+  v1 = this.a1 * this.ic1eq + this.a2 * v3;
+  v2 = this.ic2eq + this.a2 * this.ic1eq + this.a3 * v3;
+  this.ic1eq = 2.0 * v1 - this.ic1eq;
+  this.ic2eq = 2.0 * v2 - this.ic2eq;
+  v0 - this.k * v1 - v2;
+);
+function svf_lp(v0) local(v3, v1, v2) (
+  v3 = v0 - this.ic2eq;
+  v1 = this.a1 * this.ic1eq + this.a2 * v3;
+  v2 = this.ic2eq + this.a2 * this.ic1eq + this.a3 * v3;
+  this.ic1eq = 2.0 * v1 - this.ic1eq;
+  this.ic2eq = 2.0 * v2 - this.ic2eq;
+  v2;
+);
+function fast_tanh(x) local(x2) (
+  x > 3.0 ? 1.0 : (x < -3.0 ? -1.0 : (
+    x2 = x * x;
+    x * (27.0 + x2) / (27.0 + 9.0 * x2);
+  ));
+);
+function soft_knee_gr(ov, slope, max_gr) local(gr) (
+  ov <= -2.0 ? 0.0 : (
+    gr = ov < 2.0 ? (slope * (ov + 2.0) * (ov + 2.0) * 0.125) : (slope * ov);
+    min(gr, max_gr);
+  );
+);
+
+buf_mask = 32767;
+buf_l = 0;
+buf_r = 32768;
+memset(0, 0, 65536);
+
+hp_l.svf_clr(); lp_l.svf_clr();
+hp_r.svf_clr(); lp_r.svf_clr();
+w_pos = 0;
+env_k = 0.0; env_k_sm = 0.0; env_k_acc = 0.0; env_k_idx = 0;
+
+function update_params() local(sr_s, dl_s, dr_s) (
+  sr_s = max(srate, 8000);
+  pdc_delay = 0;
+  dl_s = min(max(slider1 * 0.001 * sr_s, 1.0), 32760.0);
+  dr_s = min(max(slider2 * 0.001 * sr_s, 1.0), 32760.0);
+  dl_d0 = floor(dl_s); dl_frac = dl_s - dl_d0;
+  dr_d0 = floor(dr_s); dr_frac = dr_s - dr_d0;
+  fb = min(max(slider3, 0.0), 0.45);
+  hp_l.svf_set(slider4, sr_s); lp_l.svf_set(slider5, sr_s);
+  hp_r.svf_set(slider4, sr_s); lp_r.svf_set(slider5, sr_s);
+  duck_depth = min(max(slider6, 0.0), 9.0);
+  duck_thr_db = slider7;
+  wet_g = min(max(slider8 * 0.01, 0.0), 1.0);
+  out_mode = floor(slider9 + 0.5);
+  duck_att32 = exp(-32.0 / (sr_s * 0.005));
+  duck_rel32 = exp(-32.0 / (sr_s * 0.120));
+);
+update_params();
+
+@slider
+update_params();
+
+@sample
+dry_l = spl0;
+dry_r = spl1;
+
+// 1. Band-Limited BPF (2nd-order Butterworth HPF -> 2nd-order Butterworth LPF)
+bp_l = lp_l.svf_lp(hp_l.svf_hp(dry_l));
+bp_r = lp_r.svf_lp(hp_r.svf_hp(dry_r));
+
+// 2. Exact fractional-sample stereo feedback delay
+r0l = (w_pos - dl_d0) & buf_mask; r1l = (w_pos - dl_d0 - 1) & buf_mask;
+r0r = (w_pos - dr_d0) & buf_mask; r1r = (w_pos - dr_d0 - 1) & buf_mask;
+dly_l = buf_l[r0l] * (1.0 - dl_frac) + buf_l[r1l] * dl_frac;
+dly_r = buf_r[r0r] * (1.0 - dr_frac) + buf_r[r1r] * dr_frac;
+buf_l[w_pos] = bp_l + fb * dly_l;
+buf_r[w_pos] = bp_r + fb * dly_r;
+w_pos = (w_pos + 1) & buf_mask;
+
+// 3. Dry-keyed sidechain ducker (hop=32 block-avg AR: 5 ms att / 120 ms rel, 0..9 dB)
+out_mode >= 2 ? ( kl = spl2; kr = spl3; ) : ( kl = dry_l; kr = dry_r; );
+env_k_acc += 0.5 * (kl * kl + kr * kr);
+env_k_idx += 1;
+env_k_idx >= 32 ? (
+  avg_pk = env_k_acc * (1.0 / 32.0);
+  env_k = avg_pk > env_k ? (duck_att32 * env_k + (1.0 - duck_att32) * avg_pk)
+                         : (duck_rel32 * env_k + (1.0 - duck_rel32) * avg_pk);
+  env_k_acc = 0.0;
+  env_k_idx = 0;
+);
+env_k_sm += 0.125 * (env_k - env_k_sm);
+key_db = log(max(env_k_sm, 0.000000000001)) * ln10_inv_10;
+gr_raw = soft_knee_gr(key_db - duck_thr_db, 0.75, 24.0);
+duck_db = duck_depth > 0.0001 ? (duck_depth * fast_tanh(gr_raw / duck_depth)) : 0.0;
+g_duck = exp(-duck_db * ln10_20);
+
+wl = dly_l * g_duck * wet_g;
+wr = dly_r * g_duck * wet_g;
+out_mode == 0 ? (
+  spl0 = dry_l + wl;
+  spl1 = dry_r + wr;
+) : (
+  spl0 = wl;
+  spl1 = wr;
+);

@@ -1,0 +1,492 @@
+desc:Alchemist Sub Contour (Linear-Phase Spectral-Temporal Low-End Contrast)
+// Custom linear-phase STFT low-end contrast and sub-definition processor:
+// - 100% linear-phase STFT delta-add engine (N=4096, hop=512, 8x Hann^2 WOLA)
+// - Exact Action Region linear trapezoid spectral mask W(f):
+//     [0.5*f_lo .. 2.0*f_lo] -> 1.0 -> [0.5*f_hi .. 2.0*f_hi] -> 0.0
+//   Guarantees 0.000000e+00 passband coloration & 0.0 >8 kHz crackle above 2*f_hi!
+// - Scale-invariant L3/L2 spectral norm + quadratic Wiener-Sigmoid contrast:
+//   * Punchy: fast instantaneous foreground vs centered symmetric 52 ms Gaussian lookahead
+//     (lifts kick transients + tightens pre/post kick mud while carving spectral mud)
+//   * Smooth: centered symmetric 105 ms Gaussian temporal smoothing on both fg & bg
+//     (zero transient exaggeration, pure silky spectral focus & tonal sub cleanup)
+//   * Negative Contrast (-100..0%): inverse Wiener upward spectral fill + warm glue
+// - Fixed exact PDC = 9215 samples (208.96 ms @ 44.1k) across ALL modes (Punchy, Smooth,
+//   Stereo, Mid/Side, Listen, Solo, Bypass) - zero latency shift on mode switch!
+// - Bit-exact 0.0e+00 bypass null at Contrast=0%, Gain=0 dB, Monitor=Normal (or Mix=0%).
+
+slider1:0<-100,100,1>Contrast (%)
+slider2:0<0,1,1{Punchy,Smooth}>Mode
+slider3:0<-6,6,0.1>Gain (dB)
+slider4:20<20,250,1>Low Freq (Hz)
+slider5:250<60,300,1>High Freq (Hz)
+slider6:0<0,1,1{Stereo,Mid/Side}>Channel Mode
+slider7:0<-100,100,1>Side Contrast (%) [M/S]
+slider8:0<0,1,1{Punchy,Smooth}>Side Mode [M/S]
+slider9:0<0,2,1{Normal,Listen (Diff),Solo Action Region}>Monitor
+slider10:100<0,100,1>Mix (%)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+fft_size = 4096;
+half_fft = 2048;
+hop_size = 512;
+in_mask = 4095;
+out_size = 8192;
+out_mask = 8191;
+dry_size = 16384;
+dry_mask = 16383;
+
+// Symmetric centered frame lookahead: R=10 frames (116.1 ms @ 44.1k)
+r_frames = 10;
+ker_len = 21;
+ring_f = 32;
+ring_f_mask = 31;
+k_cap = 128;
+
+// 8x overlap periodic Hann^2 COLA sum = 8 * (3/8) = 3.0 -> scale = (1/3) / fft_size
+ola_scale = (1.0 / 3.0) / fft_size;
+
+// Exact sample latency: (fft_size - 1) + r_frames * hop_size = 4095 + 5120 = 9215 samples
+pdc_delay = (fft_size - 1) + r_frames * hop_size;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+// Non-overlapping, 65536-block-aligned memory map (ZERO arrays cross a 64K EEL2 block boundary!)
+// Block 0 (0 .. 53695 < 65536)
+fft_buf    = 0;       // 8192 (4096 complex pairs, 0-aligned for fft/ifft!)
+win_buf    = 8192;    // 4096
+in_ring_0  = 12288;   // 4096
+in_ring_1  = 16384;   // 4096
+out_ring_0 = 20480;   // 8192
+out_ring_1 = 28672;   // 8192
+dry_ring_l = 36864;   // 16384
+mask_w     = 53248;   // 128
+ker_bg_p   = 53376;   // 32
+ker_sm     = 53408;   // 32
+tmp_fg_p   = 53440;   // 128
+tmp_bg_p   = 53568;   // 128
+// Block 1 (65536 .. 106495 < 131072)
+dry_ring_r = 65536;   // 16384
+ring_re_0  = 81920;   // 32 * 128 = 4096
+ring_im_0  = 86016;   // 4096
+ring_pw_0  = 90112;   // 4096
+ring_re_1  = 94208;   // 4096
+ring_im_1  = 98304;   // 4096
+ring_pw_1  = 102400;  // 4096
+
+// Explicitly zero EVERY buffer and state variable (deterministic reset in ysfx_py & REAPER)
+i = 0;
+loop(fft_size,
+  win_buf[i] = 0.5 * (1.0 - cos(2.0 * $pi * i / fft_size));
+  in_ring_0[i] = 0.0;
+  in_ring_1[i] = 0.0;
+  i += 1;
+);
+i = 0;
+loop(dry_size,
+  dry_ring_l[i] = 0.0;
+  dry_ring_r[i] = 0.0;
+  i += 1;
+);
+i = 0;
+loop(out_size,
+  out_ring_0[i] = 0.0;
+  out_ring_1[i] = 0.0;
+  i += 1;
+);
+i = 0;
+loop(fft_size * 2,
+  fft_buf[i] = 0.0;
+  i += 1;
+);
+i = 0;
+loop(ring_f * k_cap,
+  ring_re_0[i] = 0.0;
+  ring_im_0[i] = 0.0;
+  ring_pw_0[i] = 0.0;
+  ring_re_1[i] = 0.0;
+  ring_im_1[i] = 0.0;
+  ring_pw_1[i] = 0.0;
+  i += 1;
+);
+i = 0;
+loop(k_cap,
+  mask_w[i] = 0.0;
+  tmp_fg_p[i] = 0.0;
+  tmp_bg_p[i] = 0.0;
+  i += 1;
+);
+
+in_pos = 0;
+dry_pos = 0;
+out_pos = 0;
+hop_cnt = 0;
+f_write = 0;
+
+ln10_20 = log(10.0) / 20.0;
+eps_p = 0.000000000000000000000001;
+eps_m = 0.000000000001;
+
+function fast_tanh(x) local(e2x) (
+  x > 8.0 ? 1.0 : x < -8.0 ? -1.0 : (
+    e2x = exp(2.0 * x);
+    (e2x - 1.0) / (e2x + 1.0);
+  );
+);
+
+function update_kernels_and_mask() local(sr_s, dt_ms, sig_p, sig_s, s_p, s_s, j, d, v_p, v_s, bin_hz, f_lo, f_hi, fhz, w_lo, w_hi, k) (
+  sr_s = max(srate, 8000.0);
+  dt_ms = (hop_size / sr_s) * 1000.0;
+
+  // Symmetric Gaussian temporal smoothing kernels (21 taps centered at r_frames=10)
+  sig_p = 52.0 / dt_ms;
+  sig_s = 105.0 / dt_ms;
+  s_p = 0.0;
+  s_s = 0.0;
+  j = 0;
+  loop(ker_len,
+    d = j - r_frames;
+    v_p = exp(-0.5 * (d / sig_p) * (d / sig_p));
+    v_s = exp(-0.5 * (d / sig_s) * (d / sig_s));
+    ker_bg_p[j] = v_p;
+    ker_sm[j] = v_s;
+    s_p += v_p;
+    s_s += v_s;
+    j += 1;
+  );
+  j = 0;
+  loop(ker_len,
+    ker_bg_p[j] /= s_p;
+    ker_sm[j] /= s_s;
+    j += 1;
+  );
+
+  // Action Region exact linear trapezoid spectral mask W(f)
+  f_lo = min(slider4, slider5 - 10.0);
+  f_lo = max(f_lo, 10.0);
+  f_hi = max(slider5, f_lo + 10.0);
+  bin_hz = sr_s / fft_size;
+
+  k_active = 0;
+  w_sum = 0.0;
+  k = 0;
+  loop(k_cap,
+    fhz = k * bin_hz;
+    k == 0 ? (
+      mask_w[0] = 0.0;
+    ) : (
+      w_lo = (fhz - 0.5 * f_lo) / max(1.5 * f_lo, 1.0);
+      w_lo = max(0.0, min(1.0, w_lo));
+      w_hi = (2.0 * f_hi - fhz) / max(1.5 * f_hi, 1.0);
+      w_hi = max(0.0, min(1.0, w_hi));
+      mask_w[k] = w_lo * w_hi;
+      mask_w[k] > 0.0005 ? (
+        k_active = k + 1;
+        w_sum += mask_w[k];
+      );
+    );
+    k += 1;
+  );
+  w_sum = max(w_sum, 0.000001);
+);
+
+function compute_channel_delta(ring_re, ring_im, ring_pw, f_center, contr_pct, mode_i, g_make_lin, mon_i, out_ch)
+  local(k, j, fidx, fbase, cbase, ker_ptr, acc_bg, wk, c_abs, bg_p, bg_m, fg_p, fg_m,
+        num_l3, den_l2, ref_l3, band_rms, ref_sp, band_fg,
+        r_sp, rp, kp, kn, pk_gain, g_sp, r_tm_bin, r_tm_bnd, r_tm, g_tm,
+        g_raw, g_pos, g_neg, cap_lin, span, g_tot, g_eff,
+        xr, xi, k2, m2)
+(
+  cbase = f_center * k_cap;
+  c_abs = abs(contr_pct) * 0.01;
+
+  // Fast bit-exact zero path when Contrast=0, Gain=0dB, Monitor=Normal
+  (c_abs < 0.00001 && abs(g_make_lin - 1.0) < 0.00001 && mon_i != 2) ? (
+    0;
+  ) : (
+    // 1. Temporal smoothing across centered 21-frame window [f_center-10 .. f_center+10]
+    ker_ptr = (mode_i == 0) ? ker_bg_p : ker_sm;
+    num_l3 = 0.0;
+    den_l2 = 0.0;
+    band_fg = 0.0;
+
+    k = 1;
+    loop(k_active - 1,
+      wk = mask_w[k];
+      wk > 0.0005 ? (
+        acc_bg = 0.0;
+        j = 0;
+        loop(ker_len,
+          fidx = (f_center + j - r_frames) & ring_f_mask;
+          acc_bg += ker_ptr[j] * ring_pw[fidx * k_cap + k];
+          j += 1;
+        );
+        tmp_bg_p[k] = acc_bg;
+        mode_i == 0 ? (
+          fg_p = ring_pw[cbase + k];
+        ) : (
+          fg_p = acc_bg;
+        );
+        tmp_fg_p[k] = fg_p;
+
+        bg_m = sqrt(acc_bg + eps_p);
+        num_l3 += wk * acc_bg * bg_m;
+        den_l2 += wk * acc_bg;
+        band_fg += wk * fg_p;
+      ) : (
+        tmp_bg_p[k] = 0.0;
+        tmp_fg_p[k] = 0.0;
+      );
+      k += 1;
+    );
+
+    // 2. Scale-invariant L3/L2 spectral contrast norm + weighted band RMS
+    ref_l3 = num_l3 / (den_l2 + eps_p);
+    band_rms = sqrt((den_l2 / w_sum) + eps_p);
+    ref_sp = 0.88 * ref_l3 + 0.12 * band_rms + eps_m;
+    band_fg = sqrt((band_fg / w_sum) + eps_p);
+
+    // 3. Per-bin Wiener-Sigmoid spectral contrast + Punchy temporal contrast
+    kp = 0.57 * 0.57;
+    kn = 0.44 * 0.44;
+    pk_gain = (mode_i == 0) ? 1.50 : 1.54;
+    cap_lin = (mode_i == 0) ? 2.0417379 : 1.3803843; // +6.2 dB Punchy / +2.8 dB Smooth
+    span = max(cap_lin - 1.0, 0.05);
+
+    k = 1;
+    loop(k_active - 1,
+      wk = mask_w[k];
+      wk > 0.0005 ? (
+        bg_p = tmp_bg_p[k];
+        fg_p = tmp_fg_p[k];
+        bg_m = sqrt(bg_p + eps_p);
+        fg_m = sqrt(fg_p + eps_p);
+
+        c_abs < 0.00001 ? (
+          g_raw = 1.0;
+        ) : contr_pct > 0.0 ? (
+          r_sp = bg_m / ref_sp;
+          rp = r_sp * r_sp;
+          g_sp = pk_gain * (0.045 + 0.955 * (rp / (rp + kp)));
+
+          mode_i == 0 ? (
+            r_tm_bin = fg_m / (bg_m + 0.12 * band_rms + eps_m);
+            r_tm_bnd = band_fg / (band_rms + eps_m);
+            r_tm = max(0.25, min(6.0, 0.50 * r_tm_bin + 0.50 * r_tm_bnd));
+            g_tm = pow(r_tm, 1.80);
+          ) : (
+            g_tm = 1.0;
+          );
+
+          g_pos = g_sp * g_tm;
+          g_pos > 1.0 ? (
+            g_pos = 1.0 + span * fast_tanh((g_pos - 1.0) / span);
+          );
+          g_raw = (1.0 - c_abs) + c_abs * g_pos;
+        ) : (
+          r_sp = bg_m / ref_sp;
+          rp = r_sp * r_sp;
+          g_sp = 0.96 * (1.0 + 0.82 * (kn / (rp + kn)));
+
+          mode_i == 0 ? (
+            r_tm_bin = fg_m / (bg_m + 0.12 * band_rms + eps_m);
+            r_tm_bnd = band_fg / (band_rms + eps_m);
+            r_tm = max(0.25, min(6.0, 0.50 * r_tm_bin + 0.50 * r_tm_bnd));
+            g_tm = pow(r_tm, -0.62);
+          ) : (
+            g_tm = 1.0;
+          );
+
+          g_neg = max(0.58, min(2.20, g_sp * g_tm));
+          g_raw = (1.0 - c_abs) + c_abs * g_neg;
+        );
+
+        g_tot = 1.0 + wk * (g_raw * g_make_lin - 1.0);
+        // Normal & Listen compute delta = (G_tot - 1)*X; Solo computes W(f)*G_tot*X
+        g_eff = (mon_i == 2) ? (wk * g_tot) : (g_tot - 1.0);
+
+        xr = ring_re[cbase + k] * g_eff;
+        xi = ring_im[cbase + k] * g_eff;
+        k2 = k * 2;
+        m2 = (fft_size - k) * 2;
+        out_ch == 0 ? (
+          // Pack D0 into real part of complex spectrum Z_out = D0 + j*D1
+          fft_buf[k2]     += xr;
+          fft_buf[k2 + 1] += xi;
+          fft_buf[m2]     += xr;
+          fft_buf[m2 + 1] -= xi;
+        ) : (
+          // Pack j*D1 into Z_out: j*(xr + j*xi) = (-xi, +xr); conj: j*(xr - j*xi) = (+xi, +xr)
+          fft_buf[k2]     -= xi;
+          fft_buf[k2 + 1] += xr;
+          fft_buf[m2]     += xi;
+          fft_buf[m2 + 1] += xr;
+        );
+      );
+      k += 1;
+    );
+  );
+);
+
+function sync_sliders() (
+  contr_main = slider1;
+  mode_main  = floor(slider2 + 0.5);
+  g_make_lin = exp(slider3 * ln10_20);
+  ms_mode    = floor(slider6 + 0.5);
+  contr_side = slider7;
+  mode_side  = floor(slider8 + 0.5);
+  mon_mode   = floor(slider9 + 0.5);
+  mix_amt    = slider10 * 0.01;
+
+  // True bypass flag: Normal monitor AND (Mix==0 OR both channels 0% contrast & 0 dB gain)
+  is_active = (
+    mon_mode == 2 || (
+      mix_amt > 0.00001 && (
+        abs(g_make_lin - 1.0) > 0.00001 ||
+        abs(contr_main) > 0.001 ||
+        (ms_mode == 1 && abs(contr_side) > 0.001)
+      )
+    )
+  );
+
+  update_kernels_and_mask();
+);
+
+sync_sliders();
+
+@slider
+sync_sliders();
+
+@sample
+// 1. Always push exact dry L/R into PDC-aligned dry wire
+dry_ring_l[dry_pos] = spl0;
+dry_ring_r[dry_pos] = spl1;
+d_idx = (dry_pos - pdc_delay) & dry_mask;
+dry_l = dry_ring_l[d_idx];
+dry_r = dry_ring_r[d_idx];
+dry_pos = (dry_pos + 1) & dry_mask;
+
+// 2. Encode Stereo or Mid/Side into STFT analysis input ring
+ms_mode == 1 ? (
+  c0_in = 0.5 * (spl0 + spl1);
+  c1_in = 0.5 * (spl0 - spl1);
+) : (
+  c0_in = spl0;
+  c1_in = spl1;
+);
+in_ring_0[in_pos] = c0_in;
+in_ring_1[in_pos] = c1_in;
+in_pos = (in_pos + 1) & in_mask;
+hop_cnt += 1;
+
+// 3. Process STFT frame every 512 samples (8x overlap)
+hop_cnt >= hop_size ? (
+  hop_cnt = 0;
+
+  // Pack both real channels into ONE complex FFT: z[n] = (c0 + j*c1) * win[n]
+  idx = in_pos;
+  i = 0;
+  loop(fft_size,
+    w = win_buf[i];
+    i2 = i * 2;
+    fft_buf[i2]     = in_ring_0[idx] * w;
+    fft_buf[i2 + 1] = in_ring_1[idx] * w;
+    idx = (idx + 1) & in_mask;
+    i += 1;
+  );
+  fft(fft_buf, fft_size);
+  fft_permute(fft_buf, fft_size);
+
+  // Unmix ONLY low-end bins k = 0 .. k_active-1 into 32-frame circular lookahead ring
+  wbase = f_write * k_cap;
+  ring_re_0[wbase] = fft_buf[0];
+  ring_im_0[wbase] = 0.0;
+  ring_pw_0[wbase] = fft_buf[0] * fft_buf[0];
+  ring_re_1[wbase] = fft_buf[1];
+  ring_im_1[wbase] = 0.0;
+  ring_pw_1[wbase] = fft_buf[1] * fft_buf[1];
+
+  k = 1;
+  loop(k_active - 1,
+    k2 = k * 2;
+    m2 = (fft_size - k) * 2;
+    zr = fft_buf[k2]; zi = fft_buf[k2 + 1];
+    mr = fft_buf[m2]; mi = fft_buf[m2 + 1];
+
+    r0 = 0.5 * (zr + mr);
+    i0 = 0.5 * (zi - mi);
+    r1 = 0.5 * (zi + mi);
+    i1 = 0.5 * (mr - zr);
+
+    ring_re_0[wbase + k] = r0;
+    ring_im_0[wbase + k] = i0;
+    ring_pw_0[wbase + k] = r0 * r0 + i0 * i0;
+    ring_re_1[wbase + k] = r1;
+    ring_im_1[wbase + k] = i1;
+    ring_pw_1[wbase + k] = r1 * r1 + i1 * i1;
+    k += 1;
+  );
+
+  f_center = (f_write - r_frames) & ring_f_mask;
+  f_write = (f_write + 1) & ring_f_mask;
+
+  // Synthesize low-end delta (or solo band) ONLY when active!
+  is_active ? (
+    // Zero full complex IFFT buffer (all bins >= k_active stay identically 0.0!)
+    memset(fft_buf, 0.0, fft_size * 2);
+
+    ch1_contr = (ms_mode == 1) ? contr_side : contr_main;
+    ch1_mode  = (ms_mode == 1) ? mode_side  : mode_main;
+
+    compute_channel_delta(ring_re_0, ring_im_0, ring_pw_0, f_center, contr_main, mode_main, g_make_lin, mon_mode, 0);
+    compute_channel_delta(ring_re_1, ring_im_1, ring_pw_1, f_center, ch1_contr,  ch1_mode,  g_make_lin, mon_mode, 1);
+
+    fft_ipermute(fft_buf, fft_size);
+    ifft(fft_buf, fft_size);
+
+    oidx = out_pos;
+    i = 0;
+    loop(fft_size,
+      ws = win_buf[i] * ola_scale;
+      i2 = i * 2;
+      out_ring_0[oidx] += fft_buf[i2]     * ws;
+      out_ring_1[oidx] += fft_buf[i2 + 1] * ws;
+      oidx = (oidx + 1) & out_mask;
+      i += 1;
+    );
+  );
+);
+
+// 4. Read OLA delta / solo output and clear slot
+d0 = out_ring_0[out_pos];
+d1 = out_ring_1[out_pos];
+out_ring_0[out_pos] = 0.0;
+out_ring_1[out_pos] = 0.0;
+out_pos = (out_pos + 1) & out_mask;
+
+// 5. Decode Stereo or Mid/Side back to L/R and combine with bit-exact dry wire
+ms_mode == 1 ? (
+  dl = d0 + d1;
+  dr = d0 - d1;
+) : (
+  dl = d0;
+  dr = d1;
+);
+
+mon_mode == 1 ? (
+  // Listen (Diff): exact (wet - dry) delta
+  spl0 = dl;
+  spl1 = dr;
+) : mon_mode == 2 ? (
+  // Solo Action Region: linear-phase isolated low-end band
+  spl0 = dl;
+  spl1 = dr;
+) : (
+  // Normal: exact dry wire + mix * low-end delta (0.0e+00 null when inactive!)
+  spl0 = dry_l + mix_amt * dl;
+  spl1 = dry_r + mix_amt * dr;
+);

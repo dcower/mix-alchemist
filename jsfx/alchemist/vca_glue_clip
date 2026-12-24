@@ -1,0 +1,278 @@
+desc:Alchemist SSL SC-HPF VCA Glue + NY Parallel Crush + 2x-OS Peak Micro-Clipper
+// 1:1 JSFX twin of DiffBusGlueClip (pdc_delay = 4 samples):
+//  1. Stage 1: Sidechain-HPF (60-180 Hz) SSL-style soft-knee VCA glue compressor
+//     (linked SSL bus mode or dual-mono unlinked mode via slider10).
+//  2. Stage 2: Optional band-limited (140-4000 Hz) NY parallel drum crush blend.
+//  3. Stage 3: Order-17 2x Elliptic HIIR oversampled (-112.4 dB stopband)
+//     unity-gain asymmetric transformer saturation + C2 soft-knee peak micro-clipper.
+
+slider1:100.0<60,180,1>Sidechain HPF (Hz)
+slider2:-6.0<-28,-6,0.1>VCA Threshold (dB)
+slider3:1.0<1.0,8.0,0.05>VCA Ratio (:1)
+slider4:15.0<2,35,0.5>VCA Attack (ms)
+slider5:80.0<30,180,1>VCA Release (ms)
+slider6:0.0<0,55,0.5>NY Parallel Crush Mix (%)
+slider7:0.0<0,40,0.5>Transformer Saturation (%)
+slider8:0.5<-6.0,0.5,0.05>Peak Micro-Clip Ceiling (dBFS)
+slider9:12.0<1.0,18.0,0.5>Max VCA GR Cap (dB)
+slider10:100.0<0,100,1>Stereo Link (%)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+// Order-17 elliptic half-band (1x <-> 2x: 0.000000 dB flat to 19.4 kHz, -112.4 dB stopband)
+s1_a0 = 0.0321337088; s1_a1 = 0.2490190188; s1_a2 = 0.5402505709; s1_a3 = 0.8073485152;
+s1_b0 = 0.1212385781; s1_b1 = 0.3942736607; s1_b2 = 0.6781734736; s1_b3 = 0.9339737479;
+
+// Exact Order-17 2x HIIR group delay
+pdc_delay = 4;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+ln10_inv_10 = 10.0 / log(10.0);
+ln10_20 = log(10.0) / 20.0;
+
+// First-order allpass section H(z) = (a + z^-1) / (1 + a*z^-1)
+function ap1(x, a) local(y) (
+  y = a * (x - this.y1) + this.x1;
+  this.x1 = x;
+  this.y1 = y;
+  y;
+);
+function s1_brA(x) (
+  this.p3.ap1(this.p2.ap1(this.p1.ap1(this.p0.ap1(x, s1_a0), s1_a1), s1_a2), s1_a3);
+);
+function s1_brB(x) (
+  this.p3.ap1(this.p2.ap1(this.p1.ap1(this.p0.ap1(x, s1_b0), s1_b1), s1_b2), s1_b3);
+);
+function ap1_clr() ( this.x1 = 0.0; this.y1 = 0.0; );
+function s1_clr() ( this.p0.ap1_clr(); this.p1.ap1_clr(); this.p2.ap1_clr(); this.p3.ap1_clr(); );
+
+// 2nd-order Butterworth HP/LP biquads (exact bilinear twin of Cytomic SVF HP2/LP2)
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * max(15.0, min(fc, 0.44 * sr)) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+function bq_set_lp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * max(15.0, min(fc, 0.44 * sr)) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+function bq_clr() ( this.z1 = 0.0; this.z2 = 0.0; );
+
+// Branchless Pade [3/2] rational tanh & C2 soft-knee clipper
+function fast_tanh(x) local(x2) (
+  x > 3.0 ? 1.0 : (x < -3.0 ? -1.0 : (
+    x2 = x * x;
+    x * (27.0 + x2) / (27.0 + 9.0 * x2);
+  ));
+);
+function soft_knee_clip(x, ceil_v, knee_v) local(ax, head, sgn) (
+  ax = abs(x);
+  ax <= knee_v ? x : (
+    head = max(ceil_v - knee_v, 0.0001);
+    sgn = x >= 0.0 ? 1.0 : -1.0;
+    sgn * (knee_v + head * fast_tanh((ax - knee_v) / head));
+  );
+);
+function soft_knee_gr(ov, slope, max_gr) local(gr) (
+  ov <= -2.0 ? 0.0 : (
+    gr = ov < 2.0 ? (slope * (ov + 2.0) * (ov + 2.0) * 0.125) : (slope * ov);
+    min(gr, max_gr);
+  );
+);
+
+// 2x-OS nonlinear core: transformer saturation + C2 peak micro-clipper
+function nl_2x(z) local(y_sat, y_clip) (
+  sat_amt > 0.0001 ? (
+    y_sat = (fast_tanh(z * sat_drv + sat_bias) - sat_bias_th) * sat_norm;
+    y_sat = sat_clean * z + sat_amt * y_sat;
+  ) : (
+    y_sat = z;
+  );
+  clip_blend > 0.0001 ? (
+    y_clip = soft_knee_clip(y_sat, clip_ceil, clip_knee);
+    y_sat + clip_blend * (y_clip - y_sat);
+  ) : (
+    y_sat;
+  );
+);
+
+// Explicit state reset on @init (REAPER seek / ysfx reset=True)
+BYP_L = 0;
+BYP_R = 8;
+memset(0, 0.0, 16);
+byp_i = 0;
+sc_hp_l.bq_clr(); sc_hp_r.bq_clr();
+ny_hp_l.bq_clr(); ny_hp_r.bq_clr();
+ny_lp_l.bq_clr(); ny_lp_r.bq_clr();
+u1l_a.s1_clr(); u1l_b.s1_clr(); d1l_a.s1_clr(); d1l_b.s1_clr();
+u1r_a.s1_clr(); u1r_b.s1_clr(); d1r_a.s1_clr(); d1r_b.s1_clr();
+env_l = 0.0; env_r = 0.0;
+ny_env_l = 0.0; ny_env_r = 0.0;
+dc_l_x = 0.0; dc_l_y = 0.0;
+dc_r_x = 0.0; dc_r_y = 0.0;
+
+function update_params() (
+  sr_s = max(srate, 8000);
+  pdc_delay = 4;
+  pdc_bot_ch = 0;
+  pdc_top_ch = 2;
+
+  sc_hp_l.bq_set_hp(slider1, sr_s);
+  sc_hp_r.bq_set_hp(slider1, sr_s);
+  ny_hp_l.bq_set_hp(140.0, sr_s);
+  ny_hp_r.bq_set_hp(140.0, sr_s);
+  ny_lp_l.bq_set_lp(4000.0, sr_s);
+  ny_lp_r.bq_set_lp(4000.0, sr_s);
+
+  vca_thr_db = slider2;
+  vca_ratio = max(1.0, slider3);
+  vca_slope = 1.0 - 1.0 / vca_ratio;
+  vca_att_a = exp(-1.0 / (sr_s * max(slider4, 0.5) * 0.001));
+  vca_rel_a = exp(-1.0 / (sr_s * max(slider5, 5.0) * 0.001));
+  vca_max_gr = max(0.5, slider9);
+
+  par_mix = max(0.0, min(0.55, slider6 * 0.01));
+  par_dry_scale = 1.0 - 0.35 * par_mix;
+
+  ny_att_a = exp(-1.0 / (sr_s * 0.005));
+  ny_rel_a = exp(-1.0 / (sr_s * 0.065));
+  ny_slope = 1.0 - 1.0 / 8.0;
+
+  st_link = max(0.0, min(1.0, slider10 * 0.01));
+  st_indep = 1.0 - st_link;
+
+  sat_amt = max(0.0, min(0.40, slider7 * 0.01));
+  sat_clean = 1.0 - sat_amt;
+  sat_drv = 0.75 + 2.35 * sat_amt;
+  sat_bias = 0.25 * sat_amt;
+  sat_bias_th = fast_tanh(sat_bias);
+  sat_norm = 1.0 / max(sat_drv * max(1.0 - sat_bias_th * sat_bias_th, 0.25), 0.0001);
+
+  clip_ceil_db = slider8;
+  clip_ceil = 10.0 ^ (clip_ceil_db / 20.0);
+  clip_knee = clip_ceil * 0.82;
+  clip_blend = max(0.0, min(1.0, (0.50 - clip_ceil_db) / 0.15));
+
+  dc_r = exp(-2.0 * $pi * 18.0 / sr_s);
+  dc_blend = max(0.0, min(1.0, (sat_amt - 0.005) / 0.02));
+  vca_active = vca_slope > 0.0001;
+  nl_active = (sat_amt > 0.0001) || (clip_blend > 0.0001);
+  is_bypass = (!vca_active) && (par_mix <= 0.0001) && (!nl_active);
+);
+update_params();
+
+@slider
+update_params();
+
+@sample
+is_bypass ? (
+  // Exact 4-sample pure delay bypass (pdc_delay = 4 exact, 0.000 dB neutral parity)
+  dl = BYP_L[byp_i];
+  dr = BYP_R[byp_i];
+  BYP_L[byp_i] = spl0;
+  BYP_R[byp_i] = spl1;
+  byp_i = (byp_i + 1) & 3;
+  spl0 = dl;
+  spl1 = dr;
+) : (
+  in_l = spl0;
+  in_r = spl1;
+
+  // === STAGE 1: SSL SC-HPF Soft-Knee VCA Glue ===
+  vca_active ? (
+    scl = sc_hp_l.bq_proc(in_l);
+    scr = sc_hp_r.bq_proc(in_r);
+    pl = scl * scl;
+    pr = scr * scr;
+    pavg = 0.5 * (pl + pr);
+    det_l = st_link * pavg + st_indep * pl;
+    det_r = st_link * pavg + st_indep * pr;
+
+    env_l = det_l > env_l ? (vca_att_a * env_l + (1.0 - vca_att_a) * det_l)
+                          : (vca_rel_a * env_l + (1.0 - vca_rel_a) * det_l);
+    env_r = det_r > env_r ? (vca_att_a * env_r + (1.0 - vca_att_a) * det_r)
+                          : (vca_rel_a * env_r + (1.0 - vca_rel_a) * det_r);
+
+    gr_l = soft_knee_gr(log(max(env_l, 0.000000000001)) * ln10_inv_10 - vca_thr_db, vca_slope, vca_max_gr);
+    gr_r = soft_knee_gr(log(max(env_r, 0.000000000001)) * ln10_inv_10 - vca_thr_db, vca_slope, vca_max_gr);
+    yl = in_l * exp(-gr_l * ln10_20);
+    yr = in_r * exp(-gr_r * ln10_20);
+  ) : (
+    yl = in_l;
+    yr = in_r;
+  );
+
+  // === STAGE 2: NY Parallel Band-Limited Drum Crush (140-4000 Hz) ===
+  par_mix > 0.0001 ? (
+    bpl = ny_lp_l.bq_proc(ny_hp_l.bq_proc(in_l));
+    bpr = ny_lp_r.bq_proc(ny_hp_r.bq_proc(in_r));
+    npl = bpl * bpl;
+    npr = bpr * bpr;
+    npavg = 0.5 * (npl + npr);
+    ndet_l = st_link * npavg + st_indep * npl;
+    ndet_r = st_link * npavg + st_indep * npr;
+    ny_env_l = ndet_l > ny_env_l ? (ny_att_a * ny_env_l + (1.0 - ny_att_a) * ndet_l)
+                                 : (ny_rel_a * ny_env_l + (1.0 - ny_rel_a) * ndet_l);
+    ny_env_r = ndet_r > ny_env_r ? (ny_att_a * ny_env_r + (1.0 - ny_att_a) * ndet_r)
+                                 : (ny_rel_a * ny_env_r + (1.0 - ny_rel_a) * ndet_r);
+    ngr_l = soft_knee_gr(log(max(ny_env_l, 0.000000000001)) * ln10_inv_10 + 26.0, ny_slope, 18.0);
+    ngr_r = soft_knee_gr(log(max(ny_env_r, 0.000000000001)) * ln10_inv_10 + 26.0, ny_slope, 18.0);
+    nyl = fast_tanh(bpl * exp((4.5 - ngr_l) * ln10_20) * 1.15) * (1.0 / 1.15);
+    nyr = fast_tanh(bpr * exp((4.5 - ngr_r) * ln10_20) * 1.15) * (1.0 / 1.15);
+    yl = par_dry_scale * yl + par_mix * nyl;
+    yr = par_dry_scale * yr + par_mix * nyr;
+  );
+
+  // === STAGE 3: 2x Elliptic HIIR Oversampled Transformer Sat & Micro-Clipper ===
+  nl_active ? (
+    l2_0 = nl_2x(u1l_a.s1_brA(yl));
+    l2_1 = nl_2x(u1l_b.s1_brB(yl));
+    out_l = 0.5 * (d1l_a.s1_brA(l2_1) + d1l_b.s1_brB(l2_0));
+
+    r2_0 = nl_2x(u1r_a.s1_brA(yr));
+    r2_1 = nl_2x(u1r_b.s1_brB(yr));
+    out_r = 0.5 * (d1r_a.s1_brA(r2_1) + d1r_b.s1_brB(r2_0));
+  ) : (
+    // Skip 2x HIIR when sat & clip are neutral while preserving exact pdc_delay=4
+    out_l = BYP_L[byp_i];
+    out_r = BYP_R[byp_i];
+    BYP_L[byp_i] = yl;
+    BYP_R[byp_i] = yr;
+    byp_i = (byp_i + 1) & 3;
+  );
+
+  // 18 Hz DC blocker blended smoothly with saturation amount (0% phase shift when clean)
+  dc_blend > 0.0001 ? (
+    dc_l_y = out_l - dc_l_x + dc_r * dc_l_y; dc_l_x = out_l;
+    dc_r_y = out_r - dc_r_x + dc_r * dc_r_y; dc_r_x = out_r;
+    out_l = out_l + dc_blend * (dc_l_y - out_l);
+    out_r = out_r + dc_blend * (dc_r_y - out_r);
+  );
+
+  spl0 = out_l;
+  spl1 = out_r;
+);

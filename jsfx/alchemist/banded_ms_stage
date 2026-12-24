@@ -1,0 +1,218 @@
+desc:Alchemist Frequency-Banded M/S Stage (Phase-Coherent Sub-Mono + 5-Band Width + Smooth Phase Guard)
+// Zero-latency (pdc_delay = 0) frequency-banded Mid/Side stereo stage:
+//  1. Phase-Coherent All-Pass Matched Elliptical Sub-Mono Crossover (LR4 HPF on Side + AP2 on Mid):
+//       - 0.0000 deg Mid-vs-Side phase skew across 20 Hz - 20 kHz, 0.00000 dB flat Mid.
+//  2. Smooth Narrow-Passage Adaptive Selector (180 ms RMS / 70 ms glide):
+//       - On wide riff sections (low L/R corr < center - 0.14): engages 4-band Side EQ +
+//         broadband Side trim so excessive 1-16 kHz side energy sits cleanly inside the pocket.
+//       - On narrow/solo sections (high L/R corr > center + 0.14): fades out wide-mode cuts
+//         and applies Narrow-Mode Side Boost + low-mid body restoration so centered passages
+//         stay wide, open, and translation-safe.
+//  3. Smooth Output Phase-Correlation Guard:
+//       - Gently clamps excessive out-of-phase Side bursts only when output L/R corr < min_corr,
+//         keeping mono collapse clean with zero pumping or crackle.
+
+slider1:140<60,220,1>Sub Mono HPF (Hz)
+slider2:100<0,100,1>Sub Mono Amount (%)
+slider3:0.0<-6.0,6.0,0.1>Side Low-Mid 260Hz (dB)
+slider4:0.0<-6.0,6.0,0.1>Side Mid 680Hz (dB)
+slider5:-2.5<-8.0,4.0,0.1>Side Presence 2.5kHz (dB)
+slider6:-3.0<-9.0,4.0,0.1>Side Air Shelf 6.2kHz (dB)
+slider7:0.0<-6.0,4.0,0.1>Wide Broadband Side Trim (dB)
+slider8:2.2<-2.0,6.0,0.1>Narrow-Mode Side Boost (dB)
+slider9:0.28<0.0,0.65,0.01>Phase Guard Min Corr
+slider10:0.42<0.15,0.75,0.01>Narrow Gate Center Corr
+slider11:100<0,100,1>Wet Mix (%)
+slider12:0.0<-3.0,3.0,0.1>Wide-Mode Mid Make-Up (dB)
+slider13:0.0<-4.0,4.0,0.1>Wide-Mode Mid Pres 3.5kHz (dB)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+pdc_delay = 0;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * min(max(fc, 20.0), 0.44 * sr) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_ap(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * min(max(fc, 20.0), 0.44 * sr) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (1.0 - alpha) / a0;
+  this.b1 = (-2.0 * cw) / a0;
+  this.b2 = (1.0 + alpha) / a0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_peak(fc, gain_db, q, sr) local(A, w0, cw, sw, alpha, a0) (
+  abs(gain_db) < 0.001 ? (
+    this.b0 = 1.0; this.b1 = 0.0; this.b2 = 0.0; this.a1 = 0.0; this.a2 = 0.0;
+  ) : (
+    A = 10.0 ^ (gain_db / 40.0);
+    w0 = 2.0 * $pi * min(max(fc, 20.0), 0.44 * sr) / max(sr, 8000);
+    cw = cos(w0); sw = sin(w0);
+    alpha = sw / (2.0 * max(q, 0.1));
+    a0 = 1.0 + alpha / A;
+    this.b0 = (1.0 + alpha * A) / a0;
+    this.b1 = (-2.0 * cw) / a0;
+    this.b2 = (1.0 - alpha * A) / a0;
+    this.a1 = (-2.0 * cw) / a0;
+    this.a2 = (1.0 - alpha / A) / a0;
+  );
+);
+
+function bq_set_hshelf(fc, gain_db, sr) local(A, w0, cw, sw, sqA, alpha, a0) (
+  abs(gain_db) < 0.001 ? (
+    this.b0 = 1.0; this.b1 = 0.0; this.b2 = 0.0; this.a1 = 0.0; this.a2 = 0.0;
+  ) : (
+    A = 10.0 ^ (gain_db / 40.0);
+    w0 = 2.0 * $pi * min(max(fc, 20.0), 0.44 * sr) / max(sr, 8000);
+    cw = cos(w0); sw = sin(w0);
+    sqA = sqrt(A);
+    alpha = sw * 0.7071067811865476;
+    a0 = (A + 1.0) - (A - 1.0) * cw + 2.0 * sqA * alpha;
+    this.b0 = (A * ((A + 1.0) + (A - 1.0) * cw + 2.0 * sqA * alpha)) / a0;
+    this.b1 = (-2.0 * A * ((A - 1.0) + (A + 1.0) * cw)) / a0;
+    this.b2 = (A * ((A + 1.0) + (A - 1.0) * cw - 2.0 * sqA * alpha)) / a0;
+    this.a1 = (2.0 * ((A - 1.0) - (A + 1.0) * cw)) / a0;
+    this.a2 = ((A + 1.0) - (A - 1.0) * cw - 2.0 * sqA * alpha) / a0;
+  );
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+in_em = 0.000000001;
+in_es = 0.000000001;
+out_em = 0.000000001;
+out_es = 0.000000001;
+nar_g = 0.0;
+pg_g = 1.0;
+
+@slider
+sr_s = max(srate, 8000);
+fc_sub = slider1;
+mono_amt = slider2 * 0.01;
+
+s_hp1.bq_set_hp(fc_sub, sr_s);
+s_hp2.bq_set_hp(fc_sub, sr_s);
+m_ap.bq_set_ap(fc_sub, sr_s);
+s_ap.bq_set_ap(fc_sub, sr_s);
+
+eq_s_lmid.bq_set_peak(260.0, slider3, 0.80, sr_s);
+eq_s_mid.bq_set_peak(680.0, slider4, 0.85, sr_s);
+eq_s_pres.bq_set_peak(2500.0, slider5, 0.70, sr_s);
+eq_s_air.bq_set_hshelf(6200.0, slider6, sr_s);
+eq_m_pres.bq_set_peak(3500.0, slider13, 0.58, sr_s);
+
+wide_trim_g = 10.0 ^ (slider7 / 20.0);
+nar_boost_g = 10.0 ^ (slider8 / 20.0);
+wide_mid_g = 10.0 ^ (slider12 / 20.0);
+has_mpres = abs(slider13) >= 0.001;
+
+pg_r = slider9;
+pg_ratio_max = pg_r > 0.005 ? ((1.0 - pg_r) / (1.0 + pg_r)) : 999.0;
+
+nar_center = slider10;
+nar_lo = nar_center - 0.14;
+nar_span = 0.28;
+
+pwr_a = exp(-1.0 / (sr_s * 0.18));
+ctl_a = exp(-1.0 / (sr_s * 0.07));
+mix_wet = slider11 * 0.01;
+
+@sample
+in_l = spl0;
+in_r = spl1;
+
+mix_wet > 0.0001 ? (
+  m0 = 0.5 * (in_l + in_r);
+  s0 = 0.5 * (in_l - in_r);
+
+  // 1. Phase-coherent elliptical sub-mono crossover (0 deg Mid/Side skew)
+  mono_amt > 0.0001 ? (
+    m_out = m_ap.bq_proc(m0);
+    s_hp = s_hp2.bq_proc(s_hp1.bq_proc(s0));
+    mono_amt < 0.9999 ? (
+      s_al = s_ap.bq_proc(s0);
+      s_base = mono_amt * s_hp + (1.0 - mono_amt) * s_al;
+    ) : (
+      s_base = s_hp;
+    );
+  ) : (
+    m_out = m0;
+    s_base = s0;
+  );
+
+  // 2. Smooth 4-band Side EQ + broadband Wide-mode trim
+  s_shaped = eq_s_air.bq_proc(eq_s_pres.bq_proc(eq_s_mid.bq_proc(eq_s_lmid.bq_proc(s_base)))) * wide_trim_g;
+
+  // 3. Smooth Narrow-Section detector from elliptical input (unconditional stability, zero hysteresis)
+  in_em = pwr_a * in_em + (1.0 - pwr_a) * (m_out * m_out);
+  in_es = pwr_a * in_es + (1.0 - pwr_a) * (s_base * s_base);
+  in_tot = in_em + in_es;
+  in_tot > 0.0000001 ? (
+    corr_in = (in_em - in_es) / in_tot;
+    nar_tgt = max(0.0, min(1.0, (corr_in - nar_lo) / nar_span));
+  ) : (
+    nar_tgt = nar_g;
+  );
+  nar_g = ctl_a * nar_g + (1.0 - ctl_a) * nar_tgt;
+
+  // Smooth crossfade: 0 -> wide 4-band sculpt (+ Wide Mid Make-Up & tonal Pres comp), 1 -> preserve s_base & restore narrow Side boost
+  m_wide = m_out * wide_mid_g;
+  has_mpres ? ( m_wide = eq_m_pres.bq_proc(m_wide); );
+  m_stage = m_wide * (1.0 - nar_g) + m_out * nar_g;
+  s_stage = s_shaped * (1.0 - nar_g) + (s_base * nar_boost_g) * nar_g;
+
+  // 4. Smooth Output Phase-Correlation Guard (prevents negative correlation / collapse)
+  pg_r > 0.005 ? (
+    out_em = pwr_a * out_em + (1.0 - pwr_a) * (m_stage * m_stage);
+    out_es = pwr_a * out_es + (1.0 - pwr_a) * (s_stage * s_stage);
+    out_tot = out_em + out_es;
+    (out_tot > 0.0000001) && (out_es > pg_ratio_max * max(out_em, 0.0000000001)) ? (
+      pg_tgt = sqrt(pg_ratio_max * max(out_em, 0.0000000001) / max(out_es, 0.0000000001));
+      pg_tgt = max(0.32, min(1.0, pg_tgt));
+    ) : (
+      pg_tgt = 1.0;
+    );
+    pg_g = ctl_a * pg_g + (1.0 - ctl_a) * pg_tgt;
+  ) : (
+    pg_g = 1.0;
+  );
+
+  s_final = s_stage * pg_g;
+  out_l = m_stage + s_final;
+  out_r = m_stage - s_final;
+
+  mix_wet < 0.9999 ? (
+    spl0 = in_l * (1.0 - mix_wet) + out_l * mix_wet;
+    spl1 = in_r * (1.0 - mix_wet) + out_r * mix_wet;
+  ) : (
+    spl0 = out_l;
+    spl1 = out_r;
+  );
+) : (
+  spl0 = in_l;
+  spl1 = in_r;
+);

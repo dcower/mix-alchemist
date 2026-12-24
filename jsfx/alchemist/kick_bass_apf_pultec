@@ -1,0 +1,204 @@
+desc:Alchemist Kick-Bass APF Phase Lock + Passive-LC Resonant Shelf-Notch + Missing-Fundamental Exciter
+// Zero-latency (pdc=0) bass bus low-end cohesion & phone-translation processor:
+//  1. Low-Q 2nd-Order All-Pass Phase Lock (low-Q group-delay rule: tau_g < 4.5 ms)
+//     aligning bass bus to kick in 50-120 Hz so 10-70 ms post-kick sums constructively!
+//  2. Passive-LC Resonant Body: offset boost low-shelf (f_b) + attenuation low-shelf
+//     (1.40 * f_b) creating warm sustained 55-95 Hz body + clean 130-200 Hz anti-mud notch.
+//  3. Larsen & Aarts (2004) Missing-Fundamental Psychoacoustic Exciter: extracts 40-95 Hz
+//     fundamental, envelope-normalizes, generates Chebyshev 2nd (2f0) + 3rd (3f0) harmonics
+//     strictly band-limited to 110-280 Hz for massive Phone/Car/Earbuds weight with 0 dB pump!
+
+slider1:160<45,260,1>Kick-Bass AP2 Freq (Hz)
+slider2:0.95<0.50,1.20,0.05>AP2 Q
+slider3:2<0,2,1{Off,AP2 (+1 Pol),AP2 (-1 Pol Invert)}>Phase Lock Mode
+slider4:68<50,95,1>Resonant Boost Freq (Hz)
+slider5:3.0<0.0,6.0,0.1>Resonant Boost (dB)
+slider6:2.2<0.0,6.0,0.1>Anti-Mud Notch @ 2.35x (dB)
+slider7:-13.0<-30.0,-4.0,0.5>Missing-Fund Blend (dB)
+slider8:0.70<0.0,1.0,0.05>2nd/3rd Harmonic Balance (2f Weight)
+slider9:0.0<-6.0,6.0,0.1>Output Trim (dB)
+slider10:100<0,100,1>Wet Mix (%)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+pdc_delay = 0;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+sub_env2 = 0.0;
+dc_x1 = 0.0;
+dc_y1 = 0.0;
+
+// 2nd-order unity-magnitude RBJ All-Pass biquad
+function ap2_set(fc, q, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw / max(2.0 * q, 0.2);
+  a0 = 1.0 + alpha;
+  this.b0 = (1.0 - alpha) / a0;
+  this.b1 = (-2.0 * cw) / a0;
+  this.b2 = 1.0;
+  this.a1 = this.b1;
+  this.a2 = this.b0;
+);
+
+// RBJ Peaking biquad (models passive-LC resonant boost at f_b & anti-mud notch at 2.35*f_b)
+function bq_set_peak(fc, gain_db, q, sr) local(A, w0, cw, sw, alpha, a0) (
+  abs(gain_db) < 0.005 ? (
+    this.b0 = 1.0; this.b1 = 0.0; this.b2 = 0.0; this.a1 = 0.0; this.a2 = 0.0;
+  ) : (
+    A = 10.0 ^ (gain_db / 40.0);
+    w0 = 2.0 * $pi * fc / max(sr, 8000);
+    cw = cos(w0); sw = sin(w0);
+    alpha = sw / max(2.0 * q, 0.2);
+    a0 = 1.0 + alpha / A;
+    this.b0 = (1.0 + alpha * A) / a0;
+    this.b1 = (-2.0 * cw) / a0;
+    this.b2 = (1.0 - alpha * A) / a0;
+    this.a1 = this.b1;
+    this.a2 = (1.0 - alpha / A) / a0;
+  );
+);
+
+function bq_set_lp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+function bq_clr() ( this.z1 = 0.0; this.z2 = 0.0; );
+
+// Explicitly zero all biquad states on @init (REAPER seek / ysfx reset=True)
+apL.bq_clr(); apR.bq_clr();
+pBoostL.bq_clr(); pBoostR.bq_clr();
+pCutL.bq_clr(); pCutR.bq_clr();
+sub_hp.bq_clr(); sub_lpa.bq_clr(); sub_lpb.bq_clr();
+mf_hpa.bq_clr(); mf_hpb.bq_clr(); mf_lpa.bq_clr(); mf_lpb.bq_clr();
+
+@slider
+sr_s = max(srate, 8000);
+
+ap_fc   = max(45.0, min(260.0, slider1));
+ap_q    = max(0.50, min(1.20, slider2));
+ap_mode = floor(slider3 + 0.5);
+ap_pol  = ap_mode == 2 ? -1.0 : 1.0;
+
+pb_fc   = max(50.0, min(95.0, slider4));
+pb_db   = max(0.0, min(6.0, slider5));
+pc_db   = max(0.0, min(6.0, slider6));
+pc_fc   = pb_fc * 2.35;
+
+mf_on   = slider7 > -29.9 ? 1 : 0;
+mf_gain = mf_on ? (10.0 ^ (slider7 / 20.0)) : 0.0;
+a2_w    = max(0.0, min(1.0, slider8));
+a3_w    = 1.0 - a2_w;
+
+out_trim = 10.0 ^ (slider9 / 20.0);
+wet      = max(0.0, min(1.0, slider10 * 0.01));
+dry      = 1.0 - wet;
+
+// Stereo-linked Stage 1 AP2 phase lock
+apL.ap2_set(ap_fc, ap_q, sr_s);
+apR.ap2_set(ap_fc, ap_q, sr_s);
+
+// Stereo-linked Stage 2 Passive-LC resonant body + anti-mud notch
+pBoostL.bq_set_peak(pb_fc,  pb_db, 0.72, sr_s);
+pBoostR.bq_set_peak(pb_fc,  pb_db, 0.72, sr_s);
+pCutL.bq_set_peak(pc_fc,   -pc_db, 0.85, sr_s);
+pCutR.bq_set_peak(pc_fc,   -pc_db, 0.85, sr_s);
+
+// Stage 3: 40-95 Hz fundamental extractor + 110-280 Hz Chebyshev bandpass
+sub_hp.bq_set_hp(40.0, sr_s);
+sub_lpa.bq_set_lp(95.0, sr_s);
+sub_lpb.bq_set_lp(95.0, sr_s);
+
+mf_hpa.bq_set_hp(110.0, sr_s);
+mf_hpb.bq_set_hp(110.0, sr_s);
+mf_lpa.bq_set_lp(280.0, sr_s);
+mf_lpb.bq_set_lp(280.0, sr_s);
+
+// Envelope follower ballistics (att=8 ms, rel=60 ms) + DC blocker (20 Hz)
+env_att_a = exp(-1.0 / (sr_s * 0.008));
+env_rel_a = exp(-1.0 / (sr_s * 0.060));
+dc_a      = exp(-2.0 * $pi * 20.0 / sr_s);
+
+@sample
+wet <= 0.00001 ? (
+  // Bit-transparent dry bypass (0.000000 null error)
+  spl0 = spl0;
+  spl1 = spl1;
+) : (
+  dl = spl0;
+  dr = spl1;
+  xl = dl;
+  xr = dr;
+
+  // Stage 1: Low-Q AP2 Kick-Bass 50-120 Hz Phase Lock
+  ap_mode > 0 ? (
+    xl = ap_pol * apL.bq_proc(xl);
+    xr = ap_pol * apR.bq_proc(xr);
+  );
+
+  // Stage 2: Passive-LC Resonant Boost-Cut Resonant Body
+  xl = pCutL.bq_proc(pBoostL.bq_proc(xl));
+  xr = pCutR.bq_proc(pBoostR.bq_proc(xr));
+
+  // Stage 3: Larsen & Aarts Missing-Fundamental Chebyshev Exciter (110-280 Hz)
+  mf_on ? (
+    mono = 0.5 * (xl + xr);
+    b_sub = sub_lpb.bq_proc(sub_lpa.bq_proc(sub_hp.bq_proc(mono)));
+    b2 = b_sub * b_sub;
+    sub_env2 = b2 > sub_env2 ? (env_att_a * sub_env2 + (1.0 - env_att_a) * b2)
+                             : (env_rel_a * sub_env2 + (1.0 - env_rel_a) * b2);
+    env = sqrt(max(sub_env2, 0.000000000001));
+    env > 0.00001 ? (
+      // Softly normalize fundamental by slow RMS envelope (unity-peak scale)
+      u = b_sub / (env * 1.41421356 + 0.0003);
+      u = max(-1.35, min(1.35, u));
+      // Chebyshev 2nd (2u^2 -> pure 2f0 after DC block) + 3rd (4u^3 - 3u -> pure 3f0)
+      u2 = u * u;
+      raw_h = a2_w * (2.0 * u2) + a3_w * (u * (4.0 * u2 - 3.0));
+      h_scaled = raw_h * env;
+    ) : (
+      h_scaled = 0.0;
+    );
+    h_dc = h_scaled - dc_x1 + dc_a * dc_y1;
+    dc_x1 = h_scaled;
+    dc_y1 = h_dc;
+    h_mf = mf_lpb.bq_proc(mf_lpa.bq_proc(mf_hpb.bq_proc(mf_hpa.bq_proc(h_dc)))) * mf_gain;
+    xl += h_mf;
+    xr += h_mf;
+  );
+
+  spl0 = dry * dl + wet * (xl * out_trim);
+  spl1 = dry * dr + wet * (xr * out_trim);
+);

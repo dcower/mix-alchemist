@@ -1,0 +1,223 @@
+desc:Alchemist Spectral Unmask (Sidechain-Ducked External-Sidechain STFT Ducker)
+// 75%-overlap Hann WOLA STFT (N=1024, hop=256, exact pdc_delay=1023) external-sidechain
+// spectral ducker: reads Main stereo on ch 1/2 (spl0/spl1) and Sidechain key on ch 3/4
+// (spl2/spl3, e.g. Solos + Tabla -> Rhythm Guitars). Carves ONLY active sidechain bins
+// (300Hz-6kHz) with Mid-channel focus -> 3D center pocket while keeping wide L/R walls intact!
+
+slider1:300<80,2000,10>Min Freq (Hz)
+slider2:6000<1500,14000,100>Max Freq (Hz)
+slider3:3.5<0,12,0.1>Max Bin Duck (dB)
+slider4:8<1,40,1>Attack (ms)
+slider5:65<20,250,5>Release (ms)
+slider6:-42<-65,-10,1>SC Bin Threshold (dB)
+slider7:75<0,100,5>Mid-Channel Focus (%)
+slider8:100<0,100,1>Wet Mix (%)
+
+in_pin:Main Left
+in_pin:Main Right
+in_pin:SC Key Left
+in_pin:SC Key Right
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+fft_size = 1024;
+half_fft = 512;
+hop_size = 256;
+ola_scale = (2.0 / 3.0) / fft_size;
+
+pdc_delay = fft_size - 1; // Exact 1023-sample latency verified via WOLA impulse!
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+// Non-overlapping memory layout
+win_buf     = 0;        // 1024
+in_ring_l   = 1024;     // 1024
+in_ring_r   = 2048;     // 1024
+sc_ring     = 3072;     // 1024
+dry_ring_l  = 4096;     // 1024
+dry_ring_r  = 5120;     // 1024
+out_ring_l  = 6144;     // 2048 (mask 2047)
+out_ring_r  = 8192;     // 2048
+fft_l       = 10240;    // 2048 (1024 complex pairs)
+fft_r       = 12288;    // 2048
+fft_sc      = 14336;    // 2048
+sc_env      = 16384;    // 513
+tgt_cut     = 16900;    // 513
+sm_cut      = 17420;    // 513
+
+i = 0;
+loop(fft_size,
+  win_buf[i] = 0.5 * (1.0 - cos(2.0 * $pi * i / fft_size));
+  in_ring_l[i] = 0.0;
+  in_ring_r[i] = 0.0;
+  sc_ring[i] = 0.0;
+  dry_ring_l[i] = 0.0;
+  dry_ring_r[i] = 0.0;
+  i += 1;
+);
+i = 0;
+loop(2048,
+  out_ring_l[i] = 0.0;
+  out_ring_r[i] = 0.0;
+  i += 1;
+);
+k = 0;
+loop(half_fft + 1,
+  sc_env[k] = 0.0;
+  tgt_cut[k] = 0.0;
+  sm_cut[k] = 0.0;
+  k += 1;
+);
+
+in_pos = 0;
+out_pos = 0;
+hop_cnt = 0;
+ring_mask = 1023;
+out_mask = 2047;
+// Normalize FFT bin power by (fft_size * 0.5)^2 so 0 dBFS sine -> ~0 dB bin power!
+fft_pwr_norm = 1.0 / ((fft_size * 0.25) * (fft_size * 0.25));
+ln10_inv_10 = 10.0 / log(10.0);
+ln10_20 = log(10.0) / 20.0;
+
+@slider
+sr_s = max(srate, 8000);
+bin_hz = sr_s / fft_size;
+k_min = max(2, min(half_fft - 4, floor(slider1 / bin_hz + 0.5)));
+k_max = max(k_min + 2, min(half_fft - 2, floor(slider2 / bin_hz + 0.5)));
+max_duck_db = slider3;
+hop_s = hop_size / sr_s;
+att_a = exp(-hop_s / max(0.001, slider4 * 0.001));
+rel_a = exp(-hop_s / max(0.015, slider5 * 0.001));
+sc_thr_db = slider6;
+mid_focus = slider7 * 0.01;
+side_focus = 1.0 - mid_focus;
+wet = slider8 * 0.01;
+dry = 1.0 - wet;
+
+@sample
+in_ring_l[in_pos] = spl0;
+in_ring_r[in_pos] = spl1;
+sc_ring[in_pos]   = 0.5 * (spl2 + spl3);
+dry_ring_l[in_pos] = spl0;
+dry_ring_r[in_pos] = spl1;
+in_pos = (in_pos + 1) & ring_mask;
+hop_cnt += 1;
+
+hop_cnt >= hop_size ? (
+  hop_cnt = 0;
+
+  // 1. Windowed frame copy (Main L/R + SC mono key)
+  idx = in_pos;
+  i = 0;
+  loop(fft_size,
+    w = win_buf[i];
+    i2 = i * 2;
+    fft_l[i2]  = in_ring_l[idx] * w; fft_l[i2 + 1]  = 0.0;
+    fft_r[i2]  = in_ring_r[idx] * w; fft_r[i2 + 1]  = 0.0;
+    fft_sc[i2] = sc_ring[idx] * w;   fft_sc[i2 + 1] = 0.0;
+    idx = (idx + 1) & ring_mask;
+    i += 1;
+  );
+
+  // 2. Forward FFT + permute
+  fft(fft_l, fft_size);  fft_permute(fft_l, fft_size);
+  fft(fft_r, fft_size);  fft_permute(fft_r, fft_size);
+  fft(fft_sc, fft_size); fft_permute(fft_sc, fft_size);
+
+  // 3. Per-bin smoothed sidechain energy & ducking curve (ONLY inside [k_min..k_max])
+  k = 0;
+  loop(half_fft + 1,
+    tgt_cut[k] = 0.0;
+    k += 1;
+  );
+
+  k = k_min;
+  loop(k_max - k_min + 1,
+    k2 = k * 2;
+    sr_re = fft_sc[k2]; sr_im = fft_sc[k2 + 1];
+    pwr = (sr_re * sr_re + sr_im * sr_im) * fft_pwr_norm;
+    pe = sc_env[k];
+    pe = pwr > pe ? (att_a * pe + (1.0 - att_a) * pwr) : (rel_a * pe + (1.0 - rel_a) * pwr);
+    sc_env[k] = pe;
+    pe > 0.0000000001 ? (
+      sc_db = log(pe) * ln10_inv_10;
+      sc_db > sc_thr_db ? (
+        tgt_cut[k] = min(max_duck_db, (sc_db - sc_thr_db) * 0.16);
+      );
+    );
+    k += 1;
+  );
+
+  // 4. Two-pass [0.25, 0.5, 0.25] frequency smoothing (zero pre-ringing!)
+  loop(2,
+    sm_cut[0] = 0.0;
+    sm_cut[half_fft] = 0.0;
+    k = 1;
+    loop(half_fft - 1,
+      sm_cut[k] = 0.25 * tgt_cut[k - 1] + 0.5 * tgt_cut[k] + 0.25 * tgt_cut[k + 1];
+      k += 1;
+    );
+    k = 1;
+    loop(half_fft - 1,
+      tgt_cut[k] = sm_cut[k];
+      k += 1;
+    );
+  );
+
+  // 5. Apply Mid-focused M/S spectral unmasking symmetrically to bins k and N-k!
+  k = 1;
+  loop(half_fft - 1,
+    cd = tgt_cut[k];
+    cd > 0.0001 ? (
+      gm = exp(-cd * ln10_20);
+      gs = exp(-(cd * side_focus) * ln10_20);
+      k2 = k * 2;
+      m2 = (fft_size - k) * 2;
+
+      // Positive bin k
+      lre = fft_l[k2]; lim = fft_l[k2 + 1];
+      rre = fft_r[k2]; rim = fft_r[k2 + 1];
+      mre = 0.5 * (lre + rre) * gm; mim = 0.5 * (lim + rim) * gm;
+      sre = 0.5 * (lre - rre) * gs; sim = 0.5 * (lim - rim) * gs;
+      fft_l[k2] = mre + sre; fft_l[k2 + 1] = mim + sim;
+      fft_r[k2] = mre - sre; fft_r[k2 + 1] = mim - sim;
+
+      // Conjugate mirror bin N-k
+      lre = fft_l[m2]; lim = fft_l[m2 + 1];
+      rre = fft_r[m2]; rim = fft_r[m2 + 1];
+      mre = 0.5 * (lre + rre) * gm; mim = 0.5 * (lim + rim) * gm;
+      sre = 0.5 * (lre - rre) * gs; sim = 0.5 * (lim - rim) * gs;
+      fft_l[m2] = mre + sre; fft_l[m2 + 1] = mim + sim;
+      fft_r[m2] = mre - sre; fft_r[m2 + 1] = mim - sim;
+    );
+    k += 1;
+  );
+
+  // 6. Inverse FFT + Hann WOLA accumulation
+  fft_ipermute(fft_l, fft_size); ifft(fft_l, fft_size);
+  fft_ipermute(fft_r, fft_size); ifft(fft_r, fft_size);
+
+  oidx = out_pos;
+  i = 0;
+  loop(fft_size,
+    ws = win_buf[i] * ola_scale;
+    i2 = i * 2;
+    out_ring_l[oidx] += fft_l[i2] * ws;
+    out_ring_r[oidx] += fft_r[i2] * ws;
+    oidx = (oidx + 1) & out_mask;
+    i += 1;
+  );
+);
+
+wet_l = out_ring_l[out_pos];
+wet_r = out_ring_r[out_pos];
+out_ring_l[out_pos] = 0.0;
+out_ring_r[out_pos] = 0.0;
+out_pos = (out_pos + 1) & out_mask;
+
+dry_l = dry_ring_l[in_pos];
+dry_r = dry_ring_r[in_pos];
+
+spl0 = dry * dry_l + wet * wet_l;
+spl1 = dry * dry_r + wet * wet_r;

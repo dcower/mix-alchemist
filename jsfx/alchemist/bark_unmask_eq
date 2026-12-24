@@ -1,0 +1,476 @@
+desc:Alchemist Bark Unmask EQ (24-Bark Schroeder Simultaneous Cross-Track Unmasker)
+// Grounded in Hafezi & Reiss (JAES 2015) & arXiv:2502.17527 (2025):
+// 75%-overlap Hann WOLA STFT (N=1024, hop=256, exact pdc_delay=1023).
+// Ch 1/2 (spl0/spl1) = Masker stereo track (e.g. Rhythm Guitars or Synths).
+// Ch 3/4 (spl2/spl3) = Priority Target sidechain key (e.g. Snare, Solos+Tabla, or Guitars).
+// Computes 24-Bark Schroeder upward/downward simultaneous masking threshold T_M[b],
+// causally back-attributes masking excess E[b] to the exact masker bands i causing
+// direct OR upward masking (e.g. 300-600 Hz guitar mud masking 1-2 kHz snare/solo!),
+// carves Mid-focused space, and applies optional Zero-Sum Energy Compensation strictly
+// inside 250 Hz-4.5 kHz unmasked Side bands (keeping integrated guitar RMS & dGtr ~ 0 dB
+// without ever inflating >5 kHz Side width!).
+
+slider1:180<60,4000,10>Min Freq (Hz)
+slider2:6500<1500,14000,100>Max Freq (Hz)
+slider3:3.5<0,10.0,0.1>Max Cut (dB)
+slider4:45<0,100,1>Depth (%)
+slider5:4.0<-12.0,24.0,0.5>Margin (dB)
+slider6:5<1,30,1>Attack (ms)
+slider7:55<15,200,5>Release (ms)
+slider8:80<0,100,1>Mid Focus (%)
+slider9:50<0,100,1>Zero-Sum Comp (%)
+slider10:-52<-75,-20,1>SC Gate (dBFS)
+slider11:100<0,100,1>Wet (%)
+slider12:0<0,100,1>Transient Trigger (%)
+
+in_pin:Masker Left
+in_pin:Masker Right
+in_pin:Target SC Left
+in_pin:Target SC Right
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+fft_size = 1024;
+half_fft = 512;
+hop_size = 256;
+n_bark = 24;
+ola_scale = (2.0 / 3.0) / fft_size;
+
+pdc_delay = fft_size - 1; // Exact 1023-sample latency
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+// Non-overlapping memory layout (~19.1K doubles)
+win_buf      = 0;        // 1024
+in_ring_l    = 1024;     // 1024
+in_ring_r    = 2048;     // 1024
+sc_ring      = 3072;     // 1024
+dry_ring_l   = 4096;     // 1024
+dry_ring_r   = 5120;     // 1024
+out_ring_l   = 6144;     // 2048 (mask 2047)
+out_ring_r   = 8192;     // 2048
+fft_l        = 10240;    // 2048 (1024 complex pairs)
+fft_r        = 12288;    // 2048
+fft_sc       = 14336;    // 2048
+bin_b0       = 16384;    // 513
+bin_b1       = 16900;    // 513
+bin_wt       = 17416;    // 513
+bark_edges   = 17936;    // 25
+bark_klo     = 17964;    // 24
+bark_khi     = 17992;    // 24
+bark_fc      = 18020;    // 24
+bark_mask    = 18048;    // 24
+bark_cmask   = 18076;    // 24
+bark_PM      = 18104;    // 24
+bark_PM_mid  = 18132;    // 24
+bark_PM_side = 18160;    // 24
+bark_PT      = 18188;    // 24
+bark_tau     = 18216;    // 24
+bark_CM      = 18244;    // 24
+bark_E       = 18272;    // 24
+bark_blame   = 18300;    // 24
+bark_cutM    = 18328;    // 24
+bark_cutS    = 18356;    // 24
+bark_smM     = 18384;    // 24
+bark_smS     = 18412;    // 24
+spread_mat   = 18440;    // 576 (24x24)
+
+bark_edges[0]  = 20.0;    bark_edges[1]  = 100.0;   bark_edges[2]  = 200.0;
+bark_edges[3]  = 300.0;   bark_edges[4]  = 400.0;   bark_edges[5]  = 510.0;
+bark_edges[6]  = 630.0;   bark_edges[7]  = 770.0;   bark_edges[8]  = 920.0;
+bark_edges[9]  = 1080.0;  bark_edges[10] = 1270.0;  bark_edges[11] = 1480.0;
+bark_edges[12] = 1720.0;  bark_edges[13] = 2000.0;  bark_edges[14] = 2320.0;
+bark_edges[15] = 2700.0;  bark_edges[16] = 3150.0;  bark_edges[17] = 3700.0;
+bark_edges[18] = 4400.0;  bark_edges[19] = 5300.0;  bark_edges[20] = 6400.0;
+bark_edges[21] = 7700.0;  bark_edges[22] = 9500.0;  bark_edges[23] = 12000.0;
+bark_edges[24] = 15500.0;
+
+i = 0;
+loop(fft_size,
+  win_buf[i] = 0.5 * (1.0 - cos(2.0 * $pi * i / fft_size));
+  in_ring_l[i] = 0.0;
+  in_ring_r[i] = 0.0;
+  sc_ring[i] = 0.0;
+  dry_ring_l[i] = 0.0;
+  dry_ring_r[i] = 0.0;
+  i += 1;
+);
+i = 0;
+loop(2048,
+  out_ring_l[i] = 0.0;
+  out_ring_r[i] = 0.0;
+  i += 1;
+);
+b = 0;
+loop(n_bark,
+  bark_fc[b] = sqrt(bark_edges[b] * bark_edges[b + 1]);
+  bark_cutM[b] = 0.0;
+  bark_cutS[b] = 0.0;
+  bark_smM[b] = 0.0;
+  bark_smS[b] = 0.0;
+  b += 1;
+);
+
+ln10_10 = log(10.0) / 10.0;
+ln10_inv_10 = 10.0 / log(10.0);
+ln10_20 = log(10.0) / 20.0;
+fft_pwr_norm = 1.0 / ((fft_size * 0.25) * (fft_size * 0.25));
+
+// Row-normalized 24x24 Schroeder asymmetric Bark spreading matrix (dz = b - i: upward -10, downward -25 dB/Bark)
+i = 0;
+loop(n_bark,
+  row_sum = 0.0;
+  j = 0;
+  loop(n_bark,
+    dz = (i - j) + 0.474;
+    s_db = 15.81 + 7.5 * dz - 17.5 * sqrt(1.0 + dz * dz);
+    sv = exp(s_db * ln10_10);
+    spread_mat[i * n_bark + j] = sv;
+    row_sum += sv;
+    j += 1;
+  );
+  inv_rs = 1.0 / max(row_sum, 0.0000000001);
+  j = 0;
+  loop(n_bark,
+    spread_mat[i * n_bark + j] *= inv_rs;
+    j += 1;
+  );
+  i += 1;
+);
+
+in_pos = 0;
+out_pos = 0;
+hop_cnt = 0;
+ring_mask = 1023;
+out_mask = 2047;
+comp_db_env = 0.0;
+sc_fast_env = 0.0;
+sc_slow_env = 0.0;
+transient_trig = 0.0;
+ln10_inv_20 = 20.0 / log(10.0);
+min_hz = 180.0;
+max_hz = 6500.0;
+max_cut_db = 3.5;
+depth = 0.45;
+margin_db = 4.0;
+mid_focus = 0.80;
+side_focus = 0.20;
+comp_amt = 0.50;
+sc_gate_db = -52.0;
+wet = 1.0;
+dry = 0.0;
+sr_s = max(srate, 8000.0);
+hop_s = hop_size / sr_s;
+att_a = exp(-hop_s / 0.010);
+rel_a = exp(-hop_s / 0.055);
+comp_rel_a = exp(-hop_s / 0.140);
+sc_fast_att_a = exp(-hop_s / 0.002);
+sc_fast_rel_a = exp(-hop_s / 0.035);
+sc_slow_a = exp(-hop_s / 0.220);
+
+function hz_to_bark(f) (
+  13.0 * atan(0.00076 * f) + 3.5 * atan((f / 7500.0) * (f / 7500.0));
+);
+
+function update_tables() local(sr_s, bin_hz, b, flo, fhi, klo, khi, k, fk, zb, z_pos, b0, b1, wt, fc, m_lo, m_hi, c_lo, c_hi) (
+  sr_s = max(srate, 8000.0);
+  bin_hz = sr_s / fft_size;
+
+  b = 0;
+  loop(n_bark,
+    flo = bark_edges[b];
+    fhi = min(bark_edges[b + 1], sr_s * 0.48);
+    klo = max(1, min(half_fft - 1, floor(flo / bin_hz + 0.5)));
+    khi = max(klo, min(half_fft - 1, floor(fhi / bin_hz)));
+    bark_klo[b] = klo;
+    bark_khi[b] = khi;
+
+    fc = bark_fc[b];
+    // Active unmasking frequency mask [min_hz .. max_hz]
+    m_lo = max(0.0, min(1.0, (log(fc) - log(min_hz * 0.72)) / log(1.65)));
+    m_hi = max(0.0, min(1.0, (log(max_hz * 1.25) - log(fc)) / log(1.55)));
+    bark_mask[b] = m_lo * m_hi;
+
+    // Zero-sum Side compensation strictly bounded to 250 Hz - 4.5 kHz (NEVER bloats sub or >5 kHz Side!)
+    c_lo = max(0.0, min(1.0, (log(fc) - log(220.0)) / log(1.55)));
+    c_hi = max(0.0, min(1.0, (log(4800.0) - log(fc)) / log(1.45)));
+    bark_cmask[b] = c_lo * c_hi;
+    b += 1;
+  );
+
+  k = 0;
+  loop(half_fft + 1,
+    fk = k * bin_hz;
+    zb = hz_to_bark(fk);
+    z_pos = max(0.0, min(n_bark - 1.0001, zb - 0.5));
+    b0 = floor(z_pos);
+    b1 = min(n_bark - 1, b0 + 1);
+    wt = z_pos - b0;
+    bin_b0[k] = b0;
+    bin_b1[k] = b1;
+    bin_wt[k] = wt;
+    k += 1;
+  );
+);
+
+update_tables();
+
+@slider
+min_hz = slider1;
+max_hz = max(slider1 + 300.0, slider2);
+max_cut_db = slider3;
+depth = slider4 * 0.01;
+margin_db = slider5;
+mid_focus = slider8 * 0.01;
+side_focus = 1.0 - mid_focus;
+comp_amt = slider9 * 0.01;
+sc_gate_db = slider10;
+wet = slider11 * 0.01;
+dry = 1.0 - wet;
+transient_trig = max(0.0, min(1.0, slider12 * 0.01));
+
+sr_s = max(srate, 8000.0);
+hop_s = hop_size / sr_s;
+// Smooth >=10ms gain attack in standard mode; unlocks fast 2-5ms attack / 25-60ms release in transient mode!
+att_floor = 0.010 * (1.0 - transient_trig) + 0.002 * transient_trig;
+rel_floor = 0.035 * (1.0 - transient_trig) + 0.025 * transient_trig;
+att_a = exp(-hop_s / max(att_floor, slider6 * 0.001));
+rel_a = exp(-hop_s / max(rel_floor, slider7 * 0.001));
+comp_rel_a = exp(-hop_s / 0.140);
+sc_fast_att_a = exp(-hop_s / 0.002);
+sc_fast_rel_a = exp(-hop_s / 0.035);
+sc_slow_a = exp(-hop_s / 0.220);
+
+update_tables();
+
+@sample
+in_ring_l[in_pos] = spl0;
+in_ring_r[in_pos] = spl1;
+sc_ring[in_pos] = 0.5 * (spl2 + spl3);
+dry_ring_l[in_pos] = spl0;
+dry_ring_r[in_pos] = spl1;
+in_pos = (in_pos + 1) & ring_mask;
+hop_cnt += 1;
+
+hop_cnt >= hop_size ? (
+  hop_cnt = 0;
+
+  // 1. Copy windowed 1024-sample frame (Main L/R + Target SC mono)
+  idx = in_pos;
+  sc_frame_pwr = 0.0;
+  i = 0;
+  loop(fft_size,
+    w = win_buf[i];
+    i2 = i * 2;
+    scv = sc_ring[idx];
+    sc_frame_pwr += scv * scv;
+    fft_l[i2]  = in_ring_l[idx] * w; fft_l[i2 + 1]  = 0.0;
+    fft_r[i2]  = in_ring_r[idx] * w; fft_r[i2 + 1]  = 0.0;
+    fft_sc[i2] = scv * w;            fft_sc[i2 + 1] = 0.0;
+    idx = (idx + 1) & ring_mask;
+    i += 1;
+  );
+  sc_frame_db = log(sc_frame_pwr / fft_size + 0.000000000000000001) * ln10_inv_10;
+  eff_tgate = 1.0;
+  transient_trig > 0.0001 ? (
+    sc_env = sqrt(sc_frame_pwr / fft_size + 0.000000000000000001);
+    sc_fast_env = sc_env > sc_fast_env ? (sc_fast_att_a * sc_fast_env + (1.0 - sc_fast_att_a) * sc_env) : (sc_fast_rel_a * sc_fast_env + (1.0 - sc_fast_rel_a) * sc_env);
+    sc_slow_env = sc_slow_a * sc_slow_env + (1.0 - sc_slow_a) * sc_env;
+    trans_db = log((sc_fast_env + 0.0000001) / (sc_slow_env + 0.0000001)) * ln10_inv_20;
+    raw_tgate = 1.0 / (1.0 + exp(-1.5 * (trans_db - 2.0)));
+    eff_tgate = (1.0 - transient_trig) + transient_trig * raw_tgate;
+  );
+
+  // 2. Forward FFT + permute
+  fft(fft_l, fft_size);  fft_permute(fft_l, fft_size);
+  fft(fft_r, fft_size);  fft_permute(fft_r, fft_size);
+  fft(fft_sc, fft_size); fft_permute(fft_sc, fft_size);
+
+  (depth > 0.0001 && max_cut_db > 0.0001) ? (
+    // 3. 24-Bark power aggregation: Masker (Mid/Side & weighted) + Target SC + Masker SFM tonality
+    b = 0;
+    loop(n_bark,
+      klo = bark_klo[b];
+      khi = bark_khi[b];
+      nb = khi - klo + 1;
+      pm_mid = 0.0;
+      pm_side = 0.0;
+      pt_sum = 0.0;
+      sum_ln = 0.0;
+      k = klo;
+      loop(nb,
+        k2 = k * 2;
+        lre = fft_l[k2]; lim = fft_l[k2 + 1];
+        rre = fft_r[k2]; rim = fft_r[k2 + 1];
+        mre = 0.5 * (lre + rre); mim = 0.5 * (lim + rim);
+        sre = 0.5 * (lre - rre); sim = 0.5 * (lim - rim);
+        pmk = (mre * mre + mim * mim) * fft_pwr_norm;
+        psk = (sre * sre + sim * sim) * fft_pwr_norm;
+        pm_mid += pmk;
+        pm_side += psk;
+        sum_ln += log(pmk + psk + 0.000000000000000001);
+
+        scre = fft_sc[k2]; scim = fft_sc[k2 + 1];
+        pt_sum += (scre * scre + scim * scim) * fft_pwr_norm;
+        k += 1;
+      );
+      bark_PM_mid[b] = pm_mid;
+      bark_PM_side[b] = pm_side;
+      // Mid-weighted masker power (matches Mid-focused unmasking!)
+      bark_PM[b] = 2.0 * (0.75 * pm_mid + 0.25 * pm_side);
+      bark_PT[b] = pt_sum;
+
+      // Masker Bark tonality for Johnston tone-vs-noise masking offset
+      am = (pm_mid + pm_side) / nb;
+      sfm_db = (sum_ln / nb - log(am + 0.000000000000000001)) * ln10_inv_10;
+      bark_tau[b] = max(0.0, min(1.0, (-sfm_db - 1.2) / 9.0));
+      bark_blame[b] = 0.0;
+      b += 1;
+    );
+
+    // 4. Schroeder simultaneous masking threshold T_M[b] & causal back-attribution to masker bands i!
+    sc_frame_db > sc_gate_db ? (
+      b = 0;
+      loop(n_bark,
+        pt_db = log(bark_PT[b] + 0.000000000000000001) * ln10_inv_10;
+        // Band active only when target sidechain has real energy in band b
+        pt_db > (sc_gate_db - 6.0) ? (
+          cm = 0.0;
+          row_off = b * n_bark;
+          i = 0;
+          loop(n_bark,
+            cm += spread_mat[row_off + i] * bark_PM[i];
+            i += 1;
+          );
+          bark_CM[b] = cm;
+          tb = bark_tau[b];
+          // Mixing-clarity simultaneous masking offset (Hafezi & Reiss JAES-15: 4.5 dB noise masker -> 8.0 dB tonal masker)
+          off_b = 4.5 + 3.5 * tb;
+          tm_db = log(cm + 0.000000000000000001) * ln10_inv_10 - off_b;
+          // Exact masking excess on priority target band b
+          ex_b = max(0.0, tm_db - pt_db + margin_db);
+          bark_E[b] = ex_b;
+
+          // Back-attribute masking excess E[b] to each masker band i by its exact fractional spread contribution!
+          ex_b > 0.001 ? (
+            inv_cm = 1.0 / max(cm, 0.000000000000000001);
+            i = 0;
+            loop(n_bark,
+              w_bi = (spread_mat[row_off + i] * bark_PM[i]) * inv_cm;
+              bark_blame[i] += w_bi * ex_b;
+              i += 1;
+            );
+          );
+        ) : (
+          bark_E[b] = 0.0;
+        );
+        b += 1;
+      );
+    );
+
+    // 5. Compute Mid/Side cuts + Zero-Sum Complementary Band Compensation (250 Hz - 4.5 kHz Side!)
+    lost_pwr = 0.0;
+    unmasked_side_pwr = 0.0;
+    i = 0;
+    loop(n_bark,
+      tgt_m = min(max_cut_db, bark_blame[i] * depth * 0.30) * bark_mask[i] * eff_tgate;
+      tgt_s = tgt_m * side_focus;
+
+      cm = bark_cutM[i];
+      cm = tgt_m > cm ? (att_a * cm + (1.0 - att_a) * tgt_m) : (rel_a * cm + (1.0 - rel_a) * tgt_m);
+      bark_cutM[i] = cm;
+
+      cs = bark_cutS[i];
+      cs = tgt_s > cs ? (att_a * cs + (1.0 - att_a) * tgt_s) : (rel_a * cs + (1.0 - rel_a) * tgt_s);
+      bark_cutS[i] = cs;
+
+      cm > 0.01 ? (
+        lost_pwr += bark_PM_mid[i] * (1.0 - exp(-cm * ln10_10)) + bark_PM_side[i] * (1.0 - exp(-cs * ln10_10));
+      );
+      (bark_blame[i] < 0.35 && bark_cmask[i] > 0.01) ? (
+        unmasked_side_pwr += (bark_PM_mid[i] + bark_PM_side[i]) * bark_cmask[i];
+      );
+      i += 1;
+    );
+
+    // Zero-sum energy-preserving micro-lift on unmasked 250 Hz - 4.5 kHz bands equally on M+S
+    // (preserves integrated RMS & dGtr ~ 0 dB WITHOUT artificially widening guitars or hurting hi_corr!)
+    tgt_comp = 0.0;
+    (comp_amt > 0.001 && lost_pwr > 0.0000000001 && unmasked_side_pwr > 0.000000001) ? (
+      tgt_comp = min(0.65, comp_amt * log(1.0 + lost_pwr / unmasked_side_pwr) * ln10_inv_10);
+    );
+    comp_db_env = tgt_comp > comp_db_env ? (att_a * comp_db_env + (1.0 - att_a) * tgt_comp) : (comp_rel_a * comp_db_env + (1.0 - comp_rel_a) * tgt_comp);
+
+    // Build effective M/S dB curve (negative cut = zero-sum micro-lift equally on M+S) + 1-pass Bark smoothing
+    i = 0;
+    loop(n_bark,
+      im1 = max(0, i - 1);
+      ip1 = min(n_bark - 1, i + 1);
+      lift_i = (bark_blame[i] < 0.35) ? (comp_db_env * bark_cmask[i]) : 0.0;
+      lift_m1 = (bark_blame[im1] < 0.35) ? (comp_db_env * bark_cmask[im1]) : 0.0;
+      lift_p1 = (bark_blame[ip1] < 0.35) ? (comp_db_env * bark_cmask[ip1]) : 0.0;
+      bark_smM[i] = 0.20 * (bark_cutM[im1] - lift_m1) + 0.60 * (bark_cutM[i] - lift_i) + 0.20 * (bark_cutM[ip1] - lift_p1);
+      bark_smS[i] = 0.20 * (bark_cutS[im1] - lift_m1) + 0.60 * (bark_cutS[i] - lift_i) + 0.20 * (bark_cutS[ip1] - lift_p1);
+      i += 1;
+    );
+
+    // 6. Apply Bark-interpolated M/S unmasking symmetrically to bins k and N-k
+    k = 1;
+    loop(half_fft - 1,
+      b0 = bin_b0[k]; b1 = bin_b1[k]; wt = bin_wt[k];
+      cm = bark_smM[b0] + wt * (bark_smM[b1] - bark_smM[b0]);
+      cs = bark_smS[b0] + wt * (bark_smS[b1] - bark_smS[b0]);
+      (abs(cm) > 0.0001 || abs(cs) > 0.0001) ? (
+        gm = exp(-cm * ln10_20);
+        gs = exp(-cs * ln10_20);
+        k2 = k * 2;
+        m2 = (fft_size - k) * 2;
+
+        // Positive bin k
+        lre = fft_l[k2]; lim = fft_l[k2 + 1];
+        rre = fft_r[k2]; rim = fft_r[k2 + 1];
+        mre = 0.5 * (lre + rre) * gm; mim = 0.5 * (lim + rim) * gm;
+        sre = 0.5 * (lre - rre) * gs; sim = 0.5 * (lim - rim) * gs;
+        fft_l[k2] = mre + sre; fft_l[k2 + 1] = mim + sim;
+        fft_r[k2] = mre - sre; fft_r[k2 + 1] = mim - sim;
+
+        // Conjugate mirror bin N-k
+        lre = fft_l[m2]; lim = fft_l[m2 + 1];
+        rre = fft_r[m2]; rim = fft_r[m2 + 1];
+        mre = 0.5 * (lre + rre) * gm; mim = 0.5 * (lim + rim) * gm;
+        sre = 0.5 * (lre - rre) * gs; sim = 0.5 * (lim - rim) * gs;
+        fft_l[m2] = mre + sre; fft_l[m2 + 1] = mim + sim;
+        fft_r[m2] = mre - sre; fft_r[m2 + 1] = mim - sim;
+      );
+      k += 1;
+    );
+  );
+
+  // 7. Inverse FFT + Hann WOLA accumulation
+  fft_ipermute(fft_l, fft_size); ifft(fft_l, fft_size);
+  fft_ipermute(fft_r, fft_size); ifft(fft_r, fft_size);
+
+  oidx = out_pos;
+  i = 0;
+  loop(fft_size,
+    ws = win_buf[i] * ola_scale;
+    i2 = i * 2;
+    out_ring_l[oidx] += fft_l[i2] * ws;
+    out_ring_r[oidx] += fft_r[i2] * ws;
+    oidx = (oidx + 1) & out_mask;
+    i += 1;
+  );
+);
+
+wet_l = out_ring_l[out_pos];
+wet_r = out_ring_r[out_pos];
+out_ring_l[out_pos] = 0.0;
+out_ring_r[out_pos] = 0.0;
+out_pos = (out_pos + 1) & out_mask;
+
+dry_l = dry_ring_l[in_pos];
+dry_r = dry_ring_r[in_pos];
+
+spl0 = dry * dry_l + wet * wet_l;
+spl1 = dry * dry_r + wet * wet_r;

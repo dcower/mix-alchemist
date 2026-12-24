@@ -1,0 +1,209 @@
+desc:Alchemist Precision Bus Tonal & Dynamic Mud Sculptor (Zero-Latency)
+// Zero-latency (pdc=0) purely linear + envelope-gated dynamic bus tonal EQ:
+//  1. 4-band RBJ stereo biquad core (Low-Shelf Weight, Mud Bell, Box Bell, Presence/Snap Bell)
+//     with cutoff clamping <= 0.45*srate and non-finite memory reset.
+//  2. Dynamic 140-450 Hz Mud Bloom Clamp: detects band-filtered low-mid envelope vs threshold
+//     and applies extra mud attenuation only when palm-mutes/low-mids bloom.
+//  3. Optional Smooth Quiet Guard Gate: when Quiet Guard > -89 dBFS, scales active gains
+//     smoothly down to 0 dB below gate_dbfs so quiet/clean intros remain 100% untouched.
+
+slider1:80<40,160,1>Low Weight Freq (Hz)
+slider2:0.0<-6.0,6.0,0.1>Low Weight Gain (dB)
+slider3:260<140,450,5>Mud Carve Freq (Hz)
+slider4:0.0<-8.0,3.0,0.1>Mud Static Gain (dB)
+slider5:0.0<0.0,6.0,0.1>Mud Dyn Clamp Max (dB)
+slider6:560<380,1000,10>Box Carve Freq (Hz)
+slider7:0.0<-6.0,3.0,0.1>Box Carve Gain (dB)
+slider8:3400<2000,5500,50>Presence Freq (Hz)
+slider9:0.0<-4.0,6.0,0.1>Presence Gain (dB)
+slider10:-22.0<-60.0,-6.0,0.5>Mud Dyn Thresh (dBFS)
+slider11:-90.0<-90.0,-10.0,1.0>Quiet Guard Gate (dBFS)
+slider12:100<0,100,1>Wet Mix (%)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+ext_tail_size = -1;
+pdc_delay = 0;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+sr_cur = -1;
+env_mud_sq = 0.000000000001;
+env_rms_sq = 0.000000000001;
+dyn_mud_db = 0.0;
+gate_amt = 1.0;
+last_mud_db = 999.0;
+last_gate = -999.0;
+ctrl_cnt = 0;
+
+function reset_mem() (
+  this.x1l=this.x2l=this.y1l=this.y2l=0;
+  this.x1r=this.x2r=this.y1r=this.y2r=0;
+  this.b0=1; this.b1=0; this.b2=0; this.a1=0; this.a2=0;
+);
+
+function bq_proc(x, is_r) local(y) (
+  is_r ? (
+    y = this.b0*x + this.b1*this.x1r + this.b2*this.x2r - this.a1*this.y1r - this.a2*this.y2r;
+    (abs(y) < 1000000.0) ? 0 : (this.x1r=this.x2r=this.y1r=this.y2r=0; y=x;);
+    this.x2r = this.x1r; this.x1r = x;
+    this.y2r = this.y1r; this.y1r = y;
+  ) : (
+    y = this.b0*x + this.b1*this.x1l + this.b2*this.x2l - this.a1*this.y1l - this.a2*this.y2l;
+    (abs(y) < 1000000.0) ? 0 : (this.x1l=this.x2l=this.y1l=this.y2l=0; y=x;);
+    this.x2l = this.x1l; this.x1l = x;
+    this.y2l = this.y1l; this.y1l = y;
+  );
+  y;
+);
+
+function set_lowshelf(f_hz, gdb, s_val, sr) local(fc, w0, cw, sw, A, sqA, alpha, a0) (
+  abs(gdb) < 0.005 ? (
+    this.b0=1; this.b1=0; this.b2=0; this.a1=0; this.a2=0;
+  ) : (
+    fc = min(max(f_hz, 20.0), 0.45 * sr);
+    w0 = 2.0 * $pi * fc / sr;
+    cw = cos(w0); sw = sin(w0);
+    A = 10.0 ^ (gdb / 40.0);
+    sqA = sqrt(A);
+    alpha = 0.5 * sw * sqrt((A + 1.0/A) * (1.0/s_val - 1.0) + 2.0);
+    a0 = (A+1.0) + (A-1.0)*cw + 2.0*sqA*alpha;
+    this.b0 = (A*((A+1.0) - (A-1.0)*cw + 2.0*sqA*alpha)) / a0;
+    this.b1 = (2.0*A*((A-1.0) - (A+1.0)*cw)) / a0;
+    this.b2 = (A*((A+1.0) - (A-1.0)*cw - 2.0*sqA*alpha)) / a0;
+    this.a1 = (-2.0*((A-1.0) + (A+1.0)*cw)) / a0;
+    this.a2 = ((A+1.0) + (A-1.0)*cw - 2.0*sqA*alpha) / a0;
+  );
+);
+
+function set_peak(f_hz, gdb, q, sr) local(fc, w0, cw, sw, A, alpha, a0) (
+  abs(gdb) < 0.005 ? (
+    this.b0=1; this.b1=0; this.b2=0; this.a1=0; this.a2=0;
+  ) : (
+    fc = min(max(f_hz, 20.0), 0.45 * sr);
+    w0 = 2.0 * $pi * fc / sr;
+    cw = cos(w0); sw = sin(w0);
+    A = 10.0 ^ (gdb / 40.0);
+    alpha = sw / (2.0 * max(q, 0.2));
+    a0 = 1.0 + alpha / A;
+    this.b0 = (1.0 + alpha * A) / a0;
+    this.b1 = (-2.0 * cw) / a0;
+    this.b2 = (1.0 - alpha * A) / a0;
+    this.a1 = this.b1;
+    this.a2 = (1.0 - alpha / A) / a0;
+  );
+);
+
+function set_bp(f_hz, q, sr) local(fc, w0, cw, sw, alpha, a0) (
+  fc = min(max(f_hz, 30.0), 0.45 * sr);
+  w0 = 2.0 * $pi * fc / sr;
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw / (2.0 * q);
+  a0 = 1.0 + alpha;
+  this.b0 = alpha / a0;
+  this.b1 = 0.0;
+  this.b2 = -alpha / a0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function update_coeffs(force) local(sr, g_low, g_mud, g_box, g_pres) (
+  sr = max(srate, 8000);
+  (force || abs(dyn_mud_db - last_mud_db) > 0.02 || abs(gate_amt - last_gate) > 0.005) ? (
+    last_mud_db = dyn_mud_db;
+    last_gate = gate_amt;
+    g_low  = slider2 * gate_amt;
+    g_mud  = (slider4 - dyn_mud_db) * gate_amt;
+    g_box  = slider7 * gate_amt;
+    g_pres = slider9 * gate_amt;
+    b_low.set_lowshelf(slider1, g_low, 0.78, sr);
+    b_mud.set_peak(slider3, g_mud, 1.15, sr);
+    b_box.set_peak(slider6, g_box, 1.10, sr);
+    b_pres.set_peak(slider8, g_pres, 1.05, sr);
+  );
+);
+
+@slider
+sr = max(srate, 8000);
+wet = min(max(slider12 * 0.01, 0.0), 1.0);
+mud_thresh_db = slider10;
+mud_dyn_max = max(slider5, 0.0);
+q_gate_db = slider11;
+has_qgate = q_gate_db > -89.0;
+
+att_mud = exp(-1.0 / (0.006 * sr));
+rel_mud = exp(-1.0 / (0.045 * sr));
+att_rms = exp(-1.0 / (0.035 * sr));
+rel_rms = exp(-1.0 / (0.080 * sr));
+att_g = exp(-1.0 / (0.012 * sr));
+rel_g = exp(-1.0 / (0.060 * sr));
+
+det_bp.set_bp(slider3, 0.90, sr);
+update_coeffs(1);
+
+@sample
+sr = max(srate, 8000);
+sr != sr_cur ? (
+  sr_cur = sr;
+  b_low.reset_mem(); b_mud.reset_mem(); b_box.reset_mem(); b_pres.reset_mem(); det_bp.reset_mem();
+  det_bp.set_bp(slider3, 0.90, sr);
+  att_mud = exp(-1.0 / (0.006 * sr));
+  rel_mud = exp(-1.0 / (0.045 * sr));
+  att_rms = exp(-1.0 / (0.035 * sr));
+  rel_rms = exp(-1.0 / (0.080 * sr));
+  att_g = exp(-1.0 / (0.012 * sr));
+  rel_g = exp(-1.0 / (0.060 * sr));
+  update_coeffs(1);
+);
+
+xl = spl0; xr = spl1;
+mono = 0.5 * (xl + xr);
+
+// 1. Quiet Guard RMS envelope (when active > -89 dBFS)
+has_qgate ? (
+  msq = mono * mono;
+  c_rms = msq > env_rms_sq ? att_rms : rel_rms;
+  env_rms_sq = c_rms * env_rms_sq + (1.0 - c_rms) * msq;
+  rms_db = 4.342944819 * log(max(env_rms_sq, 0.000000000001));
+  tgt_gate = min(max((rms_db - q_gate_db) / 8.0, 0.0), 1.0);
+  c_g = tgt_gate > gate_amt ? att_g : rel_g;
+  gate_amt = c_g * gate_amt + (1.0 - c_g) * tgt_gate;
+) : (
+  gate_amt = 1.0;
+);
+
+// 2. Dynamic mud detector around slider3
+mud_dyn_max > 0.01 ? (
+  dm = det_bp.bq_proc(mono, 0);
+  dsq = dm * dm;
+  cm = dsq > env_mud_sq ? att_mud : rel_mud;
+  env_mud_sq = cm * env_mud_sq + (1.0 - cm) * dsq;
+  mud_db = 4.342944819 * log(max(env_mud_sq, 0.000000000001));
+  over = max(0.0, mud_db - mud_thresh_db);
+  // Soft 1.8:1 knee saturation up to mud_dyn_max
+  dyn_mud_db = min(mud_dyn_max, over * 0.45);
+) : (
+  dyn_mud_db = 0.0;
+);
+
+ctrl_cnt += 1;
+ctrl_cnt >= 32 ? (
+  ctrl_cnt = 0;
+  update_coeffs(0);
+);
+
+yl = b_low.bq_proc(xl, 0);
+yr = b_low.bq_proc(xr, 1);
+yl = b_mud.bq_proc(yl, 0);
+yr = b_mud.bq_proc(yr, 1);
+yl = b_box.bq_proc(yl, 0);
+yr = b_box.bq_proc(yr, 1);
+yl = b_pres.bq_proc(yl, 0);
+yr = b_pres.bq_proc(yr, 1);
+
+spl0 = xl + wet * (yl - xl);
+spl1 = xr + wet * (yr - xr);

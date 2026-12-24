@@ -1,0 +1,136 @@
+desc:Alchemist Upward Arc Compressor + Fletcher-Munson ISO-226 Quiet Warmth
+// Zero-latency macro-dynamic quiet-passage upward compressor:
+//  - Gently lifts quiet ambient/clean passages (< -22 dBFS)
+//    by +3..+4.5 dB with dynamic ISO-226 Fletcher-Munson warmth (+1.2dB @ 80Hz, +0.8dB @ 10kHz)
+//    so quiet sections survive Car Cabin road noise & Earbuds effortlessly!
+//  - Smoothly tapers to 0.000 dB (100% transparent bit-exact bypass!) above -16 dBFS
+//    so heavy/climax passages are COMPLETELY untouched!
+//  - Smooth noise-floor gate below -54 dBFS prevents boosting digital silence or tails.
+
+slider1:-22.0<-36,-14,0.5>Quiet Full-Lift Level (dBFS)
+slider2:-16.0<-24,-8,0.5>Transparent Bypass Above (dBFS)
+slider3:4.2<0,9,0.1>Max Upward Lift (dB)
+slider4:-54.0<-72,-36,1>Noise-Floor Gate (dBFS)
+slider5:1.2<0,4,0.1>Fletcher-Munson 80Hz Warmth (dB)
+slider6:0.8<0,4,0.1>Fletcher-Munson 10kHz Air (dB)
+slider7:100<0,100,1>Wet Mix (%)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+function bq_set_lowshelf(fc, gain_db, sr) local(A, w0, cw, sw, sq2, alpha, a0) (
+  abs(gain_db) < 0.001 ? (
+    this.b0 = 1.0; this.b1 = 0.0; this.b2 = 0.0; this.a1 = 0.0; this.a2 = 0.0;
+  ) : (
+    A = 10.0 ^ (gain_db / 40.0);
+    w0 = 2.0 * $pi * fc / max(sr, 8000);
+    cw = cos(w0); sw = sin(w0);
+    sq2 = 1.4142135623730951;
+    alpha = sw * 0.5 * sq2;
+    a0 = (A + 1.0) + (A - 1.0) * cw + 2.0 * sqrt(A) * alpha;
+    this.b0 = (A * ((A + 1.0) - (A - 1.0) * cw + 2.0 * sqrt(A) * alpha)) / a0;
+    this.b1 = (2.0 * A * ((A - 1.0) - (A + 1.0) * cw)) / a0;
+    this.b2 = (A * ((A + 1.0) - (A - 1.0) * cw - 2.0 * sqrt(A) * alpha)) / a0;
+    this.a1 = (-2.0 * ((A - 1.0) + (A + 1.0) * cw)) / a0;
+    this.a2 = ((A + 1.0) + (A - 1.0) * cw - 2.0 * sqrt(A) * alpha) / a0;
+  );
+);
+
+function bq_set_highshelf(fc, gain_db, sr) local(A, w0, cw, sw, sq2, alpha, a0) (
+  abs(gain_db) < 0.001 ? (
+    this.b0 = 1.0; this.b1 = 0.0; this.b2 = 0.0; this.a1 = 0.0; this.a2 = 0.0;
+  ) : (
+    A = 10.0 ^ (gain_db / 40.0);
+    w0 = 2.0 * $pi * fc / max(sr, 8000);
+    cw = cos(w0); sw = sin(w0);
+    sq2 = 1.4142135623730951;
+    alpha = sw * 0.5 * sq2;
+    a0 = (A + 1.0) - (A - 1.0) * cw + 2.0 * sqrt(A) * alpha;
+    this.b0 = (A * ((A + 1.0) + (A - 1.0) * cw + 2.0 * sqrt(A) * alpha)) / a0;
+    this.b1 = (-2.0 * A * ((A - 1.0) + (A + 1.0) * cw)) / a0;
+    this.b2 = (A * ((A + 1.0) + (A - 1.0) * cw - 2.0 * sqrt(A) * alpha)) / a0;
+    this.a1 = (2.0 * ((A - 1.0) - (A + 1.0) * cw)) / a0;
+    this.a2 = ((A + 1.0) - (A - 1.0) * cw - 2.0 * sqrt(A) * alpha) / a0;
+  );
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+rms_pwr = 0.0001; // Initialize around -40 dBFS
+blend_cur = 0.0;
+ln10_inv_10 = 10.0 / log(10.0);
+ln10_20 = log(10.0) / 20.0;
+
+@slider
+sr_s = max(srate, 8000);
+quiet_db = slider1;
+bypass_db = max(quiet_db + 2.0, slider2);
+max_lift_db = slider3;
+floor_db = slider4;
+
+// Slow musical macro-envelope: 120ms attack (fast duck-out when heavy riff hits!), 450ms release
+rms_att_a = exp(-1.0 / (sr_s * 0.120));
+rms_rel_a = exp(-1.0 / (sr_s * 0.450));
+// Smooth blend glide (80ms) -> zero clicks or transient pumping!
+bl_att_a = exp(-1.0 / (sr_s * 0.060));
+bl_rel_a = exp(-1.0 / (sr_s * 0.250));
+
+// ISO-226 Fletcher-Munson low/high warmth shelves (crossfaded ONLY when blend > 0!)
+ls_l.bq_set_lowshelf(80.0, slider5, sr_s);
+ls_r.bq_set_lowshelf(80.0, slider5, sr_s);
+hs_l.bq_set_highshelf(10000.0, slider6, sr_s);
+hs_r.bq_set_highshelf(10000.0, slider6, sr_s);
+
+wet = slider7 * 0.01;
+dry = 1.0 - wet;
+
+@sample
+in_l = spl0;
+in_r = spl1;
+
+// 1. Macro-RMS detector (always tracks both channels smoothly)
+p_in = 0.5 * (in_l * in_l + in_r * in_r);
+rms_pwr = p_in > rms_pwr ? (rms_att_a * rms_pwr + (1.0 - rms_att_a) * p_in) : (rms_rel_a * rms_pwr + (1.0 - rms_rel_a) * p_in);
+rms_db = log(rms_pwr + 0.0000000000000001) * ln10_inv_10;
+
+// 2. Smooth quietness curve:
+//    - 0.000 above bypass_db (100% transparent on heavy/climax passages!)
+//    - ramps smoothly 0 -> 1 between bypass_db and quiet_db
+//    - fades smoothly 1 -> 0 below (floor_db + 10 dB) down to floor_db (never boosts silence!)
+rms_db >= bypass_db ? (
+  tgt_blend = 0.0;
+) : (rms_db <= floor_db ? (
+  tgt_blend = 0.0;
+) : (
+  hi_ramp = min(1.0, (bypass_db - rms_db) / (bypass_db - quiet_db));
+  lo_ramp = min(1.0, (rms_db - floor_db) / 10.0);
+  // Smooth cubic hermite S-curve
+  hi_s = hi_ramp * hi_ramp * (3.0 - 2.0 * hi_ramp);
+  lo_s = lo_ramp * lo_ramp * (3.0 - 2.0 * lo_ramp);
+  tgt_blend = hi_s * lo_s;
+));
+
+// Fast back-off when loud section enters (60ms), silky bloom into quiet passages (250ms)
+blend_cur = tgt_blend < blend_cur ? (bl_att_a * blend_cur + (1.0 - bl_att_a) * tgt_blend) : (bl_rel_a * blend_cur + (1.0 - bl_rel_a) * tgt_blend);
+
+// Always keep shelf filter states warm (zero click on entry!)
+fm_l = hs_l.bq_proc(ls_l.bq_proc(in_l));
+fm_r = hs_r.bq_proc(ls_r.bq_proc(in_r));
+
+// 3. Bit-exact bypass when blend_cur < 1e-5 (zero phase/gain change on heavy/climax sections!)
+blend_cur > 0.00001 ? (
+  lift_g = exp((max_lift_db * blend_cur) * ln10_20);
+  // Crossfade dry -> Fletcher-Munson warm shelves strictly proportional to blend_cur
+  out_l = ((1.0 - blend_cur) * in_l + blend_cur * fm_l) * lift_g;
+  out_r = ((1.0 - blend_cur) * in_r + blend_cur * fm_r) * lift_g;
+  spl0 = dry * in_l + wet * out_l;
+  spl1 = dry * in_r + wet * out_r;
+);

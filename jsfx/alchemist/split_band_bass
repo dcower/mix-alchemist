@@ -1,0 +1,206 @@
+desc:Alchemist Split-Band Bass Processor + 165Hz Palm-Mute Dynamic Clamp
+// Phase-coherent Linkwitz-Riley 24 dB/oct split-band bass architecture:
+//  1. Sub (<fc, default 200 Hz): Strict mono + rock-solid 6:1 sub compression.
+//  2. Grit (>fc): Asymmetric tube/overdrive saturation (2nd+3rd harmonics for
+//     Phone-Mono bass survival & prog-metal growl) + 1.1 kHz clank EQ + 5.5 kHz LPF.
+//  3. Dynamic 165 Hz (110-250 Hz) palm-mute mud clamp: ONLY ducks low-mid chug
+//     buildup when it blooms -> effortless 8-string djent clarity!
+
+slider1:200<120,350,5>Split Crossover (Hz)
+slider2:-16<-36,-4,0.5>Sub Comp Thresh (dB)
+slider3:6.0<1.0,12.0,0.5>Sub Comp Ratio (:1)
+slider4:30<0,100,1>Grit Drive (%)
+slider5:2.0<-4,6,0.1>1.1kHz Clank Boost (dB)
+slider6:3.0<0,8,0.2>165Hz Palm-Mute Clamp (dB)
+slider7:-18<-36,-4,0.5>Palm-Mute Thresh (dB)
+slider8:0.0<-6,6,0.1>Sub vs Grit Balance (dB)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+function bq_set_lp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_bp(fc, q, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw / (2.0 * max(q, 0.1));
+  a0 = 1.0 + alpha;
+  this.b0 = alpha / a0;
+  this.b1 = 0.0;
+  this.b2 = -alpha / a0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_peak(fc, gain_db, q, sr) local(A, w0, cw, sw, alpha, a0) (
+  abs(gain_db) < 0.001 ? (
+    this.b0 = 1.0; this.b1 = 0.0; this.b2 = 0.0; this.a1 = 0.0; this.a2 = 0.0;
+  ) : (
+    A = 10.0 ^ (gain_db / 40.0);
+    w0 = 2.0 * $pi * fc / max(sr, 8000);
+    cw = cos(w0); sw = sin(w0);
+    alpha = sw / (2.0 * max(q, 0.1));
+    a0 = 1.0 + alpha / A;
+    this.b0 = (1.0 + alpha * A) / a0;
+    this.b1 = (-2.0 * cw) / a0;
+    this.b2 = (1.0 - alpha * A) / a0;
+    this.a1 = (-2.0 * cw) / a0;
+    this.a2 = (1.0 - alpha / A) / a0;
+  );
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+function bq_clr() ( this.z1 = 0.0; this.z2 = 0.0; );
+
+function fast_tanh(x) local(e2) (
+  x > 6.0 ? 1.0 : (x < -6.0 ? -1.0 : (
+    e2 = exp(2.0 * x);
+    (e2 - 1.0) / (e2 + 1.0);
+  ));
+);
+
+lp_l1.bq_clr(); lp_l2.bq_clr(); lp_r1.bq_clr(); lp_r2.bq_clr();
+hp_l1.bq_clr(); hp_l2.bq_clr(); hp_r1.bq_clr(); hp_r2.bq_clr();
+clank_l.bq_clr(); clank_r.bq_clr(); grit_lpf_l.bq_clr(); grit_lpf_r.bq_clr();
+mud_bp_l.bq_clr(); mud_bp_r.bq_clr();
+sub_env = 0.0;
+mud_env = 0.0;
+dc_l_x = 0.0; dc_l_y = 0.0;
+dc_r_x = 0.0; dc_r_y = 0.0;
+ln10_inv_20 = 20.0 / log(10.0);
+ln10_20 = log(10.0) / 20.0;
+
+function update_params() (
+  sr_s = max(srate, 8000);
+  fc = slider1;
+
+  // Phase-coherent LR4 split at fc (default 200 Hz)
+  lp_l1.bq_set_lp(fc, sr_s); lp_l2.bq_set_lp(fc, sr_s);
+  lp_r1.bq_set_lp(fc, sr_s); lp_r2.bq_set_lp(fc, sr_s);
+  hp_l1.bq_set_hp(fc, sr_s); hp_l2.bq_set_hp(fc, sr_s);
+  hp_r1.bq_set_hp(fc, sr_s); hp_r2.bq_set_hp(fc, sr_s);
+
+  // Grit band 1.1 kHz clank EQ & 5.5 kHz anti-fizz LPF
+  clank_l.bq_set_peak(1100.0, slider5, 1.1, sr_s);
+  clank_r.bq_set_peak(1100.0, slider5, 1.1, sr_s);
+  grit_lpf_l.bq_set_lp(5500.0, sr_s);
+  grit_lpf_r.bq_set_lp(5500.0, sr_s);
+
+  // 165 Hz (110-250 Hz) palm-mute dynamic mud band extractor
+  mud_bp_l.bq_set_bp(165.0, 1.15, sr_s);
+  mud_bp_r.bq_set_bp(165.0, 1.15, sr_s);
+
+  // Sub compressor params (tight 12ms att / 48ms rel)
+  sub_thr = 10.0 ^ (slider2 / 20.0);
+  sub_slope = 1.0 - 1.0 / max(1.0, slider3);
+  sub_att_a = exp(-1.0 / (sr_s * 0.012));
+  sub_rel_a = exp(-1.0 / (sr_s * 0.048));
+  // Gentle makeup so compressed sub stays anchored
+  sub_mk = 10.0 ^ (max(0.0, (-slider2 - 14.0) * sub_slope * 0.30) / 20.0);
+
+  // Grit overdrive params (0..100% -> 1.0..5.5x drive, level-compensated)
+  drv_amt = slider4 * 0.01;
+  grit_drv = 1.0 + drv_amt * 4.5;
+  grit_asym = 0.14 * drv_amt;
+  grit_comp = 1.0 / (1.0 + drv_amt * 1.15);
+
+  // Palm-mute dynamic clamp params (8ms att / 45ms rel)
+  mud_max_db = slider6;
+  mud_thr = 10.0 ^ (slider7 / 20.0);
+  mud_att_a = exp(-1.0 / (sr_s * 0.008));
+  mud_rel_a = exp(-1.0 / (sr_s * 0.045));
+
+  // Balance: positive boosts Sub relative to Grit, negative boosts Grit relative to Sub
+  bal_half = slider8 * 0.5;
+  sub_bal_g = 10.0 ^ (bal_half / 20.0);
+  grit_bal_g = 10.0 ^ (-bal_half / 20.0);
+  dc_r = exp(-2.0 * $pi * 25.0 / sr_s);
+);
+update_params();
+
+@slider
+update_params();
+
+@sample
+in_l = spl0;
+in_r = spl1;
+
+// 1. LR4 Split: Sub (<fc) + Grit (>fc)
+sub_l = lp_l2.bq_proc(lp_l1.bq_proc(in_l));
+sub_r = lp_r2.bq_proc(lp_r1.bq_proc(in_r));
+grt_l = hp_l2.bq_proc(hp_l1.bq_proc(in_l));
+grt_r = hp_r2.bq_proc(hp_r1.bq_proc(in_r));
+
+// 2. SUB BAND: Strict Mono + Tight 6:1 Compression
+sub_m = 0.5 * (sub_l + sub_r);
+asub = abs(sub_m);
+sub_env = asub > sub_env ? (sub_att_a * sub_env + (1.0 - sub_att_a) * asub) : (sub_rel_a * sub_env + (1.0 - sub_rel_a) * asub);
+gr_sub = sub_env > sub_thr ? ((sub_thr / sub_env) ^ sub_slope) : 1.0;
+sub_out = sub_m * gr_sub * sub_mk * sub_bal_g;
+
+// 3. GRIT BAND: Asymmetric Tube/Overdrive Saturation + 1.1kHz Clank + 5.5kHz Silk LPF
+drv_amt > 0.001 ? (
+  gl = fast_tanh(grt_l * grit_drv + grit_asym) - fast_tanh(grit_asym);
+  gr = fast_tanh(grt_r * grit_drv + grit_asym) - fast_tanh(grit_asym);
+  // DC block asymmetric even harmonics
+  dc_l_y = gl - dc_l_x + dc_r * dc_l_y; dc_l_x = gl;
+  dc_r_y = gr - dc_r_x + dc_r * dc_r_y; dc_r_x = gr;
+  // Blend clean + grit proportionally & compensate gain
+  grt_l = (1.0 - drv_amt * 0.65) * grt_l + (drv_amt * 0.65) * (dc_l_y * grit_comp);
+  grt_r = (1.0 - drv_amt * 0.65) * grt_r + (drv_amt * 0.65) * (dc_r_y * grit_comp);
+);
+grt_l = grit_lpf_l.bq_proc(clank_l.bq_proc(grt_l)) * grit_bal_g;
+grt_r = grit_lpf_r.bq_proc(clank_r.bq_proc(grt_r)) * grit_bal_g;
+
+// 4. Recombine LR4 bands
+out_l = sub_out + grt_l;
+out_r = sub_out + grt_r;
+
+// 5. Dynamic 165 Hz (110-250 Hz) Palm-Mute Mud Clamp (subtractive dynamic bandpass!)
+mud_max_db > 0.05 ? (
+  ml = mud_bp_l.bq_proc(out_l);
+  mr = mud_bp_r.bq_proc(out_r);
+  amud = max(abs(ml), abs(mr));
+  mud_env = amud > mud_env ? (mud_att_a * mud_env + (1.0 - mud_att_a) * amud) : (mud_rel_a * mud_env + (1.0 - mud_rel_a) * amud);
+  mud_env > mud_thr ? (
+    over_db = log(mud_env / max(mud_thr, 0.000001)) * ln10_inv_20;
+    cut_db = min(mud_max_db, over_db * 0.45);
+    // Subtract (1 - 10^(-cut_db/20)) of the 165 Hz bandpass component -> smooth dynamic notch!
+    sub_frac = 1.0 - exp(-cut_db * ln10_20);
+    out_l -= ml * sub_frac;
+    out_r -= mr * sub_frac;
+  );
+);
+
+spl0 = out_l;
+spl1 = out_r;

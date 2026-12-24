@@ -1,0 +1,269 @@
+desc:Alchemist 3-Band LR4 4x-OS Cubic/Quartic Loudness Waveshaper (Harmonic Loudness Shaper)
+// Band-split wave-shaping band-split density processor (pdc=5 samples):
+//  1. 2-Stage Elliptic HIIR Polyphase Allpass 4x Oversampling (Order-17 + Order-9, -112 dB stopband)
+//  2. Phase-coherent 3-Band LR4 Crossover (fc_lo, fc_hi) INSIDE the 4x-OS domain (0.000 dB flat sum!)
+//  3. Independent per-band C1-smooth cubic/quartic transfer function:
+//       f(x) = Ax + Bx^2 + Cx^3 - D*(x^2 - 2x^3 + x^4), f(0)=0, f(1)=1, f'(1)=0
+//     Zero release time -> 0.00 dB kick-pump, zero kick-into-cymbal IMD!
+//  4. Soft Roll-Off (C1-smooth monotonic headroom >0 dBFS, zero foldback) OR Hard Clip 0dB mode.
+
+slider1:0.0<-6,6,0.1>Input Drive (dB)
+slider2:0.0<-50,50,1>Curve (-50..+50)
+slider3:50<0,100,1>Low Effect (%)
+slider4:30<0,100,1>Mid Effect (%)
+slider5:15<0,100,1>High Effect (%)
+slider6:240<100,500,5>Low-Mid Xover (Hz)
+slider7:2400<1200,6000,50>Mid-High Xover (Hz)
+slider8:0<0,1,1{Soft Roll-Off (Headroom),Clip 0 dB}>Clip 0dB
+slider9:0.0<-6,6,0.1>Output Trim (dB)
+slider10:0<0,1,1{4x OS (HQ),1x OS (Fast Screen)}>Oversampling Mode
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+// Exact Order-17 + Order-9 Elliptic HIIR 4x Oversampling group delay (verified via impulse!)
+fast_1x = slider10 >= 0.5 ? 1 : 0;
+pdc_delay = fast_1x ? 0 : 5;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+// Stage 1 (Order 17 elliptic half-band, 1x <-> 2x: 0.000000 dB flat to 19.4kHz, -112.4 dB stopband)
+s1_a0 = 0.0321337088; s1_a1 = 0.2490190188; s1_a2 = 0.5402505709; s1_a3 = 0.8073485152;
+s1_b0 = 0.1212385781; s1_b1 = 0.3942736607; s1_b2 = 0.6781734736; s1_b3 = 0.9339737479;
+
+// Stage 2 (Order 9 elliptic half-band, 2x <-> 4x: 0.000000 dB flat to 22.9kHz, -113.3 dB stopband)
+s2_a0 = 0.0436456755; s2_a1 = 0.3991195820;
+s2_b0 = 0.1746240024; s2_b1 = 0.7495067317;
+
+// 5-sample bypass delay ring for bit-exact unity bypass when Effect=0% & Drive=Trim=0
+byp_l = 0;
+byp_r = 16;
+i = 0;
+loop(16, byp_l[i] = 0.0; byp_r[i] = 0.0; i += 1;);
+byp_pos = 0;
+is_bypass = 0;
+mid_hi_off = 0;
+
+// First-order allpass section H(z) = (a + z^-1) / (1 + a*z^-1)
+function ap1(x, a) local(y) (
+  y = a * (x - this.y1) + this.x1;
+  this.x1 = x;
+  this.y1 = y;
+  y;
+);
+
+function s1_brA(x) (
+  this.p3.ap1(this.p2.ap1(this.p1.ap1(this.p0.ap1(x, s1_a0), s1_a1), s1_a2), s1_a3);
+);
+function s1_brB(x) (
+  this.p3.ap1(this.p2.ap1(this.p1.ap1(this.p0.ap1(x, s1_b0), s1_b1), s1_b2), s1_b3);
+);
+function s2_brA(x) (
+  this.p1.ap1(this.p0.ap1(x, s2_a0), s2_a1);
+);
+function s2_brB(x) (
+  this.p1.ap1(this.p0.ap1(x, s2_b0), s2_b1);
+);
+
+// 2nd-order Butterworth LP/HP/AP biquad helpers (run at 4x rate for exact analog-like LR4)
+function bq_set_lp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 32000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 32000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_ap(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 32000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (1.0 - alpha) / a0;
+  this.b1 = (-2.0 * cw) / a0;
+  this.b2 = 1.0;
+  this.a1 = this.b1;
+  this.a2 = this.b0;
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+// C1-smooth cubic/quartic polynomial waveshaper (harmonic loudness shaper)
+// Properties: f(0)=0, f(1)=1, f'(1)=0, monotonic for all x >= 0 (no foldback!)
+function inflate_shape(s, eff) local(ax, sgn, y, omx, dx) (
+  eff <= 0.0001 ? s : (
+    ax = abs(s);
+    sgn = s >= 0.0 ? 1.0 : -1.0;
+    ax <= 1.0 ? (
+      omx = 1.0 - ax;
+      y = ax * (inf_A + ax * (inf_B + inf_C * ax)) - inf_D * ax * ax * omx * omx;
+    ) : (
+      clip_0db ? (
+        y = 1.0;
+      ) : (
+        // C1-smooth monotonic soft extension above 0 dBFS (y(1)=1, y'(1)=0, slope -> 0.5)
+        dx = ax - 1.0;
+        y = 1.0 + 0.5 * (dx * dx) / (0.5 + dx);
+      );
+    );
+    s + eff * (sgn * y - s);
+  );
+);
+
+// Per-channel 3-band LR4 split + independent band inflation at 4x OS rate
+// Fast-path when Mid & High are 0%: LP4(fc_hi)+HP4(fc_hi) == AP2(fc_hi) exactly,
+// cutting 4 biquads -> 1 biquad at 176.4 kHz (0.0 bit-exact!).
+function proc_3band_4x(x) local(lo_raw, mh, lo, mid, hi) (
+  // First LR4 split at fc_lo
+  lo_raw = this.lp1b.bq_proc(this.lp1a.bq_proc(x));
+  mh     = this.hp1b.bq_proc(this.hp1a.bq_proc(x));
+  // Phase-align Low band to fc_hi split via matched 2nd-order Butterworth all-pass
+  lo  = this.ap_hi.bq_proc(lo_raw);
+  mid_hi_off ? (
+    inflate_shape(lo, eff_lo) + this.ap_hi_mh.bq_proc(mh);
+  ) : (
+    // Second LR4 split at fc_hi
+    mid = this.lp2b.bq_proc(this.lp2a.bq_proc(mh));
+    hi  = this.hp2b.bq_proc(this.hp2a.bq_proc(mh));
+    // Independent band-split harmonic loudness shaper shaping (zero kick-to-cymbal IMD!)
+    inflate_shape(lo, eff_lo) + inflate_shape(mid, eff_mid) + inflate_shape(hi, eff_hi);
+  );
+);
+
+function ap1_clr() ( this.x1 = 0.0; this.y1 = 0.0; );
+function s1_clr() ( this.p0.ap1_clr(); this.p1.ap1_clr(); this.p2.ap1_clr(); this.p3.ap1_clr(); );
+function s2_clr() ( this.p0.ap1_clr(); this.p1.ap1_clr(); );
+function bq_clr() ( this.z1 = 0.0; this.z2 = 0.0; );
+function ch_3band_clr() (
+  this.lp1a.bq_clr(); this.lp1b.bq_clr();
+  this.hp1a.bq_clr(); this.hp1b.bq_clr();
+  this.ap_hi.bq_clr();
+  this.ap_hi_mh.bq_clr();
+  this.lp2a.bq_clr(); this.lp2b.bq_clr();
+  this.hp2a.bq_clr(); this.hp2b.bq_clr();
+);
+
+// Explicitly zero all HIIR & LR4 states on @init (REAPER seek / ysfx reset=True)
+u1l_a.s1_clr(); u1l_b.s1_clr(); u2l_a.s2_clr(); u2l_b.s2_clr();
+d2l_a.s2_clr(); d2l_b.s2_clr(); d1l_a.s1_clr(); d1l_b.s1_clr();
+u1r_a.s1_clr(); u1r_b.s1_clr(); u2r_a.s2_clr(); u2r_b.s2_clr();
+d2r_a.s2_clr(); d2r_b.s2_clr(); d1r_a.s1_clr(); d1r_b.s1_clr();
+chL.ch_3band_clr(); chR.ch_3band_clr();
+
+@slider
+fast_1x = slider10 >= 0.5 ? 1 : 0;
+pdc_delay = fast_1x ? 0 : 5;
+sr_4x = fast_1x ? max(srate, 8000) : (max(srate, 8000) * 4.0);
+in_drive = 10.0 ^ (slider1 / 20.0);
+out_trim = 10.0 ^ (slider9 / 20.0);
+
+c_val = max(-0.5, min(0.5, slider2 * 0.01));
+inf_A = 1.5 + c_val;
+inf_B = -2.0 * c_val;
+inf_C = c_val - 0.5;
+inf_D = 0.0625 - 0.25 * c_val + 0.25 * c_val * c_val;
+
+eff_lo  = max(0.0, min(1.0, slider3 * 0.01));
+eff_mid = max(0.0, min(1.0, slider4 * 0.01));
+eff_hi  = max(0.0, min(1.0, slider5 * 0.01));
+
+fc_lo = max(80.0, min(600.0, slider6));
+fc_hi = max(fc_lo * 2.0, min(8000.0, slider7));
+clip_0db = slider8 >= 0.5 ? 1 : 0;
+
+is_bypass = (eff_lo < 0.0001 && eff_mid < 0.0001 && eff_hi < 0.0001 && abs(slider1) < 0.0001 && abs(slider9) < 0.0001) ? 1 : 0;
+mid_hi_off = (eff_mid <= 0.0001 && eff_hi <= 0.0001) ? 1 : 0;
+
+// Update 4x-rate LR4 + AP filters for Left & Right channels
+chL.lp1a.bq_set_lp(fc_lo, sr_4x); chL.lp1b.bq_set_lp(fc_lo, sr_4x);
+chL.hp1a.bq_set_hp(fc_lo, sr_4x); chL.hp1b.bq_set_hp(fc_lo, sr_4x);
+chL.ap_hi.bq_set_ap(fc_hi, sr_4x); chL.ap_hi_mh.bq_set_ap(fc_hi, sr_4x);
+chL.lp2a.bq_set_lp(fc_hi, sr_4x); chL.lp2b.bq_set_lp(fc_hi, sr_4x);
+chL.hp2a.bq_set_hp(fc_hi, sr_4x); chL.hp2b.bq_set_hp(fc_hi, sr_4x);
+
+chR.lp1a.bq_set_lp(fc_lo, sr_4x); chR.lp1b.bq_set_lp(fc_lo, sr_4x);
+chR.hp1a.bq_set_hp(fc_lo, sr_4x); chR.hp1b.bq_set_hp(fc_lo, sr_4x);
+chR.ap_hi.bq_set_ap(fc_hi, sr_4x); chR.ap_hi_mh.bq_set_ap(fc_hi, sr_4x);
+chR.lp2a.bq_set_lp(fc_hi, sr_4x); chR.lp2b.bq_set_lp(fc_hi, sr_4x);
+chR.hp2a.bq_set_hp(fc_hi, sr_4x); chR.hp2b.bq_set_hp(fc_hi, sr_4x);
+
+@sample
+fast_1x ? (
+  !is_bypass ? (
+    xl = spl0 * in_drive;
+    xr = spl1 * in_drive;
+    out_l = chL.proc_3band_4x(xl);
+    out_r = chR.proc_3band_4x(xr);
+    spl0 = out_l * out_trim;
+    spl1 = out_r * out_trim;
+  );
+) : (
+  // Latency-aligned bypass ring (always kept fresh)
+  byp_l[byp_pos] = spl0;
+  byp_r[byp_pos] = spl1;
+  byp_rd = (byp_pos - pdc_delay) & 15;
+  dl_byp = byp_l[byp_rd];
+  dr_byp = byp_r[byp_rd];
+  byp_pos = (byp_pos + 1) & 15;
+
+  is_bypass ? (
+    spl0 = dl_byp;
+    spl1 = dr_byp;
+  ) : (
+    xl = spl0 * in_drive;
+    xr = spl1 * in_drive;
+
+    // === LEFT CHANNEL: 1x -> 2x -> 4x -> 3-Band LR4 Loudness Shaper -> 2x -> 1x ===
+    l2_0 = u1l_a.s1_brA(xl);
+    l2_1 = u1l_b.s1_brB(xl);
+
+    l4_0 = chL.proc_3band_4x(u2l_a.s2_brA(l2_0));
+    l4_1 = chL.proc_3band_4x(u2l_b.s2_brB(l2_0));
+    l4_2 = chL.proc_3band_4x(u2l_a.s2_brA(l2_1));
+    l4_3 = chL.proc_3band_4x(u2l_b.s2_brB(l2_1));
+
+    dl2_0 = 0.5 * (d2l_a.s2_brA(l4_1) + d2l_b.s2_brB(l4_0));
+    dl2_1 = 0.5 * (d2l_a.s2_brA(l4_3) + d2l_b.s2_brB(l4_2));
+    out_l = 0.5 * (d1l_a.s1_brA(dl2_1) + d1l_b.s1_brB(dl2_0));
+
+    // === RIGHT CHANNEL: 1x -> 2x -> 4x -> 3-Band LR4 Loudness Shaper -> 2x -> 1x ===
+    r2_0 = u1r_a.s1_brA(xr);
+    r2_1 = u1r_b.s1_brB(xr);
+
+    r4_0 = chR.proc_3band_4x(u2r_a.s2_brA(r2_0));
+    r4_1 = chR.proc_3band_4x(u2r_b.s2_brB(r2_0));
+    r4_2 = chR.proc_3band_4x(u2r_a.s2_brA(r2_1));
+    r4_3 = chR.proc_3band_4x(u2r_b.s2_brB(r2_1));
+
+    dr2_0 = 0.5 * (d2r_a.s2_brA(r4_1) + d2r_b.s2_brB(r4_0));
+    dr2_1 = 0.5 * (d2r_a.s2_brA(r4_3) + d2r_b.s2_brB(r4_2));
+    out_r = 0.5 * (d1r_a.s1_brA(dr2_1) + d1r_b.s1_brB(dr2_0));
+
+    spl0 = out_l * out_trim;
+    spl1 = out_r * out_trim;
+  );
+);

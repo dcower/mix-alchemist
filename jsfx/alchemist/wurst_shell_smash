@@ -1,0 +1,240 @@
+desc:Alchemist Mono-Core "Wurst" Parallel Drum-Shell Smash & HF Side Tamer
+// Mono-core parallel mono-core parallel drum-shell punch engine (pdc=0):
+//  1. Band-limited Mid-weighted parallel core: 24 dB/oct LR4 HPF (145 Hz) + LPF (3.8 kHz)
+//     -> excludes <100 Hz kick sub (ZERO kick-pump!) and >4 kHz cymbal hash (ZERO HF decorrelation!).
+//  2. M/S width tightened to center core (default 55%) -> solidifies center snare/tom impact!
+//  3. High-Ratio Program-Dependent FET Smash: 0.4 ms attack, dual-stage crest-adaptive
+//     release (28 ms sharp spikes / 95 ms room bloom), 12:1 hard-knee GR + asymmetric FET even-harm warmth.
+//  4. Envelope-tracked Dynamic 195 Hz (Q=3.2) Snare/Tom Shell Resonant Body Exciter (45 ms decay,
+//     triggered strictly on shell transients -> visceral shell chest weight without low-mid mud!).
+//  5. Optional Dry-Path >5.5 kHz Side High-Shelf Trim to cure >6 kHz cymbal-wash decorrelation.
+
+slider1:145<80,250,5>Shell HPF (Hz)
+slider2:3800<2000,6500,50>Shell LPF (Hz)
+slider3:55<0,100,1>Shell M/S Width (%)
+slider4:-28.0<-44,-12,0.5>FET Smash Thresh (dB)
+slider5:1.6<1.0,3.0,0.05>FET Harmonic Drive
+slider6:3.0<0,5.0,0.1>195Hz Dynamic Shell Body (dB)
+slider7:-11.5<-60,0,0.5>Parallel Wurst Blend (dB)
+slider8:0.0<-6.0,0.0,0.1>Dry >5.5kHz Side Trim (dB)
+slider9:0<0,1,1{Parallel Add,100% Wet Bus}>Output Mode
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+pdc_delay = 0;
+
+function bq_set_lp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_bp(fc, q, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw / (2.0 * max(q, 0.1));
+  a0 = 1.0 + alpha;
+  this.b0 = alpha / a0;
+  this.b1 = 0.0;
+  this.b2 = -alpha / a0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_highshelf(fc, gain_db, sr) local(A, w0, cw, sw, alpha, a0, sA) (
+  abs(gain_db) < 0.001 ? (
+    this.b0 = 1.0; this.b1 = 0.0; this.b2 = 0.0; this.a1 = 0.0; this.a2 = 0.0;
+  ) : (
+    A = 10.0 ^ (gain_db / 40.0);
+    sA = sqrt(A);
+    w0 = 2.0 * $pi * fc / max(sr, 8000);
+    cw = cos(w0); sw = sin(w0);
+    alpha = sw * 0.7071067811865476;
+    a0 = (A + 1.0) - (A - 1.0) * cw + 2.0 * sA * alpha;
+    this.b0 = (A * ((A + 1.0) + (A - 1.0) * cw + 2.0 * sA * alpha)) / a0;
+    this.b1 = (-2.0 * A * ((A - 1.0) + (A + 1.0) * cw)) / a0;
+    this.b2 = (A * ((A + 1.0) + (A - 1.0) * cw - 2.0 * sA * alpha)) / a0;
+    this.a1 = (2.0 * ((A - 1.0) - (A + 1.0) * cw)) / a0;
+    this.a2 = ((A + 1.0) - (A - 1.0) * cw - 2.0 * sA * alpha) / a0;
+  );
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+function fast_tanh(x) local(x2) (
+  x > 3.0 ? 1.0 : (x < -3.0 ? -1.0 : (
+    x2 = x * x;
+    x * (27.0 + x2) / (27.0 + 9.0 * x2);
+  ));
+);
+
+// Detector & DC states
+fet_env = 0.0;
+crest_pk = 0.0;
+crest_rms = 0.0;
+body_fast = 0.0;
+body_slow = 0.0;
+body_env = 0.0;
+dc_l_x = 0.0; dc_l_y = 0.0;
+dc_r_x = 0.0; dc_r_y = 0.0;
+
+ln10_inv_20 = 20.0 / log(10.0);
+ln10_20 = log(10.0) / 20.0;
+
+@slider
+sr_s = max(srate, 8000);
+pdc_delay = 0;
+
+// 24 dB/oct LR4 shell bandpass (HPF 145 Hz, LPF 3800 Hz)
+hp_l1.bq_set_hp(slider1, sr_s); hp_l2.bq_set_hp(slider1, sr_s);
+hp_r1.bq_set_hp(slider1, sr_s); hp_r2.bq_set_hp(slider1, sr_s);
+lp_l1.bq_set_lp(slider2, sr_s); lp_l2.bq_set_lp(slider2, sr_s);
+lp_r1.bq_set_lp(slider2, sr_s); lp_r2.bq_set_lp(slider2, sr_s);
+
+// 195 Hz (Q=3.2) snare/tom shell resonant body bandpass extractor
+res_l.bq_set_bp(195.0, 3.2, sr_s);
+res_r.bq_set_bp(195.0, 3.2, sr_s);
+
+// Optional Dry-Path >5.5 kHz Side High-Shelf Trim (cures excess >6 kHz cymbal Side wash!)
+side_trim_active = abs(slider8) > 0.005;
+dry_side_hs.bq_set_highshelf(5500.0, slider8, sr_s);
+
+shell_w = slider3 * 0.01;
+thr_db = slider4;
+// High-Ratio: 12:1 hard-knee (2 dB micro-knee) + calibrated makeup
+slope = 1.0 - 1.0 / 12.0;
+auto_mk_db = max(0.0, (-thr_db - 14.0) * slope * 0.58);
+auto_mk_lin = 10.0 ^ (auto_mk_db / 20.0);
+
+fet_drv = max(1.0, slider5);
+fet_bias = 0.16 * max(0.0, (fet_drv - 1.0) * 0.5);
+fet_bias_th = fast_tanh(fet_bias);
+fet_norm = 1.0 / max(fet_drv * max(1.0 - fet_bias_th * fet_bias_th, 0.35), 0.0001);
+
+body_max_gain = (10.0 ^ (slider6 / 20.0)) - 1.0;
+wet_mode = slider9 >= 0.5 ? 1 : 0;
+wurst_active = (wet_mode == 1) || (slider7 > -59.5);
+wet_lin = slider7 > -59.5 ? (10.0 ^ (slider7 / 20.0)) : 0.0;
+
+// Fast Peak FET attack (0.4ms) & dual-stage program-dependent release (28ms fast / 95ms slow)
+fet_att_a   = exp(-1.0 / (sr_s * 0.0004));
+fet_rel_f_a = exp(-1.0 / (sr_s * 0.028));
+fet_rel_s_a = exp(-1.0 / (sr_s * 0.095));
+cr_pk_att   = exp(-1.0 / (sr_s * 0.001));
+cr_pk_rel   = exp(-1.0 / (sr_s * 0.025));
+cr_rms_a    = exp(-1.0 / (sr_s * 0.055));
+
+// Dynamic 195 Hz shell body transient tracker (1ms fast / 45ms slow, 45ms resonant decay)
+bd_f_att = exp(-1.0 / (sr_s * 0.001));
+bd_f_rel = exp(-1.0 / (sr_s * 0.015));
+bd_s_a   = exp(-1.0 / (sr_s * 0.045));
+bd_dec_a = exp(-1.0 / (sr_s * 0.045));
+dc_r     = exp(-2.0 * $pi * 22.0 / sr_s);
+
+@sample
+in_l = spl0;
+in_r = spl1;
+
+(!wurst_active && !side_trim_active) ? (
+  // Exact bit-transparent unity/bypass path (0.000000e+00 null error!)
+  spl0 = in_l;
+  spl1 = in_r;
+) : (
+  // 1. Optional Dry >5.5 kHz Side High-Shelf Trim (zero Mid alteration!)
+  side_trim_active && !wet_mode ? (
+    dm = 0.5 * (in_l + in_r);
+    ds = dry_side_hs.bq_proc(0.5 * (in_l - in_r));
+    dry_l = dm + ds;
+    dry_r = dm - ds;
+  ) : (
+    dry_l = in_l;
+    dry_r = in_r;
+  );
+
+  wurst_active ? (
+    // 2. Band-limited Mid-weighted parallel shell core (LR4 145 Hz - 3.8 kHz)
+    wl = lp_l2.bq_proc(lp_l1.bq_proc(hp_l2.bq_proc(hp_l1.bq_proc(in_l))));
+    wr = lp_r2.bq_proc(lp_r1.bq_proc(hp_r2.bq_proc(hp_r1.bq_proc(in_r))));
+
+    // Tighten M/S width to mono-core (default 55%)
+    wm = 0.5 * (wl + wr);
+    ws = 0.5 * (wl - wr) * shell_w;
+    wl = wm + ws;
+    wr = wm - ws;
+
+    // 3. High-Ratio Program-Dependent FET Smash (0.4ms att, 28/95ms crest-adaptive rel)
+    pk = max(abs(wl), abs(wr));
+    crest_pk  = pk > crest_pk ? (cr_pk_att * crest_pk + (1.0 - cr_pk_att) * pk) : (cr_pk_rel * crest_pk + (1.0 - cr_pk_rel) * pk);
+    crest_rms = cr_rms_a * crest_rms + (1.0 - cr_rms_a) * (pk * pk);
+    rms_v = sqrt(crest_rms + 0.000000000001);
+    // High crest (snare/tom crack) -> spike_frac -> 1.0 -> fast 28ms release; sustain -> slow 95ms release
+    spike_frac = max(0.0, min(1.0, (crest_pk / max(rms_v, 0.00001) - 1.6) * 0.45));
+    rel_a = fet_rel_s_a + (fet_rel_f_a - fet_rel_s_a) * spike_frac;
+
+    fet_env = pk > fet_env ? (fet_att_a * fet_env + (1.0 - fet_att_a) * pk) : (rel_a * fet_env + (1.0 - rel_a) * pk);
+    env_db = log(fet_env + 0.000000001) * ln10_inv_20;
+    ov_db = env_db - thr_db;
+    gr_db = ov_db <= -1.0 ? 0.0 : (
+      ov_db < 1.0 ? (slope * (ov_db + 1.0) * (ov_db + 1.0) * 0.25) : (slope * ov_db)
+    );
+    fet_g = exp(-gr_db * ln10_20) * auto_mk_lin;
+    wl *= fet_g;
+    wr *= fet_g;
+
+    // Asymmetric FET even-harmonic tanh saturation + DC blocker
+    sl = (fast_tanh(wl * fet_drv + fet_bias) - fet_bias_th) * fet_norm;
+    sr_v = (fast_tanh(wr * fet_drv + fet_bias) - fet_bias_th) * fet_norm;
+    dc_l_y = sl - dc_l_x + dc_r * dc_l_y; dc_l_x = sl; wl = dc_l_y;
+    dc_r_y = sr_v - dc_r_x + dc_r * dc_r_y; dc_r_x = sr_v; wr = dc_r_y;
+
+    // 4. Dynamic 195 Hz (Q=3.2) Snare/Tom Shell Resonant Body Exciter (strictly transient-triggered!)
+    body_max_gain > 0.001 ? (
+      body_fast = pk > body_fast ? (bd_f_att * body_fast + (1.0 - bd_f_att) * pk) : (bd_f_rel * body_fast + (1.0 - bd_f_rel) * pk);
+      body_slow = bd_s_a * body_slow + (1.0 - bd_s_a) * pk;
+      trig = max(0.0, min(1.0, (body_fast / max(body_slow, 0.0001) - 1.55) * 0.85));
+      body_env = trig > body_env ? trig : (bd_dec_a * body_env);
+      rl_b = res_l.bq_proc(wl);
+      rr_b = res_r.bq_proc(wr);
+      wl += rl_b * (body_max_gain * body_env);
+      wr += rr_b * (body_max_gain * body_env);
+    );
+
+    wet_mode ? (
+      spl0 = wl;
+      spl1 = wr;
+    ) : (
+      spl0 = dry_l + wl * wet_lin;
+      spl1 = dry_r + wr * wet_lin;
+    );
+  ) : (
+    spl0 = dry_l;
+    spl1 = dry_r;
+  );
+);

@@ -1,0 +1,437 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1040" width="1680" height="1040" role="img" aria-label="Alchemist 2.0: Differentiable Hierarchical Mix Graph and Self-Play HyperNetwork Architecture">
+  <defs>
+    <style>
+      .font-sans { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif; }
+      .font-mono { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+      .font-serif { font-family: "Georgia", "Times New Roman", serif; }
+      .title { font-size: 24px; font-weight: 700; fill: #0F172A; letter-spacing: -0.3px; }
+      .subtitle { font-size: 13.5px; font-weight: 400; fill: #475569; }
+      .stage-num { font-size: 11px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; }
+      .card-title { font-size: 14.5px; font-weight: 700; fill: #0F172A; }
+      .sub-title { font-size: 12.5px; font-weight: 700; fill: #1E293B; }
+      .body { font-size: 11.5px; fill: #334155; }
+      .body-sm { font-size: 10.5px; fill: #475569; }
+      .math { font-family: "Georgia", "Times New Roman", serif; font-style: italic; font-size: 12.5px; fill: #0F172A; }
+      .mono-sm { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 10.5px; fill: #334155; }
+      .badge-txt { font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+      .edge-lbl { font-size: 10.5px; font-weight: 600; fill: #334155; }
+      .grad-lbl { font-size: 10.5px; font-weight: 700; fill: #BE123C; }
+      .box-shadow { filter: drop-shadow(0px 2px 4px rgba(15, 23, 42, 0.06)); }
+    </style>
+
+    <!-- Arrowheads -->
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0D9488"/>
+    </marker>
+    <marker id="arrow-grad" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#E11D48"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#D97706"/>
+    </marker>
+
+    <!-- Subtle background grid pattern -->
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="#E2E8F0"/>
+    </pattern>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1680" height="1040" fill="#FFFFFF"/>
+  <rect width="1680" height="1040" fill="url(#dot-grid)" opacity="0.55"/>
+
+  <!-- Header Band -->
+  <rect x="0" y="0" width="1680" height="86" fill="#FFFFFF"/>
+  <line x1="0" y1="86" x2="1680" y2="86" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="36" y="38" class="font-sans title">Alchemist 2.0: Reference-Guided Differentiable Multitrack Mixing &amp; Mastering</text>
+  <text x="36" y="62" class="font-sans subtitle">End-to-end architecture combining permutation-invariant HyperNetwork warm-start, exact differentiable hierarchical DSP, neural perceptual auditing, and bit-exact DAW compilation.</text>
+
+  <!-- Top-Right Key Spec Pills -->
+  <g transform="translate(1228, 22)">
+    <rect x="0" y="0" width="132" height="24" rx="12" fill="#4F46E5"/>
+    <text x="66" y="15.5" text-anchor="middle" class="font-sans badge-txt">628k HyperNet (35ms)</text>
+    <rect x="142" y="0" width="136" height="24" rx="12" fill="#0D9488"/>
+    <text x="210" y="15.5" text-anchor="middle" class="font-sans badge-txt">Exact Clarke-AR + SVF</text>
+    <rect x="288" y="0" width="128" height="24" rx="12" fill="#059669"/>
+    <text x="352" y="15.5" text-anchor="middle" class="font-sans badge-txt">Native REAPER .rpp</text>
+  </g>
+  <text x="1644" y="66" text-anchor="end" class="font-mono mono-sm">mix_alchemist/engine/ · PyTorch MPS / Metal / ysfx</text>
+
+  <!-- ====================================================================== -->
+  <!-- STAGE 1: INGEST & GENRE-ADAPTIVE REFERENCE PROFILER (Left Column)      -->
+  <!-- ====================================================================== -->
+  <g class="box-shadow">
+    <rect x="36" y="112" width="290" height="456" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+    <rect x="36" y="112" width="290" height="32" rx="12" fill="#334155"/>
+    <rect x="36" y="132" width="290" height="12" fill="#334155"/>
+    <text x="50" y="133" class="font-sans stage-num" fill="#F8FAFC">STAGE 1 · INGEST &amp; PROFILING</text>
+  </g>
+
+  <!-- Inputs Card -->
+  <g transform="translate(52, 160)">
+    <rect width="258" height="118" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="12" y="21" class="font-sans sub-title">Multitrack Inputs</text>
+    <text x="12" y="40" class="font-sans body">• Raw / stripped stereo stems {x₁, …, x_N}</text>
+    <text x="12" y="57" class="font-sans body">• Arbitrary stem count (4–20+) &amp; DAW tree</text>
+    <text x="12" y="74" class="font-sans body">• Protected artist creative FX mask</text>
+    <text x="12" y="91" class="font-sans body">• Reference track(s) {r₁, …, r_K} (any genre)</text>
+    <text x="12" y="108" class="font-mono mono-sm" fill="#64748B">song_session.py · stem_classifier.py</text>
+  </g>
+
+  <!-- Stratified Windowing Card -->
+  <g transform="translate(52, 294)">
+    <rect width="258" height="100" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="12" y="21" class="font-sans sub-title">Stratified Window Sampler</text>
+    <text x="12" y="40" class="font-sans body">• Selects 10 representative windows:</text>
+    <text x="20" y="57" class="font-sans body-sm">≤2 quiet/intro + ≤8 chronological full-band</text>
+    <text x="12" y="74" class="font-sans body">• Shared x₀_stripped disk/RAM cache</text>
+    <text x="12" y="90" class="font-mono mono-sm" fill="#64748B">alchemist_2.py · _select_train_sections</text>
+  </g>
+
+  <!-- Genre-Adaptive Reference Profiler Card -->
+  <g transform="translate(52, 410)">
+    <rect width="258" height="142" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <text x="12" y="21" class="font-sans sub-title">Genre-Adaptive ReferenceProfile</text>
+    <text x="12" y="40" class="font-sans body">Inferred directly from {r_k} (0 hardcodes):</text>
+    <text x="12" y="58" class="font-sans body-sm">• 64-band ERB spectral &amp; M/S tilt targets</text>
+    <text x="12" y="74" class="font-sans body-sm">• Integrated LUFS &amp; PLR / crest targets</text>
+    <text x="12" y="90" class="font-sans body-sm">• Stereo M/S width range &amp; sub-150Hz mono</text>
+    <text x="12" y="106" class="font-sans body-sm">• Sub-ceiling tolerance (Acoustic vs 808)</text>
+    <text x="12" y="128" class="font-mono mono-sm" fill="#64748B">reference_profiler.py · gates.py</text>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- STAGE 2: PERMUTATION-INVARIANT STEMSET HYPERNETWORK (Top Middle-Left)  -->
+  <!-- ====================================================================== -->
+  <g class="box-shadow">
+    <rect x="372" y="112" width="470" height="232" rx="12" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.6"/>
+    <rect x="372" y="112" width="470" height="32" rx="12" fill="#4F46E5"/>
+    <rect x="372" y="132" width="470" height="12" fill="#4F46E5"/>
+    <text x="386" y="133" class="font-sans stage-num" fill="#FFFFFF">STAGE 2 · STEMSET HYPERNETWORK (ZERO-SHOT WARM START)</text>
+  </g>
+
+  <!-- Inner blocks of Stage 2 -->
+  <g transform="translate(388, 158)">
+    <!-- Encoder -->
+    <rect x="0" y="0" width="134" height="114" rx="8" fill="#FFFFFF" stroke="#818CF8" stroke-width="1.2"/>
+    <text x="67" y="20" text-anchor="middle" class="font-sans sub-title">Stem &amp; Ref Encoders</text>
+    <text x="10" y="40" class="font-sans body-sm">Per-stem features:</text>
+    <text x="10" y="55" class="font-sans body-sm">ERB, LUFS, crest,</text>
+    <text x="10" y="70" class="font-sans body-sm">stereo corr, role ID</text>
+    <text x="10" y="88" class="font-sans body-sm">+ Ref target embed z_ref</text>
+    <text x="10" y="105" class="font-mono mono-sm" fill="#4F46E5">e_i ∈ ℝ^d</text>
+
+    <!-- Arrow -->
+    <line x1="134" y1="57" x2="154" y2="57" stroke="#4F46E5" stroke-width="1.6" marker-end="url(#arrow-indigo)"/>
+
+    <!-- Set Transformer -->
+    <rect x="158" y="0" width="136" height="114" rx="8" fill="#FFFFFF" stroke="#818CF8" stroke-width="1.2"/>
+    <text x="226" y="20" text-anchor="middle" class="font-sans sub-title">Set Transformer</text>
+    <text x="168" y="40" class="font-sans body-sm">Permutation-equivariant</text>
+    <text x="168" y="55" class="font-sans body-sm">Multi-Head Self-Attn</text>
+    <text x="168" y="70" class="font-sans body-sm">across all N stems</text>
+    <text x="168" y="88" class="font-sans body-sm">Models cross-stem</text>
+    <text x="168" y="103" class="font-sans body-sm">masking interactions</text>
+
+    <!-- Arrow -->
+    <line x1="294" y1="57" x2="314" y2="57" stroke="#4F46E5" stroke-width="1.6" marker-end="url(#arrow-indigo)"/>
+
+    <!-- 3 Parameter Heads -->
+    <rect x="318" y="0" width="120" height="114" rx="8" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.4"/>
+    <text x="378" y="20" text-anchor="middle" class="font-sans sub-title">3 Output Heads</text>
+    <rect x="326" y="28" width="104" height="22" rx="4" fill="#E0E7FF"/>
+    <text x="378" y="43" text-anchor="middle" class="font-serif math">θ_stem (EQ/Dyn/Pan)</text>
+    <rect x="326" y="55" width="104" height="22" rx="4" fill="#E0E7FF"/>
+    <text x="378" y="70" text-anchor="middle" class="font-serif math">M_{i→j} (Unmask)</text>
+    <rect x="326" y="82" width="104" height="22" rx="4" fill="#E0E7FF"/>
+    <text x="378" y="97" text-anchor="middle" class="font-serif math">θ_master (Chain)</text>
+  </g>
+
+  <!-- Self-play training note strip -->
+  <rect x="388" y="284" width="438" height="46" rx="6" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1"/>
+  <text x="398" y="302" class="font-sans body-sm"><tspan font-weight="700" fill="#3730A3">Self-Play Pretraining (hypernet_train.py):</tspan> 39 multi-genre multitracks (Rock, Pop, Hip-Hop, EDM, Jazz)</text>
+  <text x="398" y="319" class="font-sans body-sm">Randomly un-mixed stems → DiffMixGraph → DiffJudge loss · <tspan font-weight="700" fill="#059669">+50.7% zero-shot ERB lift in 35 ms</tspan></text>
+
+  <!-- ====================================================================== -->
+  <!-- STAGE 3: UNIFIED DIFFERENTIABLE MIX GRAPH (Center Hero Box)            -->
+  <!-- ====================================================================== -->
+  <g class="box-shadow">
+    <rect x="372" y="380" width="844" height="330" rx="12" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.8"/>
+    <rect x="372" y="380" width="844" height="32" rx="12" fill="#0D9488"/>
+    <rect x="372" y="400" width="844" height="12" fill="#0D9488"/>
+    <text x="386" y="401" class="font-sans stage-num" fill="#FFFFFF">STAGE 3 · UNIFIED DIFFERENTIABLE HIERARCHICAL MIX GRAPH (PYTORCH MPS / METAL)</text>
+  </g>
+
+  <!-- 3A: Per-Stem Channel Strips -->
+  <g transform="translate(388, 428)">
+    <rect width="194" height="170" rx="8" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.3"/>
+    <text x="97" y="20" text-anchor="middle" class="font-sans sub-title">1. Per-Stem Strip (×N)</text>
+    <text x="10" y="40" class="font-sans body-sm">• Trim gain g_i &amp; stereo pan p_i</text>
+    <text x="10" y="56" class="font-sans body-sm">• FFT-LTI Cytomic SVF EQ</text>
+    <text x="16" y="70" class="font-sans body-sm" fill="#64748B">(HPF, Low/High Shelf, Bells)</text>
+    <text x="10" y="87" class="font-sans body-sm">• Clarke-Adjoint AR Comp</text>
+    <text x="10" y="103" class="font-sans body-sm">• Optional Black-Box VST</text>
+    <text x="16" y="117" class="font-sans body-sm" fill="#64748B">Surrogate (optional --unlock-vst)</text>
+    <text x="10" y="137" class="font-serif math">y_i = F_stem(x_i ; θ_stem,i)</text>
+    <text x="10" y="157" class="font-mono mono-sm" fill="#0F766E">diff_mix_graph.py</text>
+  </g>
+
+  <!-- Arrow 3A -> 3B -->
+  <line x1="582" y1="513" x2="604" y2="513" stroke="#0D9488" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+
+  <!-- 3B: Hierarchical Bus Stage & Pairwise Unmasking -->
+  <g transform="translate(608, 428)">
+    <rect width="206" height="170" rx="8" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.3"/>
+    <text x="103" y="20" text-anchor="middle" class="font-sans sub-title">2. Bus Tree &amp; Unmasking</text>
+    <text x="10" y="40" class="font-sans body-sm">• Hierarchical DAW bus sum</text>
+    <text x="16" y="54" class="font-sans body-sm" fill="#64748B">(Drums, Bass, Gtr, Vox, FX)</text>
+    <text x="10" y="71" class="font-sans body-sm">• Pairwise dynamic unmasking</text>
+    <text x="16" y="85" class="font-sans body-sm" fill="#64748B">sidechain carving M_{i→j}</text>
+    <text x="10" y="102" class="font-sans body-sm">• Bus glue comp (ar_env)</text>
+    <text x="10" y="118" class="font-sans body-sm">• Native FDN room send + L/R</text>
+    <text x="16" y="132" class="font-sans body-sm" fill="#64748B">symmetry &amp; LF polarity gate</text>
+    <text x="10" y="157" class="font-mono mono-sm" fill="#0F766E">diff_bus_stage.py</text>
+  </g>
+
+  <!-- Arrow 3B -> 3C -->
+  <line x1="814" y1="513" x2="836" y2="513" stroke="#0D9488" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+
+  <!-- 3C: Differentiable Master Chain -->
+  <g transform="translate(840, 428)">
+    <rect width="206" height="170" rx="8" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.3"/>
+    <text x="103" y="20" text-anchor="middle" class="font-sans sub-title">3. Master Chain (M/S)</text>
+    <text x="10" y="40" class="font-sans body-sm">• 10-band Cytomic SVF + M/S</text>
+    <text x="16" y="54" class="font-sans body-sm" fill="#64748B">spectral tilt micro-EQ</text>
+    <text x="10" y="71" class="font-sans body-sm">• Phase-matched LR4/AP2</text>
+    <text x="16" y="85" class="font-sans body-sm" fill="#64748B">elliptical sub-mono crossover</text>
+    <text x="10" y="102" class="font-sans body-sm">• Sub-contour &amp; M/S width</text>
+    <text x="10" y="118" class="font-sans body-sm">• ADAA1 + OS2x saturator</text>
+    <text x="10" y="134" class="font-sans body-sm">• Lookahead true-peak limiter</text>
+    <text x="10" y="157" class="font-mono mono-sm" fill="#0F766E">diff_master_chain.py</text>
+  </g>
+
+  <!-- Arrow 3C -> DiffJudge -->
+  <line x1="1046" y1="513" x2="1068" y2="513" stroke="#D97706" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+
+  <!-- 3D: DiffJudge Loss -->
+  <g transform="translate(1072, 428)">
+    <rect width="128" height="170" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+    <text x="64" y="20" text-anchor="middle" class="font-sans sub-title" fill="#92400E">DiffJudge Loss ℒ</text>
+    <text x="8" y="40" class="font-sans body-sm">• Multi-res STFT</text>
+    <text x="8" y="55" class="font-sans body-sm">• 64-ERB M/S tilt</text>
+    <text x="8" y="70" class="font-sans body-sm">• BS.1770 LUFS</text>
+    <text x="8" y="85" class="font-sans body-sm">• PLR &amp; crest</text>
+    <text x="8" y="100" class="font-sans body-sm">• Sub-mono / TP</text>
+    <text x="8" y="115" class="font-sans body-sm">• Climax rails</text>
+    <text x="8" y="130" class="font-sans body-sm">• User Pref (BT)</text>
+    <text x="8" y="157" class="font-mono mono-sm" fill="#B45309">diff_judge.py</text>
+  </g>
+
+  <!-- Exact Autodiff Primitives Strip inside Stage 3 -->
+  <rect x="388" y="614" width="812" height="36" rx="6" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.2"/>
+  <text x="400" y="636" class="font-sans body-sm"><tspan font-weight="700" fill="#0F766E">Low-Level Autodiff Kernels (diff_ar_ops.py):</tspan>  Custom Metal/C++ Clarke-Adjoint Asymmetric AR (<tspan class="font-mono mono-sm">ar_env</tspan>) · <tspan class="font-serif math">O</tspan>(log <tspan class="font-serif math">T</tspan>) Blelloch Parallel Scan · Singularity-Free Cytomic SVF · NaN-Safe 1st-Order ADAA1</text>
+
+  <!-- Backprop Gradient Return Loop inside Stage 3 -->
+  <path d="M 1136 598 L 1136 682 L 485 682 L 485 603" fill="none" stroke="#E11D48" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow-grad)"/>
+  <line x1="711" y1="682" x2="711" y2="603" stroke="#E11D48" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arrow-grad)"/>
+  <line x1="943" y1="682" x2="943" y2="603" stroke="#E11D48" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arrow-grad)"/>
+  <rect x="742" y="669" width="276" height="22" rx="11" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="1"/>
+  <text x="880" y="684" text-anchor="middle" class="font-sans grad-lbl">Joint Adam Backprop: ∇_{θ_stem, M, θ_master} ℒ (30–96 steps)</text>
+
+  <!-- ====================================================================== -->
+  <!-- HUMAN-IN-THE-LOOP PREFERENCE STUDIO (Top Right-Middle)                 -->
+  <!-- ====================================================================== -->
+  <g class="box-shadow">
+    <rect x="872" y="112" width="344" height="232" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+    <rect x="872" y="112" width="344" height="32" rx="12" fill="#D97706"/>
+    <rect x="872" y="132" width="344" height="12" fill="#D97706"/>
+    <text x="886" y="133" class="font-sans stage-num" fill="#FFFFFF">OPTIONAL · HUMAN PREFERENCE (RLHF-STYLE)</text>
+  </g>
+  <g transform="translate(888, 158)">
+    <rect width="312" height="170" rx="8" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.2"/>
+    <text x="12" y="21" class="font-sans sub-title">5-Click Preference Studio (Bradley-Terry)</text>
+    <text x="12" y="42" class="font-sans body">• Exports loudness-matched (-14 LUFS) A/B</text>
+    <text x="20" y="57" class="font-sans body-sm">Pareto variants (warm, punchy, wide, bright)</text>
+    <text x="12" y="76" class="font-sans body">• Fits Bradley-Terry pairwise reward model:</text>
+    <text x="20" y="95" class="font-serif math">P(a ≻ b) = σ( wᵀ (φ(a) − φ(b)) )</text>
+    <text x="12" y="116" class="font-sans body">• Injects differentiable taste vector w into</text>
+    <text x="20" y="131" class="font-sans body-sm">DiffJudge without breaking physical guardrails</text>
+    <text x="12" y="156" class="font-mono mono-sm" fill="#B45309">user_pref_bt.py · audition_pack.py</text>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- RIGHT COLUMN: STAGES 3B, 4, AND 5 (POLISH -> AUTOMATION -> REAPER)     -->
+  <!-- ====================================================================== -->
+  <g class="box-shadow">
+    <rect x="1256" y="112" width="388" height="598" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="1.6"/>
+    <rect x="1256" y="112" width="388" height="32" rx="12" fill="#059669"/>
+    <rect x="1256" y="132" width="388" height="12" fill="#059669"/>
+    <text x="1270" y="133" class="font-sans stage-num" fill="#FFFFFF">STAGES 3B–5 · POLISH, AUTOMATION &amp; DAW COMPILE</text>
+  </g>
+
+  <!-- Stage 3B Card -->
+  <g transform="translate(1272, 160)">
+    <rect width="356" height="156" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.3"/>
+    <text x="12" y="21" class="font-sans sub-title">Stage 3B · Fast 2-Stage Polish (≤35 s)</text>
+    <text x="12" y="40" class="font-sans body"><tspan font-weight="700">Stage A (Parallel CPU):</tspan> Screen master/sub</text>
+    <text x="20" y="55" class="font-sans body-sm">candidates on 5 windows (LUFS, M/S, KP3, Int6)</text>
+    <text x="12" y="75" class="font-sans body"><tspan font-weight="700">Stage B (In-RAM SHM):</tspan> Top-5 finalists scored</text>
+    <text x="20" y="90" class="font-sans body-sm">via persistent <tspan class="font-mono mono-sm">neural_daemon</tspan> (0 disk WAVs):</text>
+    <text x="20" y="106" class="font-sans body-sm">Meta Audiobox PQ + Era + v2 + HTDemucs</text>
+    <text x="12" y="126" class="font-sans body-sm" fill="#047857">✓ 97.2% yield · +0.04 dB KP3 parity vs REAPER</text>
+    <text x="12" y="144" class="font-mono mono-sm" fill="#047857">stage3b_polish.py · neural_client.py</text>
+  </g>
+
+  <!-- Arrow 3B -> 4 -->
+  <line x1="1450" y1="316" x2="1450" y2="338" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow-emerald)"/>
+
+  <!-- Stage 4 Card -->
+  <g transform="translate(1272, 342)">
+    <rect width="356" height="154" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.3"/>
+    <text x="12" y="21" class="font-sans sub-title">Stage 4 · Smooth Context Automation</text>
+    <text x="12" y="40" class="font-sans body">Extracts 4-D musical state trajectory:</text>
+    <text x="20" y="58" class="font-serif math">φ(t) = [ LUFS_4.5s, density, solo, climax ] ∈ [0,1]⁴</text>
+    <text x="12" y="78" class="font-sans body">• Zero-phase slew cap |dv/dt| ≤ 0.18 dB/s</text>
+    <text x="12" y="94" class="font-sans body">• RDP curve compression → native REAPER</text>
+    <text x="20" y="109" class="font-mono mono-sm">&lt;VOLENV2&gt; &amp; JSFX &lt;PARMENV&gt;</text>
+    <text x="12" y="127" class="font-sans body-sm" fill="#047857">✓ Never touches protected artist FX or wet/mix %</text>
+    <text x="12" y="144" class="font-mono mono-sm" fill="#047857">auto_curves.py · rpp_splicer.py</text>
+  </g>
+
+  <!-- Arrow 4 -> 5 -->
+  <line x1="1450" y1="496" x2="1450" y2="518" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow-emerald)"/>
+
+  <!-- Stage 5 Card -->
+  <g transform="translate(1272, 522)">
+    <rect width="356" height="172" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.5"/>
+    <text x="12" y="21" class="font-sans sub-title">Stage 5 · DAW Compile &amp; Release Audit</text>
+    <text x="12" y="40" class="font-sans body">• Compiles 1:1 to native REAPER JSFX rack</text>
+    <text x="20" y="55" class="font-sans body-sm">(&lt;0.1 dB ysfx ↔ REAPER arm64 render parity)</text>
+    <text x="12" y="74" class="font-sans body">• 6-Class Physical Integrity Audit (Int6):</text>
+    <text x="20" y="89" class="font-sans body-sm">seams, phase holes, sub-clip, asym crackle</text>
+    <text x="12" y="108" class="font-sans body">• 4-System Translation (Earbuds/Car/Club/Studio)</text>
+    <text x="12" y="126" class="font-sans body">• Multi-round archive non-regression guard</text>
+    <text x="12" y="144" class="font-sans body-sm" fill="#047857">✓ Exports editable .rpp + MixScore + Dashboard</text>
+    <text x="12" y="162" class="font-mono mono-sm" fill="#047857">stage5_release.py · full_audit.py</text>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- INTER-STAGE CONNECTORS                                                 -->
+  <!-- ====================================================================== -->
+  <!-- Stage 1 -> Stage 2 (Features & Ref Profile) -->
+  <path d="M 326 226 L 368 226" fill="none" stroke="#4F46E5" stroke-width="2" marker-end="url(#arrow-indigo)"/>
+  <text x="347" y="217" text-anchor="middle" class="font-sans edge-lbl" fill="#4F46E5">stems+ref</text>
+
+  <!-- Stage 1 -> Stage 3 (Audio Stems x_i) -->
+  <path d="M 326 484 L 368 484" fill="none" stroke="#0D9488" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <text x="347" y="475" text-anchor="middle" class="font-sans edge-lbl" fill="#0D9488">x_i(t)</text>
+
+  <!-- Stage 1 ReferenceProfile -> DiffJudge (bottom routing) -->
+  <path d="M 181 568 L 181 742 L 1136 742 L 1136 714" fill="none" stroke="#64748B" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrow-slate)"/>
+  <rect x="520" y="730" width="330" height="22" rx="11" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="685" y="745" text-anchor="middle" class="font-sans edge-lbl">Genre-Adaptive Reference Targets &amp; Physical Guardrails</text>
+
+  <!-- Stage 2 -> Stage 3 (3-Head Warm Start Parameters) -->
+  <path d="M 766 344 L 766 376" fill="none" stroke="#4F46E5" stroke-width="2.2" marker-end="url(#arrow-indigo)"/>
+  <rect x="652" y="349" width="228" height="20" rx="10" fill="#EEF2FF" stroke="#818CF8" stroke-width="1"/>
+  <text x="766" y="363" text-anchor="middle" class="font-sans edge-lbl" fill="#3730A3">Init (θ_stem, M_{i→j}, θ_master)</text>
+
+  <!-- Preference Studio -> DiffJudge -->
+  <path d="M 1136 344 L 1136 376" fill="none" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrow-amber)"/>
+  <rect x="1062" y="349" width="148" height="20" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+  <text x="1136" y="363" text-anchor="middle" class="font-sans edge-lbl" fill="#B45309">Taste Vector w (BT)</text>
+
+  <!-- Stage 3 -> Stage 3B (Optimized Graph Params) -->
+  <path d="M 1216 513 L 1236 513 L 1236 238 L 1252 238" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-emerald)"/>
+  <rect x="1202" y="366" width="68" height="20" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="1236" y="380" text-anchor="middle" class="font-sans edge-lbl" fill="#047857">θ* graph</text>
+
+  <!-- ====================================================================== -->
+  <!-- BOTTOM PANEL: SYSTEM METRICS, INVARIANTS & LEGEND                      -->
+  <!-- ====================================================================== -->
+  <g class="box-shadow">
+    <rect x="36" y="778" width="1608" height="226" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  </g>
+
+  <!-- Col 1: Core Differentiable Math Summary -->
+  <g transform="translate(56, 798)">
+    <text x="0" y="18" class="font-sans card-title">Key Mathematical &amp; DSP Mechanisms</text>
+    <line x1="0" y1="28" x2="480" y2="28" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="0" y="50" class="font-sans body"><tspan font-weight="700">1. Exact Asymmetric AR Adjoint:</tspan> Custom Metal/C++ reverse-mode Clarke</text>
+    <text x="14" y="66" class="font-sans body-sm">subgradient for attack/release dynamics without O(T) autograd tape blowup.</text>
+    <text x="0" y="88" class="font-sans body"><tspan font-weight="700">2. Singularity-Free Frequency-Domain IIR:</tspan> Complex64 Cytomic SVF &amp; phase-</text>
+    <text x="14" y="104" class="font-sans body-sm">matched LR4/AP2 elliptical crossover evaluated in FFT domain for exact &lt;300 Hz grads.</text>
+    <text x="0" y="126" class="font-sans body"><tspan font-weight="700">3. Anti-Aliased Nonlinearity:</tspan> 1st-order ADAA1 + 2× Kaiser polyphase FIR</text>
+    <text x="14" y="142" class="font-sans body-sm">waveshaping with sanitized backward denominator to prevent NaN gradients.</text>
+    <text x="0" y="164" class="font-sans body"><tspan font-weight="700">4. Order-Invariant HyperNet:</tspan> Set Transformer over N stems predicts all 3</text>
+    <text x="14" y="180" class="font-sans body-sm">parameter families jointly, cutting Stage-3 optimization from 160 s to &lt;30 s.</text>
+  </g>
+
+  <!-- Divider -->
+  <line x1="564" y1="798" x2="564" y2="984" stroke="#E2E8F0" stroke-width="1.2"/>
+
+  <!-- Col 2: Empirical Highlights -->
+  <g transform="translate(588, 798)">
+    <text x="0" y="18" class="font-sans card-title">Empirical Highlights &amp; Engineering Invariants</text>
+    <line x1="0" y1="28" x2="520" y2="28" stroke="#E2E8F0" stroke-width="1"/>
+
+    <!-- 4 Mini Metric Boxes -->
+    <rect x="0" y="42" width="248" height="62" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="12" y="62" class="font-sans body-sm" fill="#64748B">LONG-FORM MULTITRACK (20 STEMS)</text>
+    <text x="12" y="83" class="font-sans card-title" fill="#059669">84.41 MSv1 · 86.24 MSv2</text>
+    <text x="12" y="97" class="font-sans body-sm">5/5 floors · Guard PASS · Bit-exact REAPER</text>
+
+    <rect x="262" y="42" width="256" height="62" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="274" y="62" class="font-sans body-sm" fill="#64748B">5-GENRE SELF-PLAY HYPERNET (39 TRACKS)</text>
+    <text x="274" y="83" class="font-sans card-title" fill="#4F46E5">+50.66% Zero-Shot ERB Lift</text>
+    <text x="274" y="97" class="font-sans body-sm">Jazz +60% · HH +52% · Pop +51% · EDM +49% · Rock +38%</text>
+
+    <rect x="0" y="116" width="248" height="62" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="12" y="136" class="font-sans body-sm" fill="#64748B">RUNTIME &amp; POLISH EFFICIENCY</text>
+    <text x="12" y="157" class="font-sans card-title" fill="#0D9488">25.3 s Fast Solve · 97.2% S3B</text>
+    <text x="12" y="171" class="font-sans body-sm">35 ms warm-start · 16.3 s Stage-3 · 0 disk WAVs</text>
+
+    <rect x="262" y="116" width="256" height="62" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="274" y="136" class="font-sans body-sm" fill="#64748B">CODEBASE &amp; SAFETY GUARANTEES</text>
+    <text x="274" y="157" class="font-sans card-title" fill="#0F172A">14.0k LOC · ≤475 L/File</text>
+    <text x="274" y="171" class="font-sans body-sm">0 artist FX edits · 0 cycles · Meta-Gates MG1–MG7</text>
+  </g>
+
+  <!-- Divider -->
+  <line x1="1132" y1="798" x2="1132" y2="984" stroke="#E2E8F0" stroke-width="1.2"/>
+
+  <!-- Col 3: Visual Legend -->
+  <g transform="translate(1156, 798)">
+    <text x="0" y="18" class="font-sans card-title">Diagram Legend</text>
+    <line x1="0" y1="28" x2="464" y2="28" stroke="#E2E8F0" stroke-width="1"/>
+
+    <!-- Color swatches -->
+    <rect x="0" y="44" width="16" height="16" rx="4" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+    <text x="24" y="56" class="font-sans body">Neural / Set-Equivariant HyperNetwork (Learned Weights)</text>
+
+    <rect x="0" y="70" width="16" height="16" rx="4" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5"/>
+    <text x="24" y="82" class="font-sans body">Differentiable White-Box DSP Graph (Physical Parameters)</text>
+
+    <rect x="0" y="96" width="16" height="16" rx="4" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+    <text x="24" y="108" class="font-sans body">Multi-Objective Loss &amp; Human Preference (Bradley-Terry)</text>
+
+    <rect x="0" y="122" width="16" height="16" rx="4" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+    <text x="24" y="134" class="font-sans body">Perceptual Polish, Context Automation &amp; REAPER Compile</text>
+
+    <!-- Line styles -->
+    <line x1="0" y1="158" x2="36" y2="158" stroke="#0D9488" stroke-width="2" marker-end="url(#arrow-teal)"/>
+    <text x="46" y="162" class="font-sans body-sm">Forward audio / parameter tensor flow</text>
+
+    <line x1="0" y1="178" x2="36" y2="178" stroke="#E11D48" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-grad)"/>
+    <text x="46" y="182" class="font-sans body-sm">Exact reverse-mode gradient flow (∇_θ ℒ)</text>
+  </g>
+</svg>

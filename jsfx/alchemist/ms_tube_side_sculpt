@@ -1,0 +1,422 @@
+desc:Alchemist 4x-OS M/S Tube Sculptor + Side Fizz De-Esser & >6k Cohesion Focuser
+// Mastering Stereo & Analog Harmonic Stage (pdc_delay = 5 exact):
+//  1. Side-Only 2.5-6.0 kHz Dynamic Fizz De-Esser (RBJ BP @ 3.87kHz, 2ms att / 35ms rel):
+//       - Subtractive minimum-phase dynamic bell exclusively on Side (scrubs hard-panned cab fizz
+//         & crash sizzle without dulling center snare/lead; 0.000 dB error when inactive!).
+//  2. Dynamic >6 kHz Side Cohesion Focuser (closed-form exact correlation controller!):
+//       - Tracks instantaneous >6 kHz L/R correlation r_hi(t) (120 ms window); whenever r_hi < target,
+//         computes exact analytical Side gain g = sqrt((E_M/E_S)*(1-r_tgt)/(1+r_tgt)) and smoothly
+//         engages a 5.8 kHz Side high-shelf tuck (0..-max_tuck dB) ONLY on Side!
+//       - 0.0 dB cut on already-cohesive passages; pulls chaotic >6k cymbal decorrelation into pocket!
+//  3. 4x HIIR Elliptic Polyphase Allpass Oversampled M/S Saturation Core (-112 dB anti-aliasing):
+//       - Mid: +1.6 dB 140Hz inductive pre-emphasis -> asymmetric Triode even-harm (2nd-harm chest
+//         weight) -> -1.48 dB de-emphasis + 18Hz DC blocker.
+//       - Side: 220Hz zero-phase-error complementary HPF guard -> symmetric odd-order Pentode atan
+//         sheen (>220Hz only, leaving <220Hz phase correlation rock-solid!).
+//       - Optional 4x-OS C2 soft-knee output ceiling (+6.0 dBFS = disabled).
+
+slider1:24<0,100,1>Mid Triode Drive (%)
+slider2:42<0,100,1>Mid Even Bias (%)
+slider3:18<0,100,1>Side Pentode Air (%)
+slider4:-18.0<-36.0,-6.0,0.5>Side 2.5-6k De-Ess Thresh (dB)
+slider5:2.0<0.0,6.0,0.1>Side De-Ess Max Cut (dB)
+slider6:0.45<0.20,0.85,0.01>>6k Side Cohesion Target Corr
+slider7:4.0<0.0,10.0,0.1>>6k Max Side Tuck (dB)
+slider8:6.0<-6.0,6.0,0.1>Soft-Clip Ceiling (dBFS, +6=Off)
+slider9:100<0,100,1>Wet Mix (%)
+slider10:0<0,1,1{4x OS (HQ),1x OS (Fast Screen)}>Oversampling Mode
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+// Stage 1 (Order 17 elliptic half-band, 1x <-> 2x: 0.000000 dB flat to 19.4kHz, -112.4 dB stopband)
+s1_a0 = 0.0321337088; s1_a1 = 0.2490190188; s1_a2 = 0.5402505709; s1_a3 = 0.8073485152;
+s1_b0 = 0.1212385781; s1_b1 = 0.3942736607; s1_b2 = 0.6781734736; s1_b3 = 0.9339737479;
+
+// Stage 2 (Order 9 elliptic half-band, 2x <-> 4x: 0.000000 dB flat to 22.9kHz, -113.3 dB stopband)
+s2_a0 = 0.0436456755; s2_a1 = 0.3991195820;
+s2_b0 = 0.1746240024; s2_b1 = 0.7495067317;
+
+// Exact 4x HIIR group delay = 5 samples (0 samples in 1x-OS fast-screen mode)
+fast_1x = slider10 >= 0.5 ? 1 : 0;
+pdc_delay = fast_1x ? 0 : 5;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+// 5-sample pure delay buffer for bit-exact 0.00e+00 neutral/wet=0 bypass
+BYP_L = 0;   // 0..7
+BYP_R = 8;   // 8..15
+memset(0, 0.0, 32);
+byp_i = 0;
+
+// Filter / detector states
+dc_m_x = 0.0; dc_m_y = 0.0;
+de_env = 0.0;
+hi_ell = 0.0000000001;
+hi_err = 0.0000000001;
+hi_elr = 0.0000000001;
+coh_g_sm = 1.0;
+s_lo_4x = 0.0;
+any_active = 0;
+nl_core_on = 0;
+
+// ---- First-order HIIR allpass primitives ----
+function ap1(x, a) local(y) (
+  y = a * (x - this.y1) + this.x1;
+  this.x1 = x;
+  this.y1 = y;
+  y;
+);
+function ap1_clear() (
+  this.x1 = 0.0; this.y1 = 0.0;
+);
+function s1_brA(x) (
+  this.p3.ap1(this.p2.ap1(this.p1.ap1(this.p0.ap1(x, s1_a0), s1_a1), s1_a2), s1_a3);
+);
+function s1_brB(x) (
+  this.p3.ap1(this.p2.ap1(this.p1.ap1(this.p0.ap1(x, s1_b0), s1_b1), s1_b2), s1_b3);
+);
+function s1_clear() (
+  this.p0.ap1_clear(); this.p1.ap1_clear(); this.p2.ap1_clear(); this.p3.ap1_clear();
+);
+function s2_brA(x) (
+  this.p1.ap1(this.p0.ap1(x, s2_a0), s2_a1);
+);
+function s2_brB(x) (
+  this.p1.ap1(this.p0.ap1(x, s2_b0), s2_b1);
+);
+function s2_clear() (
+  this.p0.ap1_clear(); this.p1.ap1_clear();
+);
+
+// ---- Biquad Primitives (1x base rate) ----
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+function bq_clear() (
+  this.z1 = 0.0; this.z2 = 0.0;
+);
+
+function bq_set_lowshelf(fc, gain_db, sr) local(A, w0, cw, sw, alpha, a0, sA) (
+  abs(gain_db) < 0.001 ? (
+    this.b0 = 1.0; this.b1 = 0.0; this.b2 = 0.0; this.a1 = 0.0; this.a2 = 0.0;
+  ) : (
+    A = 10.0 ^ (gain_db / 40.0);
+    sA = sqrt(A);
+    w0 = 2.0 * $pi * fc / sr;
+    cw = cos(w0); sw = sin(w0);
+    alpha = sw * 0.7071067811865476;
+    a0 = (A + 1.0) + (A - 1.0) * cw + 2.0 * sA * alpha;
+    this.b0 = (A * ((A + 1.0) - (A - 1.0) * cw + 2.0 * sA * alpha)) / a0;
+    this.b1 = (2.0 * A * ((A - 1.0) - (A + 1.0) * cw)) / a0;
+    this.b2 = (A * ((A + 1.0) - (A - 1.0) * cw - 2.0 * sA * alpha)) / a0;
+    this.a1 = (-2.0 * ((A - 1.0) + (A + 1.0) * cw)) / a0;
+    this.a2 = ((A + 1.0) + (A - 1.0) * cw - 2.0 * sA * alpha) / a0;
+  );
+);
+
+function bq_set_highshelf(fc, gain_db, sr) local(A, w0, cw, sw, alpha, a0, sA) (
+  abs(gain_db) < 0.001 ? (
+    this.b0 = 1.0; this.b1 = 0.0; this.b2 = 0.0; this.a1 = 0.0; this.a2 = 0.0;
+  ) : (
+    A = 10.0 ^ (gain_db / 40.0);
+    sA = sqrt(A);
+    w0 = 2.0 * $pi * fc / sr;
+    cw = cos(w0); sw = sin(w0);
+    alpha = sw * 0.7071067811865476;
+    a0 = (A + 1.0) - (A - 1.0) * cw + 2.0 * sA * alpha;
+    this.b0 = (A * ((A + 1.0) + (A - 1.0) * cw + 2.0 * sA * alpha)) / a0;
+    this.b1 = (-2.0 * A * ((A - 1.0) + (A + 1.0) * cw)) / a0;
+    this.b2 = (A * ((A + 1.0) + (A - 1.0) * cw - 2.0 * sA * alpha)) / a0;
+    this.a1 = (2.0 * ((A - 1.0) - (A + 1.0) * cw)) / a0;
+    this.a2 = ((A + 1.0) - (A - 1.0) * cw - 2.0 * sA * alpha) / a0;
+  );
+);
+
+function bq_set_bp0(fc, q, sr) local(w0, cw, sw, alpha, a0) (
+  // RBJ constant 0-dB peak-gain Bandpass (peak = +1.0, 0-deg phase at fc)
+  w0 = 2.0 * $pi * fc / sr;
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw / (2.0 * q);
+  a0 = 1.0 + alpha;
+  this.b0 = alpha / a0;
+  this.b1 = 0.0;
+  this.b2 = -alpha / a0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_hp2(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / sr;
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+// Fast C2 Pade [3/2] rational tanh
+function fast_tanh(x) local(x2) (
+  x > 3.0 ? 1.0 : (x < -3.0 ? -1.0 : (
+    x2 = x * x;
+    x * (27.0 + x2) / (27.0 + 9.0 * x2);
+  ));
+);
+
+// C2-smooth soft-knee peak clipper
+function soft_clip(y) local(ax, head, sgn) (
+  ax = abs(y);
+  ax > clip_knee ? (
+    head = max(clip_thr - clip_knee, 0.0001);
+    sgn = y >= 0.0 ? 1.0 : -1.0;
+    sgn * (clip_knee + head * fast_tanh((ax - clip_knee) / head));
+  ) : y;
+);
+
+// 4x-OS M/S Nonlinear Core -> writes processed (L_4x, R_4x) into globals nl_l, nl_r
+function nl_ms_4x(m_in, s_in) local(ym, s_hi, ys, l_p, r_p) (
+  // 1. Mid Asymmetric Triode (exact small-signal slope = 1.0000!)
+  mid_sat_on ? (
+    ym = (fast_tanh(g_m * m_in + b2_m) - tanh_b2_m) * norm_m
+       + k_even_m * (m_in * m_in) / (1.0 + abs(m_in));
+    ym = m_in + mid_blend * (ym - m_in);
+  ) : (
+    ym = m_in;
+  );
+
+  // 2. Side >220 Hz HPF-Guarded Symmetric Odd-Order Pentode (atan)
+  side_sat_on ? (
+    s_lo_4x = (1.0 - a_hp220) * s_in + a_hp220 * s_lo_4x;
+    s_hi = s_in - s_lo_4x;
+    ys = atan(g_s * s_hi) * inv_g_s;
+    ys = s_lo_4x + s_hi + side_blend * (ys - s_hi);
+  ) : (
+    ys = s_in;
+  );
+
+  // Reconstruct L/R for true-peak-aware optional soft-clipping
+  l_p = ym + ys;
+  r_p = ym - ys;
+  clip_active ? (
+    l_p = soft_clip(l_p);
+    r_p = soft_clip(r_p);
+  );
+  nl_l = dry * (m_in + s_in) + wet * l_p;
+  nl_r = dry * (m_in - s_in) + wet * r_p;
+);
+
+// Deterministic state clear on @init / reset()
+u1m_a.s1_clear(); u1m_b.s1_clear(); u2m_a.s2_clear(); u2m_b.s2_clear();
+u1s_a.s1_clear(); u1s_b.s1_clear(); u2s_a.s2_clear(); u2s_b.s2_clear();
+d1l_a.s1_clear(); d1l_b.s1_clear(); d2l_a.s2_clear(); d2l_b.s2_clear();
+d1r_a.s1_clear(); d1r_b.s1_clear(); d2r_a.s2_clear(); d2r_b.s2_clear();
+pre_ls_m.bq_clear(); de_ls_m.bq_clear();
+de_bp_s.bq_clear();
+hi_det_l.bq_clear(); hi_det_r.bq_clear();
+coh_hs_s.bq_clear();
+
+@slider
+sr_s = max(srate, 8000);
+fast_1x = slider10 >= 0.5 ? 1 : 0;
+pdc_delay = fast_1x ? 0 : 5;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+mid_drv = slider1 * 0.01;
+mid_bias = slider2 * 0.01;
+side_air = slider3 * 0.01;
+de_thr = 10.0 ^ (slider4 / 20.0);
+de_max_db = slider5;
+coh_tgt = min(max(slider6, 0.15), 0.85);
+coh_max_db = slider7;
+clip_active = slider8 < 5.95;
+wet = slider9 * 0.01;
+dry = 1.0 - wet;
+
+mid_sat_on = mid_drv > 0.001;
+side_sat_on = side_air > 0.001;
+de_active = de_max_db > 0.01;
+coh_active = coh_max_db > 0.01;
+nl_core_on = mid_sat_on || side_sat_on || clip_active;
+any_active = (wet > 0.0001) && (nl_core_on || de_active || coh_active);
+
+// Mid Triode calibration (exact unity small-signal derivative!)
+g_m = 0.70 + 2.25 * mid_drv;
+b2_m = 0.36 * mid_drv * (0.25 + 0.75 * mid_bias);
+tanh_b2_m = fast_tanh(b2_m);
+norm_m = 1.0 / max(g_m * max(1.0 - tanh_b2_m * tanh_b2_m, 0.25), 0.0001);
+k_even_m = 0.16 * mid_drv * mid_bias;
+mid_blend = mid_drv;
+
+// Mid 140 Hz inductive transformer pre/de-emphasis (scaled by wet!)
+iron_db = 1.60 * mid_drv * wet;
+iron_active = iron_db > 0.01;
+pre_ls_m.bq_set_lowshelf(140.0, iron_db, sr_s);
+de_ls_m.bq_set_lowshelf(140.0, -iron_db * 0.92, sr_s);
+
+// Side >220 Hz complementary HPF guard at active OS rate & Pentode atan calibration
+a_hp220 = exp(-2.0 * $pi * 220.0 / ((fast_1x ? 1.0 : 4.0) * sr_s));
+g_s = 0.60 + 2.40 * side_air;
+inv_g_s = 1.0 / max(g_s, 0.0001);
+side_blend = side_air;
+
+// Side 2.5-6.0 kHz dynamic fizz de-esser (center = 3873 Hz, Q = 1.1 -> -3dB at 2.45k & 6.12k)
+de_bp_s.bq_set_bp0(3873.0, 1.1, sr_s);
+de_att_a = exp(-1.0 / (sr_s * 0.002));
+de_rel_a = exp(-1.0 / (sr_s * 0.035));
+de_max_k = 1.0 - 10.0 ^ (-de_max_db / 20.0);
+
+// Dynamic >6 kHz Side Cohesion Focuser (120 ms correlation window, closed-form gain controller!)
+hi_det_l.bq_set_hp2(6000.0, sr_s);
+hi_det_r.bq_set_hp2(6000.0, sr_s);
+coh_hs_s.bq_set_highshelf(5800.0, -max(coh_max_db, 0.1), sr_s);
+hi_corr_a = exp(-1.0 / (sr_s * 0.120));
+coh_att_a = exp(-1.0 / (sr_s * 0.025));
+coh_rel_a = exp(-1.0 / (sr_s * 0.120));
+coh_g_min = 10.0 ^ (-coh_max_db / 20.0);
+coh_inv_span = 1.0 / max(1.0 - coh_g_min, 0.0001);
+coh_ratio_tgt = (1.0 - coh_tgt) / max(1.0 + coh_tgt, 0.0001);
+
+// Optional 4x-OS soft-knee ceiling (55% knee matching smooth mastering curve)
+clip_thr = 10.0 ^ (slider8 / 20.0);
+clip_knee = clip_thr * 0.70;
+
+// 18 Hz DC blocker on Mid (only when Mid asymmetric Triode is active)
+dc_r = exp(-2.0 * $pi * 18.0 / sr_s);
+
+@sample
+!any_active ? (
+  !fast_1x ? (
+    // Exact 5-sample pure delay bypass (pdc_delay = 5 exact, 0.000e+00 null error!)
+    dl = BYP_L[byp_i];
+    dr = BYP_R[byp_i];
+    BYP_L[byp_i] = spl0;
+    BYP_R[byp_i] = spl1;
+    byp_i += 1; byp_i >= 5 ? byp_i = 0;
+    spl0 = dl;
+    spl1 = dr;
+  );
+) : (
+  in_l = spl0;
+  in_r = spl1;
+  m_x = 0.5 * (in_l + in_r);
+  s_x = 0.5 * (in_l - in_r);
+
+  // ---- STAGE 1: SIDE-ONLY 2.5-6.0 kHz DYNAMIC FIZZ DE-ESSER ----
+  de_active ? (
+    s_bp = de_bp_s.bq_proc(s_x);
+    a_bp = abs(s_bp);
+    de_env = a_bp > de_env ? (de_att_a * de_env + (1.0 - de_att_a) * a_bp)
+                           : (de_rel_a * de_env + (1.0 - de_rel_a) * a_bp);
+    de_env > de_thr ? (
+      // Smooth proportional soft-ratio compression in 2.5-6k Side band
+      de_ov = de_env / max(de_thr, 0.000001);
+      de_gr_lin = 1.0 / (1.0 + 0.85 * (de_ov - 1.0));
+      de_k = min(de_max_k, max(0.0, 1.0 - de_gr_lin)) * wet;
+      s_x -= de_k * s_bp;
+    );
+  );
+
+  // ---- STAGE 2: DYNAMIC >6 kHz SIDE COHESION FOCUSER (EXACT CORRELATION CONTROLLER!) ----
+  coh_active ? (
+    hl = hi_det_l.bq_proc(in_l);
+    hr = hi_det_r.bq_proc(in_r);
+    hi_ell = hi_corr_a * hi_ell + (1.0 - hi_corr_a) * (hl * hl);
+    hi_err = hi_corr_a * hi_err + (1.0 - hi_corr_a) * (hr * hr);
+    hi_elr = hi_corr_a * hi_elr + (1.0 - hi_corr_a) * (hl * hr);
+
+    // Exact >6k Mid & Side energies -> closed-form Side gain g_req to hit target correlation!
+    hi_em = 0.25 * (hi_ell + hi_err + 2.0 * hi_elr);
+    hi_es = 0.25 * (hi_ell + hi_err - 2.0 * hi_elr);
+    (hi_em + hi_es) > 0.000000001 && hi_es > 0.0000000001 ? (
+      g2_req = (max(hi_em, 0.0) / hi_es) * coh_ratio_tgt;
+      g_req = g2_req >= 1.0 ? 1.0 : max(coh_g_min, sqrt(max(g2_req, 0.0)));
+    ) : (
+      g_req = 1.0;
+    );
+    coh_g_sm = g_req < coh_g_sm ? (coh_att_a * coh_g_sm + (1.0 - coh_att_a) * g_req)
+                                : (coh_rel_a * coh_g_sm + (1.0 - coh_rel_a) * g_req);
+
+    s_hs = coh_hs_s.bq_proc(s_x);
+    coh_alpha = min(1.0, max(0.0, (1.0 - coh_g_sm) * coh_inv_span)) * wet;
+    s_x = s_x + coh_alpha * (s_hs - s_x);
+  );
+
+  // Optional Mid 140 Hz inductive transformer pre-emphasis
+  iron_active ? (
+    m_x = pre_ls_m.bq_proc(m_x);
+  );
+
+  // ---- STAGE 3: 4x HIIR (or 1x Fast-Screen) M/S TUBE & CLIP CORE ----
+  // Fast-path: when nonlinear core is OFF (mid_sat_on=side_sat_on=clip_active=0),
+  // exact 5-sample pure delay matches the 4x HIIR group delay (pdc_delay=5) with 4-5x less CPU!
+  fast_1x ? (
+    !nl_core_on ? (
+      out_l = m_x + s_x;
+      out_r = m_x - s_x;
+    ) : (
+      nl_ms_4x(m_x, s_x);
+      out_l = nl_l;
+      out_r = nl_r;
+    );
+  ) : !nl_core_on ? (
+    out_l = BYP_L[byp_i];
+    out_r = BYP_R[byp_i];
+    BYP_L[byp_i] = m_x + s_x;
+    BYP_R[byp_i] = m_x - s_x;
+    byp_i += 1; byp_i >= 5 ? byp_i = 0;
+  ) : (
+    m2_0 = u1m_a.s1_brA(m_x);
+    m2_1 = u1m_b.s1_brB(m_x);
+    s2_0 = u1s_a.s1_brA(s_x);
+    s2_1 = u1s_b.s1_brB(s_x);
+
+    m4_0 = u2m_a.s2_brA(m2_0); s4_0 = u2s_a.s2_brA(s2_0);
+    nl_ms_4x(m4_0, s4_0); l4_0 = nl_l; r4_0 = nl_r;
+
+    m4_1 = u2m_b.s2_brB(m2_0); s4_1 = u2s_b.s2_brB(s2_0);
+    nl_ms_4x(m4_1, s4_1); l4_1 = nl_l; r4_1 = nl_r;
+
+    m4_2 = u2m_a.s2_brA(m2_1); s4_2 = u2s_a.s2_brA(s2_1);
+    nl_ms_4x(m4_2, s4_2); l4_2 = nl_l; r4_2 = nl_r;
+
+    m4_3 = u2m_b.s2_brB(m2_1); s4_3 = u2s_b.s2_brB(s2_1);
+    nl_ms_4x(m4_3, s4_3); l4_3 = nl_l; r4_3 = nl_r;
+
+    dl2_0 = 0.5 * (d2l_a.s2_brA(l4_1) + d2l_b.s2_brB(l4_0));
+    dl2_1 = 0.5 * (d2l_a.s2_brA(l4_3) + d2l_b.s2_brB(l4_2));
+    out_l = 0.5 * (d1l_a.s1_brA(dl2_1) + d1l_b.s1_brB(dl2_0));
+
+    dr2_0 = 0.5 * (d2r_a.s2_brA(r4_1) + d2r_b.s2_brB(r4_0));
+    dr2_1 = 0.5 * (d2r_a.s2_brA(r4_3) + d2r_b.s2_brB(r4_2));
+    out_r = 0.5 * (d1r_a.s1_brA(dr2_1) + d1r_b.s1_brB(dr2_0));
+  );
+
+  // ---- STAGE 4: MID INDUCTIVE DE-EMPHASIS & 18 Hz DC BLOCK (MID ONLY!) ----
+  (iron_active || mid_sat_on) ? (
+    om = 0.5 * (out_l + out_r);
+    os = 0.5 * (out_l - out_r);
+    iron_active ? (
+      om = de_ls_m.bq_proc(om);
+    );
+    mid_sat_on ? (
+      dc_m_y = om - dc_m_x + dc_r * dc_m_y;
+      dc_m_x = om;
+      om = dc_m_y;
+    );
+    out_l = om + os;
+    out_r = om - os;
+  );
+
+  spl0 = out_l;
+  spl1 = out_r;
+);

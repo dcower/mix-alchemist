@@ -1,0 +1,44 @@
+desc:Alchemist Stem Trim & Align (L/R Balance + Causal Micro-Delay + Polarity)
+// Exact 1:1 JSFX companion for DiffMixGraph per-stem L/R balance, causal micro-delay, and polarity.
+
+slider1:0.0<-6.0,6.0,0.01>L/R Balance Trim (dB, + = Left louder)
+slider2:0.0<0.0,4.0,0.005>Causal Micro-Delay (ms)
+slider3:0<0,1,1{Normal,Invert}>Polarity
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+pdc_delay = 0; pdc_bot_ch = 0; pdc_top_ch = 2;
+buf_mask = 1023;
+dl_l = 0;
+dl_r = 1024;
+memset(0, 0, 2048);
+wpos = 0;
+
+function update_params() local(bal, pol, ds) (
+  bal = min(max(slider1, -6.0), 6.0);
+  pol = slider3 >= 0.5 ? -1.0 : 1.0;
+  g_l = pol * (10.0 ^ (0.5 * bal / 20.0));
+  g_r = pol * (10.0 ^ (-0.5 * bal / 20.0));
+  ds = min(max(slider2 * 0.001 * srate, 0.0), 1000.0);
+  d0 = floor(ds);
+  frac = ds - d0;
+);
+update_params();
+
+@slider
+update_params();
+
+@sample
+dl_l[wpos] = spl0;
+dl_r[wpos] = spl1;
+r0 = (wpos - d0) & buf_mask;
+r1 = (wpos - d0 - 1) & buf_mask;
+yl = dl_l[r0] * (1.0 - frac) + dl_l[r1] * frac;
+yr = dl_r[r0] * (1.0 - frac) + dl_r[r1] * frac;
+wpos = (wpos + 1) & buf_mask;
+spl0 = g_l * yl;
+spl1 = g_r * yr;

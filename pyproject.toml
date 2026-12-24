@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mix-alchemist"
+version = "0.1.0"
+description = "Neuro-symbolic end-to-end differentiable multitrack mixing and mastering engine with REAPER JSFX export via reaper-kit."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+authors = [{ name = "Mix Alchemist Contributors" }]
+keywords = ["audio", "mixing", "mastering", "dsp", "pytorch", "reaper", "jsfx"]
+dependencies = [
+    "dsp-graph>=0.1.0",
+    "reaper-kit>=0.1.0",
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "torch>=2.2",
+    "soundfile>=0.12",
+    "pyloudnorm>=0.1.1",
+]
+
+[project.optional-dependencies]
+dsp = [
+    "librosa>=0.10",
+    "scikit-learn>=1.4",
+    "cma>=3.3",
+    "matplotlib>=3.8",
+]
+neural = [
+    "torchaudio>=2.2",
+    "transformers>=4.44",
+    "audiobox-aesthetics>=0.0.4",
+    "demucs>=4.0",
+]
+reaper = []
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+mix-alchemist = "mix_alchemist.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+mix_alchemist = ["templates/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"

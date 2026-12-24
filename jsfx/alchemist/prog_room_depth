@@ -1,0 +1,393 @@
+desc:Alchemist 3D Studio Room & Early-Reflection Staging (4x4 Hadamard FDN + Mono-Safe Correlator)
+// Zero-latency (pdc=0) studio room depth & early-reflection staging processor:
+//  1. 24 dB/oct Butterworth HPF + 12 dB/oct LPF strips <150 Hz sub-bass and HF fizz
+//     before any spatial stage (preserves SUB MONO and transient crispness).
+//  2. Stereo Pre-Delay (0-40 ms) keeps drum and guitar attacks completely un-smeared.
+//  3. 6-Tap Asymmetric Wooden Early-Reflection (ER) engine + micro-allpass diffuser
+//     adds realistic front-to-back studio depth without comb-filtering or tail wash.
+//  4. 2-Stage Stereo Schroeder All-Pass Diffuser -> 4x4 Orthogonal Hadamard FDN tank
+//     with mutually-coprime delay lengths, quadrature anti-comb LFO modulation,
+//     wooden HF absorption, LF leak control, and RT60 energy normalization.
+//  5. Real-Time Mono-Safe Correlator guarantees wet L/R correlation >= min threshold
+//     (e.g. >= 0.40) + Side HPF so MonoDrop and SUB MONO are never degraded.
+
+slider1:20.0<0,40,0.5>Pre-Delay (ms)
+slider2:0.55<0.25,1.20,0.01>Decay RT60 (s)
+slider3:420<250,600,5>Room HPF (Hz)
+slider4:5000<3500,7500,50>Room LPF (Hz)
+slider5:10.0<0,40,0.5>ER Mix (%)
+slider6:8.0<0,40,0.5>Room Wet (%)
+slider7:95<50,120,1>Stereo Width (%)
+slider8:0.45<0.0,0.85,0.01>Mono-Safe Correlator
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+pdc_delay = 0;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+function bq_reset() (
+  this.z1 = 0.0;
+  this.z2 = 0.0;
+);
+
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * min(max(fc, 20.0), 0.44 * sr) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_lp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * min(max(fc, 200.0), 0.44 * sr) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+// Fixed power-of-two circular buffer layout (zero overlap, 36864 floats total)
+// Pre-delay stereo buffers (4096 samples each -> up to 85ms @ 48kHz)
+pd_mask = 4095;
+pd_buf_l = 0;
+pd_buf_r = 4096;
+
+// Early-reflection multi-tap buffers (4096 samples each -> up to 85ms @ 48kHz)
+er_mask = 4095;
+er_buf_l = 8192;
+er_buf_r = 12288;
+
+// ER micro-allpass diffuser buffers (512 samples each)
+eap_mask = 511;
+eap_buf_l = 16384;
+eap_buf_r = 16896;
+
+// 2-stage stereo Schroeder input allpass diffuser buffers (512 samples each)
+ap_mask = 511;
+ap1_l_buf = 17408;
+ap2_l_buf = 17920;
+ap1_r_buf = 18432;
+ap2_r_buf = 18944;
+
+// 4x4 Hadamard FDN tank delay lines (4096 samples each -> up to 85ms @ 48kHz)
+fdn_mask = 4095;
+fdn0_buf = 20480;
+fdn1_buf = 24576;
+fdn2_buf = 28672;
+fdn3_buf = 32768;
+
+memset(0, 0, 36864);
+
+// Reset all filter and state variables deterministically
+hp1_l.bq_reset(); hp2_l.bq_reset();
+hp1_r.bq_reset(); hp2_r.bq_reset();
+lp_l.bq_reset();  lp_r.bq_reset();
+side_hp.bq_reset();
+
+pd_w = 0;
+er_w = 0;
+eap_w = 0;
+ap_w = 0;
+fdn_w = 0;
+
+er_lp_l = 0.0; er_lp_r = 0.0;
+lp0 = 0.0; lp1 = 0.0; lp2 = 0.0; lp3 = 0.0;
+lf0 = 0.0; lf1 = 0.0; lf2 = 0.0; lf3 = 0.0;
+lfo_ph1 = 0.0; lfo_ph2 = 1.57079632679; lfo_ph3 = 3.14159265359;
+
+em_w = 0.000000001;
+es_w = 0.000000001;
+corr_g = 1.0;
+
+dc_l_x = 0.0; dc_l_y = 0.0;
+dc_r_x = 0.0; dc_r_y = 0.0;
+
+@slider
+sr_s = max(srate, 8000);
+sr_scale = sr_s / 44100.0;
+
+// Pre-delay sample offsets (ER begins at 50% of pre-delay; FDN tank begins at full pre-delay)
+pd_samps = max(0, min(pd_mask - 4, floor(slider1 * 0.001 * sr_s + 0.5)));
+pd_er_samps = max(0, min(pd_mask - 4, floor(pd_samps * 0.5 + 0.5)));
+
+// 24 dB/oct HPF (cascaded Butterworth) + 12 dB/oct LPF
+hp_fc = max(250.0, min(600.0, slider3));
+lp_fc = max(3500.0, min(7500.0, slider4));
+hp1_l.bq_set_hp(hp_fc, sr_s); hp2_l.bq_set_hp(hp_fc, sr_s);
+hp1_r.bq_set_hp(hp_fc, sr_s); hp2_r.bq_set_hp(hp_fc, sr_s);
+lp_l.bq_set_lp(lp_fc, sr_s);  lp_r.bq_set_lp(lp_fc, sr_s);
+
+// Dedicated wet Side HPF (strictly protects <150 Hz SUB MONO)
+side_hp.bq_set_hp(max(200.0, hp_fc * 0.75), sr_s);
+
+// Asymmetric wooden studio Early-Reflection tap delays (mutually coprime ms)
+er_l1 = max(8, min(er_mask - 4, floor(0.00571 * sr_s + 0.5)));
+er_l2 = max(8, min(er_mask - 4, floor(0.01037 * sr_s + 0.5)));
+er_l3 = max(8, min(er_mask - 4, floor(0.01583 * sr_s + 0.5)));
+er_l4 = max(8, min(er_mask - 4, floor(0.02141 * sr_s + 0.5)));
+er_l5 = max(8, min(er_mask - 4, floor(0.02767 * sr_s + 0.5)));
+er_l6 = max(8, min(er_mask - 4, floor(0.03413 * sr_s + 0.5)));
+
+er_r1 = max(8, min(er_mask - 4, floor(0.00689 * sr_s + 0.5)));
+er_r2 = max(8, min(er_mask - 4, floor(0.01193 * sr_s + 0.5)));
+er_r3 = max(8, min(er_mask - 4, floor(0.01729 * sr_s + 0.5)));
+er_r4 = max(8, min(er_mask - 4, floor(0.02311 * sr_s + 0.5)));
+er_r5 = max(8, min(er_mask - 4, floor(0.02953 * sr_s + 0.5)));
+er_r6 = max(8, min(er_mask - 4, floor(0.03607 * sr_s + 0.5)));
+
+// ER micro-allpass diffuser & wooden air absorption
+eap_l_len = max(12, min(eap_mask - 4, floor(101 * sr_scale + 0.5)));
+eap_r_len = max(12, min(eap_mask - 4, floor(127 * sr_scale + 0.5)));
+eap_g = 0.38;
+er_damp_a = exp(-2.0 * $pi * min(lp_fc * 0.90, 0.42 * sr_s) / sr_s);
+er_damp_b = 1.0 - er_damp_a;
+
+// 2-stage stereo Schroeder input diffuser for FDN tank (coprime sample lengths)
+ap1_l_len = max(16, min(ap_mask - 4, floor(137 * sr_scale + 0.5)));
+ap2_l_len = max(16, min(ap_mask - 4, floor(211 * sr_scale + 0.5)));
+ap1_r_len = max(16, min(ap_mask - 4, floor(157 * sr_scale + 0.5)));
+ap2_r_len = max(16, min(ap_mask - 4, floor(239 * sr_scale + 0.5)));
+ap_g = 0.50;
+
+// 4 mutually-coprime FDN tank delay lengths (23.71, 31.37, 40.91, 51.73 ms)
+d0_len = max(64, min(fdn_mask - 64, floor(0.02371 * sr_s + 0.5)));
+d1_len = max(64, min(fdn_mask - 64, floor(0.03137 * sr_s + 0.5)));
+d2_len = max(64, min(fdn_mask - 64, floor(0.04091 * sr_s + 0.5)));
+d3_len = max(64, min(fdn_mask - 64, floor(0.05173 * sr_s + 0.5)));
+
+// Exact physical per-line RT60 gains + RT60-independent energy normalization
+rt60 = max(0.25, min(1.20, slider2));
+g0 = min(0.955, 10.0 ^ (-3.0 * (d0_len / sr_s) / rt60));
+g1 = min(0.955, 10.0 ^ (-3.0 * (d1_len / sr_s) / rt60));
+g2 = min(0.955, 10.0 ^ (-3.0 * (d2_len / sr_s) / rt60));
+g3 = min(0.955, 10.0 ^ (-3.0 * (d3_len / sr_s) / rt60));
+g_avg = 0.25 * (g0 + g1 + g2 + g3);
+fdn_in_g = sqrt(max(0.10, 1.0 - g_avg * g_avg)) * 0.90;
+
+// Wooden HF damping inside FDN loop (scales naturally with LPF) + gentle LF mud leak (~160 Hz)
+damp_fc = min(lp_fc * 0.85, 5200.0);
+damp_a = exp(-2.0 * $pi * min(damp_fc, 0.42 * sr_s) / sr_s);
+damp_b = 1.0 - damp_a;
+lf_a = exp(-2.0 * $pi * 160.0 / sr_s);
+lf_b = 1.0 - lf_a;
+
+// Smooth quadrature anti-comb LFOs (mutually irrational slow rates, +-0.18ms)
+lfo_inc1 = 2.0 * $pi * 0.37 / sr_s;
+lfo_inc2 = 2.0 * $pi * 0.53 / sr_s;
+lfo_inc3 = 2.0 * $pi * 0.71 / sr_s;
+lfo_depth = 0.00018 * sr_s;
+
+// Parallel ER & Room wet blends (10% ~= -20 dB subtle studio room depth)
+er_g = (slider5 * 0.01) * 1.15;
+room_g = (slider6 * 0.01) * 1.45;
+wet_active = (er_g > 0.0001) || (room_g > 0.0001);
+
+// Stereo width (50-120%) & Mono-Safe Correlator parameters
+width_g = slider7 * 0.01;
+r_min = max(0.0, min(0.85, slider8));
+ratio_max = r_min > 0.005 ? ((1.0 - r_min) / (1.0 + r_min)) : 999.0;
+corr_pwr_a = exp(-1.0 / (sr_s * 0.060));
+corr_att_a = exp(-1.0 / (sr_s * 0.008));
+corr_rel_a = exp(-1.0 / (sr_s * 0.045));
+
+// 30 Hz DC blocker for clean wet return
+dc_r = exp(-2.0 * $pi * 30.0 / sr_s);
+
+@sample
+dry_l = spl0;
+dry_r = spl1;
+
+wet_active ? (
+  // 1. Clean 24 dB/oct HPF + 12 dB/oct LPF input conditioning (zero <150 Hz bleed)
+  bp_l = lp_l.bq_proc(hp2_l.bq_proc(hp1_l.bq_proc(dry_l)));
+  bp_r = lp_r.bq_proc(hp2_r.bq_proc(hp1_r.bq_proc(dry_r)));
+
+  // 2. Stereo pre-delay write & dual tap-out (ER @ 50% pre-delay, FDN @ 100% pre-delay)
+  pd_buf_l[pd_w] = bp_l;
+  pd_buf_r[pd_w] = bp_r;
+  x_er_l = pd_buf_l[(pd_w - pd_er_samps) & pd_mask];
+  x_er_r = pd_buf_r[(pd_w - pd_er_samps) & pd_mask];
+  x_fdn_l = pd_buf_l[(pd_w - pd_samps) & pd_mask];
+  x_fdn_r = pd_buf_r[(pd_w - pd_samps) & pd_mask];
+  pd_w = (pd_w + 1) & pd_mask;
+
+  // 3. Early-Reflection (ER) Stereo Studio Wall Engine
+  er_g > 0.0001 ? (
+    er_buf_l[er_w] = x_er_l;
+    er_buf_r[er_w] = x_er_r;
+
+    tl1 = er_buf_l[(er_w - er_l1) & er_mask];
+    tl2 = er_buf_l[(er_w - er_l2) & er_mask];
+    tl3 = er_buf_l[(er_w - er_l3) & er_mask];
+    tl4 = er_buf_l[(er_w - er_l4) & er_mask];
+    tl5 = er_buf_l[(er_w - er_l5) & er_mask];
+    tl6 = er_buf_l[(er_w - er_l6) & er_mask];
+
+    tr1 = er_buf_r[(er_w - er_r1) & er_mask];
+    tr2 = er_buf_r[(er_w - er_r2) & er_mask];
+    tr3 = er_buf_r[(er_w - er_r3) & er_mask];
+    tr4 = er_buf_r[(er_w - er_r4) & er_mask];
+    tr5 = er_buf_r[(er_w - er_r5) & er_mask];
+    tr6 = er_buf_r[(er_w - er_r6) & er_mask];
+    er_w = (er_w + 1) & er_mask;
+
+    // Primary same-side wall bounces + natural cross-room lateral reflections
+    er_raw_l = 0.52 * tl1 + 0.45 * tl2 + 0.39 * tl3
+             + 0.25 * tl4 + 0.14 * tr4
+             - 0.19 * tl5 + 0.11 * tr5
+             + 0.15 * tl6 + 0.10 * tr6;
+    er_raw_r = 0.52 * tr1 + 0.45 * tr2 + 0.39 * tr3
+             + 0.25 * tr4 + 0.14 * tl4
+             + 0.19 * tr5 - 0.11 * tl5
+             - 0.15 * tr6 + 0.10 * tl6;
+
+    // Gentle wooden air absorption on ER sum
+    er_lp_l = er_damp_b * er_raw_l + er_damp_a * er_lp_l;
+    er_lp_r = er_damp_b * er_raw_r + er_damp_a * er_lp_r;
+
+    // Micro-allpass diffuser eliminates comb notches when summing with dry
+    el_r = eap_buf_l[(eap_w - eap_l_len) & eap_mask];
+    el_v = er_lp_l + eap_g * el_r;
+    eap_buf_l[eap_w] = el_v;
+    er_out_l = el_r - eap_g * el_v;
+
+    er_r = eap_buf_r[(eap_w - eap_r_len) & eap_mask];
+    er_v = er_lp_r + eap_g * er_r;
+    eap_buf_r[eap_w] = er_v;
+    er_out_r = er_r - eap_g * er_v;
+    eap_w = (eap_w + 1) & eap_mask;
+  ) : (
+    er_out_l = 0.0;
+    er_out_r = 0.0;
+  );
+
+  // 4. Metallic-Free 4x4 Hadamard FDN Late Studio Room Engine
+  room_g > 0.0001 ? (
+    // 2-stage stereo Schroeder input all-pass diffusion
+    r1l = ap1_l_buf[(ap_w - ap1_l_len) & ap_mask];
+    v1l = x_fdn_l + ap_g * r1l;
+    ap1_l_buf[ap_w] = v1l;
+    dl = r1l - ap_g * v1l;
+
+    r2l = ap2_l_buf[(ap_w - ap2_l_len) & ap_mask];
+    v2l = dl + ap_g * r2l;
+    ap2_l_buf[ap_w] = v2l;
+    dl = r2l - ap_g * v2l;
+
+    r1r = ap1_r_buf[(ap_w - ap1_r_len) & ap_mask];
+    v1r = x_fdn_r + ap_g * r1r;
+    ap1_r_buf[ap_w] = v1r;
+    dr = r1r - ap_g * v1r;
+
+    r2r = ap2_r_buf[(ap_w - ap2_r_len) & ap_mask];
+    v2r = dr + ap_g * r2r;
+    ap2_r_buf[ap_w] = v2r;
+    dr = r2r - ap_g * v2r;
+    ap_w = (ap_w + 1) & ap_mask;
+
+    // Quadrature slow anti-comb LFO modulation on lines 1, 2, 3
+    lfo_ph1 += lfo_inc1; lfo_ph1 > 6.283185307179586 ? lfo_ph1 -= 6.283185307179586;
+    lfo_ph2 += lfo_inc2; lfo_ph2 > 6.283185307179586 ? lfo_ph2 -= 6.283185307179586;
+    lfo_ph3 += lfo_inc3; lfo_ph3 > 6.283185307179586 ? lfo_ph3 -= 6.283185307179586;
+
+    y0 = fdn0_buf[(fdn_w - d0_len) & fdn_mask];
+
+    p1 = d1_len + sin(lfo_ph1) * lfo_depth;
+    i1 = floor(p1); f1 = p1 - i1;
+    y1 = fdn1_buf[(fdn_w - i1) & fdn_mask] * (1.0 - f1) + fdn1_buf[(fdn_w - i1 - 1) & fdn_mask] * f1;
+
+    p2 = d2_len + sin(lfo_ph2) * lfo_depth;
+    i2 = floor(p2); f2 = p2 - i2;
+    y2 = fdn2_buf[(fdn_w - i2) & fdn_mask] * (1.0 - f2) + fdn2_buf[(fdn_w - i2 - 1) & fdn_mask] * f2;
+
+    p3 = d3_len + sin(lfo_ph3) * lfo_depth;
+    i3 = floor(p3); f3 = p3 - i3;
+    y3 = fdn3_buf[(fdn_w - i3) & fdn_mask] * (1.0 - f3) + fdn3_buf[(fdn_w - i3 - 1) & fdn_mask] * f3;
+
+    // Wooden HF damping + gentle LF mud leak + exact RT60 feedback gain
+    lp0 = damp_b * y0 + damp_a * lp0; lf0 = lf_b * lp0 + lf_a * lf0; s0 = (lp0 - 0.06 * lf0) * g0;
+    lp1 = damp_b * y1 + damp_a * lp1; lf1 = lf_b * lp1 + lf_a * lf1; s1 = (lp1 - 0.06 * lf1) * g1;
+    lp2 = damp_b * y2 + damp_a * lp2; lf2 = lf_b * lp2 + lf_a * lf2; s2 = (lp2 - 0.06 * lf2) * g2;
+    lp3 = damp_b * y3 + damp_a * lp3; lf3 = lf_b * lp3 + lf_a * lf3; s3 = (lp3 - 0.06 * lf3) * g3;
+
+    // Lossless 4x4 Hadamard orthogonal feedback matrix (norm = 0.5)
+    h0 = 0.5 * (s0 + s1 + s2 + s3);
+    h1 = 0.5 * (s0 - s1 + s2 - s3);
+    h2 = 0.5 * (s0 + s1 - s2 - s3);
+    h3 = 0.5 * (s0 - s1 - s2 + s3);
+
+    // Stereo-preserving balanced injection with RT60 energy normalization
+    dm = (dl + dr) * 0.7071067811865476;
+    ds = (dl - dr) * 0.7071067811865476;
+    fdn0_buf[fdn_w] = h0 + fdn_in_g * (0.65 * dl + 0.35 * dr);
+    fdn1_buf[fdn_w] = h1 + fdn_in_g * (0.35 * dl + 0.65 * dr);
+    fdn2_buf[fdn_w] = h2 + fdn_in_g * (0.55 * dm + 0.45 * ds);
+    fdn3_buf[fdn_w] = h3 + fdn_in_g * (0.55 * dm - 0.45 * ds);
+    fdn_w = (fdn_w + 1) & fdn_mask;
+
+    // Orthogonal M/S balanced studio room tap-out (base L/R corr ~= +0.28 before width/guard)
+    fdn_m = 0.5 * (y0 + y1 + y2 + y3);
+    fdn_s = 0.5 * (y0 - y1 + y2 - y3);
+    rm_out_l = 0.80 * fdn_m + 0.60 * fdn_s;
+    rm_out_r = 0.80 * fdn_m - 0.60 * fdn_s;
+  ) : (
+    rm_out_l = 0.0;
+    rm_out_r = 0.0;
+  );
+
+  // 5. Combine ER + Room, apply Stereo Width, Side HPF, and Mono-Safe Correlator
+  wet_l = er_g * er_out_l + room_g * rm_out_l;
+  wet_r = er_g * er_out_r + room_g * rm_out_r;
+
+  wm = 0.5 * (wet_l + wet_r);
+  ws = side_hp.bq_proc(0.5 * (wet_l - wet_r)) * width_g;
+
+  r_min > 0.005 ? (
+    em_w = corr_pwr_a * em_w + (1.0 - corr_pwr_a) * (wm * wm);
+    es_w = corr_pwr_a * es_w + (1.0 - corr_pwr_a) * (ws * ws);
+    tot_w = em_w + es_w;
+    (tot_w > 0.000000000001) && (es_w > ratio_max * max(em_w, 0.00000000000001)) ? (
+      g_tgt = sqrt(ratio_max * max(em_w, 0.00000000000001) / max(es_w, 0.00000000000001));
+      g_tgt = max(0.0, min(1.0, g_tgt));
+    ) : (
+      g_tgt = 1.0;
+    );
+    corr_g = g_tgt < corr_g ? (corr_att_a * corr_g + (1.0 - corr_att_a) * g_tgt) : (corr_rel_a * corr_g + (1.0 - corr_rel_a) * g_tgt);
+    ws *= corr_g;
+  ) : (
+    corr_g = 1.0;
+  );
+
+  wl = wm + ws;
+  wr = wm - ws;
+
+  // 6. Clean DC block & zero-latency parallel sum onto untouched dry
+  dc_l_y = wl - dc_l_x + dc_r * dc_l_y; dc_l_x = wl;
+  dc_r_y = wr - dc_r_x + dc_r * dc_r_y; dc_r_x = wr;
+
+  spl0 = dry_l + dc_l_y;
+  spl1 = dry_r + dc_r_y;
+) : (
+  spl0 = dry_l;
+  spl1 = dry_r;
+);

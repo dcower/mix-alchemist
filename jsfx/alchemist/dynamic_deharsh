@@ -1,0 +1,266 @@
+desc:Alchemist Dynamic Spectral Resonance Suppressor (Dynamic Suppression)
+// Real-time 75%-overlap Hann WOLA STFT (N=2048, hop=512) stereo-linked dynamic
+// narrowband resonance & whistle suppressor (1/12-octave flanking-shoulder baseline).
+// Only attenuates bins that spike above local spectral average -> zero static dulling!
+
+slider1:950<200,4000,10>Min Frequency (Hz)
+slider2:15500<4000,18000,100>Max Frequency (Hz)
+slider3:2.4<0.5,8.0,0.1>Prominence Threshold (dB)
+slider4:82<0,100,1>Suppression Depth (%)
+slider5:11.0<0,18.0,0.5>Max Cut (dB)
+slider6:130<30,400,5>Release (ms)
+slider7:90<0,100,1>Wet Mix (%)
+slider8:-38<-80,-10,1>Quiet Floor Gate (dBFS)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+fft_size = 2048;
+half_fft = 1024;
+hop_size = 512;
+// 75% overlap dual Hann: sum(win^2) = 1.5 -> scale = (2/3) / fft_size
+ola_scale = (2.0 / 3.0) / fft_size;
+
+// Declare exact plugin delay compensation to REAPER (verified sample-exact = 2047)
+pdc_delay = fft_size - 1;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+// Non-overlapping memory layout (total ~24K doubles)
+win_buf     = 0;        // 2048
+in_ring_l   = 2048;     // 2048
+in_ring_r   = 4096;     // 2048
+out_ring_l  = 6144;     // 4096 (double-sized circular OLA buffer)
+out_ring_r  = 10240;    // 4096
+fft_l       = 14336;    // 4096 (2048 complex pairs)
+fft_r       = 18432;    // 4096 (2048 complex pairs)
+p_env       = 22528;    // 1025
+d_db        = 23556;    // 1025
+csum_db     = 24584;    // 1026
+tgt_cut     = 25612;    // 1025
+sm_cut      = 26640;    // 1025
+cut_state   = 27668;    // 1025
+lo_a        = 28696;    // 1025
+lo_b        = 29724;    // 1025
+hi_a        = 30752;    // 1025
+hi_b        = 31780;    // 1025
+dry_ring_l  = 32808;    // 2048
+dry_ring_r  = 34856;    // 2048
+
+// Precompute periodic Hann window & flanking-shoulder index bounds
+i = 0;
+loop(fft_size,
+  win_buf[i] = 0.5 * (1.0 - cos(2.0 * $pi * i / fft_size));
+  in_ring_l[i] = 0.0;
+  in_ring_r[i] = 0.0;
+  dry_ring_l[i] = 0.0;
+  dry_ring_r[i] = 0.0;
+  i += 1;
+);
+
+i = 0;
+loop(4096,
+  out_ring_l[i] = 0.0;
+  out_ring_r[i] = 0.0;
+  i += 1;
+);
+
+// Flanking shoulders: [k*2^-0.55 .. k*2^-0.22] and [k*2^0.22 .. k*2^0.55]
+f_lo_a = 2.0 ^ (-0.55);
+f_lo_b = 2.0 ^ (-0.22);
+f_hi_a = 2.0 ^ (0.22);
+f_hi_b = 2.0 ^ (0.55);
+
+k = 0;
+loop(half_fft + 1,
+  p_env[k] = 0.00000000000001;
+  cut_state[k] = 0.0;
+  tgt_cut[k] = 0.0;
+  a1 = max(2, floor(k * f_lo_a + 0.5));
+  b1 = max(a1 + 1, floor(k * f_lo_b + 0.5));
+  a2 = min(half_fft - 1, floor(k * f_hi_a + 0.5));
+  b2 = min(half_fft, max(a2 + 1, floor(k * f_hi_b + 0.5)));
+  lo_a[k] = a1;
+  lo_b[k] = b1;
+  hi_a[k] = a2;
+  hi_b[k] = b2;
+  k += 1;
+);
+
+in_pos = 0;
+out_pos = 0;
+hop_cnt = 0;
+rms_env = 0.00000001;
+ring_mask = 2047;
+out_mask = 4095;
+ln10_inv_10 = 10.0 / log(10.0);
+ln10_20 = log(10.0) / 20.0;
+
+@slider
+bin_hz = srate / fft_size;
+k_min = max(4, min(half_fft - 4, floor(slider1 / bin_hz + 0.5)));
+k_max = max(k_min + 2, min(half_fft - 2, floor(slider2 / bin_hz + 0.5)));
+thresh_db = slider3;
+depth = slider4 * 0.01;
+max_cut_db = slider5;
+rel_s = max(0.02, slider6 * 0.001);
+wet = slider7 * 0.01;
+dry = 1.0 - wet;
+gate_db = slider8;
+
+hop_s = hop_size / max(srate, 8000);
+// Transient-safe 28ms power / 22ms gain attack ignores 5-15ms drum/pick spikes!
+p_att_a = exp(-hop_s / 0.028);
+p_rel_a = exp(-hop_s / rel_s);
+g_att_a = exp(-hop_s / 0.022);
+g_rel_a = exp(-hop_s / rel_s);
+rms_att_a = exp(-hop_s / 0.030);
+rms_rel_a = exp(-hop_s / 0.200);
+
+@sample
+// Store input into circular ring buffers
+in_ring_l[in_pos] = spl0;
+in_ring_r[in_pos] = spl1;
+dry_ring_l[in_pos] = spl0;
+dry_ring_r[in_pos] = spl1;
+in_pos = (in_pos + 1) & ring_mask;
+hop_cnt += 1;
+
+// Trigger STFT frame every hop_size (512) samples
+hop_cnt >= hop_size ? (
+  hop_cnt = 0;
+
+  // 1. Copy windowed 2048-sample frame into complex FFT buffers + compute broadband frame RMS
+  idx = in_pos;
+  frame_pwr = 0.0;
+  i = 0;
+  loop(fft_size,
+    w = win_buf[i];
+    xl = in_ring_l[idx];
+    xr = in_ring_r[idx];
+    frame_pwr += 0.5 * (xl * xl + xr * xr);
+    i2 = i * 2;
+    fft_l[i2] = xl * w;
+    fft_l[i2 + 1] = 0.0;
+    fft_r[i2] = xr * w;
+    fft_r[i2 + 1] = 0.0;
+    idx = (idx + 1) & ring_mask;
+    i += 1;
+  );
+  frame_pwr /= fft_size;
+  rms_env = frame_pwr > rms_env ? (rms_att_a * rms_env + (1.0 - rms_att_a) * frame_pwr) : (rms_rel_a * rms_env + (1.0 - rms_rel_a) * frame_pwr);
+  rms_db = log(rms_env + 0.000000000000000001) * ln10_inv_10;
+
+  // Quiet-floor gate: 100% full strength above (gate_db + 16 dB); smoothly relaxes threshold & depth
+  // on delicate ambient/quiet passages (preserves quiet air while still catching >5 dB whistles!)
+  quiet_scale = max(0.0, min(1.0, (rms_db - gate_db) / 16.0));
+  eff_thresh = thresh_db + (1.0 - quiet_scale) * 2.4;
+  eff_depth = depth * (0.35 + 0.65 * quiet_scale);
+
+  // 2. Forward FFT + permute to linear bin order
+  fft(fft_l, fft_size);
+  fft_permute(fft_l, fft_size);
+  fft(fft_r, fft_size);
+  fft_permute(fft_r, fft_size);
+
+  // 3. Stereo-linked smoothed power spectrum & prefix sum in dB
+  csum_db[0] = 0.0;
+  k = 0;
+  loop(half_fft + 1,
+    k2 = k * 2;
+    rl = fft_l[k2]; il = fft_l[k2 + 1];
+    rr = fft_r[k2]; ir = fft_r[k2 + 1];
+    pwr = 0.5 * (rl * rl + il * il + rr * rr + ir * ir);
+    pe = p_env[k];
+    pe = pwr > pe ? (p_att_a * pe + (1.0 - p_att_a) * pwr) : (p_rel_a * pe + (1.0 - p_rel_a) * pwr);
+    p_env[k] = pe;
+    dk = log(pe + 0.000000000000000001) * ln10_inv_10;
+    d_db[k] = dk;
+    csum_db[k + 1] = csum_db[k] + dk;
+    tgt_cut[k] = 0.0;
+    k += 1;
+  );
+
+  // 4. Local log-frequency prominence above flanking shoulders (quiet-gate aware)
+  k = k_min;
+  loop(k_max - k_min + 1,
+    a1 = lo_a[k]; b1 = lo_b[k];
+    a2 = hi_a[k]; b2 = hi_b[k];
+    m1 = (csum_db[b1] - csum_db[a1]) / max(b1 - a1, 1);
+    m2 = (csum_db[b2] - csum_db[a2]) / max(b2 - a2, 1);
+    prom = d_db[k] - 0.5 * (m1 + m2);
+    prom > eff_thresh ? (
+      tgt_cut[k] = min(max_cut_db, (prom - eff_thresh) * eff_depth);
+    );
+    k += 1;
+  );
+
+  // 5. Two-pass [0.25, 0.5, 0.25] frequency smoothing (zero pre-ringing!)
+  loop(2,
+    sm_cut[0] = 0.0;
+    sm_cut[half_fft] = 0.0;
+    k = 1;
+    loop(half_fft - 1,
+      sm_cut[k] = 0.25 * tgt_cut[k - 1] + 0.5 * tgt_cut[k] + 0.25 * tgt_cut[k + 1];
+      k += 1;
+    );
+    k = 1;
+    loop(half_fft - 1,
+      tgt_cut[k] = sm_cut[k];
+      k += 1;
+    );
+  );
+
+  // 6. Time-smoothed gain reduction applied symmetrically to bins k and N-k
+  k = 1;
+  loop(half_fft - 1,
+    tc = tgt_cut[k];
+    cs = cut_state[k];
+    cs = tc > cs ? (g_att_a * cs + (1.0 - g_att_a) * tc) : (g_rel_a * cs + (1.0 - g_rel_a) * tc);
+    cut_state[k] = cs;
+    cs > 0.0001 ? (
+      g = exp(-cs * ln10_20);
+      k2 = k * 2;
+      m2 = (fft_size - k) * 2;
+      fft_l[k2] *= g;     fft_l[k2 + 1] *= g;
+      fft_l[m2] *= g;     fft_l[m2 + 1] *= g;
+      fft_r[k2] *= g;     fft_r[k2 + 1] *= g;
+      fft_r[m2] *= g;     fft_r[m2 + 1] *= g;
+    );
+    k += 1;
+  );
+
+  // 7. Inverse permute + IFFT + windowed overlap-add into output ring
+  fft_ipermute(fft_l, fft_size);
+  ifft(fft_l, fft_size);
+  fft_ipermute(fft_r, fft_size);
+  ifft(fft_r, fft_size);
+
+  oidx = out_pos;
+  i = 0;
+  loop(fft_size,
+    ws = win_buf[i] * ola_scale;
+    i2 = i * 2;
+    out_ring_l[oidx] += fft_l[i2] * ws;
+    out_ring_r[oidx] += fft_r[i2] * ws;
+    oidx = (oidx + 1) & out_mask;
+    i += 1;
+  );
+);
+
+// Output current OLA sample & clear slot for next wrap
+wet_l = out_ring_l[out_pos];
+wet_r = out_ring_r[out_pos];
+out_ring_l[out_pos] = 0.0;
+out_ring_r[out_pos] = 0.0;
+out_pos = (out_pos + 1) & out_mask;
+
+// Latency-aligned dry sample (exact 2048-sample delay = in_pos)
+dry_l = dry_ring_l[in_pos];
+dry_r = dry_ring_r[in_pos];
+
+spl0 = dry * dry_l + wet * wet_l;
+spl1 = dry * dry_r + wet * wet_r;

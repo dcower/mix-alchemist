@@ -1,0 +1,290 @@
+desc:Alchemist Sustain-Gated Zero-Phase-Smear Dynamic Punch Expander & 2.4-6kHz Sustain De-Harsher
+// Zero-phase-smear Cytomic TPT/ZDF Trapezoidal SVF Dynamic Bell architecture + 24-sample (0.54 ms) lookahead:
+//  - ZERO static crossover all-pass phase rotation! At 0 dB dynamic action, H(z) == 1.0000000 bit-exact:
+//    zero 65 Hz sub phase smear, zero Gibbs true-peak overshoot on mastered tracks, 0-sample active PDC error!
+//  - Action A (Fenton & Lee JAES-2019): Sidechain-bandpass onset-only upward transient punch expansion
+//    driving click-free Cytomic SVF dynamic bells at 135 Hz (Q=0.72, 65-260 Hz) and 2500 Hz (Q=0.65, 1-6 kHz).
+//    Sustained bass/chugs get 0.00 dB boost -> zero boom, zero kick-pump! Smooth 44 ms release -> zero roughness!
+//  - Action B (Sustain-Gated): Sidechain 2.4-6.0 kHz sustain-gated (>22 ms onset hold-off), Side-weighted
+//    lookahead dynamic bell at 3850 Hz (Q=1.05, centered on Earbuds Harman 4.2 kHz fatigue): 0-12 ms snare/pick
+//    attacks fly through untouched while harsh sustained crashes/fizz are trimmed (100% Side, 50% Mid, 55 ms rel).
+//  - Quiet-passage macro-RMS guard smoothly tapers all action to 0.00 dB below Quiet Bypass threshold.
+
+slider1:1.0<0,2.5,0.05>Low Punch Expand 65-260Hz (dB)
+slider2:1.2<0,2.5,0.05>Snap Expand 1-6kHz (dB)
+slider3:3.2<1.5,6.0,0.1>Expand Onset Thresh (dB)
+slider4:-18.0<-28,-8,0.5>De-Harsh Thresh (dB)
+slider5:2.2<0,4.5,0.1>De-Harsh Max Cut (dB)
+slider6:3.0<0,5.0,0.1>De-Harsh Side Bias (dB)
+slider7:-20.0<-40,-12,1>Quiet Bypass (dBFS)
+slider8:100<0,100,1>Wet Mix (%)
+slider9:0.0<-6.0,4.0,0.1>Sustain Tail Shape (dB)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+la_len = 24;
+la_mask = 31;
+pdc_delay = la_len;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+// Synchronized 24-sample lookahead dry delay buffer (32 doubles each, mask 31)
+buf_dry_l = 0;
+buf_dry_r = 32;
+i = 0;
+loop(64,
+  buf_dry_l[i] = 0.0;
+  i += 1;
+);
+la_pos = 0;
+
+// Sidechain 2nd-order Butterworth LP/HP biquads (detector path ONLY -> zero phase shift on main audio!)
+function bq_set_lp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+// Cytomic Linear Trapezoidal (TPT/ZDF) Dynamic Peaking Bell:
+// Unconditionally stable under fast audio-rate gain modulation & bit-exact y == x when A == 1.0!
+function svf_bell_proc(x, g, k_base, A) local(k, a1, a2, a3, m2, v3, v1, v2) (
+  k = k_base / A;
+  a1 = 1.0 / (1.0 + g * (g + k));
+  a2 = g * a1;
+  a3 = g * a2;
+  m2 = k * (A * A - 1.0);
+  v3 = x - this.ic2;
+  v1 = a1 * this.ic1 + a2 * v3;
+  v2 = this.ic2 + a2 * this.ic1 + a3 * v3;
+  this.ic1 = 2.0 * v1 - this.ic1;
+  this.ic2 = 2.0 * v2 - this.ic2;
+  x + m2 * v1;
+);
+
+// Detector states
+e_lo_fast = 0.0; e_lo_slow = 0.0; g_lo_db = 0.0;
+e_sn_fast = 0.0; e_sn_slow = 0.0; g_sn_db = 0.0;
+e_dh_pk = 0.0; e_dh_sust = 0.0; cut_dh_db = 0.0;
+e_st_fast = 0.0; e_st_tail = 0.0; g_st_db = 0.0;
+q_rms_pwr = 0.0; q_blend = 0.0;
+
+ln10_inv_20 = 20.0 / log(10.0);
+ln10_inv_10 = 10.0 / log(10.0);
+ln10_20 = log(10.0) / 20.0;
+ln10_40 = log(10.0) / 40.0;
+
+function fast_tanh_s(u) local(u2) (
+  u > 3.0 ? 1.0 : (u < -3.0 ? -1.0 : (u2 = u * u; u * (27.0 + u2) / (27.0 + 9.0 * u2);));
+);
+
+@slider
+sr_s = max(srate, 8000);
+pdc_delay = la_len;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+lo_exp_max = slider1;
+sn_exp_max = slider2;
+exp_thr_db = slider3;
+dh_thr_db  = slider4;
+dh_max_cut = slider5;
+dh_side_k  = 10.0 ^ (slider6 / 20.0);
+q_byp_db   = slider7;
+wet        = slider8 * 0.01;
+dry        = 1.0 - wet;
+sust_db    = max(-6.0, min(4.0, slider9));
+
+any_active = (wet > 0.0001) && ((lo_exp_max > 0.001) || (sn_exp_max > 0.001) || (dh_max_cut > 0.001) || (abs(sust_db) > 0.001));
+
+// Sidechain bandpass filters (detector path ONLY!)
+// SC1: 65-260 Hz (Low Punch detector)
+sc_lo_hp_l.bq_set_hp(65.0, sr_s);   sc_lo_hp_r.bq_set_hp(65.0, sr_s);
+sc_lo_lp_l.bq_set_lp(260.0, sr_s);  sc_lo_lp_r.bq_set_lp(260.0, sr_s);
+// SC2: 1000-6000 Hz (Snap detector)
+sc_sn_hp_l.bq_set_hp(1000.0, sr_s); sc_sn_hp_r.bq_set_hp(1000.0, sr_s);
+sc_sn_lp_l.bq_set_lp(6000.0, sr_s); sc_sn_lp_r.bq_set_lp(6000.0, sr_s);
+// SC3: 2400-6000 Hz (studio De-Harsh detector)
+sc_dh_hp_l.bq_set_hp(2400.0, sr_s); sc_dh_hp_r.bq_set_hp(2400.0, sr_s);
+sc_dh_lp_l.bq_set_lp(6000.0, sr_s); sc_dh_lp_r.bq_set_lp(6000.0, sr_s);
+
+// Precomputed Cytomic SVF Bell frequency warps & Q reciprocals (zero trig in @sample!)
+// Bell 1: 135 Hz, Q = 0.72 (smoothly covers 65-260 Hz low punch)
+svf_lo_g = tan($pi * 135.0 / sr_s);
+svf_lo_k = 1.0 / 0.72;
+// Bell 2: 2500 Hz, Q = 0.65 (smoothly covers 1.0-6.0 kHz attack snap)
+svf_sn_g = tan($pi * 2500.0 / sr_s);
+svf_sn_k = 1.0 / 0.65;
+// Bell 3: 3850 Hz, Q = 1.05 (smoothly covers 2.4-6.0 kHz / Earbuds 4.2 kHz harshness!)
+svf_dh_g = tan($pi * 3850.0 / sr_s);
+svf_dh_k = 1.0 / 1.05;
+
+// Action A ballistics: fast onset (2ms/24ms) vs slow body (40ms/160ms), smooth 44ms gain rel (zero 40-86Hz roughness!)
+a_fast_att = exp(-1.0 / (sr_s * 0.002));
+a_fast_rel = exp(-1.0 / (sr_s * 0.024));
+a_slow_att = exp(-1.0 / (sr_s * 0.040));
+a_slow_rel = exp(-1.0 / (sr_s * 0.160));
+exp_g_att  = exp(-1.0 / (sr_s * 0.0008));
+exp_g_rel  = exp(-1.0 / (sr_s * 0.044));
+
+// Action B ballistics: Sustain-Gated sustain-gated (>22ms hold-off), smooth 6ms att / 55ms rel
+dh_pk_att   = exp(-1.0 / (sr_s * 0.001));
+dh_pk_rel   = exp(-1.0 / (sr_s * 0.018));
+dh_sust_att = exp(-1.0 / (sr_s * 0.022));
+dh_sust_rel = exp(-1.0 / (sr_s * 0.055));
+dh_g_att    = exp(-1.0 / (sr_s * 0.006));
+dh_g_rel_f  = exp(-1.0 / (sr_s * 0.038));
+dh_g_rel_s  = exp(-1.0 / (sr_s * 0.062));
+
+// Quiet-passage macro RMS detector (120ms att / 320ms rel)
+q_rms_att = exp(-1.0 / (sr_s * 0.120));
+q_rms_rel = exp(-1.0 / (sr_s * 0.320));
+q_bl_a    = exp(-1.0 / (sr_s * 0.060));
+
+// Action C (SPL Sustain Tail Shaper): fast (2ms/25ms) vs tail (45ms/220ms) RMS
+st_f_att  = exp(-1.0 / (sr_s * 0.002));
+st_f_rel  = exp(-1.0 / (sr_s * 0.025));
+st_t_att  = exp(-1.0 / (sr_s * 0.045));
+st_t_rel  = exp(-1.0 / (sr_s * 0.220));
+st_g_sm   = exp(-1.0 / (sr_s * 0.012));
+
+@sample
+in_l = spl0;
+in_r = spl1;
+
+// Synchronized 24-sample lookahead dry buffer (exact PDC = 24!)
+buf_dry_l[la_pos] = in_l;
+buf_dry_r[la_pos] = in_r;
+la_rd = (la_pos - la_len) & la_mask;
+dry_l = buf_dry_l[la_rd];
+dry_r = buf_dry_r[la_rd];
+la_pos = (la_pos + 1) & la_mask;
+
+!any_active ? (
+  spl0 = dry_l;
+  spl1 = dry_r;
+) : (
+  // 1. Quiet-passage macro-RMS guard (0 -> 1 over [q_byp_db .. q_byp_db + 6 dB])
+  p_in = 0.5 * (in_l * in_l + in_r * in_r);
+  q_rms_pwr = p_in > q_rms_pwr ? (q_rms_att * q_rms_pwr + (1.0 - q_rms_att) * p_in) : (q_rms_rel * q_rms_pwr + (1.0 - q_rms_rel) * p_in);
+  q_db = log(q_rms_pwr + 0.0000000000000001) * ln10_inv_10;
+  q_tgt = max(0.0, min(1.0, (q_db - q_byp_db) / 6.0));
+  q_tgt = q_tgt * q_tgt * (3.0 - 2.0 * q_tgt);
+  q_blend = q_bl_a * q_blend + (1.0 - q_bl_a) * q_tgt;
+
+  // 2. Action A (Low Punch 65-260 Hz): sidechain onset detector -> Cytomic SVF Bell @ 135 Hz
+  lo_exp_max > 0.001 ? (
+    s1_l = sc_lo_lp_l.bq_proc(sc_lo_hp_l.bq_proc(in_l));
+    s1_r = sc_lo_lp_r.bq_proc(sc_lo_hp_r.bq_proc(in_r));
+    a_lo = max(abs(s1_l), abs(s1_r));
+    e_lo_fast = a_lo > e_lo_fast ? (a_fast_att * e_lo_fast + (1.0 - a_fast_att) * a_lo) : (a_fast_rel * e_lo_fast + (1.0 - a_fast_rel) * a_lo);
+    e_lo_slow = a_lo > e_lo_slow ? (a_slow_att * e_lo_slow + (1.0 - a_slow_att) * a_lo) : (a_slow_rel * e_lo_slow + (1.0 - a_slow_rel) * a_lo);
+    on_lo_db = max(0.0, log((e_lo_fast + 0.000001) / (e_lo_slow + 0.000001)) * ln10_inv_20 - exp_thr_db);
+    tgt_lo_db = min(lo_exp_max, 0.48 * on_lo_db) * q_blend;
+    g_lo_db = tgt_lo_db > g_lo_db ? (exp_g_att * g_lo_db + (1.0 - exp_g_att) * tgt_lo_db) : (exp_g_rel * g_lo_db + (1.0 - exp_g_rel) * tgt_lo_db);
+    a_lo_bell = exp(g_lo_db * ln10_40);
+  ) : (
+    a_lo_bell = 1.0;
+  );
+
+  // 3. Action A (Attack Snap 1.0-6.0 kHz): sidechain onset detector -> Cytomic SVF Bell @ 2500 Hz
+  sn_exp_max > 0.001 ? (
+    s2_l = sc_sn_lp_l.bq_proc(sc_sn_hp_l.bq_proc(in_l));
+    s2_r = sc_sn_lp_r.bq_proc(sc_sn_hp_r.bq_proc(in_r));
+    a_sn = max(abs(s2_l), abs(s2_r));
+    e_sn_fast = a_sn > e_sn_fast ? (a_fast_att * e_sn_fast + (1.0 - a_fast_att) * a_sn) : (a_fast_rel * e_sn_fast + (1.0 - a_fast_rel) * a_sn);
+    e_sn_slow = a_sn > e_sn_slow ? (a_slow_att * e_sn_slow + (1.0 - a_slow_att) * a_sn) : (a_slow_rel * e_sn_slow + (1.0 - a_slow_rel) * a_sn);
+    on_sn_db = max(0.0, log((e_sn_fast + 0.000001) / (e_sn_slow + 0.000001)) * ln10_inv_20 - exp_thr_db);
+    tgt_sn_db = min(sn_exp_max, 0.48 * on_sn_db) * q_blend;
+    g_sn_db = tgt_sn_db > g_sn_db ? (exp_g_att * g_sn_db + (1.0 - exp_g_att) * tgt_sn_db) : (exp_g_rel * g_sn_db + (1.0 - exp_g_rel) * tgt_sn_db);
+    a_sn_bell = exp(g_sn_db * ln10_40);
+  ) : (
+    a_sn_bell = 1.0;
+  );
+
+  // 4. Action B (Sustain-Gated Sustain-Gated Side-Weighted 2.4-6.0 kHz De-Harsher -> M/S SVF Bell @ 3850 Hz)
+  dh_max_cut > 0.001 ? (
+    s3_l = sc_dh_lp_l.bq_proc(sc_dh_hp_l.bq_proc(in_l));
+    s3_r = sc_dh_lp_r.bq_proc(sc_dh_hp_r.bq_proc(in_r));
+    m4 = 0.5 * (s3_l + s3_r);
+    s4 = 0.5 * (s3_l - s3_r);
+    d4 = sqrt(m4 * m4 + (dh_side_k * s4) * (dh_side_k * s4));
+    e_dh_pk   = d4 > e_dh_pk   ? (dh_pk_att * e_dh_pk     + (1.0 - dh_pk_att) * d4)   : (dh_pk_rel * e_dh_pk     + (1.0 - dh_pk_rel) * d4);
+    e_dh_sust = d4 > e_dh_sust ? (dh_sust_att * e_dh_sust + (1.0 - dh_sust_att) * d4) : (dh_sust_rel * e_dh_sust + (1.0 - dh_sust_rel) * d4);
+    // 14-22ms onset hold-off: crisp 0-12ms snare/pick attacks have e_dh_pk >> e_dh_sust -> sust_gate low!
+    sust_gate = min(1.0, max(0.0, (e_dh_sust / max(e_dh_pk * 0.85, 0.000001)) - 0.20) * 1.25);
+    dh_db = log(e_dh_sust + 0.000000001) * ln10_inv_20;
+    dh_over = max(0.0, dh_db - dh_thr_db);
+    tgt_dh_cut = min(dh_max_cut, dh_over * 0.55) * sust_gate * q_blend;
+    rel_a = dh_g_rel_f + (dh_g_rel_s - dh_g_rel_f) * sust_gate;
+    cut_dh_db = tgt_dh_cut > cut_dh_db ? (dh_g_att * cut_dh_db + (1.0 - dh_g_att) * tgt_dh_cut) : (rel_a * cut_dh_db + (1.0 - rel_a) * tgt_dh_cut);
+    a_dh_s = exp(-cut_dh_db * ln10_40);
+    a_dh_m = exp(-(cut_dh_db * 0.50) * ln10_40);
+  ) : (
+    a_dh_s = 1.0;
+    a_dh_m = 1.0;
+  );
+
+  // 5. Apply Zero-Phase-Smear Dynamic SVF Bells to exact 24-sample lookahead dry audio!
+  yl = dry_l;
+  yr = dry_r;
+  lo_exp_max > 0.001 ? (
+    yl = b_lo_l.svf_bell_proc(yl, svf_lo_g, svf_lo_k, a_lo_bell);
+    yr = b_lo_r.svf_bell_proc(yr, svf_lo_g, svf_lo_k, a_lo_bell);
+  );
+  sn_exp_max > 0.001 ? (
+    yl = b_sn_l.svf_bell_proc(yl, svf_sn_g, svf_sn_k, a_sn_bell);
+    yr = b_sn_r.svf_bell_proc(yr, svf_sn_g, svf_sn_k, a_sn_bell);
+  );
+  dh_max_cut > 0.001 ? (
+    ym = 0.5 * (yl + yr);
+    ys = 0.5 * (yl - yr);
+    ym = b_dh_m.svf_bell_proc(ym, svf_dh_g, svf_dh_k, a_dh_m);
+    ys = b_dh_s.svf_bell_proc(ys, svf_dh_g, svf_dh_k, a_dh_s);
+    yl = ym + ys;
+    yr = ym - ys;
+  );
+
+  // 6. Action C (SPL Sustain Tail Shaper, slider9 in [-6, +4] dB; 0 dB = bit-exact bypass)
+  abs(sust_db) > 0.001 ? (
+    e_st_fast = p_in > e_st_fast ? (st_f_att * e_st_fast + (1.0 - st_f_att) * p_in) : (st_f_rel * e_st_fast + (1.0 - st_f_rel) * p_in);
+    e_st_tail = p_in > e_st_tail ? (st_t_att * e_st_tail + (1.0 - st_t_att) * p_in) : (st_t_rel * e_st_tail + (1.0 - st_t_rel) * p_in);
+    st_diff = 0.5 * log((e_st_tail + 0.000000000001) / (e_st_fast + 0.000000000001)) * ln10_inv_20;
+    st_act = fast_tanh_s(max(0.0, st_diff + 1.0) / 4.0) * q_blend;
+    g_st_db = st_g_sm * g_st_db + (1.0 - st_g_sm) * (sust_db * st_act);
+    g_st_lin = exp(g_st_db * ln10_20);
+    yl *= g_st_lin;
+    yr *= g_st_lin;
+  );
+
+  spl0 = dry * dry_l + wet * yl;
+  spl1 = dry * dry_r + wet * yr;
+);

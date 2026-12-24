@@ -1,0 +1,358 @@
+desc:Alchemist 10-Band Minimum-Phase Mastering Micro-EQ v2 (Full-Band Dynamic Quiet Guard)
+// Precision damped residual micro-EQ + Cytomic trapezoidal SVF (pdc_delay=0):
+//  - Upgrade over v1: Dynamic Quiet Guard now smoothly scales ALL 10 bands (35 Hz - 13.5 kHz)
+//    AND M/S tilts using a 150 Hz HPF, 50 ms pre-windowed dB-domain (log-RMS) macro-loudness
+//    tracker (1.80s attack / 2.20s release), so isolated sub-heavy transition hits NEVER falsely
+//    trigger macro-section EQ while quiet movements stay pristine and loud climaxes hit 1.000!
+
+slider1:0.00<-3.5,3.5,0.05>B01: 35 Hz Sub (dB)
+slider2:1.10<-3.5,3.5,0.05>B02: 70 Hz Punch (dB)
+slider3:-0.60<-3.5,3.5,0.05>B03: 140 Hz Upper-Bass (dB)
+slider4:-0.85<-3.5,3.5,0.05>B04: 280 Hz Low-Mid (dB)
+slider5:-0.80<-3.5,3.5,0.05>B05: 560 Hz Boxiness (dB)
+slider6:-0.95<-3.5,3.5,0.05>B06: 1.1 kHz Nasal (dB)
+slider7:0.00<-3.5,3.5,0.05>B07: 2.2 kHz Upper-Mid (dB)
+slider8:1.00<-3.5,3.5,0.05>B08: 4.2 kHz Presence (dB)
+slider9:1.80<-3.5,3.5,0.05>B09: 7.8 kHz Sheen (dB)
+slider10:2.00<-3.5,3.5,0.05>B10: 13.5 kHz Air (dB)
+slider11:100<0,100,1>Curve Scale / Damping (%)
+slider12:0.00<-1.5,1.5,0.05>Mid Tonal Tilt (dB @ 1kHz)
+slider13:0.60<-2.0,2.5,0.05>Side Air Tilt (dB @ 3.2kHz)
+slider14:100<0,100,1>Full-Band Quiet Guard (%)
+slider15:0.00<-3.0,3.0,0.05>Output Trim (dB)
+slider16:-26.0<-38,-14,0.5>Quiet Bypass Below (dBFS)
+slider17:-15.0<-22,-8,0.5>Loud Full Active Above (dBFS)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+pdc_delay = 0;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+PI = 3.141592653589793;
+N_BANDS = 10;
+
+// Memory layout (10 bands):
+//   0..9   : center freq Hz
+//  16..25  : band active flag
+//  32..41  : a1
+//  48..57  : a2
+//  64..73  : a3
+//  80..89  : m1
+//  96..105 : ic1eq L
+// 112..121 : ic2eq L
+// 128..137 : ic1eq R
+// 144..153 : ic2eq R
+// 160..169 : target base dB (slider * curve_sc)
+// 176..185 : band Q
+f_arr  = 0;
+act    = 16;
+a1_arr = 32;
+a2_arr = 48;
+a3_arr = 64;
+m1_arr = 80;
+s1l    = 96;
+s2l    = 112;
+s1r    = 128;
+s2r    = 144;
+db_arr = 160;
+q_arr  = 176;
+
+f_arr[0] = 35.0;    q_arr[0] = 1.35;
+f_arr[1] = 70.0;    q_arr[1] = 1.41;
+f_arr[2] = 140.0;   q_arr[2] = 1.41;
+f_arr[3] = 280.0;   q_arr[3] = 1.41;
+f_arr[4] = 560.0;   q_arr[4] = 1.41;
+f_arr[5] = 1100.0;  q_arr[5] = 1.41;
+f_arr[6] = 2200.0;  q_arr[6] = 1.41;
+f_arr[7] = 4200.0;  q_arr[7] = 1.41;
+f_arr[8] = 7800.0;  q_arr[8] = 1.41;
+f_arr[9] = 13500.0; q_arr[9] = 1.25;
+
+i = 0;
+loop(N_BANDS,
+  act[i] = 0;
+  a1_arr[i] = 0.0; a2_arr[i] = 0.0; a3_arr[i] = 0.0; m1_arr[i] = 0.0;
+  s1l[i] = 0.0; s2l[i] = 0.0; s1r[i] = 0.0; s2r[i] = 0.0;
+  db_arr[i] = 0.0;
+  i += 1;
+);
+
+ml_ic1 = 0.0; ml_ic2 = 0.0;
+mh_ic1 = 0.0; mh_ic2 = 0.0;
+sh_ic1 = 0.0; sh_ic2 = 0.0;
+sl_ic1 = 0.0; sl_ic2 = 0.0;
+
+// 150 Hz 2nd-order Butterworth HPF + 50 ms dB-domain macro-loudness Quiet Guard state
+qg_zl1 = 0.0; qg_zl2 = 0.0;
+qg_zr1 = 0.0; qg_zr2 = 0.0;
+qg_b0 = 1.0; qg_b1 = 0.0; qg_b2 = 0.0; qg_a1 = 0.0; qg_a2 = 0.0;
+qg_win_sum = 0.0;
+qg_win_cnt = 0;
+qg_warm_cnt = 0;
+qg_env_init = 0;
+qg_rms_db = -60.0;
+qg_ds_tgt = 0.0;
+dyn_scale_cur = 0.0;
+last_ds = -1.0;
+ctrl_cnt = 0;
+
+function set_bell_band(idx, fc, db, q) local(sr_s, f_c, A, g, k, a1, a2, a3) (
+  abs(db) < 0.002 ? (
+    act[idx] = 0;
+    a1_arr[idx] = 0.0; a2_arr[idx] = 0.0; a3_arr[idx] = 0.0; m1_arr[idx] = 0.0;
+  ) : (
+    sr_s = max(srate, 8000);
+    f_c = min(max(fc, 15.0), sr_s * 0.45);
+    A = 10.0 ^ (db / 40.0);
+    g = tan(PI * f_c / sr_s);
+    k = 1.0 / (q * A);
+    a1 = 1.0 / (1.0 + g * (g + k));
+    a2 = g * a1;
+    a3 = g * a2;
+    act[idx] = 1;
+    a1_arr[idx] = a1;
+    a2_arr[idx] = a2;
+    a3_arr[idx] = a3;
+    m1_arr[idx] = k * (A * A - 1.0);
+  );
+);
+
+function update_all_svf(ds) local(sr_s, j, mt_db, st_db, A, g, k) (
+  sr_s = max(srate, 8000);
+
+  // Full-Band Quiet Guard: scale ALL 10 bands (35 Hz - 13.5 kHz) cleanly in dB domain!
+  j = 0;
+  loop(N_BANDS,
+    set_bell_band(j, f_arr[j], db_arr[j] * ds, q_arr[j]);
+    j += 1;
+  );
+
+  mt_db = mid_tilt_target * ds;
+  st_db = side_tilt_target * ds;
+
+  abs(mt_db) < 0.002 ? (
+    mid_tilt_on = 0;
+  ) : (
+    mid_tilt_on = 1;
+    A = 10.0 ^ ((-0.5 * mt_db) / 40.0);
+    g = tan(PI * min(650.0, sr_s * 0.42) / sr_s) / sqrt(A);
+    k = 1.0 / 0.58;
+    ml_a1 = 1.0 / (1.0 + g * (g + k));
+    ml_a2 = g * ml_a1;
+    ml_a3 = g * ml_a2;
+    ml_m1 = k * (A - 1.0);
+    ml_m2 = A * A - 1.0;
+
+    A = 10.0 ^ ((0.5 * mt_db) / 40.0);
+    g = tan(PI * min(1600.0, sr_s * 0.42) / sr_s) * sqrt(A);
+    mh_a1 = 1.0 / (1.0 + g * (g + k));
+    mh_a2 = g * mh_a1;
+    mh_a3 = g * mh_a2;
+    mh_m0 = A * A;
+    mh_m1 = k * (1.0 - A) * A;
+    mh_m2 = 1.0 - A * A;
+  );
+
+  abs(st_db) < 0.002 ? (
+    side_tilt_on = 0;
+  ) : (
+    side_tilt_on = 1;
+    A = 10.0 ^ (st_db / 40.0);
+    g = tan(PI * min(3200.0, sr_s * 0.44) / sr_s) * sqrt(A);
+    k = 1.0 / 0.65;
+    sh_a1 = 1.0 / (1.0 + g * (g + k));
+    sh_a2 = g * sh_a1;
+    sh_a3 = g * sh_a2;
+    sh_m0 = A * A;
+    sh_m1 = k * (1.0 - A) * A;
+    sh_m2 = 1.0 - A * A;
+
+    A = 10.0 ^ ((-0.25 * st_db) / 40.0);
+    g = tan(PI * min(220.0, sr_s * 0.42) / sr_s) / sqrt(A);
+    k = 1.0 / 0.65;
+    sl_a1 = 1.0 / (1.0 + g * (g + k));
+    sl_a2 = g * sl_a1;
+    sl_a3 = g * sl_a2;
+    sl_m1 = k * (A - 1.0);
+    sl_m2 = A * A - 1.0;
+  );
+  last_ds = ds;
+);
+
+@slider
+sr_s = max(srate, 8000);
+curve_sc = slider11 * 0.01;
+
+db_arr[0] = slider1  * curve_sc;
+db_arr[1] = slider2  * curve_sc;
+db_arr[2] = slider3  * curve_sc;
+db_arr[3] = slider4  * curve_sc;
+db_arr[4] = slider5  * curve_sc;
+db_arr[5] = slider6  * curve_sc;
+db_arr[6] = slider7  * curve_sc;
+db_arr[7] = slider8  * curve_sc;
+db_arr[8] = slider9  * curve_sc;
+db_arr[9] = slider10 * curve_sc;
+
+mid_tilt_target  = slider12;
+side_tilt_target = slider13;
+dyn_guard_depth  = slider14 * 0.01;
+out_gain         = 10.0 ^ (slider15 / 20.0);
+q_lo_db          = slider16;
+q_hi_db          = max(slider16 + 2.0, slider17);
+
+// 2nd-order Butterworth 150 Hz HPF on Quiet Guard sidechain ONLY (audio path untouched)
+qg_w0 = 2.0 * PI * min(150.0, sr_s * 0.42) / sr_s;
+qg_cw = cos(qg_w0);
+qg_sw = sin(qg_w0);
+qg_al = qg_sw * 0.7071067811865476;
+qg_a0 = 1.0 + qg_al;
+qg_b0 = ((1.0 + qg_cw) * 0.5) / qg_a0;
+qg_b1 = -(1.0 + qg_cw) / qg_a0;
+qg_b2 = qg_b0;
+qg_a1 = (-2.0 * qg_cw) / qg_a0;
+qg_a2 = (1.0 - qg_al) / qg_a0;
+
+// 50 ms pre-windowed dB-domain macro-loudness tracker (1.80s attack / 2.20s release, 200ms init warmup)
+qg_win_len  = max(64, floor(sr_s * 0.050));
+qg_win_s    = qg_win_len / sr_s;
+env_att     = exp(-qg_win_s / 1.80);
+env_rel     = exp(-qg_win_s / 2.20);
+warm_a      = exp(-qg_win_s / 0.04);
+qg_ds_glide = exp(-32.0 / (sr_s * 0.050));
+
+dyn_guard_depth <= 0.001 ? (
+  dyn_scale_cur = 1.0;
+  qg_ds_tgt = 1.0;
+);
+last_ds = -1.0;
+update_all_svf(dyn_scale_cur);
+
+@sample
+xl = spl0;
+xr = spl1;
+
+// Sidechain-only 150 Hz HPF (RBJ Direct Form II Transposed) -> stereo-linked 50 ms log-RMS tracker
+qg_hpl = qg_b0 * xl + qg_zl1;
+qg_zl1 = qg_b1 * xl - qg_a1 * qg_hpl + qg_zl2;
+qg_zl2 = qg_b2 * xl - qg_a2 * qg_hpl;
+qg_hpr = qg_b0 * xr + qg_zr1;
+qg_zr1 = qg_b1 * xr - qg_a1 * qg_hpr + qg_zr2;
+qg_zr2 = qg_b2 * xr - qg_a2 * qg_hpr;
+qg_win_sum += 0.5 * (qg_hpl * qg_hpl + qg_hpr * qg_hpr);
+qg_win_cnt += 1;
+
+qg_win_cnt >= qg_win_len ? (
+  qg_win_pwr = qg_win_sum / qg_win_cnt;
+  qg_win_sum = 0.0;
+  qg_win_cnt = 0;
+  qg_win_db = max(4.342944819032518 * log(max(qg_win_pwr, 0.00000000000001)), -60.0);
+  qg_env_init == 0 ? (
+    qg_env_init = 1;
+    qg_warm_cnt = 1;
+    qg_rms_db = qg_win_db;
+  ) : qg_warm_cnt < 4 ? (
+    qg_warm_cnt += 1;
+    qg_rms_db = warm_a * qg_rms_db + (1.0 - warm_a) * qg_win_db;
+  ) : qg_win_db > qg_rms_db ? (
+    qg_rms_db = env_att * qg_rms_db + (1.0 - env_att) * qg_win_db;
+  ) : (
+    qg_rms_db = env_rel * qg_rms_db + (1.0 - env_rel) * qg_win_db;
+  );
+  dyn_guard_depth > 0.001 ? (
+    t_loud = min(max((qg_rms_db - q_lo_db) / max(q_hi_db - q_lo_db, 1.0), 0.0), 1.0);
+    t_smooth = t_loud * t_loud * (3.0 - 2.0 * t_loud);
+    qg_ds_tgt = (1.0 - dyn_guard_depth) + dyn_guard_depth * t_smooth;
+  ) : (
+    qg_ds_tgt = 1.0;
+  );
+  qg_warm_cnt == 1 ? (
+    dyn_scale_cur = qg_ds_tgt;
+    update_all_svf(dyn_scale_cur);
+  );
+);
+
+ctrl_cnt += 1;
+ctrl_cnt >= 32 ? (
+  ctrl_cnt = 0;
+  dyn_guard_depth > 0.001 ? (
+    dyn_scale_cur = qg_ds_glide * dyn_scale_cur + (1.0 - qg_ds_glide) * qg_ds_tgt;
+  ) : (
+    dyn_scale_cur = 1.0;
+  );
+  abs(dyn_scale_cur - last_ds) > 0.002 ? update_all_svf(dyn_scale_cur);
+);
+
+// 1) All 10 Minimum-Phase Precision Micro-EQ Bands (100% Quiet-Guarded!)
+i = 0;
+loop(N_BANDS,
+  act[i] ? (
+    a1 = a1_arr[i]; a2 = a2_arr[i]; a3 = a3_arr[i]; m1 = m1_arr[i];
+
+    ic1 = s1l[i]; ic2 = s2l[i];
+    v3 = xl - ic2;
+    v1 = a1 * ic1 + a2 * v3;
+    v2 = ic2 + a2 * ic1 + a3 * v3;
+    s1l[i] = 2.0 * v1 - ic1;
+    s2l[i] = 2.0 * v2 - ic2;
+    xl = xl + m1 * v1;
+
+    ic1 = s1r[i]; ic2 = s2r[i];
+    v3 = xr - ic2;
+    v1 = a1 * ic1 + a2 * v3;
+    v2 = ic2 + a2 * ic1 + a3 * v3;
+    s1r[i] = 2.0 * v1 - ic1;
+    s2r[i] = 2.0 * v2 - ic2;
+    xr = xr + m1 * v1;
+  );
+  i += 1;
+);
+
+// 2) Dynamic Mid/Side Tonal Tilt
+(mid_tilt_on || side_tilt_on) ? (
+  mid  = 0.5 * (xl + xr);
+  side = 0.5 * (xl - xr);
+
+  mid_tilt_on ? (
+    v3 = mid - ml_ic2;
+    v1 = ml_a1 * ml_ic1 + ml_a2 * v3;
+    v2 = ml_ic2 + ml_a2 * ml_ic1 + ml_a3 * v3;
+    ml_ic1 = 2.0 * v1 - ml_ic1;
+    ml_ic2 = 2.0 * v2 - ml_ic2;
+    mid = mid + ml_m1 * v1 + ml_m2 * v2;
+
+    v3 = mid - mh_ic2;
+    v1 = mh_a1 * mh_ic1 + mh_a2 * v3;
+    v2 = mh_ic2 + mh_a2 * mh_ic1 + mh_a3 * v3;
+    mh_ic1 = 2.0 * v1 - mh_ic1;
+    mh_ic2 = 2.0 * v2 - mh_ic2;
+    mid = mh_m0 * mid + mh_m1 * v1 + mh_m2 * v2;
+  );
+
+  side_tilt_on ? (
+    v3 = side - sh_ic2;
+    v1 = sh_a1 * sh_ic1 + sh_a2 * v3;
+    v2 = sh_ic2 + sh_a2 * sh_ic1 + sh_a3 * v3;
+    sh_ic1 = 2.0 * v1 - sh_ic1;
+    sh_ic2 = 2.0 * v2 - sh_ic2;
+    side = sh_m0 * side + sh_m1 * v1 + sh_m2 * v2;
+
+    v3 = side - sl_ic2;
+    v1 = sl_a1 * sl_ic1 + sl_a2 * v3;
+    v2 = sl_ic2 + sl_a2 * sl_ic1 + sl_a3 * v3;
+    sl_ic1 = 2.0 * v1 - sl_ic1;
+    sl_ic2 = 2.0 * v2 - sl_ic2;
+    side = side + sl_m1 * v1 + sl_m2 * v2;
+  );
+
+  xl = mid + side;
+  xr = mid - side;
+);
+
+spl0 = xl * out_gain;
+spl1 = xr * out_gain;

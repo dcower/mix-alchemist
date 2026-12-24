@@ -1,0 +1,137 @@
+desc:Alchemist Differentiable Spectral-Prominence De-Harsher
+// 75%-overlap Hann WOLA STFT (N=2048, hop=512) stereo-linked resonant-prominence
+// de-harsher with smooth log-freq band mask, soft-knee & tanh max-cut cap.
+// Exact 1:1 differentiable PyTorch parity (`DiffSpectralDeharsh`).
+slider1:1500<200,8000,10>Lo Freq (Hz)
+slider2:12000<2500,18000,10>Hi Freq (Hz)
+slider3:3.0<0.5,12.0,0.1>Threshold (dB)
+slider4:9.0<0.0,18.0,0.1>Max Cut (dB)
+slider5:1.0<0.0,2.5,0.05>Strength
+slider6:2.0<0.5,6.0,0.1>Knee (dB)
+slider7:15.0<2.0,100.0,0.5>Attack (ms)
+slider8:90.0<20.0,400.0,1.0>Release (ms)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+fft_size = 2048; half_fft = 1024; hop_size = 512;
+ring_mask = 2047; out_mask = 4095; ola_scale = (2.0 / 3.0) / fft_size;
+pdc_delay = fft_size - 1; pdc_bot_ch = 0; pdc_top_ch = 2;
+ln10_inv_10 = 10.0 / log(10.0); ln10_20 = log(10.0) / 20.0; inv_ln2 = 1.0 / log(2.0);
+win_buf = 0; in_ring_l = 2048; in_ring_r = 4096; out_ring_l = 6144; out_ring_r = 10240;
+fft_l = 14336; fft_r = 18432; p_env = 22528; d_db = 23556; csum_db = 24584;
+tgt_cut = 25612; sm_cut = 26640; cut_state = 27668; b_mask = 28696;
+lo_a = 29724; lo_b = 30752; hi_a = 31780; hi_b = 32808;
+memset(0, 0, 33840);
+i = 0; loop(fft_size, win_buf[i] = 0.5 * (1.0 - cos(2.0 * $pi * i / fft_size)); i += 1; );
+f_la = 2.0 ^ (-0.55); f_lb = 2.0 ^ (-0.20); f_ha = 2.0 ^ 0.20; f_hb = 2.0 ^ 0.55;
+k = 0;
+loop(half_fft + 1,
+  p_env[k] = 0.00000000000001;
+  a1 = max(2, floor(k * f_la + 0.5)); b1 = max(a1 + 1, floor(k * f_lb + 0.5));
+  a2 = min(half_fft - 1, floor(k * f_ha + 0.5)); b2 = min(half_fft, max(a2 + 1, floor(k * f_hb + 0.5)));
+  lo_a[k] = a1; lo_b[k] = b1; hi_a[k] = a2; hi_b[k] = b2;
+  k += 1;
+);
+in_pos = 0; out_pos = 0; hop_cnt = 0;
+
+function update_params() local(sr_eff, hop_s, bin_hz, log_lo, log_hi, k, lf, sl, sh) (
+  sr_eff = max(srate, 8000.0); hop_s = hop_size / sr_eff; bin_hz = sr_eff / fft_size;
+  lo_hz = min(max(slider1, 200.0), 8000.0); hi_hz = min(max(slider2, 2500.0), 18000.0);
+  thresh_db = min(max(slider3, 0.5), 12.0); max_cut_db = min(max(slider4, 0.0), 18.0);
+  strength = min(max(slider5, 0.0), 2.5); knee_db = min(max(slider6, 0.5), 6.0);
+  att_s = min(max(slider7, 2.0), 100.0) * 0.001; rel_s = min(max(slider8, 20.0), 400.0) * 0.001;
+  beta = 3.0 / knee_db; inv_beta = 1.0 / beta;
+  p_att_a = exp(-hop_s / 0.025); p_rel_a = exp(-hop_s / 0.080);
+  g_att_a = exp(-hop_s / att_s); g_rel_a = exp(-hop_s / rel_s);
+  log_lo = log(lo_hz) * inv_ln2; log_hi = log(hi_hz) * inv_ln2;
+  b_mask[0] = 0.0; b_mask[half_fft] = 0.0; k = 1;
+  loop(half_fft - 1,
+    lf = log(k * bin_hz) * inv_ln2;
+    sl = 1.0 / (1.0 + exp(-min(max((lf - log_lo) / 0.15, -40.0), 40.0)));
+    sh = 1.0 / (1.0 + exp(-min(max((log_hi - lf) / 0.15, -40.0), 40.0)));
+    b_mask[k] = sl * sh; k += 1;
+  );
+);
+update_params();
+
+@slider
+update_params();
+
+@sample
+in_ring_l[in_pos] = spl0; in_ring_r[in_pos] = spl1;
+in_pos = (in_pos + 1) & ring_mask; hop_cnt += 1;
+
+hop_cnt >= hop_size ? (
+  hop_cnt = 0; idx = in_pos; i = 0;
+  loop(fft_size,
+    w = win_buf[i]; i2 = i * 2;
+    fft_l[i2] = in_ring_l[idx] * w; fft_l[i2 + 1] = 0.0;
+    fft_r[i2] = in_ring_r[idx] * w; fft_r[i2 + 1] = 0.0;
+    idx = (idx + 1) & ring_mask; i += 1;
+  );
+  fft(fft_l, fft_size); fft_permute(fft_l, fft_size);
+  fft(fft_r, fft_size); fft_permute(fft_r, fft_size);
+
+  csum_db[0] = 0.0; k = 0;
+  loop(half_fft + 1,
+    k2 = k * 2;
+    rl = fft_l[k2]; il = fft_l[k2 + 1]; rr = fft_r[k2]; ir = fft_r[k2 + 1];
+    pwr = 0.5 * (rl * rl + il * il + rr * rr + ir * ir);
+    pe = p_env[k];
+    pe = pwr > pe ? (p_att_a * pe + (1.0 - p_att_a) * pwr) : (p_rel_a * pe + (1.0 - p_rel_a) * pwr);
+    p_env[k] = pe;
+    dk = log(pe + 0.000000000000000001) * ln10_inv_10;
+    d_db[k] = dk; csum_db[k + 1] = csum_db[k] + dk; k += 1;
+  );
+
+  tgt_cut[0] = 0.0; tgt_cut[half_fft] = 0.0; k = 1;
+  loop(half_fft - 1,
+    a1 = lo_a[k]; b1 = lo_b[k]; a2 = hi_a[k]; b2 = hi_b[k];
+    m1 = (csum_db[b1] - csum_db[a1]) / (b1 - a1);
+    m2 = (csum_db[b2] - csum_db[a2]) / (b2 - a2);
+    z = beta * ((d_db[k] - 0.5 * (m1 + m2)) - thresh_db);
+    sp = z > 20.0 ? z : (z < -30.0 ? 0.0 : log(1.0 + exp(z)));
+    rc = (sp * inv_beta) * strength * b_mask[k];
+    max_cut_db > 0.00001 ? (
+      u = rc / max_cut_db;
+      th = u > 10.0 ? 1.0 : ((eu = exp(2.0 * u); (eu - 1.0) / (eu + 1.0)));
+      tgt_cut[k] = max_cut_db * th;
+    ) : ( tgt_cut[k] = 0.0; );
+    k += 1;
+  );
+
+  loop(2,
+    sm_cut[0] = 0.0; sm_cut[half_fft] = 0.0; k = 1;
+    loop(half_fft - 1, sm_cut[k] = 0.25 * tgt_cut[k - 1] + 0.5 * tgt_cut[k] + 0.25 * tgt_cut[k + 1]; k += 1; );
+    k = 1; loop(half_fft - 1, tgt_cut[k] = sm_cut[k]; k += 1; );
+  );
+
+  k = 1;
+  loop(half_fft - 1,
+    tc = tgt_cut[k]; cs = cut_state[k];
+    cs = tc > cs ? (g_att_a * cs + (1.0 - g_att_a) * tc) : (g_rel_a * cs + (1.0 - g_rel_a) * tc);
+    cut_state[k] = cs;
+    cs > 0.000001 ? (
+      g = exp(-cs * ln10_20); k2 = k * 2; m2 = (fft_size - k) * 2;
+      fft_l[k2] *= g; fft_l[k2 + 1] *= g; fft_l[m2] *= g; fft_l[m2 + 1] *= g;
+      fft_r[k2] *= g; fft_r[k2 + 1] *= g; fft_r[m2] *= g; fft_r[m2 + 1] *= g;
+    );
+    k += 1;
+  );
+
+  fft_ipermute(fft_l, fft_size); ifft(fft_l, fft_size);
+  fft_ipermute(fft_r, fft_size); ifft(fft_r, fft_size);
+  oidx = out_pos; i = 0;
+  loop(fft_size,
+    ws = win_buf[i] * ola_scale; i2 = i * 2;
+    out_ring_l[oidx] += fft_l[i2] * ws; out_ring_r[oidx] += fft_r[i2] * ws;
+    oidx = (oidx + 1) & out_mask; i += 1;
+  );
+);
+spl0 = out_ring_l[out_pos]; spl1 = out_ring_r[out_pos];
+out_ring_l[out_pos] = 0.0; out_ring_r[out_pos] = 0.0;
+out_pos = (out_pos + 1) & out_mask;

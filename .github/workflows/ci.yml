@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - name: Install package and dependencies
+        run: |
+          uv venv --python 3.11
+          uv pip install --python .venv/bin/python pytest ruff "numpy>=1.26" "scipy>=1.12" "torch>=2.2" "soundfile>=0.12" "pyloudnorm>=0.1.1"
+          uv pip install --python .venv/bin/python --no-deps -e .
+      - name: Run unit tests (boundary & pure-DSP)
+        run: |
+          .venv/bin/pytest tests/test_boundary_invariants.py tests/test_full_song_anomaly_scanner.py
+      - name: Synthetic 4-stem generation smoke
+        run: |
+          .venv/bin/python examples/make_synthetic_stems.py --out /tmp/ci_demo_stems
+      - name: Hygiene check (no forbidden binaries or large blobs)
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys
+          bad_ext = {'.rpp','.wav','.flac','.aif','.pt','.pth','.ckpt','.dylib','.so','.dll','.o'}
+          hits = []
+          for p in pathlib.Path('.').rglob('*'):
+              if '.git' in p.parts or not p.is_file():
+                  continue
+              if p.suffix.lower() in bad_ext or p.name == '.DS_Store':
+                  hits.append(f'ext:{p}')
+              elif p.stat().st_size > 5 * 1024 * 1024:
+                  hits.append(f'size:{p}')
+          if hits:
+              print('HYGIENE FAIL:', hits)
+              sys.exit(1)
+          print('HYGIENE PASS')
+          PY

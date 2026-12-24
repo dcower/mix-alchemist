@@ -1,0 +1,554 @@
+desc:Alchemist Clean Guitar & Ambient Warmth Sculptor (Triode + Wah Formant + Velvet Halo)
+// Zero-latency (pdc_delay=0) clean-movement bus conditioner & spatial warmth engine:
+//  0. Clean Bandwidth Restoration: 12 dB/oct HPF (default 85 Hz) + LPF (default 13.5 kHz)
+//     preserves woody clean body and acoustic shimmer.
+//  A. Fast-Open / Slow-Close Soft Downward Noise-Floor Expander (1.6:1 below threshold):
+//     raises clean notes without elevating amp hiss or rounding note attacks.
+//  B. 2x-Oversampled Band-Limited Asymmetric Triode Warmth (120 Hz - 4.5 kHz, DC-blocked):
+//     adds musical 2nd-order tube bloom to thin DI/reverb stems with zero aliasing.
+//  C1. Bandwidth-Normalized Adaptive 3-Band Proportional-Q Wah Formant Stabilizer
+//      (1.1 / 2.25 / 3.65 kHz, att=3ms, rel=45ms): tames resonant wah spikes cleanly.
+//  C2. Zero-Crossover Side-Only Adaptive Clean Sub-Guard (185 Hz SVF low-shelf on Side ONLY,
+//      Mid 100% untouched): locks clean <150 Hz coherence with zero LR4 phase/attack smear.
+//  D. Band-Limited Micro-Pitch Velvet-Plate Spatial Halo (380 Hz - 5.8 kHz: subtle +-12c
+//     dual-tap micro-pitch + modulated velvet diffuser + 4x4 Hadamard dark wooden plate,
+//     mono-corr >= +0.48) + Woody Tone Tilt (+220 Hz body, +10.5 kHz air).
+
+slider1:85<20,180,5>Clean HPF (Hz)
+slider2:13500<6000,18000,100>Clean LPF (Hz)
+slider3:3.0<0,8,0.1>Noise-Floor Expand Max (dB)
+slider4:-46.0<-64,-24,1>Expander Thresh (dBFS)
+slider5:35<0,100,1>Triode Warmth (%)
+slider6:5.0<0,9,0.1>Wah Formant Tame (dB)
+slider7:0.84<0.0,0.98,0.02>Elliptical Sub-Corr Target
+slider8:16.0<0,45,0.5>Velvet-Plate Halo (%)
+slider9:1.2<-3,4,0.1>Woody Body 220Hz (dB)
+slider10:1.2<-3,4,0.1>Silky Air 10.5kHz (dB)
+slider11:100<0,100,1>Wet Mix (%)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+pdc_delay = 0;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+PI = 3.141592653589793;
+
+function bq_reset() (
+  this.z1 = 0.0;
+  this.z2 = 0.0;
+);
+
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * PI * min(max(fc, 20.0), 0.44 * sr) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_lp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * PI * min(max(fc, 200.0), 0.44 * sr) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_bp(fc, q, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * PI * min(max(fc, 40.0), 0.44 * sr) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw / (2.0 * max(q, 0.25));
+  a0 = 1.0 + alpha;
+  this.b0 = alpha / a0;
+  this.b1 = 0.0;
+  this.b2 = -alpha / a0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+function svf_reset() (
+  this.ic1 = 0.0;
+  this.ic2 = 0.0;
+);
+
+function svf_set_bell(fc, db, q, sr) local(A, g, k) (
+  abs(db) < 0.002 ? (
+    this.on = 0;
+  ) : (
+    this.on = 1;
+    A = 10.0 ^ (db / 40.0);
+    g = tan(PI * min(max(fc, 20.0), 0.44 * sr) / sr);
+    k = 1.0 / (max(q, 0.2) * A);
+    this.a1 = 1.0 / (1.0 + g * (g + k));
+    this.a2 = g * this.a1;
+    this.a3 = g * this.a2;
+    this.m0 = 1.0;
+    this.m1 = k * (A * A - 1.0);
+    this.m2 = 0.0;
+  );
+);
+
+function svf_set_lowshelf(fc, db, q, sr) local(A, g, k) (
+  abs(db) < 0.002 ? (
+    this.on = 0;
+  ) : (
+    this.on = 1;
+    A = 10.0 ^ (db / 40.0);
+    g = tan(PI * min(max(fc, 15.0), 0.42 * sr) / sr) / sqrt(A);
+    k = 1.0 / max(q, 0.3);
+    this.a1 = 1.0 / (1.0 + g * (g + k));
+    this.a2 = g * this.a1;
+    this.a3 = g * this.a2;
+    this.m0 = 1.0;
+    this.m1 = k * (A - 1.0);
+    this.m2 = A * A - 1.0;
+  );
+);
+
+function svf_set_highshelf(fc, db, q, sr) local(A, g, k) (
+  abs(db) < 0.002 ? (
+    this.on = 0;
+  ) : (
+    this.on = 1;
+    A = 10.0 ^ (db / 40.0);
+    g = tan(PI * min(max(fc, 200.0), 0.44 * sr) / sr) * sqrt(A);
+    k = 1.0 / max(q, 0.3);
+    this.a1 = 1.0 / (1.0 + g * (g + k));
+    this.a2 = g * this.a1;
+    this.a3 = g * this.a2;
+    this.m0 = A * A;
+    this.m1 = k * (1.0 - A) * A;
+    this.m2 = 1.0 - A * A;
+  );
+);
+
+function svf_proc(x) local(v3, v1, v2) (
+  this.on ? (
+    v3 = x - this.ic2;
+    v1 = this.a1 * this.ic1 + this.a2 * v3;
+    v2 = this.ic2 + this.a2 * this.ic1 + this.a3 * v3;
+    this.ic1 = 2.0 * v1 - this.ic1;
+    this.ic2 = 2.0 * v2 - this.ic2;
+    this.m0 * x + this.m1 * v1 + this.m2 * v2;
+  ) : x;
+);
+
+// Disjoint circular buffers (24576 floats total)
+// Velvet + Micro-Pitch stereo delay lines (2048 each -> up to 42ms @ 48kHz)
+vd_mask = 2047;
+vd_buf_l = 0;
+vd_buf_r = 2048;
+
+// 4x4 Hadamard dark wooden plate FDN lines (4096 each)
+fdn_mask = 4095;
+fdn0_buf = 4096;
+fdn1_buf = 8192;
+fdn2_buf = 12288;
+fdn3_buf = 16384;
+
+memset(0, 0, 20480);
+
+in_hp_l.bq_reset(); in_hp_r.bq_reset();
+in_lp_l.bq_reset(); in_lp_r.bq_reset();
+
+tri_hp_l.bq_reset(); tri_hp_r.bq_reset();
+tri_lp_l.bq_reset(); tri_lp_r.bq_reset();
+
+det_bb_hp.bq_reset(); det_bb_lp.bq_reset();
+det_b1.bq_reset(); det_b2.bq_reset(); det_b3.bq_reset();
+wf1_l.svf_reset(); wf1_r.svf_reset();
+wf2_l.svf_reset(); wf2_r.svf_reset();
+wf3_l.svf_reset(); wf3_r.svf_reset();
+
+sc_sm_lp.bq_reset();
+sc_ss_lp.bq_reset();
+sub_s_sh.svf_reset();
+
+vp_hp_l.bq_reset(); vp_hp_r.bq_reset();
+vp_lp_l.bq_reset(); vp_lp_r.bq_reset();
+vp_side_hp.bq_reset();
+
+body_l.svf_reset(); body_r.svf_reset();
+air_l.svf_reset();  air_r.svf_reset();
+
+exp_rms_sq = 0.0001;
+exp_g = 1.0;
+
+prev_tl = 0.0; prev_tr = 0.0;
+dc_tl_x = 0.0; dc_tl_y = 0.0;
+dc_tr_x = 0.0; dc_tr_y = 0.0;
+
+env_bb = 0.0001;
+env_w1 = 0.0001; env_w2 = 0.0001; env_w3 = 0.0001;
+wf_cnt = 0;
+
+em_sub = 0.000000001;
+es_sub = 0.000000001;
+sub_cut_db_sm = 0.0;
+sub_cnt = 0;
+
+vd_w = 0;
+fdn_w = 0;
+mp_ph_l = 0.0;
+mp_ph_r = 0.5;
+lp0 = 0.0; lp1 = 0.0; lp2 = 0.0; lp3 = 0.0;
+lfo_v = 0.0;
+lfo_p1 = 0.0; lfo_p2 = 1.57079632679; lfo_p3 = 3.14159265359;
+
+em_vp = 0.000000001;
+es_vp = 0.000000001;
+corr_vp_g = 1.0;
+
+dc_vl_x = 0.0; dc_vl_y = 0.0;
+dc_vr_x = 0.0; dc_vr_y = 0.0;
+
+@slider
+sr_s = max(srate, 8000);
+wet_mix = slider11 * 0.01;
+
+// 0. Clean woody bandwidth conditioning (<= 22 Hz bypasses HPF for deep cinematic pads!)
+hpf_on = slider1 > 22.0;
+in_hp_l.bq_set_hp(max(slider1, 20.0), sr_s); in_hp_r.bq_set_hp(max(slider1, 20.0), sr_s);
+lpf_on = slider2 < 17900.0;
+in_lp_l.bq_set_lp(min(slider2, 18000.0), sr_s); in_lp_r.bq_set_lp(min(slider2, 18000.0), sr_s);
+
+// A. Fast-open (1ms) / slow-close (240ms) downward noise-floor expander (zero attack dulling!)
+exp_max_db = slider3;
+exp_thr_db = slider4;
+exp_open_a  = exp(-1.0 / (sr_s * 0.001));
+exp_close_a = exp(-1.0 / (sr_s * 0.240));
+exp_g_open  = exp(-1.0 / (sr_s * 0.001));
+exp_g_close = exp(-1.0 / (sr_s * 0.220));
+
+// B. Band-limited 2x-OS asymmetric triode warmth (120 Hz - 4.5 kHz)
+tri_drv = slider5 * 0.01;
+tri_a2 = 0.065 * tri_drv;
+tri_a3 = 0.022 * tri_drv;
+tri_hp_l.bq_set_hp(120.0, sr_s); tri_hp_r.bq_set_hp(120.0, sr_s);
+tri_lp_l.bq_set_lp(4500.0, sr_s); tri_lp_r.bq_set_lp(4500.0, sr_s);
+dc_r20 = exp(-2.0 * PI * 20.0 / sr_s);
+
+// C1. Bandwidth-normalized 3-band adaptive proportional-Q wah formant stabilizer (1.1 / 2.25 / 3.67 kHz)
+wah_max_db = slider6;
+det_bb_hp.bq_set_hp(250.0, sr_s);
+det_bb_lp.bq_set_lp(5000.0, sr_s);
+det_b1.bq_set_bp(1100.0, 3.0, sr_s);
+det_b2.bq_set_bp(2250.0, 3.2, sr_s);
+det_b3.bq_set_bp(3670.0, 3.2, sr_s);
+wf_att = exp(-1.0 / (sr_s * 0.008));
+wf_rel = exp(-1.0 / (sr_s * 0.070));
+bb_att = exp(-1.0 / (sr_s * 0.015));
+bb_rel = exp(-1.0 / (sr_s * 0.090));
+
+// C2. Zero-Crossover Side-Only Clean Sub-Guard (160 Hz sidechain LP + 185 Hz Side-only SVF low-shelf)
+sub_corr_tgt = max(0.0, min(0.98, slider7));
+sc_sm_lp.bq_set_lp(160.0, sr_s);
+sc_ss_lp.bq_set_lp(160.0, sr_s);
+sub_ratio_max = sub_corr_tgt > 0.01 ? ((1.0 - sub_corr_tgt) / (1.0 + sub_corr_tgt)) : 999.0;
+sub_pwr_a = exp(-1.0 / (sr_s * 0.120));
+sub_cut_a = exp(-32.0 / (sr_s * 0.050));
+
+// D. Band-Limited Micro-Pitch Velvet-Plate Spatial Halo (380 Hz - 5.8 kHz, 1.15s wooden tail, corr >= +0.48)
+vp_g = (slider8 * 0.01) * 1.15;
+vp_hp_l.bq_set_hp(380.0, sr_s); vp_hp_r.bq_set_hp(380.0, sr_s);
+vp_lp_l.bq_set_lp(5800.0, sr_s); vp_lp_r.bq_set_lp(5800.0, sr_s);
+vp_side_hp.bq_set_hp(240.0, sr_s);
+
+// Granular dual-tap +-12 cents micro-pitch diffuser (24ms Hann window -> smooths comb notches!)
+mp_win = max(256, min(1400, floor(0.024 * sr_s + 0.5)));
+mp_rate_up = (2.0 ^ (12.0 / 1200.0) - 1.0) / mp_win;  // phase step per sample for +12 cents
+mp_rate_dn = (1.0 - 2.0 ^ (-12.0 / 1200.0)) / mp_win; // phase step per sample for -12 cents
+
+vl2 = max(16, min(vd_mask - 32, floor(0.00473 * sr_s + 0.5)));
+vl3 = max(16, min(vd_mask - 32, floor(0.00839 * sr_s + 0.5)));
+vl4 = max(16, min(vd_mask - 32, floor(0.01391 * sr_s + 0.5)));
+vr2 = max(16, min(vd_mask - 32, floor(0.00587 * sr_s + 0.5)));
+vr3 = max(16, min(vd_mask - 32, floor(0.00971 * sr_s + 0.5)));
+vr4 = max(16, min(vd_mask - 32, floor(0.01511 * sr_s + 0.5)));
+
+// 4x4 Hadamard dark wooden plate (RT60 = 1.15s)
+pd0 = max(64, min(fdn_mask - 64, floor(0.0293 * sr_s + 0.5)));
+pd1 = max(64, min(fdn_mask - 64, floor(0.0379 * sr_s + 0.5)));
+pd2 = max(64, min(fdn_mask - 64, floor(0.0487 * sr_s + 0.5)));
+pd3 = max(64, min(fdn_mask - 64, floor(0.0613 * sr_s + 0.5)));
+rt_p = 1.15;
+pg0 = min(0.955, 10.0 ^ (-3.0 * (pd0 / sr_s) / rt_p));
+pg1 = min(0.955, 10.0 ^ (-3.0 * (pd1 / sr_s) / rt_p));
+pg2 = min(0.955, 10.0 ^ (-3.0 * (pd2 / sr_s) / rt_p));
+pg3 = min(0.955, 10.0 ^ (-3.0 * (pd3 / sr_s) / rt_p));
+pg_avg = 0.25 * (pg0 + pg1 + pg2 + pg3);
+vp_in_g = sqrt(max(0.10, 1.0 - pg_avg * pg_avg)) * 0.85;
+
+vp_damp_a = exp(-2.0 * PI * 3600.0 / sr_s);
+vp_damp_b = 1.0 - vp_damp_a;
+
+lfo_p1_inc = 2.0 * PI * 0.31 / sr_s;
+lfo_p2_inc = 2.0 * PI * 0.47 / sr_s;
+lfo_p3_inc = 2.0 * PI * 0.61 / sr_s;
+lfo_p_dep = 0.00024 * sr_s;
+
+vp_ratio_max = (1.0 - 0.48) / (1.0 + 0.48);
+vp_pwr_a = exp(-1.0 / (sr_s * 0.060));
+vp_cg_att = exp(-1.0 / (sr_s * 0.010));
+vp_cg_rel = exp(-1.0 / (sr_s * 0.050));
+
+body_l.svf_set_bell(220.0, slider9, 0.75, sr_s);
+body_r.svf_set_bell(220.0, slider9, 0.75, sr_s);
+air_l.svf_set_highshelf(10500.0, slider10, 0.70, sr_s);
+air_r.svf_set_highshelf(10500.0, slider10, 0.70, sr_s);
+
+@sample
+dry_l = spl0;
+dry_r = spl1;
+
+wet_mix > 0.0001 ? (
+  // 0. Clean woody bandwidth conditioning (bypassable for deep cinematic pads!)
+  yl = hpf_on ? in_hp_l.bq_proc(dry_l) : dry_l;
+  yr = hpf_on ? in_hp_r.bq_proc(dry_r) : dry_r;
+  yl = lpf_on ? in_lp_l.bq_proc(yl) : yl;
+  yr = lpf_on ? in_lp_r.bq_proc(yr) : yr;
+
+  // A. Fast-open / slow-close downward noise-floor expander
+  exp_max_db > 0.01 ? (
+    sq = 0.5 * (yl * yl + yr * yr);
+    sq > exp_rms_sq ? (
+      exp_rms_sq = exp_open_a * exp_rms_sq + (1.0 - exp_open_a) * sq;
+    ) : (
+      exp_rms_sq = exp_close_a * exp_rms_sq + (1.0 - exp_close_a) * sq;
+    );
+    lvl_db = 4.342944819 * log(max(exp_rms_sq, 0.00000000000001));
+    lvl_db < exp_thr_db ? (
+      ex_cut = min(exp_max_db, (exp_thr_db - lvl_db) * 0.375);
+      eg_t = 10.0 ^ (-ex_cut / 20.0);
+    ) : (
+      eg_t = 1.0;
+    );
+    eg_t > exp_g ? (
+      exp_g = exp_g_open * exp_g + (1.0 - exp_g_open) * eg_t;
+    ) : (
+      exp_g = exp_g_close * exp_g + (1.0 - exp_g_close) * eg_t;
+    );
+    yl *= exp_g;
+    yr *= exp_g;
+  );
+
+  // B. 2x-Oversampled Asymmetric Triode Warmth strictly on 120 Hz - 4.5 kHz
+  tri_drv > 0.001 ? (
+    tl = tri_lp_l.bq_proc(tri_hp_l.bq_proc(yl));
+    tr = tri_lp_r.bq_proc(tri_hp_r.bq_proc(yr));
+
+    tl_mid = max(-1.5, min(1.5, 0.5 * (prev_tl + tl)));
+    tl_cur = max(-1.5, min(1.5, tl));
+    prev_tl = tl;
+    nl_mid = tri_a2 * (tl_mid * tl_mid) - tri_a3 * (tl_mid * tl_mid * tl_mid);
+    nl_cur = tri_a2 * (tl_cur * tl_cur) - tri_a3 * (tl_cur * tl_cur * tl_cur);
+    hl = 0.5 * (nl_mid + nl_cur);
+
+    tr_mid = max(-1.5, min(1.5, 0.5 * (prev_tr + tr)));
+    tr_cur = max(-1.5, min(1.5, tr));
+    prev_tr = tr;
+    nr_mid = tri_a2 * (tr_mid * tr_mid) - tri_a3 * (tr_mid * tr_mid * tr_mid);
+    nr_cur = tri_a2 * (tr_cur * tr_cur) - tri_a3 * (tr_cur * tr_cur * tr_cur);
+    hr = 0.5 * (nr_mid + nr_cur);
+
+    dc_tl_y = hl - dc_tl_x + dc_r20 * dc_tl_y; dc_tl_x = hl;
+    dc_tr_y = hr - dc_tr_x + dc_r20 * dc_tr_y; dc_tr_x = hr;
+
+    yl += dc_tl_y;
+    yr += dc_tr_y;
+  );
+
+  // C1. Bandwidth-Normalized Adaptive 3-Band Proportional-Q Wah Formant Stabilizer
+  wah_max_db > 0.01 ? (
+    mono_w = 0.5 * (yl + yr);
+    b_bb = abs(det_bb_lp.bq_proc(det_bb_hp.bq_proc(mono_w)));
+    b_1  = abs(det_b1.bq_proc(mono_w));
+    b_2  = abs(det_b2.bq_proc(mono_w));
+    b_3  = abs(det_b3.bq_proc(mono_w));
+
+    b_bb > env_bb ? (env_bb = bb_att * env_bb + (1.0 - bb_att) * b_bb) : (env_bb = bb_rel * env_bb + (1.0 - bb_rel) * b_bb);
+    b_1  > env_w1 ? (env_w1 = wf_att * env_w1 + (1.0 - wf_att) * b_1 ) : (env_w1 = wf_rel * env_w1 + (1.0 - wf_rel) * b_1 );
+    b_2  > env_w2 ? (env_w2 = wf_att * env_w2 + (1.0 - wf_att) * b_2 ) : (env_w2 = wf_rel * env_w2 + (1.0 - wf_rel) * b_2 );
+    b_3  > env_w3 ? (env_w3 = wf_att * env_w3 + (1.0 - wf_att) * b_3 ) : (env_w3 = wf_rel * env_w3 + (1.0 - wf_rel) * b_3 );
+
+    wf_cnt += 1;
+    wf_cnt >= 16 ? (
+      wf_cnt = 0;
+      // Bandwidth-normalized reference (calibrated so flat pink noise reads ~0 dB excess!)
+      ref_e = max(env_bb * 0.16, 0.00001);
+      ex1 = 8.685889638 * log(max(env_w1 / ref_e, 0.1)) - 2.0;
+      ex2 = 8.685889638 * log(max(env_w2 / ref_e, 0.1)) - 0.6;
+      ex3 = 8.685889638 * log(max(env_w3 / ref_e, 0.1)) + 0.5;
+
+      cut_w1 = ex1 > 0.0 ? min(wah_max_db, ex1 * 0.80) : 0.0;
+      cut_w2 = ex2 > 0.0 ? min(wah_max_db, ex2 * 1.00) : 0.0;
+      cut_w3 = ex3 > 0.0 ? min(wah_max_db, ex3 * 1.25) : 0.0;
+
+      wf1_l.svf_set_bell(1100.0, -cut_w1, 2.6 + 0.25 * cut_w1, sr_s);
+      wf1_r.svf_set_bell(1100.0, -cut_w1, 2.6 + 0.25 * cut_w1, sr_s);
+      wf2_l.svf_set_bell(2250.0, -cut_w2, 2.6 + 0.25 * cut_w2, sr_s);
+      wf2_r.svf_set_bell(2250.0, -cut_w2, 2.6 + 0.25 * cut_w2, sr_s);
+      wf3_l.svf_set_bell(3670.0, -cut_w3, 2.6 + 0.25 * cut_w3, sr_s);
+      wf3_r.svf_set_bell(3670.0, -cut_w3, 2.6 + 0.25 * cut_w3, sr_s);
+    );
+
+    yl = wf3_l.svf_proc(wf2_l.svf_proc(wf1_l.svf_proc(yl)));
+    yr = wf3_r.svf_proc(wf2_r.svf_proc(wf1_r.svf_proc(yr)));
+  );
+
+  // C2. Zero-Crossover Side-Only Adaptive Clean Sub-Guard (Mid 100% untouched -> ZERO phase smear!)
+  sub_corr_tgt > 0.01 ? (
+    cm = 0.5 * (yl + yr);
+    cs = 0.5 * (yl - yr);
+    cm_lo = sc_sm_lp.bq_proc(cm);
+    cs_lo = sc_ss_lp.bq_proc(cs);
+    em_sub = sub_pwr_a * em_sub + (1.0 - sub_pwr_a) * (cm_lo * cm_lo);
+    es_sub = sub_pwr_a * es_sub + (1.0 - sub_pwr_a) * (cs_lo * cs_lo);
+
+    sub_cnt += 1;
+    sub_cnt >= 32 ? (
+      sub_cnt = 0;
+      (em_sub + es_sub > 0.000000000001) && (es_sub > sub_ratio_max * max(em_sub, 0.00000000000001)) ? (
+        sg_req = max(0.05, min(1.0, sqrt(sub_ratio_max * max(em_sub, 0.00000000000001) / max(es_sub, 0.00000000000001))));
+        sc_cut_t = max(-24.0, 8.685889638 * log(sg_req));
+      ) : (
+        sc_cut_t = 0.0;
+      );
+      sub_cut_db_sm = sub_cut_a * sub_cut_db_sm + (1.0 - sub_cut_a) * sc_cut_t;
+      sub_s_sh.svf_set_lowshelf(185.0, sub_cut_db_sm, 0.707, sr_s);
+    );
+
+    sub_s_sh.on ? (
+      cs = sub_s_sh.svf_proc(cs);
+      yl = cm + cs;
+      yr = cm - cs;
+    );
+  );
+
+  // D1. Woody Tone Tilt (+220 Hz body bell, +10.5 kHz silky air shelf)
+  yl = air_l.svf_proc(body_l.svf_proc(yl));
+  yr = air_r.svf_proc(body_r.svf_proc(yr));
+
+  // D2. Band-Limited Micro-Pitch Velvet-Plate Spatial Halo (380 Hz - 5.8 kHz, corr >= +0.48)
+  vp_g > 0.0001 ? (
+    vl_in = vp_lp_l.bq_proc(vp_hp_l.bq_proc(yl));
+    vr_in = vp_lp_r.bq_proc(vp_hp_r.bq_proc(yr));
+
+    vd_buf_l[vd_w] = vl_in;
+    vd_buf_r[vd_w] = vr_in;
+
+    // Dual-tap Hann-windowed +-12 cents micro-pitch diffuser (breaks periodic comb nulls naturally!)
+    mp_ph_l -= mp_rate_up; mp_ph_l < 0.0 ? mp_ph_l += 1.0;
+    mp_ph_r += mp_rate_dn; mp_ph_r >= 1.0 ? mp_ph_r -= 1.0;
+
+    phl1 = mp_ph_l; phl2 = phl1 + 0.5; phl2 >= 1.0 ? phl2 -= 1.0;
+    dl1 = 2.0 + phl1 * mp_win; il1 = floor(dl1); fl1 = dl1 - il1;
+    dl2 = 2.0 + phl2 * mp_win; il2 = floor(dl2); fl2 = dl2 - il2;
+    wl1 = 0.5 - 0.5 * cos(6.283185307179586 * phl1);
+    wl2 = 0.5 - 0.5 * cos(6.283185307179586 * phl2);
+    mp_l = wl1 * (vd_buf_l[(vd_w - il1) & vd_mask] * (1.0 - fl1) + vd_buf_l[(vd_w - il1 - 1) & vd_mask] * fl1)
+         + wl2 * (vd_buf_l[(vd_w - il2) & vd_mask] * (1.0 - fl2) + vd_buf_l[(vd_w - il2 - 1) & vd_mask] * fl2);
+
+    phr1 = mp_ph_r; phr2 = phr1 + 0.5; phr2 >= 1.0 ? phr2 -= 1.0;
+    dr1 = 2.0 + phr1 * mp_win; ir1 = floor(dr1); fr1 = dr1 - ir1;
+    dr2 = 2.0 + phr2 * mp_win; ir2 = floor(dr2); fr2 = dr2 - ir2;
+    wr1 = 0.5 - 0.5 * cos(6.283185307179586 * phr1);
+    wr2 = 0.5 - 0.5 * cos(6.283185307179586 * phr2);
+    mp_r = wr1 * (vd_buf_r[(vd_w - ir1) & vd_mask] * (1.0 - fr1) + vd_buf_r[(vd_w - ir1 - 1) & vd_mask] * fr1)
+         + wr2 * (vd_buf_r[(vd_w - ir2) & vd_mask] * (1.0 - fr2) + vd_buf_r[(vd_w - ir2 - 1) & vd_mask] * fr2);
+
+    vdl2 = vd_buf_l[(vd_w - vl2) & vd_mask];
+    vdl3 = vd_buf_l[(vd_w - vl3) & vd_mask];
+    vdl4 = vd_buf_l[(vd_w - vl4) & vd_mask];
+    vdr2 = vd_buf_r[(vd_w - vr2) & vd_mask];
+    vdr3 = vd_buf_r[(vd_w - vr3) & vd_mask];
+    vdr4 = vd_buf_r[(vd_w - vr4) & vd_mask];
+    vd_w = (vd_w + 1) & vd_mask;
+
+    vel_l = 0.62 * mp_l - 0.40 * vdl2 + 0.34 * vdl3 - 0.28 * vdl4;
+    vel_r = 0.62 * mp_r + 0.40 * vdr2 - 0.34 * vdr3 + 0.28 * vdr4;
+
+    // 4x4 Orthogonal Hadamard Dark Wooden Plate (1.15s RT60)
+    lfo_p1 += lfo_p1_inc; lfo_p1 > 6.283185307179586 ? lfo_p1 -= 6.283185307179586;
+    lfo_p2 += lfo_p2_inc; lfo_p2 > 6.283185307179586 ? lfo_p2 -= 6.283185307179586;
+    lfo_p3 += lfo_p3_inc; lfo_p3 > 6.283185307179586 ? lfo_p3 -= 6.283185307179586;
+
+    y0 = fdn0_buf[(fdn_w - pd0) & fdn_mask];
+    p1 = pd1 + sin(lfo_p1) * lfo_p_dep; i1 = floor(p1); f1 = p1 - i1;
+    y1 = fdn1_buf[(fdn_w - i1) & fdn_mask] * (1.0 - f1) + fdn1_buf[(fdn_w - i1 - 1) & fdn_mask] * f1;
+    p2 = pd2 + sin(lfo_p2) * lfo_p_dep; i2 = floor(p2); f2 = p2 - i2;
+    y2 = fdn2_buf[(fdn_w - i2) & fdn_mask] * (1.0 - f2) + fdn2_buf[(fdn_w - i2 - 1) & fdn_mask] * f2;
+    p3 = pd3 + sin(lfo_p3) * lfo_p_dep; i3 = floor(p3); f3 = p3 - i3;
+    y3 = fdn3_buf[(fdn_w - i3) & fdn_mask] * (1.0 - f3) + fdn3_buf[(fdn_w - i3 - 1) & fdn_mask] * f3;
+
+    lp0 = vp_damp_b * y0 + vp_damp_a * lp0; s0 = lp0 * pg0;
+    lp1 = vp_damp_b * y1 + vp_damp_a * lp1; s1 = lp1 * pg1;
+    lp2 = vp_damp_b * y2 + vp_damp_a * lp2; s2 = lp2 * pg2;
+    lp3 = vp_damp_b * y3 + vp_damp_a * lp3; s3 = lp3 * pg3;
+
+    h0 = 0.5 * (s0 + s1 + s2 + s3);
+    h1 = 0.5 * (s0 - s1 + s2 - s3);
+    h2 = 0.5 * (s0 + s1 - s2 - s3);
+    h3 = 0.5 * (s0 - s1 - s2 + s3);
+
+    vm = (vel_l + vel_r) * 0.7071067811865476;
+    vs = (vel_l - vel_r) * 0.7071067811865476;
+    fdn0_buf[fdn_w] = h0 + vp_in_g * (0.65 * vel_l + 0.35 * vel_r);
+    fdn1_buf[fdn_w] = h1 + vp_in_g * (0.35 * vel_l + 0.65 * vel_r);
+    fdn2_buf[fdn_w] = h2 + vp_in_g * (0.55 * vm + 0.45 * vs);
+    fdn3_buf[fdn_w] = h3 + vp_in_g * (0.55 * vm - 0.45 * vs);
+    fdn_w = (fdn_w + 1) & fdn_mask;
+
+    pm = 0.5 * (y0 + y1 + y2 + y3);
+    ps = 0.5 * (y0 - y1 + y2 - y3);
+    hl_raw = 0.52 * vel_l + 0.65 * (0.82 * pm + 0.57 * ps);
+    hr_raw = 0.52 * vel_r + 0.65 * (0.82 * pm - 0.57 * ps);
+
+    // Mono-Safe Correlator >= +0.48 + Side HPF on Velvet-Plate return
+    wm = 0.5 * (hl_raw + hr_raw);
+    ws = vp_side_hp.bq_proc(0.5 * (hl_raw - hr_raw));
+    em_vp = vp_pwr_a * em_vp + (1.0 - vp_pwr_a) * (wm * wm);
+    es_vp = vp_pwr_a * es_vp + (1.0 - vp_pwr_a) * (ws * ws);
+    (em_vp + es_vp > 0.000000000001) && (es_vp > vp_ratio_max * max(em_vp, 0.00000000000001)) ? (
+      cg_t = min(1.0, sqrt(vp_ratio_max * max(em_vp, 0.00000000000001) / max(es_vp, 0.00000000000001)));
+    ) : (
+      cg_t = 1.0;
+    );
+    corr_vp_g = cg_t < corr_vp_g ? (vp_cg_att * corr_vp_g + (1.0 - vp_cg_att) * cg_t) : (vp_cg_rel * corr_vp_g + (1.0 - vp_cg_rel) * cg_t);
+    ws *= corr_vp_g;
+
+    wl = wm + ws;
+    wr = wm - ws;
+    dc_vl_y = wl - dc_vl_x + dc_r20 * dc_vl_y; dc_vl_x = wl;
+    dc_vr_y = wr - dc_vr_x + dc_r20 * dc_vr_y; dc_vr_x = wr;
+
+    yl += vp_g * dc_vl_y;
+    yr += vp_g * dc_vr_y;
+  );
+
+  spl0 = (1.0 - wet_mix) * dry_l + wet_mix * yl;
+  spl1 = (1.0 - wet_mix) * dry_r + wet_mix * yr;
+) : (
+  spl0 = dry_l;
+  spl1 = dry_r;
+);

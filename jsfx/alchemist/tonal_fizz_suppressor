@@ -1,0 +1,451 @@
+desc:Alchemist Tonal & Fizz Suppressor (Dual-Criterion 24-Bark SFM + Pink-Tilt)
+// Solves the dynamic resonance suppressor Distortion Spectral-Flatness Trap on high-gain guitars & cymbals!
+// 75%-overlap Hann WOLA STFT (N=2048, hop=512, exact pdc_delay=2047).
+// Computes 24-Bark Wiener Entropy (Spectral Flatness Measure SFM_b) + spectral-flux
+// transient protection on every hop, splitting processing into two orthogonal paths:
+//   Path A (Tonal Whistle Killer, low-SFM, M+S linked, 1.0-6.5 kHz): surgically notches
+//     sharp cab/wah resonances (e.g. 1029/2312/3670 Hz) above local Bark mean (up to -6.5 dB).
+//   Path B (Broadband Fizz Silk, high-SFM, Side-weighted, 3.2-10.5 kHz): smoothly tames
+//     broadband amp intermodulation fizz & cymbal hash above pink-rock reference (70% Side /
+//     30% Mid default) while leaving <1.8 kHz guitar crunch & pick/ride attacks 100% intact!
+
+slider1:1000<300,3000,25>Tonal Min Freq (Hz)
+slider2:6500<2500,14000,100>Tonal Max Freq (Hz)
+slider3:3200<1500,7000,50>Fizz Min Freq (Hz)
+slider4:10500<5000,16000,100>Fizz Max Freq (Hz)
+slider5:45<0,100,1>Tonal Suppress (%)
+slider6:45<0,100,1>Fizz Silk (%)
+slider7:70<0,100,1>Fizz Side Bias (%)
+slider8:65<0,100,1>Transient Protect (%)
+slider9:95<30,300,5>Release (ms)
+slider10:-32<-60,-12,1>Quiet Guard (dBFS)
+slider11:100<0,100,1>Wet (%)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+fft_size = 2048;
+half_fft = 1024;
+hop_size = 512;
+n_bark = 24;
+ola_scale = (2.0 / 3.0) / fft_size;
+
+pdc_delay = fft_size - 1; // Exact 2047-sample latency
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+// Non-overlapping memory layout (~36K doubles)
+win_buf     = 0;        // 2048
+in_ring_l   = 2048;     // 2048
+in_ring_r   = 4096;     // 2048
+dry_ring_l  = 6144;     // 2048
+dry_ring_r  = 8192;     // 2048
+out_ring_l  = 10240;    // 4096 (mask 4095)
+out_ring_r  = 14336;    // 4096
+fft_l       = 18432;    // 4096 (2048 complex pairs)
+fft_r       = 22528;    // 4096
+pwr_bin     = 26624;    // 1025
+p_env       = 36300;    // 1025 (smoothed bin power envelope -> zero 40-86 Hz STFT chatter!)
+db_bin      = 27652;    // 1025
+ton_tgt     = 28680;    // 1025
+ton_sm      = 29708;    // 1025
+ton_state   = 30736;    // 1025
+bin_b0      = 31764;    // 1025
+bin_b1      = 32792;    // 1025
+bin_wt      = 33820;    // 1025
+bin_bark    = 34848;    // 1025 (nearest Bark band for each bin)
+bark_edges  = 35880;    // 25
+bark_klo    = 35908;    // 24
+bark_khi    = 35936;    // 24
+bark_fc     = 35964;    // 24
+bark_mean   = 35992;    // 24
+bark_tau    = 36020;    // 24
+bark_eta    = 36048;    // 24
+bark_prevE  = 36076;    // 24
+bark_flux   = 36104;    // 24
+bark_tprot  = 36132;    // 24
+bark_fmask  = 36160;    // 24
+bark_fstate = 36188;    // 24
+bark_ftgt   = 36216;    // 24
+
+bark_edges[0]  = 20.0;    bark_edges[1]  = 100.0;   bark_edges[2]  = 200.0;
+bark_edges[3]  = 300.0;   bark_edges[4]  = 400.0;   bark_edges[5]  = 510.0;
+bark_edges[6]  = 630.0;   bark_edges[7]  = 770.0;   bark_edges[8]  = 920.0;
+bark_edges[9]  = 1080.0;  bark_edges[10] = 1270.0;  bark_edges[11] = 1480.0;
+bark_edges[12] = 1720.0;  bark_edges[13] = 2000.0;  bark_edges[14] = 2320.0;
+bark_edges[15] = 2700.0;  bark_edges[16] = 3150.0;  bark_edges[17] = 3700.0;
+bark_edges[18] = 4400.0;  bark_edges[19] = 5300.0;  bark_edges[20] = 6400.0;
+bark_edges[21] = 7700.0;  bark_edges[22] = 9500.0;  bark_edges[23] = 12000.0;
+bark_edges[24] = 15500.0;
+
+i = 0;
+loop(fft_size,
+  win_buf[i] = 0.5 * (1.0 - cos(2.0 * $pi * i / fft_size));
+  in_ring_l[i] = 0.0;
+  in_ring_r[i] = 0.0;
+  dry_ring_l[i] = 0.0;
+  dry_ring_r[i] = 0.0;
+  i += 1;
+);
+i = 0;
+loop(4096,
+  out_ring_l[i] = 0.0;
+  out_ring_r[i] = 0.0;
+  i += 1;
+);
+k = 0;
+loop(half_fft + 1,
+  p_env[k] = 0.00000000000001;
+  ton_tgt[k] = 0.0;
+  ton_sm[k] = 0.0;
+  ton_state[k] = 0.0;
+  k += 1;
+);
+b = 0;
+loop(n_bark,
+  bark_fc[b] = sqrt(bark_edges[b] * bark_edges[b + 1]);
+  bark_prevE[b] = -120.0;
+  bark_flux[b] = 0.0;
+  bark_tprot[b] = 1.0;
+  bark_fstate[b] = 0.0;
+  bark_ftgt[b] = 0.0;
+  b += 1;
+);
+
+ln10_inv_10 = 10.0 / log(10.0);
+ln10_20 = log(10.0) / 20.0;
+inv_ln2 = 1.0 / log(2.0);
+fft_pwr_norm = 1.0 / ((fft_size * 0.25) * (fft_size * 0.25));
+
+in_pos = 0;
+out_pos = 0;
+hop_cnt = 0;
+ring_mask = 2047;
+out_mask = 4095;
+rms_env = 0.00000001;
+body_ref_env = -40.0;
+body_ref_init = 0;
+
+function hz_to_bark(f) (
+  13.0 * atan(0.00076 * f) + 3.5 * atan((f / 7500.0) * (f / 7500.0));
+);
+
+function update_tables() local(sr_s, bin_hz, b, flo, fhi, klo, khi, k, fk, zb, z_pos, b0, b1, wt, fc, m_lo, m_hi) (
+  sr_s = max(srate, 8000.0);
+  bin_hz = sr_s / fft_size;
+
+  k_ton_min = max(4, min(half_fft - 4, floor(ton_min_hz / bin_hz + 0.5)));
+  k_ton_max = max(k_ton_min + 2, min(half_fft - 2, floor(ton_max_hz / bin_hz + 0.5)));
+
+  b = 0;
+  loop(n_bark,
+    flo = bark_edges[b];
+    fhi = min(bark_edges[b + 1], sr_s * 0.48);
+    klo = max(1, min(half_fft - 1, floor(flo / bin_hz + 0.5)));
+    khi = max(klo, min(half_fft - 1, floor(fhi / bin_hz)));
+    bark_klo[b] = klo;
+    bark_khi[b] = khi;
+
+    // Smooth Fizz band mask [fizz_min_hz .. fizz_max_hz]
+    fc = bark_fc[b];
+    m_lo = max(0.0, min(1.0, (log(fc) - log(fizz_min_hz * 0.78)) / log(1.55)));
+    m_hi = max(0.0, min(1.0, (log(fizz_max_hz * 1.22) - log(fc)) / log(1.50)));
+    bark_fmask[b] = m_lo * m_hi;
+    b += 1;
+  );
+
+  k = 0;
+  loop(half_fft + 1,
+    fk = k * bin_hz;
+    zb = hz_to_bark(fk);
+    z_pos = max(0.0, min(n_bark - 1.0001, zb - 0.5));
+    b0 = floor(z_pos);
+    b1 = min(n_bark - 1, b0 + 1);
+    wt = z_pos - b0;
+    bin_b0[k] = b0;
+    bin_b1[k] = b1;
+    bin_wt[k] = wt;
+    bin_bark[k] = max(0, min(n_bark - 1, floor(zb)));
+    k += 1;
+  );
+);
+
+@slider
+ton_min_hz = slider1;
+ton_max_hz = max(slider1 + 200.0, slider2);
+fizz_min_hz = slider3;
+fizz_max_hz = max(slider3 + 400.0, slider4);
+ton_depth = slider5 * 0.01;
+fizz_depth = slider6 * 0.01;
+side_bias = slider7 * 0.01;
+trans_prot = slider8 * 0.01;
+rel_s = max(0.025, slider9 * 0.001);
+quiet_guard_db = slider10;
+wet = slider11 * 0.01;
+dry = 1.0 - wet;
+
+// Exact Side vs Mid fizz weights: at 70% bias -> Side=1.00, Mid=0.429 (70% Side / 30% Mid share!)
+side_bias >= 0.5 ? (
+  fizz_w_side = 1.0;
+  fizz_w_mid = (1.0 - side_bias) / max(side_bias, 0.01);
+) : (
+  fizz_w_mid = 1.0;
+  fizz_w_side = side_bias / max(1.0 - side_bias, 0.01);
+);
+
+sr_s = max(srate, 8000.0);
+hop_s = hop_size / sr_s;
+// Smooth power & gain ballistics (>=24 ms att) -> ZERO 15-80 Hz Zwicker roughness modulation!
+p_att_a = exp(-hop_s / 0.026);
+p_rel_a = exp(-hop_s / rel_s);
+ton_att_a = exp(-hop_s / 0.024);
+ton_rel_a = exp(-hop_s / rel_s);
+fizz_att_a = exp(-hop_s / 0.032);
+fizz_rel_a = exp(-hop_s / rel_s);
+flux_rel_a = exp(-hop_s / 0.045);
+rms_att_a = exp(-hop_s / 0.030);
+rms_rel_a = exp(-hop_s / 0.180);
+body_sm_a = exp(-hop_s / 0.180);
+
+update_tables();
+
+@sample
+in_ring_l[in_pos] = spl0;
+in_ring_r[in_pos] = spl1;
+dry_ring_l[in_pos] = spl0;
+dry_ring_r[in_pos] = spl1;
+in_pos = (in_pos + 1) & ring_mask;
+hop_cnt += 1;
+
+hop_cnt >= hop_size ? (
+  hop_cnt = 0;
+
+  // 1. Copy windowed 2048-sample frame + compute broadband RMS
+  idx = in_pos;
+  frame_pwr = 0.0;
+  i = 0;
+  loop(fft_size,
+    w = win_buf[i];
+    xl = in_ring_l[idx];
+    xr = in_ring_r[idx];
+    frame_pwr += 0.5 * (xl * xl + xr * xr);
+    i2 = i * 2;
+    fft_l[i2] = xl * w; fft_l[i2 + 1] = 0.0;
+    fft_r[i2] = xr * w; fft_r[i2 + 1] = 0.0;
+    idx = (idx + 1) & ring_mask;
+    i += 1;
+  );
+  frame_pwr /= fft_size;
+  rms_env = frame_pwr > rms_env ? (rms_att_a * rms_env + (1.0 - rms_att_a) * frame_pwr) : (rms_rel_a * rms_env + (1.0 - rms_rel_a) * frame_pwr);
+  rms_db = log(rms_env + 0.000000000000000001) * ln10_inv_10;
+
+  // Quiet floor guard: smoothly ramps 0 -> 1 across [quiet_guard_db .. quiet_guard_db + 12 dB]
+  quiet_scale = max(0.0, min(1.0, (rms_db - quiet_guard_db) / 12.0));
+
+  // 2. Forward FFT + permute
+  fft(fft_l, fft_size); fft_permute(fft_l, fft_size);
+  fft(fft_r, fft_size); fft_permute(fft_r, fft_size);
+
+  (ton_depth > 0.0001 || fizz_depth > 0.0001) && quiet_scale > 0.0001 ? (
+    // 3. Stereo-linked raw + smoothed per-bin power (p_env eliminates frame-to-frame STFT flutter!)
+    k = 0;
+    loop(half_fft + 1,
+      k2 = k * 2;
+      rl = fft_l[k2]; il = fft_l[k2 + 1];
+      rr = fft_r[k2]; ir = fft_r[k2 + 1];
+      pk = 0.5 * (rl * rl + il * il + rr * rr + ir * ir) * fft_pwr_norm;
+      pwr_bin[k] = pk;
+      pe = p_env[k];
+      pe = pk > pe ? (p_att_a * pe + (1.0 - p_att_a) * pk) : (p_rel_a * pe + (1.0 - p_rel_a) * pk);
+      p_env[k] = pe;
+      db_bin[k] = log(pe + 0.000000000000000001) * ln10_inv_10;
+      ton_tgt[k] = 0.0;
+      k += 1;
+    );
+
+    // 4. 24-Bark Wiener SFM (computed on smooth p_env) & Spectral-Flux Transient Protection (raw pwr_bin)
+    body_sum = 0.0;
+    body_cnt = 0;
+    b = 0;
+    loop(n_bark,
+      klo = bark_klo[b];
+      khi = bark_khi[b];
+      nb = khi - klo + 1;
+      sum_p = 0.0;
+      sum_raw = 0.0;
+      sum_ln = 0.0;
+      sum_db = 0.0;
+      k = klo;
+      loop(nb,
+        pe = p_env[k] + 0.000000000000000001;
+        sum_p += pe;
+        sum_raw += pwr_bin[k];
+        sum_ln += log(pe);
+        sum_db += db_bin[k];
+        k += 1;
+      );
+      am = sum_p / nb;
+      mean_db_b = sum_db / nb;
+      bark_mean[b] = mean_db_b;
+
+      // Per-band Wiener Entropy / Spectral Flatness SFM in (0, 1]
+      sfm_b = exp(sum_ln / nb) / (am + 0.000000000000000001);
+      bark_tau[b] = max(0.0, min(1.0, (0.58 - sfm_b) / 0.38));
+      bark_eta[b] = max(0.0, min(1.0, (sfm_b - 0.45) / 0.32));
+
+      // Spectral-flux transient protection on instantaneous band power (guards pick attacks & ride pings!)
+      e_tot_b = log(sum_raw + 0.000000000000000001) * ln10_inv_10;
+      pos_flux = max(0.0, e_tot_b - bark_prevE[b]);
+      bark_prevE[b] = e_tot_b;
+      fe = bark_flux[b];
+      fe = pos_flux > fe ? pos_flux : (flux_rel_a * fe + (1.0 - flux_rel_a) * pos_flux);
+      bark_flux[b] = fe;
+      bark_tprot[b] = 1.0 - trans_prot * max(0.0, min(1.0, (fe - 1.8) / 6.0));
+
+      // Mid-body reference (1.08-2.7 kHz: Bark 9..14) anchors pink-rock fizz slope
+      (b >= 9 && b <= 14) ? (
+        body_sum += mean_db_b;
+        body_cnt += 1;
+      );
+      b += 1;
+    );
+
+    cur_body = body_sum / max(body_cnt, 1);
+    body_ref_init == 0 ? (
+      body_ref_env = cur_body;
+      body_ref_init = 1;
+    ) : (
+      body_ref_env = body_sm_a * body_ref_env + (1.0 - body_sm_a) * cur_body;
+    );
+
+    // 5. Path A: Tonal Whistle Killer (low-SFM sharp resonances, M+S linked, smooth p_env)
+    ton_depth > 0.0001 ? (
+      k = k_ton_min;
+      loop(k_ton_max - k_ton_min + 1,
+        b = bin_bark[k];
+        tau_b = bark_tau[b];
+        tau_b > 0.01 ? (
+          prom = db_bin[k] - bark_mean[b];
+          prom > 3.0 ? (
+            ton_tgt[k] = min(6.5, tau_b * (prom - 3.0) * ton_depth * 0.78 * bark_tprot[b] * quiet_scale);
+          );
+        );
+        k += 1;
+      );
+
+      // Two-pass [0.25, 0.5, 0.25] frequency smoothing (zero pre-ringing!)
+      loop(2,
+        ton_sm[0] = 0.0;
+        ton_sm[half_fft] = 0.0;
+        k = 1;
+        loop(half_fft - 1,
+          ton_sm[k] = 0.25 * ton_tgt[k - 1] + 0.5 * ton_tgt[k] + 0.25 * ton_tgt[k + 1];
+          k += 1;
+        );
+        k = 1;
+        loop(half_fft - 1,
+          ton_tgt[k] = ton_sm[k];
+          k += 1;
+        );
+      );
+    );
+
+    // Temporal ballistics for Path A
+    k = 1;
+    loop(half_fft - 1,
+      tc = ton_tgt[k];
+      cs = ton_state[k];
+      cs = tc > cs ? (ton_att_a * cs + (1.0 - ton_att_a) * tc) : (ton_rel_a * cs + (1.0 - ton_rel_a) * tc);
+      ton_state[k] = cs;
+      k += 1;
+    );
+
+    // 6. Path B: Broadband Fizz Silk (high-SFM >3.2 kHz excess above -4.0 dB/oct pink-rock reference, Side-weighted!)
+    b = 0;
+    loop(n_bark,
+      fm = bark_fmask[b];
+      ftgt = 0.0;
+      (fizz_depth > 0.0001 && fm > 0.001 && bark_eta[b] > 0.01) ? (
+        // -4.0 dB/oct rock-pink reference anchored at 1.6 kHz with -2.5 dB threshold catches both guitar cab fizz & OH cymbal wash
+        oct_rel = log(bark_fc[b] / 1600.0) * inv_ln2;
+        p_pink = body_ref_env - 4.0 * oct_rel - 2.5;
+        f_ex = max(0.0, bark_mean[b] - p_pink);
+        ftgt = min(4.8, bark_eta[b] * f_ex * fizz_depth * 0.55 * fm * bark_tprot[b] * quiet_scale);
+      );
+      fs = bark_fstate[b];
+      fs = ftgt > fs ? (fizz_att_a * fs + (1.0 - fizz_att_a) * ftgt) : (fizz_rel_a * fs + (1.0 - fizz_rel_a) * ftgt);
+      bark_fstate[b] = fs;
+      b += 1;
+    );
+
+    // 7. Apply Combined M/S Suppression Symmetrically to bins k and N-k
+    k = 1;
+    loop(half_fft - 1,
+      ct = ton_state[k];
+      b0 = bin_b0[k]; b1 = bin_b1[k]; wt = bin_wt[k];
+      cf = bark_fstate[b0] + wt * (bark_fstate[b1] - bark_fstate[b0]);
+      cut_m = min(6.5, ct + cf * fizz_w_mid);
+      cut_s = min(7.5, ct + cf * fizz_w_side);
+      (cut_m > 0.0001 || cut_s > 0.0001) ? (
+        gm = exp(-cut_m * ln10_20);
+        gs = exp(-cut_s * ln10_20);
+        k2 = k * 2;
+        m2 = (fft_size - k) * 2;
+
+        // Positive bin k
+        lre = fft_l[k2]; lim = fft_l[k2 + 1];
+        rre = fft_r[k2]; rim = fft_r[k2 + 1];
+        mre = 0.5 * (lre + rre) * gm; mim = 0.5 * (lim + rim) * gm;
+        sre = 0.5 * (lre - rre) * gs; sim = 0.5 * (lim - rim) * gs;
+        fft_l[k2] = mre + sre; fft_l[k2 + 1] = mim + sim;
+        fft_r[k2] = mre - sre; fft_r[k2 + 1] = mim - sim;
+
+        // Conjugate mirror bin N-k
+        lre = fft_l[m2]; lim = fft_l[m2 + 1];
+        rre = fft_r[m2]; rim = fft_r[m2 + 1];
+        mre = 0.5 * (lre + rre) * gm; mim = 0.5 * (lim + rim) * gm;
+        sre = 0.5 * (lre - rre) * gs; sim = 0.5 * (lim - rim) * gs;
+        fft_l[m2] = mre + sre; fft_l[m2 + 1] = mim + sim;
+        fft_r[m2] = mre - sre; fft_r[m2 + 1] = mim - sim;
+      );
+      k += 1;
+    );
+  ) : (
+    // Decay states smoothly if bypassed or gated
+    b = 0;
+    loop(n_bark,
+      bark_fstate[b] *= fizz_rel_a;
+      b += 1;
+    );
+  );
+
+  // 8. Inverse FFT + Hann WOLA accumulation
+  fft_ipermute(fft_l, fft_size); ifft(fft_l, fft_size);
+  fft_ipermute(fft_r, fft_size); ifft(fft_r, fft_size);
+
+  oidx = out_pos;
+  i = 0;
+  loop(fft_size,
+    ws = win_buf[i] * ola_scale;
+    i2 = i * 2;
+    out_ring_l[oidx] += fft_l[i2] * ws;
+    out_ring_r[oidx] += fft_r[i2] * ws;
+    oidx = (oidx + 1) & out_mask;
+    i += 1;
+  );
+);
+
+wet_l = out_ring_l[out_pos];
+wet_r = out_ring_r[out_pos];
+out_ring_l[out_pos] = 0.0;
+out_ring_r[out_pos] = 0.0;
+out_pos = (out_pos + 1) & out_mask;
+
+dry_l = dry_ring_l[in_pos];
+dry_r = dry_ring_r[in_pos];
+
+spl0 = dry * dry_l + wet * wet_l;
+spl1 = dry * dry_r + wet * wet_r;

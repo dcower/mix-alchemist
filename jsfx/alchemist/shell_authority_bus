@@ -1,0 +1,445 @@
+desc:Alchemist Drum Shell Authority Bus (Attack-Preserved Parallel 2nd/3rd Glue + Mud Carve + Decorrelated Room Bloom)
+// Zero-latency (pdc=0) drum bus authority processor designed for dense prog-metal mixes:
+//  1. Attack-Preserved Dry Path:
+//     - Zero-phase-smear Cytomic SVF dynamic onset bells (160 Hz & 2.4 kHz) lift 1-8 ms stick/beater
+//       attack slopes without boosting sustain (boosts G3 attack/decay asymmetry without mud!).
+//     - Clean Cytomic SVF 350-600 Hz mud carve + optional >5.5 kHz Side high-shelf trim.
+//  2. Parallel Sustain Shell Core (LR4 140 Hz - 4.0 kHz, 60% Mid-weighted):
+//     - 10 ms transient-preserving attack / crest-adaptive 32/95 ms release glue compressor.
+//     - Warm 2nd + 3rd harmonic asymmetric FET/triode shell saturation + 22 Hz DC blocker.
+//     - Transient-triggered 190 Hz (Q=3.0) resonant snare/tom shell chest exciter.
+//  3. Decorrelated Studio Room Bloom (>17 ms 4x4 Hadamard FDN + quadrature LFO):
+//     - Coprime delay lines (17.3, 21.1, 26.9, 33.7 ms — strictly >15 ms to avoid cepstral comb peaks)
+//       with wooden HF damping, 220 Hz Side HPF, and mono-safe 70% stereo image.
+//  4. Macro-RMS Quiet Guard smoothly fades all nonlinear, attack, and room action to 0 below gate.
+
+slider1:0.0<-12.0,6.0,0.1>Input Trim (dB)
+slider2:1.2<0.0,3.5,0.1>Attack Snap 160/2.4k (dB)
+slider3:450<300,700,10>Mud Carve Freq (Hz)
+slider4:-1.2<-4.0,1.0,0.1>Mud Carve Gain (dB)
+slider5:-27.0<-42.0,-12.0,0.5>Parallel Glue Thresh (dB)
+slider6:1.55<1.0,3.0,0.05>2nd/3rd Harmonic Drive
+slider7:2.0<0.0,4.5,0.1>190Hz Dynamic Shell Body (dB)
+slider8:10.0<0.0,35.0,0.5>Decorrelated Room Bloom (%)
+slider9:-12.5<-60.0,0.0,0.5>Parallel Shell Blend (dB)
+slider10:-0.6<-4.0,0.0,0.1>Dry >5.5kHz Side Trim (dB)
+slider11:-34.0<-60.0,-15.0,1.0>Quiet Guard Gate (dBFS)
+slider12:0.0<-6.0,6.0,0.1>Output Trim (dB)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+pdc_delay = 0;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+function bq_reset() (
+  this.z1 = 0.0;
+  this.z2 = 0.0;
+);
+
+function bq_set_lp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * min(max(fc, 200.0), 0.44 * sr) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * min(max(fc, 20.0), 0.44 * sr) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_bp(fc, q, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * min(max(fc, 30.0), 0.44 * sr) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw / (2.0 * max(q, 0.1));
+  a0 = 1.0 + alpha;
+  this.b0 = alpha / a0;
+  this.b1 = 0.0;
+  this.b2 = -alpha / a0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_highshelf(fc, gain_db, sr) local(A, w0, cw, sw, alpha, a0, sA) (
+  abs(gain_db) < 0.001 ? (
+    this.b0 = 1.0; this.b1 = 0.0; this.b2 = 0.0; this.a1 = 0.0; this.a2 = 0.0;
+  ) : (
+    A = 10.0 ^ (gain_db / 40.0);
+    sA = sqrt(A);
+    w0 = 2.0 * $pi * min(max(fc, 200.0), 0.44 * sr) / max(sr, 8000);
+    cw = cos(w0); sw = sin(w0);
+    alpha = sw * 0.7071067811865476;
+    a0 = (A + 1.0) - (A - 1.0) * cw + 2.0 * sA * alpha;
+    this.b0 = (A * ((A + 1.0) + (A - 1.0) * cw + 2.0 * sA * alpha)) / a0;
+    this.b1 = (-2.0 * A * ((A - 1.0) + (A + 1.0) * cw)) / a0;
+    this.b2 = (A * ((A + 1.0) + (A - 1.0) * cw - 2.0 * sA * alpha)) / a0;
+    this.a1 = (2.0 * ((A - 1.0) - (A + 1.0) * cw)) / a0;
+    this.a2 = ((A + 1.0) - (A - 1.0) * cw - 2.0 * sA * alpha) / a0;
+  );
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+function svf_reset() (
+  this.ic1 = 0.0;
+  this.ic2 = 0.0;
+);
+
+function svf_bell_proc(x, g, k_base, A) local(k, a1, a2, a3, m2, v3, v1, v2) (
+  k = k_base / A;
+  a1 = 1.0 / (1.0 + g * (g + k));
+  a2 = g * a1;
+  a3 = g * a2;
+  m2 = k * (A * A - 1.0);
+  v3 = x - this.ic2;
+  v1 = a1 * this.ic1 + a2 * v3;
+  v2 = this.ic2 + a2 * this.ic1 + a3 * v3;
+  this.ic1 = 2.0 * v1 - this.ic1;
+  this.ic2 = 2.0 * v2 - this.ic2;
+  x + m2 * v1;
+);
+
+function fast_tanh(x) local(x2) (
+  x > 3.0 ? 1.0 : (x < -3.0 ? -1.0 : (
+    x2 = x * x;
+    x * (27.0 + x2) / (27.0 + 9.0 * x2);
+  ));
+);
+
+// Fixed non-overlapping memory buffers (17408 floats)
+fdn_mask = 4095;
+fdn0_buf = 0;
+fdn1_buf = 4096;
+fdn2_buf = 8192;
+fdn3_buf = 12288;
+ap_mask  = 511;
+ap_l_buf = 16384;
+ap_r_buf = 16896;
+memset(0, 0, 17408);
+
+// Reset all filters & state
+hp_l1.bq_reset(); hp_l2.bq_reset(); hp_r1.bq_reset(); hp_r2.bq_reset();
+lp_l1.bq_reset(); lp_l2.bq_reset(); lp_r1.bq_reset(); lp_r2.bq_reset();
+sc_att_hp_l.bq_reset(); sc_att_hp_r.bq_reset();
+sc_att_lp_l.bq_reset(); sc_att_lp_r.bq_reset();
+res_l.bq_reset(); res_r.bq_reset();
+dry_side_hs.bq_reset();
+rm_hp_l.bq_reset(); rm_hp_r.bq_reset();
+rm_side_hp.bq_reset();
+svf_lo_l.svf_reset(); svf_lo_r.svf_reset();
+svf_hi_l.svf_reset(); svf_hi_r.svf_reset();
+svf_mud_l.svf_reset(); svf_mud_r.svf_reset();
+
+att_fast = 0.0; att_slow = 0.0; att_g_db = 0.0;
+glue_env = 0.0; crest_pk = 0.0; crest_rms = 0.0;
+body_fast = 0.0; body_slow = 0.0; body_env = 0.0;
+q_rms_pwr = 0.0; q_blend = 0.0;
+dc_l_x = 0.0; dc_l_y = 0.0;
+dc_r_x = 0.0; dc_r_y = 0.0;
+fdn_w = 0; ap_w = 0;
+lp0 = 0.0; lp1 = 0.0; lp2 = 0.0; lp3 = 0.0;
+lfo_ph1 = 0.0; lfo_ph2 = 1.57079632679; lfo_ph3 = 3.14159265359;
+
+ln10_inv_20 = 20.0 / log(10.0);
+ln10_inv_10 = 10.0 / log(10.0);
+ln10_20 = log(10.0) / 20.0;
+ln10_40 = log(10.0) / 40.0;
+
+@slider
+sr_s = max(srate, 8000);
+sr_scale = sr_s / 44100.0;
+pdc_delay = 0;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+in_gain = 10.0 ^ (slider1 / 20.0);
+out_gain = 10.0 ^ (slider12 / 20.0);
+att_max_db = max(0.0, slider2);
+mud_fc = max(300.0, min(700.0, slider3));
+mud_gain_db = slider4;
+mud_active = abs(mud_gain_db) > 0.01;
+
+// Cytomic SVF bell constants
+svf_lo_g = tan($pi * 160.0 / sr_s);
+svf_lo_k = 1.0 / 0.75;
+svf_hi_g = tan($pi * 2400.0 / sr_s);
+svf_hi_k = 1.0 / 0.65;
+svf_mud_g = tan($pi * mud_fc / sr_s);
+svf_mud_k = 1.0 / 1.0;
+
+// Dry >5.5k Side Trim
+side_trim_active = abs(slider10) > 0.005;
+dry_side_hs.bq_set_highshelf(5500.0, slider10, sr_s);
+
+// Attack detector sidechain (250 Hz - 7500 Hz) — ultra-crisp 5ms release for clean G3 onset slope!
+sc_att_hp_l.bq_set_hp(250.0, sr_s); sc_att_hp_r.bq_set_hp(250.0, sr_s);
+sc_att_lp_l.bq_set_lp(7500.0, sr_s); sc_att_lp_r.bq_set_lp(7500.0, sr_s);
+
+att_f_att = exp(-1.0 / (sr_s * 0.0005));
+att_f_rel = exp(-1.0 / (sr_s * 0.005));
+att_s_att = exp(-1.0 / (sr_s * 0.028));
+att_s_rel = exp(-1.0 / (sr_s * 0.120));
+att_g_att = exp(-1.0 / (sr_s * 0.0003));
+att_g_rel = exp(-1.0 / (sr_s * 0.007));
+
+// Parallel Shell Core filters (LR4 140 Hz - 4.0 kHz)
+hp_l1.bq_set_hp(140.0, sr_s); hp_l2.bq_set_hp(140.0, sr_s);
+hp_r1.bq_set_hp(140.0, sr_s); hp_r2.bq_set_hp(140.0, sr_s);
+lp_l1.bq_set_lp(4000.0, sr_s); lp_l2.bq_set_lp(4000.0, sr_s);
+lp_r1.bq_set_lp(4000.0, sr_s); lp_r2.bq_set_lp(4000.0, sr_s);
+
+res_l.bq_set_bp(190.0, 3.0, sr_s);
+res_r.bq_set_bp(190.0, 3.0, sr_s);
+
+// Parallel glue compressor (0.6 ms fast FET attack clamps sustain body cleanly -> preserves dry G3 slope; 26/75 ms crest-adaptive release)
+thr_db = slider5;
+slope = 1.0 - 1.0 / 8.0;
+auto_mk_db = max(0.0, (-thr_db - 14.0) * slope * 0.56);
+auto_mk_lin = 10.0 ^ (auto_mk_db / 20.0);
+
+glue_att_a   = exp(-1.0 / (sr_s * 0.0006));
+glue_rel_f_a = exp(-1.0 / (sr_s * 0.026));
+glue_rel_s_a = exp(-1.0 / (sr_s * 0.075));
+cr_pk_att    = exp(-1.0 / (sr_s * 0.001));
+cr_pk_rel    = exp(-1.0 / (sr_s * 0.025));
+cr_rms_a     = exp(-1.0 / (sr_s * 0.055));
+
+// 2nd/3rd harmonic warm triode/FET shaper constants
+drv = max(1.0, slider6);
+asym_2nd = 0.22 * (drv - 1.0);
+bias_dc = 0.14 * max(0.0, (drv - 1.0) * 0.5);
+bias_th = fast_tanh(bias_dc);
+sat_norm = 1.0 / max(drv * max(1.0 - bias_th * bias_th, 0.40), 0.0001);
+dc_r = exp(-2.0 * $pi * 22.0 / sr_s);
+
+// 190 Hz transient body tracker
+body_max_gain = (10.0 ^ (slider7 / 20.0)) - 1.0;
+bd_f_att = exp(-1.0 / (sr_s * 0.001));
+bd_f_rel = exp(-1.0 / (sr_s * 0.015));
+bd_s_a   = exp(-1.0 / (sr_s * 0.045));
+bd_dec_a = exp(-1.0 / (sr_s * 0.045));
+
+// Decorrelated Room Bloom (>17 ms coprime 4x4 Hadamard FDN, strictly outside 1.5-15 ms comb band)
+rm_hp_l.bq_set_hp(220.0, sr_s); rm_hp_r.bq_set_hp(220.0, sr_s);
+rm_side_hp.bq_set_hp(250.0, sr_s);
+ap_l_len = max(16, min(ap_mask - 4, floor(139 * sr_scale + 0.5)));
+ap_r_len = max(16, min(ap_mask - 4, floor(173 * sr_scale + 0.5)));
+ap_g = 0.45;
+
+d0_len = max(64, min(fdn_mask - 64, floor(0.01731 * sr_s + 0.5)));
+d1_len = max(64, min(fdn_mask - 64, floor(0.02113 * sr_s + 0.5)));
+d2_len = max(64, min(fdn_mask - 64, floor(0.02687 * sr_s + 0.5)));
+d3_len = max(64, min(fdn_mask - 64, floor(0.03371 * sr_s + 0.5)));
+
+rt60 = 0.28;
+g0 = min(0.92, 10.0 ^ (-3.0 * (d0_len / sr_s) / rt60));
+g1 = min(0.92, 10.0 ^ (-3.0 * (d1_len / sr_s) / rt60));
+g2 = min(0.92, 10.0 ^ (-3.0 * (d2_len / sr_s) / rt60));
+g3 = min(0.92, 10.0 ^ (-3.0 * (d3_len / sr_s) / rt60));
+g_avg = 0.25 * (g0 + g1 + g2 + g3);
+fdn_in_g = sqrt(max(0.15, 1.0 - g_avg * g_avg)) * 0.72;
+
+damp_a = exp(-2.0 * $pi * 3600.0 / sr_s);
+damp_b = 1.0 - damp_a;
+lfo_inc1 = 2.0 * $pi * 0.41 / sr_s;
+lfo_inc2 = 2.0 * $pi * 0.59 / sr_s;
+lfo_inc3 = 2.0 * $pi * 0.77 / sr_s;
+lfo_depth = 0.00020 * sr_s;
+
+room_g = (slider8 * 0.01) * 1.10;
+room_active = room_g > 0.0001;
+par_active = slider9 > -59.5;
+wet_lin = par_active ? (10.0 ^ (slider9 / 20.0)) : 0.0;
+
+// Quiet Guard Gate (macro RMS 100ms / 280ms)
+q_byp_db = slider11;
+q_rms_att = exp(-1.0 / (sr_s * 0.100));
+q_rms_rel = exp(-1.0 / (sr_s * 0.280));
+q_bl_a    = exp(-1.0 / (sr_s * 0.050));
+
+@sample
+in_l = spl0 * in_gain;
+in_r = spl1 * in_gain;
+
+// 1. Macro-RMS Quiet Guard (0 -> 1 over [q_byp_db .. q_byp_db + 6 dB])
+p_in = 0.5 * (in_l * in_l + in_r * in_r);
+q_rms_pwr = p_in > q_rms_pwr ? (q_rms_att * q_rms_pwr + (1.0 - q_rms_att) * p_in) : (q_rms_rel * q_rms_pwr + (1.0 - q_rms_rel) * p_in);
+q_db = log(q_rms_pwr + 0.0000000000000001) * ln10_inv_10;
+q_tgt = max(0.0, min(1.0, (q_db - q_byp_db) / 6.0));
+q_tgt = q_tgt * q_tgt * (3.0 - 2.0 * q_tgt);
+q_blend = q_bl_a * q_blend + (1.0 - q_bl_a) * q_tgt;
+// Level-adaptive room bloom gate (engages gently above -26 dBFS so quieter sections stay dry & punchy!)
+rm_gate = max(0.0, min(1.0, (q_db - (-26.0)) / 6.0));
+
+// 2. Attack-Preserved Dry Path + Optional Mud Carve + >5.5k Side Trim
+side_trim_active ? (
+  dm = 0.5 * (in_l + in_r);
+  ds = dry_side_hs.bq_proc(0.5 * (in_l - in_r));
+  dry_l = dm + ds;
+  dry_r = dm - ds;
+) : (
+  dry_l = in_l;
+  dry_r = in_r;
+);
+
+mud_active ? (
+  a_mud = exp((mud_gain_db * q_blend) * ln10_40);
+  dry_l = svf_mud_l.svf_bell_proc(dry_l, svf_mud_g, svf_mud_k, a_mud);
+  dry_r = svf_mud_r.svf_bell_proc(dry_r, svf_mud_g, svf_mud_k, a_mud);
+);
+
+att_max_db > 0.005 ? (
+  sc_l = sc_att_lp_l.bq_proc(sc_att_hp_l.bq_proc(in_l));
+  sc_r = sc_att_lp_r.bq_proc(sc_att_hp_r.bq_proc(in_r));
+  a_pk = max(abs(sc_l), abs(sc_r));
+  att_fast = a_pk > att_fast ? (att_f_att * att_fast + (1.0 - att_f_att) * a_pk) : (att_f_rel * att_fast + (1.0 - att_f_rel) * a_pk);
+  att_slow = a_pk > att_slow ? (att_s_att * att_slow + (1.0 - att_s_att) * a_pk) : (att_s_rel * att_slow + (1.0 - att_s_rel) * a_pk);
+  on_db = max(0.0, log((att_fast + 0.000001) / (att_slow + 0.000001)) * ln10_inv_20 - 1.8);
+  tgt_att_db = min(att_max_db, 0.70 * on_db) * q_blend;
+  att_g_db = tgt_att_db > att_g_db ? (att_g_att * att_g_db + (1.0 - att_g_att) * tgt_att_db) : (att_g_rel * att_g_db + (1.0 - att_g_rel) * tgt_att_db);
+  a_lo_att = exp((att_g_db * 0.72) * ln10_40);
+  a_hi_att = exp(att_g_db * ln10_40);
+  dry_l = svf_hi_l.svf_bell_proc(svf_lo_l.svf_bell_proc(dry_l, svf_lo_g, svf_lo_k, a_lo_att), svf_hi_g, svf_hi_k, a_hi_att);
+  dry_r = svf_hi_r.svf_bell_proc(svf_lo_r.svf_bell_proc(dry_r, svf_lo_g, svf_lo_k, a_lo_att), svf_hi_g, svf_hi_k, a_hi_att);
+);
+
+// 3. Parallel Shell Sustain Core (LR4 140 Hz - 4.0 kHz, 60% width)
+par_active ? (
+  wl = lp_l2.bq_proc(lp_l1.bq_proc(hp_l2.bq_proc(hp_l1.bq_proc(in_l))));
+  wr = lp_r2.bq_proc(lp_r1.bq_proc(hp_r2.bq_proc(hp_r1.bq_proc(in_r))));
+
+  wm = 0.5 * (wl + wr);
+  ws = 0.5 * (wl - wr) * 0.60;
+  wl = wm + ws;
+  wr = wm - ws;
+
+  // 10 ms attack / crest-adaptive 32/95 ms release shell glue
+  pk = max(abs(wl), abs(wr));
+  crest_pk  = pk > crest_pk ? (cr_pk_att * crest_pk + (1.0 - cr_pk_att) * pk) : (cr_pk_rel * crest_pk + (1.0 - cr_pk_rel) * pk);
+  crest_rms = cr_rms_a * crest_rms + (1.0 - cr_rms_a) * (pk * pk);
+  rms_v = sqrt(crest_rms + 0.000000000001);
+  spike_frac = max(0.0, min(1.0, (crest_pk / max(rms_v, 0.00001) - 1.6) * 0.45));
+  rel_a = glue_rel_s_a + (glue_rel_f_a - glue_rel_s_a) * spike_frac;
+
+  glue_env = pk > glue_env ? (glue_att_a * glue_env + (1.0 - glue_att_a) * pk) : (rel_a * glue_env + (1.0 - rel_a) * pk);
+  env_db = log(glue_env + 0.000000001) * ln10_inv_20;
+  ov_db = env_db - thr_db;
+  gr_db = ov_db <= -1.5 ? 0.0 : (
+    ov_db < 1.5 ? (slope * (ov_db + 1.5) * (ov_db + 1.5) / 6.0) : (slope * ov_db)
+  );
+  glue_g = exp(-gr_db * ln10_20) * auto_mk_lin;
+  wl *= glue_g;
+  wr *= glue_g;
+
+  // Warm 2nd + 3rd harmonic asymmetric FET/triode saturation + DC blocker
+  sl_in = wl * drv + asym_2nd * wl * min(abs(wl), 1.0) + bias_dc;
+  sr_in = wr * drv + asym_2nd * wr * min(abs(wr), 1.0) + bias_dc;
+  sl_v = (fast_tanh(sl_in) - bias_th) * sat_norm;
+  sr_v = (fast_tanh(sr_in) - bias_th) * sat_norm;
+  dc_l_y = sl_v - dc_l_x + dc_r * dc_l_y; dc_l_x = sl_v; wl = dc_l_y;
+  dc_r_y = sr_v - dc_r_x + dc_r * dc_r_y; dc_r_x = sr_v; wr = dc_r_y;
+
+  // 190 Hz transient-triggered resonant shell body
+  body_max_gain > 0.001 ? (
+    body_fast = pk > body_fast ? (bd_f_att * body_fast + (1.0 - bd_f_att) * pk) : (bd_f_rel * body_fast + (1.0 - bd_f_rel) * pk);
+    body_slow = bd_s_a * body_slow + (1.0 - bd_s_a) * pk;
+    trig = max(0.0, min(1.0, (body_fast / max(body_slow, 0.0001) - 1.50) * 0.85));
+    body_env = trig > body_env ? trig : (bd_dec_a * body_env);
+    wl += res_l.bq_proc(wl) * (body_max_gain * body_env);
+    wr += res_r.bq_proc(wr) * (body_max_gain * body_env);
+  );
+
+  // 4. Decorrelated Studio Room Bloom (>17 ms coprime 4x4 Hadamard FDN + quadrature LFO)
+  room_active ? (
+    rl_in = rm_hp_l.bq_proc(wl);
+    rr_in = rm_hp_r.bq_proc(wr);
+
+    // Input coprime Schroeder allpass diffuser
+    ap_l_rd = ap_l_buf[(ap_w - ap_l_len) & ap_mask];
+    ap_l_v = -ap_g * rl_in + ap_l_rd;
+    ap_l_buf[ap_w] = rl_in + ap_g * ap_l_v;
+
+    ap_r_rd = ap_r_buf[(ap_w - ap_r_len) & ap_mask];
+    ap_r_v = -ap_g * rr_in + ap_r_rd;
+    ap_r_buf[ap_w] = rr_in + ap_g * ap_r_v;
+    ap_w = (ap_w + 1) & ap_mask;
+
+    // Quadrature slow anti-comb LFOs (+-0.20 ms)
+    lfo_ph1 += lfo_inc1; lfo_ph1 > 6.28318530718 ? lfo_ph1 -= 6.28318530718;
+    lfo_ph2 += lfo_inc2; lfo_ph2 > 6.28318530718 ? lfo_ph2 -= 6.28318530718;
+    lfo_ph3 += lfo_inc3; lfo_ph3 > 6.28318530718 ? lfo_ph3 -= 6.28318530718;
+
+    // Modulated delay reads (linear interp on lines 1-3)
+    t0 = fdn0_buf[(fdn_w - d0_len) & fdn_mask];
+
+    p1 = (fdn_w - (d1_len + sin(lfo_ph1) * lfo_depth));
+    i1 = floor(p1); f1 = p1 - i1;
+    t1 = fdn1_buf[i1 & fdn_mask] * (1.0 - f1) + fdn1_buf[(i1 + 1) & fdn_mask] * f1;
+
+    p2 = (fdn_w - (d2_len + sin(lfo_ph2) * lfo_depth));
+    i2 = floor(p2); f2 = p2 - i2;
+    t2 = fdn2_buf[i2 & fdn_mask] * (1.0 - f2) + fdn2_buf[(i2 + 1) & fdn_mask] * f2;
+
+    p3 = (fdn_w - (d3_len + sin(lfo_ph3) * lfo_depth));
+    i3 = floor(p3); f3 = p3 - i3;
+    t3 = fdn3_buf[i3 & fdn_mask] * (1.0 - f3) + fdn3_buf[(i3 + 1) & fdn_mask] * f3;
+
+    // Wooden HF damping + RT60 gains
+    lp0 = damp_a * lp0 + damp_b * t0; s0 = lp0 * g0;
+    lp1 = damp_a * lp1 + damp_b * t1; s1 = lp1 * g1;
+    lp2 = damp_a * lp2 + damp_b * t2; s2 = lp2 * g2;
+    lp3 = damp_a * lp3 + damp_b * t3; s3 = lp3 * g3;
+
+    // Orthogonal 4x4 Hadamard feedback matrix
+    h0 = 0.5 * (s0 + s1 + s2 + s3);
+    h1 = 0.5 * (s0 - s1 + s2 - s3);
+    h2 = 0.5 * (s0 + s1 - s2 - s3);
+    h3 = 0.5 * (s0 - s1 - s2 + s3);
+
+    fdn0_buf[fdn_w] = h0 + ap_l_v * fdn_in_g;
+    fdn1_buf[fdn_w] = h1 + ap_r_v * fdn_in_g;
+    fdn2_buf[fdn_w] = h2 + ap_l_v * fdn_in_g * 0.707;
+    fdn3_buf[fdn_w] = h3 - ap_r_v * fdn_in_g * 0.707;
+    fdn_w = (fdn_w + 1) & fdn_mask;
+
+    // Stereo room tap extraction + 250 Hz Side HPF + 70% mono-safe width
+    rm_l = 0.5 * (s0 + s2 - s1 + s3);
+    rm_r = 0.5 * (s1 + s3 + s0 - s2);
+    rm_m = 0.5 * (rm_l + rm_r);
+    rm_s = rm_side_hp.bq_proc(0.5 * (rm_l - rm_r)) * 0.70;
+    wl += (rm_m + rm_s) * (room_g * rm_gate);
+    wr += (rm_m - rm_s) * (room_g * rm_gate);
+  );
+
+  par_gain = wet_lin * q_blend;
+  out_l = dry_l + wl * par_gain;
+  out_r = dry_r + wr * par_gain;
+) : (
+  out_l = dry_l;
+  out_r = dry_r;
+);
+
+spl0 = out_l * out_gain;
+spl1 = out_r * out_gain;

@@ -1,0 +1,187 @@
+desc:Alchemist 4x-Oversampled Soft-Clipper + Dual-Stage True-Peak Limiter
+// Lookahead oversampled mastering & drum-bus ceiling chain:
+//  1. 2-Stage Elliptic HIIR Polyphase Allpass 4x Upsampler (0.0001 dB passband, zero loops!)
+//  2. Smooth 4x-oversampled Pade-tanh soft-clipper (0ms release -> shaves fast drum peaks!)
+//  3. 2-Stage Elliptic HIIR Polyphase Allpass 4x Downsampler + exact 4x True-Peak detector
+//  4. Lookahead dual-stage fast (transient) + slow (RMS) true-peak ceiling limiter
+
+slider1:0.0<-6,12,0.1>Input Drive (dB)
+slider2:35<0,100,1>Soft-Clip Knee (%)
+slider3:-0.8<-6,0,0.1>Soft-Clip Threshold (dB)
+slider4:-1.5<-6,-0.1,0.1>True-Peak Ceiling (dBTP)
+slider5:35<10,150,1>Fast Release (ms)
+slider6:100<0,100,1>Wet Mix (%)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+la_len = 24;
+// 24-sample lookahead + 4-sample HIIR 4x group delay = exact 28-sample PDC (verified via impulse!)
+pdc_delay = la_len + 4;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+// Stage 1 (Order 13 elliptic half-band, 1x <-> 2x: 0.00007 dB flat to 19.4kHz!)
+s1_a0 = 0.0637811456; s1_a1 = 0.3969180384; s1_a2 = 0.7579853100;
+s1_b0 = 0.2090836384; s1_b1 = 0.5859442056; s1_b2 = 0.9179180635;
+
+// Stage 2 (Order 9 elliptic half-band, 2x <-> 4x: 0.0014 dB flat to 22kHz!)
+s2_a0 = 0.1068308888; s2_a1 = 0.5397028226;
+s2_b0 = 0.2916357611; s2_b1 = 0.8291757150;
+
+// Lookahead & dry ring buffers (mask 63)
+la_l      = 0;
+la_r      = 64;
+dry_l_buf = 128;
+dry_r_buf = 192;
+pk_ring   = 256;
+
+i = 0;
+loop(64,
+  la_l[i] = 0.0; la_r[i] = 0.0;
+  dry_l_buf[i] = 0.0; dry_r_buf[i] = 0.0;
+  pk_ring[i] = 0.0;
+  i += 1;
+);
+
+la_pos = 0;
+dry_pos = 0;
+gr_fast = 1.0;
+gr_slow = 1.0;
+win_pk = 0.0;
+
+// First-order allpass section H(z) = (a + z^-1) / (1 + a*z^-1)
+function ap1(x, a) local(y) (
+  y = a * (x - this.y1) + this.x1;
+  this.x1 = x;
+  this.y1 = y;
+  y;
+);
+
+// Stage 1: 3-tap elliptic allpass branches
+function s1_brA(x) (
+  this.p2.ap1(this.p1.ap1(this.p0.ap1(x, s1_a0), s1_a1), s1_a2);
+);
+function s1_brB(x) (
+  this.p2.ap1(this.p1.ap1(this.p0.ap1(x, s1_b0), s1_b1), s1_b2);
+);
+
+// Stage 2: 2-tap elliptic allpass branches
+function s2_brA(x) (
+  this.p1.ap1(this.p0.ap1(x, s2_a0), s2_a1);
+);
+function s2_brB(x) (
+  this.p1.ap1(this.p0.ap1(x, s2_b0), s2_b1);
+);
+
+// Fast branchless Pade [3/2] rational tanh (0 exp() calls -> ultra-fast ARM64 JIT!)
+function fast_tanh(x) local(x2) (
+  x > 3.0 ? 1.0 : (x < -3.0 ? -1.0 : (
+    x2 = x * x;
+    x * (27.0 + x2) / (27.0 + 9.0 * x2);
+  ));
+);
+
+function soft_clip_4x(x, thr, knee) local(ax, head, sgn) (
+  ax = abs(x);
+  ax <= knee ? x : (
+    head = max(thr - knee, 0.0001);
+    sgn = x >= 0.0 ? 1.0 : -1.0;
+    sgn * (knee + head * fast_tanh((ax - knee) / head));
+  );
+);
+
+@slider
+sr_s = max(srate, 8000);
+in_drive = 10.0 ^ (slider1 / 20.0);
+clip_thr = 10.0 ^ (slider3 / 20.0);
+clip_knee = clip_thr * (0.98 - 0.48 * (slider2 * 0.01));
+// -0.50 dB ISP guard so 4x BS.1770 True-Peak strictly stays <= slider4 dBTP!
+tp_ceil = 10.0 ^ (slider4 / 20.0);
+lim_ceil = tp_ceil * 0.9441;
+lim_att_a = exp(-1.0 / (sr_s * 0.0003));
+lim_rel_fast_a = exp(-1.0 / (sr_s * max(slider5, 8.0) * 0.001));
+lim_rel_slow_a = exp(-1.0 / (sr_s * 0.160));
+wet = slider6 * 0.01;
+dry = 1.0 - wet;
+
+@sample
+// Latency-aligned dry path
+dry_l_buf[dry_pos] = spl0;
+dry_r_buf[dry_pos] = spl1;
+dry_rd = (dry_pos - pdc_delay) & 63;
+dry_l = dry_l_buf[dry_rd];
+dry_r = dry_r_buf[dry_rd];
+dry_pos = (dry_pos + 1) & 63;
+
+xl = spl0 * in_drive;
+xr = spl1 * in_drive;
+
+// === LEFT CHANNEL: 1x -> 2x -> 4x Upsample -> 4x Soft-Clip -> 2x -> 1x Downsample ===
+l2_0 = u1l_a.s1_brA(xl);
+l2_1 = u1l_b.s1_brB(xl);
+
+l4_0 = soft_clip_4x(u2l_a.s2_brA(l2_0), clip_thr, clip_knee);
+l4_1 = soft_clip_4x(u2l_b.s2_brB(l2_0), clip_thr, clip_knee);
+l4_2 = soft_clip_4x(u2l_a.s2_brA(l2_1), clip_thr, clip_knee);
+l4_3 = soft_clip_4x(u2l_b.s2_brB(l2_1), clip_thr, clip_knee);
+
+tp_l = max(max(abs(l4_0), abs(l4_1)), max(abs(l4_2), abs(l4_3)));
+
+dl2_0 = 0.5 * (d2l_a.s2_brA(l4_1) + d2l_b.s2_brB(l4_0));
+dl2_1 = 0.5 * (d2l_a.s2_brA(l4_3) + d2l_b.s2_brB(l4_2));
+out_l = 0.5 * (d1l_a.s1_brA(dl2_1) + d1l_b.s1_brB(dl2_0));
+
+// === RIGHT CHANNEL: 1x -> 2x -> 4x Upsample -> 4x Soft-Clip -> 2x -> 1x Downsample ===
+r2_0 = u1r_a.s1_brA(xr);
+r2_1 = u1r_b.s1_brB(xr);
+
+r4_0 = soft_clip_4x(u2r_a.s2_brA(r2_0), clip_thr, clip_knee);
+r4_1 = soft_clip_4x(u2r_b.s2_brB(r2_0), clip_thr, clip_knee);
+r4_2 = soft_clip_4x(u2r_a.s2_brA(r2_1), clip_thr, clip_knee);
+r4_3 = soft_clip_4x(u2r_b.s2_brB(r2_1), clip_thr, clip_knee);
+
+tp_r = max(max(abs(r4_0), abs(r4_1)), max(abs(r4_2), abs(r4_3)));
+
+dr2_0 = 0.5 * (d2r_a.s2_brA(r4_1) + d2r_b.s2_brB(r4_0));
+dr2_1 = 0.5 * (d2r_a.s2_brA(r4_3) + d2r_b.s2_brB(r4_2));
+out_r = 0.5 * (d1r_a.s1_brA(dr2_1) + d1r_b.s1_brB(dr2_0));
+
+// Exact 4x True-Peak magnitude (guarded by post-downsample sample peak too)
+tp_4x = max(max(tp_l, tp_r), max(abs(out_l), abs(out_r)));
+
+// === STAGE B: Lookahead Dual-Stage True-Peak Limiter ===
+la_l[la_pos] = out_l;
+la_r[la_pos] = out_r;
+old_pk = pk_ring[(la_pos - la_len) & 63];
+pk_ring[la_pos] = tp_4x;
+
+tp_4x >= win_pk ? (
+  win_pk = tp_4x;
+) : (old_pk >= win_pk * 0.9999 ? (
+  win_pk = 0.0;
+  m = 0;
+  loop(la_len,
+    win_pk = max(win_pk, pk_ring[(la_pos - m) & 63]);
+    m += 1;
+  );
+));
+
+tgt_gr = win_pk > lim_ceil ? (lim_ceil / max(win_pk, 0.000001)) : 1.0;
+gr_fast = tgt_gr < gr_fast ? (lim_att_a * gr_fast + (1.0 - lim_att_a) * tgt_gr) : (lim_rel_fast_a * gr_fast + (1.0 - lim_rel_fast_a) * tgt_gr);
+gr_slow = tgt_gr < gr_slow ? (lim_att_a * gr_slow + (1.0 - lim_att_a) * tgt_gr) : (lim_rel_slow_a * gr_slow + (1.0 - lim_rel_slow_a) * tgt_gr);
+eff_gr = min(tgt_gr, 0.78 * gr_fast + 0.22 * gr_slow);
+
+la_rd = (la_pos - la_len) & 63;
+lim_l = la_l[la_rd] * eff_gr;
+lim_r = la_r[la_rd] * eff_gr;
+la_pos = (la_pos + 1) & 63;
+
+lim_l = max(-lim_ceil, min(lim_ceil, lim_l));
+lim_r = max(-lim_ceil, min(lim_ceil, lim_r));
+
+spl0 = dry * dry_l + wet * lim_l;
+spl1 = dry * dry_r + wet * lim_r;

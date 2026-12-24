@@ -1,0 +1,129 @@
+desc:Alchemist FDN Depth (8-Line Householder + Bandpass LPF + 6-Tap Wooden ER Aux)
+// 100% wet 8-delay-line Householder FDN stereo room/plate aux bus processor with
+// optional band-limited input LPF (slider7) and 6-tap mono-safe wooden ERs (slider8).
+// Backwards-compatible with 6-slider presets (slider7=20000 bypass, slider8=-60 off).
+
+slider1:18.0<0,60,0.1>Pre-Delay (ms)
+slider2:0.65<0.25,3.0,0.01>Decay RT60 (s)
+slider3:5500<1500,12000,10>HF Damp (Hz)
+slider4:320<80,600,1>LF HPF (Hz)
+slider5:1.0<0,1.5,0.01>Stereo Width
+slider6:0.0<-40,0,0.1>Wet Gain (dB)
+slider7:20000<3000,20000,10>Bandpass LPF (Hz)
+slider8:-60.0<-60,0,0.5>ER Mix (dB)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+pdc_delay = 0; pdc_bot_ch = 0; pdc_top_ch = 2;
+
+function bq_reset() ( this.z1 = 0.0; this.z2 = 0.0; );
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * min(max(fc, 20.0), 0.45 * sr) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0); alpha = sw * 0.7071067811865476; a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0; this.b1 = -(1.0 + cw) / a0; this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0; this.a2 = (1.0 - alpha) / a0;
+);
+function bq_set_lp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * min(max(fc, 20.0), 0.45 * sr) / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0); alpha = sw * 0.7071067811865476; a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0; this.b1 = (1.0 - cw) / a0; this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0; this.a2 = (1.0 - alpha) / a0;
+);
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+function update_params() local(sr_scale, pd_samps, t60) (
+  sr_scale = srate / 44100.0;
+  m0 = max(1, floor(601.0  * sr_scale + 0.5)); m1 = max(1, floor(709.0  * sr_scale + 0.5));
+  m2 = max(1, floor(829.0  * sr_scale + 0.5)); m3 = max(1, floor(977.0  * sr_scale + 0.5));
+  m4 = max(1, floor(1151.0 * sr_scale + 0.5)); m5 = max(1, floor(1361.0 * sr_scale + 0.5));
+  m6 = max(1, floor(1607.0 * sr_scale + 0.5)); m7 = max(1, floor(1889.0 * sr_scale + 0.5));
+  e0 = max(1, floor(0.0113 * srate + 0.5)); e1 = max(1, floor(0.0157 * srate + 0.5));
+  e2 = max(1, floor(0.0199 * srate + 0.5)); e3 = max(1, floor(0.0241 * srate + 0.5));
+  e4 = max(1, floor(0.0293 * srate + 0.5)); e5 = max(1, floor(0.0351 * srate + 0.5));
+  pd_samps = min(max(slider1 * 0.001 * srate, 0.0), 4090.0);
+  pd_d0 = floor(pd_samps); pd_frac = pd_samps - pd_d0;
+  t60 = min(max(slider2, 0.25), 3.0);
+  g0 = 10.0 ^ (-3.0 * m0 / (srate * t60)); g1 = 10.0 ^ (-3.0 * m1 / (srate * t60));
+  g2 = 10.0 ^ (-3.0 * m2 / (srate * t60)); g3 = 10.0 ^ (-3.0 * m3 / (srate * t60));
+  g4 = 10.0 ^ (-3.0 * m4 / (srate * t60)); g5 = 10.0 ^ (-3.0 * m5 / (srate * t60));
+  g6 = 10.0 ^ (-3.0 * m6 / (srate * t60)); g7 = 10.0 ^ (-3.0 * m7 / (srate * t60));
+  damp_p = exp(-2.0 * $pi * min(max(slider3, 1500.0), 12000.0) / max(srate, 8000));
+  damp_a = 1.0 - damp_p;
+  hp1_l.bq_set_hp(slider4, srate); hp2_l.bq_set_hp(slider4, srate);
+  hp1_r.bq_set_hp(slider4, srate); hp2_r.bq_set_hp(slider4, srate);
+  fdn_lp_on = slider7 < 19500.0;
+  fdn_lp_on ? ( lp_l.bq_set_lp(min(max(slider7, 3000.0), 19500.0), srate); lp_r.bq_set_lp(min(max(slider7, 3000.0), 19500.0), srate); );
+  er_g = slider8 <= -59.5 ? 0.0 : (10.0 ^ (min(max(slider8, -60.0), 0.0) / 20.0));
+  width = min(max(slider5, 0.0), 1.5);
+  wet_g = 10.0 ^ (min(max(slider6, -40.0), 0.0) / 20.0);
+  c_norm = 0.3535533905932738;
+);
+
+buf_mask = 4095;
+pd_buf_l = 0; pd_buf_r = 4096;
+fdn0 = 8192;  fdn1 = 12288; fdn2 = 16384; fdn3 = 20480;
+fdn4 = 24576; fdn5 = 28672; fdn6 = 32768; fdn7 = 36864;
+memset(0, 0, 40960);
+
+hp1_l.bq_reset(); hp2_l.bq_reset(); hp1_r.bq_reset(); hp2_r.bq_reset();
+lp_l.bq_reset(); lp_r.bq_reset();
+pd_w = 0; fdn_w = 0;
+y0 = 0; y1 = 0; y2 = 0; y3 = 0; y4 = 0; y5 = 0; y6 = 0; y7 = 0;
+update_params();
+
+@slider
+update_params();
+
+@sample
+// 1. 24 dB/oct LR4 input HPF + optional 12 dB/oct Band-Limited LPF
+xl = hp2_l.bq_proc(hp1_l.bq_proc(spl0));
+xr = hp2_r.bq_proc(hp1_r.bq_proc(spl1));
+fdn_lp_on ? ( xl = lp_l.bq_proc(xl); xr = lp_r.bq_proc(xr); );
+
+// 2. Shared ring buffer: fractional pre-delay + 6-tap mono-safe wooden ER cluster (11.3-35.1 ms)
+pd_buf_l[pd_w] = xl; pd_buf_r[pd_w] = xr;
+r0 = (pd_w - pd_d0) & buf_mask; r1 = (pd_w - pd_d0 - 1) & buf_mask;
+ul = pd_buf_l[r0] * (1.0 - pd_frac) + pd_buf_l[r1] * pd_frac;
+ur = pd_buf_r[r0] * (1.0 - pd_frac) + pd_buf_r[r1] * pd_frac;
+er_g > 0.00001 ? (
+  t0 = pd_buf_l[(pd_w - e0) & buf_mask]; t1 = pd_buf_r[(pd_w - e1) & buf_mask];
+  t2 = pd_buf_l[(pd_w - e2) & buf_mask]; t3 = pd_buf_r[(pd_w - e3) & buf_mask];
+  t4 = pd_buf_l[(pd_w - e4) & buf_mask]; t5 = pd_buf_r[(pd_w - e5) & buf_mask];
+  er_l = er_g * (0.42 * t0 + 0.14 * t1 + 0.30 * t2 + 0.10 * t3 + 0.22 * t4 + 0.08 * t5);
+  er_r = er_g * (0.14 * t0 + 0.36 * t1 + 0.10 * t2 + 0.26 * t3 + 0.08 * t4 + 0.18 * t5);
+) : ( er_l = 0.0; er_r = 0.0; );
+pd_w = (pd_w + 1) & buf_mask;
+
+// 3. Read 8 coprime delay lines & apply exact 1-pole HF damping + RT60 gain
+y0 = damp_a * g0 * fdn0[(fdn_w - m0) & buf_mask] + damp_p * y0;
+y1 = damp_a * g1 * fdn1[(fdn_w - m1) & buf_mask] + damp_p * y1;
+y2 = damp_a * g2 * fdn2[(fdn_w - m2) & buf_mask] + damp_p * y2;
+y3 = damp_a * g3 * fdn3[(fdn_w - m3) & buf_mask] + damp_p * y3;
+y4 = damp_a * g4 * fdn4[(fdn_w - m4) & buf_mask] + damp_p * y4;
+y5 = damp_a * g5 * fdn5[(fdn_w - m5) & buf_mask] + damp_p * y5;
+y6 = damp_a * g6 * fdn6[(fdn_w - m6) & buf_mask] + damp_p * y6;
+y7 = damp_a * g7 * fdn7[(fdn_w - m7) & buf_mask] + damp_p * y7;
+
+// 4. Householder orthogonal feedback matrix H = I - (2/8)*1*1^T + stereo injection
+h_sum = 0.25 * (y0 + y1 + y2 + y3 + y4 + y5 + y6 + y7);
+il = 0.5 * ul; ir = 0.5 * ur;
+fdn0[fdn_w] =  il + (y0 - h_sum); fdn1[fdn_w] =  ir + (y1 - h_sum);
+fdn2[fdn_w] = -il + (y2 - h_sum); fdn3[fdn_w] = -ir + (y3 - h_sum);
+fdn4[fdn_w] =  il + (y4 - h_sum); fdn5[fdn_w] =  ir + (y5 - h_sum);
+fdn6[fdn_w] = -il + (y6 - h_sum); fdn7[fdn_w] = -ir + (y7 - h_sum);
+fdn_w = (fdn_w + 1) & buf_mask;
+
+// 5. Orthogonal late taps + parallel wooden ER cluster + M/S width + wet gain
+tl = c_norm * (y0 + y1 - y2 + y3 + y4 - y5 - y6 - y7) + er_l;
+tr = c_norm * (y0 + y1 + y2 - y3 - y4 + y5 - y6 - y7) + er_r;
+mid = 0.5 * (tl + tr); side = 0.5 * (tl - tr) * width;
+spl0 = wet_g * (mid + side); spl1 = wet_g * (mid - side);

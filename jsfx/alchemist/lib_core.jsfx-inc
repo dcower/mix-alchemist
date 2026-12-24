@@ -1,0 +1,675 @@
+// Alchemist Core DSP Library (include via: import alchemist/lib_core.jsfx-inc)
+// Canonical EEL2 primitives matching PyTorch diff_ar_ops.py / bounded_param.py twins.
+// Zero slider declarations, zero audio I/O side effects; safe to load standalone in ysfx.
+
+@init
+ALC_LN10_20     = log(10.0) / 20.0;
+ALC_LN10_INV_10 = 10.0 / log(10.0);
+ALC_LN10_INV_20 = 20.0 / log(10.0);
+ALC_SQRT2_INV   = 0.7071067811865476;
+ALC_SQRT2       = 1.4142135623730951;
+ALC_LN3         = log(3.0);
+ALC_FT_F1_3     = 0.5 + (4.0 / 3.0) * log(4.0);
+
+// Order-17 elliptic half-band (1x <-> 2x: 0.000000 dB flat to 19.4 kHz, -112.4 dB stopband, pdc=4)
+s1_a0 = 0.0321337088; s1_a1 = 0.2490190188; s1_a2 = 0.5402505709; s1_a3 = 0.8073485152;
+s1_b0 = 0.1212385781; s1_b1 = 0.3942736607; s1_b2 = 0.6781734736; s1_b3 = 0.9339737479;
+
+// Order-9 elliptic half-band (2x <-> 4x: 0.000000 dB flat to 22.9 kHz, -113.3 dB stopband)
+s2_a0 = 0.0436456755; s2_a1 = 0.3991195820;
+s2_b0 = 0.1746240024; s2_b1 = 0.7495067317;
+
+// =============================================================================
+// Cytomic Linear Trapezoidal (TPT/ZDF) SVF Helpers
+// =============================================================================
+function svf_clr() (
+  this.ic1eq = 0.0;
+  this.ic2eq = 0.0;
+);
+function svf_set_q(fc, q, sr) local(g, sr_s) (
+  sr_s = max(sr, 8000.0);
+  g = tan($pi * min(max(fc, 15.0), 0.44 * sr_s) / sr_s);
+  this.k = 1.0 / max(q, 0.1);
+  this.a1 = 1.0 / (1.0 + g * (g + this.k));
+  this.a2 = g * this.a1;
+  this.a3 = g * this.a2;
+  this.m0 = 1.0; this.m1 = 0.0; this.m2 = 0.0;
+);
+function svf_set(fc, sr) (
+  this.svf_set_q(fc, ALC_SQRT2_INV, sr);
+);
+function svf_lp2(v0) local(v3, v1, v2) (
+  v3 = v0 - this.ic2eq;
+  v1 = this.a1 * this.ic1eq + this.a2 * v3;
+  v2 = this.ic2eq + this.a2 * this.ic1eq + this.a3 * v3;
+  this.ic1eq = 2.0 * v1 - this.ic1eq;
+  this.ic2eq = 2.0 * v2 - this.ic2eq;
+  v2;
+);
+function svf_hp2(v0) local(v3, v1, v2) (
+  v3 = v0 - this.ic2eq;
+  v1 = this.a1 * this.ic1eq + this.a2 * v3;
+  v2 = this.ic2eq + this.a2 * this.ic1eq + this.a3 * v3;
+  this.ic1eq = 2.0 * v1 - this.ic1eq;
+  this.ic2eq = 2.0 * v2 - this.ic2eq;
+  v0 - this.k * v1 - v2;
+);
+function svf_bp(v0) local(v3, v1, v2) (
+  v3 = v0 - this.ic2eq;
+  v1 = this.a1 * this.ic1eq + this.a2 * v3;
+  v2 = this.ic2eq + this.a2 * this.ic1eq + this.a3 * v3;
+  this.ic1eq = 2.0 * v1 - this.ic1eq;
+  this.ic2eq = 2.0 * v2 - this.ic2eq;
+  this.k * v1;
+);
+function svf_ap2(v0) local(v3, v1, v2) (
+  v3 = v0 - this.ic2eq;
+  v1 = this.a1 * this.ic1eq + this.a2 * v3;
+  v2 = this.ic2eq + this.a2 * this.ic1eq + this.a3 * v3;
+  this.ic1eq = 2.0 * v1 - this.ic1eq;
+  this.ic2eq = 2.0 * v2 - this.ic2eq;
+  v0 - 2.0 * this.k * v1;
+);
+function svf_set_bell(fc, gain_db, q, sr) local(sr_s, A, g) (
+  sr_s = max(sr, 8000.0);
+  A = 10.0 ^ (gain_db / 40.0);
+  g = tan($pi * min(max(fc, 15.0), 0.45 * sr_s) / sr_s);
+  this.k = 1.0 / max(q * A, 0.05);
+  this.a1 = 1.0 / (1.0 + g * (g + this.k));
+  this.a2 = g * this.a1;
+  this.a3 = g * this.a2;
+  this.m0 = 1.0;
+  this.m1 = this.k * (A * A - 1.0);
+  this.m2 = 0.0;
+);
+function svf_bell(v0) local(v3, v1, v2) (
+  v3 = v0 - this.ic2eq;
+  v1 = this.a1 * this.ic1eq + this.a2 * v3;
+  v2 = this.ic2eq + this.a2 * this.ic1eq + this.a3 * v3;
+  this.ic1eq = 2.0 * v1 - this.ic1eq;
+  this.ic2eq = 2.0 * v2 - this.ic2eq;
+  v0 + this.m1 * v1;
+);
+function svf_set_ls(fc, gain_db, q, sr) local(sr_s, A, g, q_s) (
+  sr_s = max(sr, 8000.0);
+  q_s = max(q, 0.1);
+  A = 10.0 ^ (gain_db / 40.0);
+  g = tan($pi * min(max(fc, 15.0), 0.42 * sr_s) / sr_s) / sqrt(max(A, 0.1));
+  this.k = 1.0 / q_s;
+  this.a1 = 1.0 / (1.0 + g * (g + this.k));
+  this.a2 = g * this.a1;
+  this.a3 = g * this.a2;
+  this.m0 = 1.0;
+  this.m1 = (A - 1.0) / q_s;
+  this.m2 = A * A - 1.0;
+);
+function svf_ls(v0) local(v3, v1, v2) (
+  v3 = v0 - this.ic2eq;
+  v1 = this.a1 * this.ic1eq + this.a2 * v3;
+  v2 = this.ic2eq + this.a2 * this.ic1eq + this.a3 * v3;
+  this.ic1eq = 2.0 * v1 - this.ic1eq;
+  this.ic2eq = 2.0 * v2 - this.ic2eq;
+  this.m0 * v0 + this.m1 * v1 + this.m2 * v2;
+);
+function svf_set_hs(fc, gain_db, q, sr) local(sr_s, A, g, q_s) (
+  sr_s = max(sr, 8000.0);
+  q_s = max(q, 0.1);
+  A = 10.0 ^ (gain_db / 40.0);
+  g = tan($pi * min(max(fc, 15.0), 0.44 * sr_s) / sr_s) * sqrt(max(A, 0.1));
+  this.k = 1.0 / q_s;
+  this.a1 = 1.0 / (1.0 + g * (g + this.k));
+  this.a2 = g * this.a1;
+  this.a3 = g * this.a2;
+  this.m0 = A * A;
+  this.m1 = ((1.0 - A) * A) / q_s;
+  this.m2 = 1.0 - this.m0;
+);
+function svf_hs(v0) local(v3, v1, v2) (
+  v3 = v0 - this.ic2eq;
+  v1 = this.a1 * this.ic1eq + this.a2 * v3;
+  v2 = this.ic2eq + this.a2 * this.ic1eq + this.a3 * v3;
+  this.ic1eq = 2.0 * v1 - this.ic1eq;
+  this.ic2eq = 2.0 * v2 - this.ic2eq;
+  this.m0 * v0 + this.m1 * v1 + this.m2 * v2;
+);
+
+// =============================================================================
+// RBJ Butterworth Biquads (exact bilinear twin of Cytomic HP2/LP2)
+// =============================================================================
+function bq_clr() ( this.z1 = 0.0; this.z2 = 0.0; );
+function bq_set_hp(fc, sr) local(sr_s, w0, cw, sw, alpha, a0) (
+  sr_s = max(sr, 8000.0);
+  w0 = 2.0 * $pi * max(15.0, min(fc, 0.44 * sr_s)) / sr_s;
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * ALC_SQRT2_INV;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+function bq_set_lp(fc, sr) local(sr_s, w0, cw, sw, alpha, a0) (
+  sr_s = max(sr, 8000.0);
+  w0 = 2.0 * $pi * max(15.0, min(fc, 0.44 * sr_s)) / sr_s;
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * ALC_SQRT2_INV;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+function bq_set_bp(fc, q, sr) local(sr_s, w0, cw, sw, alpha, a0) (
+  sr_s = max(sr, 8000.0);
+  w0 = 2.0 * $pi * max(15.0, min(fc, 0.44 * sr_s)) / sr_s;
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw / (2.0 * max(q, 0.1));
+  a0 = 1.0 + alpha;
+  this.b0 = alpha / a0;
+  this.b1 = 0.0;
+  this.b2 = -alpha / a0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+function bq_set_ap(fc, sr) local(sr_s, w0, cw, sw, alpha, a0) (
+  sr_s = max(sr, 8000.0);
+  w0 = 2.0 * $pi * max(15.0, min(fc, 0.44 * sr_s)) / sr_s;
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * ALC_SQRT2_INV;
+  a0 = 1.0 + alpha;
+  this.b0 = (1.0 - alpha) / a0;
+  this.b1 = (-2.0 * cw) / a0;
+  this.b2 = 1.0;
+  this.a1 = this.b1;
+  this.a2 = this.b0;
+);
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+// =============================================================================
+// 1-Pole DC Blocker & LR4 Cascaded SVF Helpers
+// =============================================================================
+function dc_clr() ( this.x1 = 0.0; this.y1 = 0.0; );
+function dc_set(fc, sr) (
+  this.r = exp(-2.0 * $pi * max(1.0, fc) / max(sr, 8000.0));
+);
+function dc_proc(x) local(y) (
+  y = x - this.x1 + this.r * this.y1;
+  this.x1 = x;
+  this.y1 = y;
+  y;
+);
+
+function lr4_clr() ( this.a.svf_clr(); this.b.svf_clr(); );
+function lr4_set(fc, sr) ( this.a.svf_set(fc, sr); this.b.svf_set(fc, sr); );
+function lr4_lp(x) ( this.b.svf_lp2(this.a.svf_lp2(x)); );
+function lr4_hp(x) ( this.b.svf_hp2(this.a.svf_hp2(x)); );
+
+// =============================================================================
+// Order-17 / Order-9 Elliptic HIIR Allpass Polyphase Helpers (2x / 4x OS)
+// =============================================================================
+function ap1_clr() ( this.x1 = 0.0; this.y1 = 0.0; );
+function ap1(x, a) local(y) (
+  y = a * (x - this.y1) + this.x1;
+  this.x1 = x;
+  this.y1 = y;
+  y;
+);
+function s1_clr() (
+  this.p0.ap1_clr(); this.p1.ap1_clr(); this.p2.ap1_clr(); this.p3.ap1_clr();
+);
+function s1_brA(x) (
+  this.p3.ap1(this.p2.ap1(this.p1.ap1(this.p0.ap1(x, s1_a0), s1_a1), s1_a2), s1_a3);
+);
+function s1_brB(x) (
+  this.p3.ap1(this.p2.ap1(this.p1.ap1(this.p0.ap1(x, s1_b0), s1_b1), s1_b2), s1_b3);
+);
+function s2_clr() (
+  this.p0.ap1_clr(); this.p1.ap1_clr();
+);
+function s2_brA(x) (
+  this.p1.ap1(this.p0.ap1(x, s2_a0), s2_a1);
+);
+function s2_brB(x) (
+  this.p1.ap1(this.p0.ap1(x, s2_b0), s2_b1);
+);
+
+// =============================================================================
+// Closed-Form Waveshapers, ADAA1 Antiderivatives & Soft-Knee Curves
+// =============================================================================
+function fast_tanh(x) local(x2) (
+  x > 3.0 ? 1.0 : (x < -3.0 ? -1.0 : (
+    x2 = x * x;
+    x * (27.0 + x2) / (27.0 + 9.0 * x2);
+  ));
+);
+function fast_tanh_F1(x) local(ax, xc) (
+  ax = abs(x);
+  ax <= 3.0 ? (
+    xc = ax;
+    (1.0 / 18.0) * (xc * xc) + (4.0 / 3.0) * (log(3.0 + xc * xc) - ALC_LN3);
+  ) : (
+    ALC_FT_F1_3 + (ax - 3.0);
+  );
+);
+function adaa1_fast_tanh(x) local(dx, y) (
+  dx = x - this.xp;
+  abs(dx) < 0.0001 ? (
+    y = fast_tanh(0.5 * (x + this.xp));
+  ) : (
+    y = (fast_tanh_F1(x) - fast_tanh_F1(this.xp)) / dx;
+  );
+  this.xp = x;
+  y;
+);
+function adaa1_asym_tanh(x, drv, bias, asym_th, norm) local(u, up, dx, y, drv_s) (
+  drv_s = max(drv, 0.0001);
+  u = x * drv_s + bias;
+  up = this.xp * drv_s + bias;
+  dx = u - up;
+  abs(dx) < 0.0001 ? (
+    y = fast_tanh(0.5 * (u + up)) - asym_th;
+  ) : (
+    y = (fast_tanh_F1(u) - fast_tanh_F1(up)) / dx - asym_th;
+  );
+  this.xp = x;
+  y * norm;
+);
+function loudness_shaper_fn(s, eff, A, B, C, D, clip_0db) local(ax, sgn, omx, dx, y) (
+  eff <= 0.0001 ? s : (
+    ax = abs(s);
+    sgn = s >= 0.0 ? 1.0 : -1.0;
+    ax <= 1.0 ? (
+      omx = 1.0 - ax;
+      y = ax * (A + ax * (B + C * ax)) - D * ax * ax * omx * omx;
+    ) : (
+      clip_0db >= 0.5 ? (
+        y = 1.0;
+      ) : (
+        dx = ax - 1.0;
+        y = 1.0 + 0.5 * (dx * dx) / (0.5 + dx);
+      );
+    );
+    s + eff * (sgn * y - s);
+  );
+);
+function even_f0(x) local(ax) (
+  ax = abs(x);
+  (x * x) / (1.0 + ax);
+);
+function even_F1(x) local(u, s) (
+  u = abs(x);
+  s = x >= 0.0 ? 1.0 : -1.0;
+  s * (0.5 * u * u - u + log(1.0 + u));
+);
+function adaa1_even(x) local(dx, y) (
+  dx = x - this.xp;
+  abs(dx) < 0.0001 ? (
+    y = even_f0(0.5 * (x + this.xp));
+  ) : (
+    y = (even_F1(x) - even_F1(this.xp)) / dx;
+  );
+  this.xp = x;
+  y;
+);
+function soft_knee_clip(x, ceil_v, knee_v) local(ax, head, sgn) (
+  ax = abs(x);
+  ax <= knee_v ? x : (
+    head = max(ceil_v - knee_v, 0.0001);
+    sgn = x >= 0.0 ? 1.0 : -1.0;
+    sgn * (knee_v + head * fast_tanh((ax - knee_v) / head));
+  );
+);
+function soft_knee_gr(ov, slope, max_gr) local(gr) (
+  ov <= -2.0 ? 0.0 : (
+    gr = ov < 2.0 ? (slope * (ov + 2.0) * (ov + 2.0) * 0.125) : (slope * ov);
+    min(gr, max_gr);
+  );
+);
+function soft_knee_gr_k(ov, slope, max_gr, knee_db) local(hk, gr) (
+  hk = 0.5 * knee_db;
+  ov <= -hk ? 0.0 : (
+    gr = ov < hk ? (slope * (ov + hk) * (ov + hk) / (2.0 * knee_db)) : (slope * ov);
+    min(gr, max_gr);
+  );
+);
+function soft_knee_expand(under, slope, max_att, knee_db) local(hk, att) (
+  hk = 0.5 * knee_db;
+  under <= -hk ? 0.0 : (
+    att = under < hk ? (slope * (under + hk) * (under + hk) / (2.0 * knee_db)) : (slope * under);
+    min(att, max_att);
+  );
+);
+
+// =============================================================================
+// AR Envelope Detectors (Sample-Rate & Block-16 / Block-32 / Generic Block-N)
+// =============================================================================
+function det_clr() (
+  this.env = 0.0;
+  this.sm = 0.0;
+  this.acc = 0.0;
+  this.pk = 0.0;
+  this.idx = 0;
+);
+function ar_sample(x, att_a, rel_a) (
+  this.env = x > this.env ? (att_a * this.env + (1.0 - att_a) * x)
+                          : (rel_a * this.env + (1.0 - rel_a) * x);
+  this.env;
+);
+function ar_blk_n(x, hop, att_h, rel_h) local(avg_p) (
+  this.acc += x;
+  this.idx += 1;
+  this.idx >= hop ? (
+    avg_p = this.acc / hop;
+    this.env = avg_p > this.env ? (att_h * this.env + (1.0 - att_h) * avg_p)
+                                : (rel_h * this.env + (1.0 - rel_h) * avg_p);
+    this.acc = 0.0;
+    this.idx = 0;
+  );
+  this.env;
+);
+function ar_blk16(x, att16, rel16) (
+  this.ar_blk_n(x, 16, att16, rel16);
+);
+function ar_blk32(x, att32, rel32) (
+  this.ar_blk_n(x, 32, att32, rel32);
+);
+function ar_blk32_sm(x, att32, rel32, sm_c) (
+  this.ar_blk_n(x, 32, att32, rel32);
+  this.sm += sm_c * (this.env - this.sm);
+  this.sm;
+);
+function ar_blk_n_max(x, hop, att_h, rel_h) (
+  this.idx == 0 ? (this.pk = x;) : (x > this.pk ? (this.pk = x;););
+  this.idx += 1;
+  this.idx >= hop ? (
+    this.env = this.pk > this.env ? (att_h * this.env + (1.0 - att_h) * this.pk)
+                                  : (rel_h * this.env + (1.0 - rel_h) * this.pk);
+    this.idx = 0;
+  );
+  this.env;
+);
+function ar_blk_n_max_sm(x, hop, att_h, rel_h, sm_c) (
+  this.ar_blk_n_max(x, hop, att_h, rel_h);
+  this.sm += sm_c * (this.env - this.sm);
+  this.sm;
+);
+function ar_blk_n_min(x, hop, att_h, rel_h) (
+  this.idx == 0 ? (this.pk = x;) : (x < this.pk ? (this.pk = x;););
+  this.idx += 1;
+  this.idx >= hop ? (
+    this.env = this.pk < this.env ? (att_h * this.env + (1.0 - att_h) * this.pk)
+                                  : (rel_h * this.env + (1.0 - rel_h) * this.pk);
+    this.idx = 0;
+  );
+  this.env;
+);
+function ar_sample_min(x, att_a, rel_a) (
+  this.env = x < this.env ? (att_a * this.env + (1.0 - att_a) * x)
+                          : (rel_a * this.env + (1.0 - rel_a) * x);
+  this.env;
+);
+
+// =============================================================================
+// Wave-2 General Building-Block Helpers (Additive Only)
+// =============================================================================
+function fast_smoothstep(t) local(u) (
+  u = max(0.0, min(1.0, t));
+  u * u * (3.0 - 2.0 * u);
+);
+
+function bq_set_hp_q(fc, q, sr) local(sr_s, w0, cw, sw, alpha, a0) (
+  sr_s = max(sr, 8000.0);
+  w0 = 2.0 * $pi * max(10.0, min(fc, 0.45 * sr_s)) / sr_s;
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw / (2.0 * max(q, 0.1));
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+function bq_set_lp_q(fc, q, sr) local(sr_s, w0, cw, sw, alpha, a0) (
+  sr_s = max(sr, 8000.0);
+  w0 = 2.0 * $pi * max(20.0, min(fc, 0.45 * sr_s)) / sr_s;
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw / (2.0 * max(q, 0.1));
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+function bq_set_ap_q(fc, q, sr) local(sr_s, w0, cw, sw, alpha, a0) (
+  sr_s = max(sr, 8000.0);
+  w0 = 2.0 * $pi * max(15.0, min(fc, 0.45 * sr_s)) / sr_s;
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw / (2.0 * max(q, 0.1));
+  a0 = 1.0 + alpha;
+  this.b0 = (1.0 - alpha) / a0;
+  this.b1 = (-2.0 * cw) / a0;
+  this.b2 = 1.0;
+  this.a1 = this.b1;
+  this.a2 = this.b0;
+);
+
+// Unconditionally stable audio-rate ZDF/TPT dynamic peaking bell (bit-exact y==x when A==1)
+function svf_bell_dyn(x, g, k_base, A) local(k, a1, a2, a3, m2, v3, v1, v2) (
+  k = k_base / max(A, 0.05);
+  a1 = 1.0 / (1.0 + g * (g + k));
+  a2 = g * a1;
+  a3 = g * a2;
+  m2 = k * (A * A - 1.0);
+  v3 = x - this.ic2eq;
+  v1 = a1 * this.ic1eq + a2 * v3;
+  v2 = this.ic2eq + a2 * this.ic1eq + a3 * v3;
+  this.ic1eq = 2.0 * v1 - this.ic1eq;
+  this.ic2eq = 2.0 * v2 - this.ic2eq;
+  x + m2 * v1;
+);
+
+// Fixed-pole Cytomic SVF dynamic bell (zero coefficient stepping; m = 10^(gain_db/20) - 1)
+function svf_dyn_fixed(x, m_coef) local(v3, v1, v2) (
+  v3 = x - this.ic2eq;
+  v1 = this.a1 * this.ic1eq + this.a2 * v3;
+  v2 = this.ic2eq + this.a2 * this.ic1eq + this.a3 * v3;
+  this.ic1eq = 2.0 * v1 - this.ic1eq;
+  this.ic2eq = 2.0 * v2 - this.ic2eq;
+  (abs(this.ic1eq) < 1000000.0) ? 0 : (this.ic1eq = 0.0; this.ic2eq = 0.0; v1 = 0.0;);
+  x + m_coef * (this.k * v1);
+);
+
+// 1-pole exponential high-pass guard (e.g. >220 Hz pentode side guard at OS rate)
+function hp1_clr() ( this.lp = 0.0; );
+function hp1_proc(x, a) (
+  this.lp = (1.0 - a) * x + a * this.lp;
+  x - this.lp;
+);
+
+// Niemitalo 90-degree quadrature 2nd-order allpass: H(z) = (c - z^-2)/(1 - c*z^-2)
+function qap2_clr() (
+  this.x1 = 0.0; this.x2 = 0.0;
+  this.y1 = 0.0; this.y2 = 0.0;
+);
+function qap2(x, c) local(y) (
+  y = c * (x + this.y2) - this.x2;
+  this.x2 = this.x1; this.x1 = x;
+  this.y2 = this.y1; this.y1 = y;
+  y;
+);
+
+// =============================================================================
+// Wave-3 General Building-Block Helpers: WOLA STFT, Zwicker Bark & Limiter
+// =============================================================================
+function wola_fill_hann(buf, n) local(i) (
+  i = 0;
+  loop(n,
+    buf[i] = 0.5 * (1.0 - cos(2.0 * $pi * i / n));
+    i += 1;
+  );
+);
+
+function wola_hz_to_bark(f) (
+  13.0 * atan(0.00076 * f) + 3.5 * atan((f / 7500.0) * (f / 7500.0));
+);
+
+function wola_init_bark_edges(edges) (
+  edges[0]  = 20.0;    edges[1]  = 100.0;   edges[2]  = 200.0;
+  edges[3]  = 300.0;   edges[4]  = 400.0;   edges[5]  = 510.0;
+  edges[6]  = 630.0;   edges[7]  = 770.0;   edges[8]  = 920.0;
+  edges[9]  = 1080.0;  edges[10] = 1270.0;  edges[11] = 1480.0;
+  edges[12] = 1720.0;  edges[13] = 2000.0;  edges[14] = 2320.0;
+  edges[15] = 2700.0;  edges[16] = 3150.0;  edges[17] = 3700.0;
+  edges[18] = 4400.0;  edges[19] = 5300.0;  edges[20] = 6400.0;
+  edges[21] = 7700.0;  edges[22] = 9500.0;  edges[23] = 12000.0;
+  edges[24] = 15500.0;
+);
+
+function wola_init_spread_mat(mat, n_bark) local(i, j, row_sum, dz, s_db, sv, inv_rs, ln10_10) (
+  ln10_10 = log(10.0) / 10.0;
+  i = 0;
+  loop(n_bark,
+    row_sum = 0.0;
+    j = 0;
+    loop(n_bark,
+      dz = (i - j) + 0.474;
+      s_db = 15.81 + 7.5 * dz - 17.5 * sqrt(1.0 + dz * dz);
+      sv = exp(s_db * ln10_10);
+      mat[i * n_bark + j] = sv;
+      row_sum += sv;
+      j += 1;
+    );
+    inv_rs = 1.0 / max(row_sum, 0.0000000001);
+    j = 0;
+    loop(n_bark,
+      mat[i * n_bark + j] *= inv_rs;
+      j += 1;
+    );
+    i += 1;
+  );
+);
+
+function wola_init_bark_bins(klo, khi, edges, half_fft, bin_hz, sr_s, n_bark) local(b, flo, fhi, a, c) (
+  b = 0;
+  loop(n_bark,
+    flo = edges[b];
+    fhi = min(edges[b + 1], sr_s * 0.48);
+    a = max(1, min(half_fft - 1, floor(flo / bin_hz + 0.5)));
+    c = max(a, min(half_fft - 1, floor(fhi / bin_hz)));
+    klo[b] = a;
+    khi[b] = c;
+    b += 1;
+  );
+);
+
+function wola_init_bark_interp(b0, b1, wt, half_fft, bin_hz, n_bark) local(k, fk, zb, z_pos, i0, i1) (
+  k = 0;
+  loop(half_fft + 1,
+    fk = k * bin_hz;
+    zb = wola_hz_to_bark(fk);
+    z_pos = max(0.0, min(n_bark - 1.0001, zb - 0.5));
+    i0 = floor(z_pos);
+    i1 = min(n_bark - 1, i0 + 1);
+    b0[k] = i0;
+    b1[k] = i1;
+    wt[k] = z_pos - i0;
+    k += 1;
+  );
+);
+
+function wola_pack_real(fft_buf, in_ring, win_buf, in_pos, fft_size, ring_mask) local(idx, i, i2) (
+  idx = in_pos;
+  i = 0;
+  loop(fft_size,
+    i2 = i * 2;
+    fft_buf[i2] = in_ring[idx] * win_buf[i];
+    fft_buf[i2 + 1] = 0.0;
+    idx = (idx + 1) & ring_mask;
+    i += 1;
+  );
+);
+
+function wola_pack_real_pair(fft_buf, in_0, in_1, win_buf, in_pos, fft_size, ring_mask) local(idx, i, i2, w) (
+  idx = in_pos;
+  i = 0;
+  loop(fft_size,
+    w = win_buf[i];
+    i2 = i * 2;
+    fft_buf[i2] = in_0[idx] * w;
+    fft_buf[i2 + 1] = in_1[idx] * w;
+    idx = (idx + 1) & ring_mask;
+    i += 1;
+  );
+);
+
+function wola_unpack_ola_1ch(out_ring, fft_buf, win_buf, out_pos, out_mask, fft_size, ola_scale) local(oidx, i) (
+  oidx = out_pos;
+  i = 0;
+  loop(fft_size,
+    out_ring[oidx] += fft_buf[i * 2] * win_buf[i] * ola_scale;
+    oidx = (oidx + 1) & out_mask;
+    i += 1;
+  );
+);
+
+function wola_unpack_ola_pair(out_0, out_1, fft_buf, win_buf, out_pos, out_mask, fft_size, ola_scale) local(oidx, i, ws, i2) (
+  oidx = out_pos;
+  i = 0;
+  loop(fft_size,
+    ws = win_buf[i] * ola_scale;
+    i2 = i * 2;
+    out_0[oidx] += fft_buf[i2] * ws;
+    out_1[oidx] += fft_buf[i2 + 1] * ws;
+    oidx = (oidx + 1) & out_mask;
+    i += 1;
+  );
+);
+
+function wola_apply_ms_pair(fft_l, fft_r, k, fft_size, gm, gs) local(k2, m2, lre, lim, rre, rim, mre, mim, sre, sim) (
+  k2 = k * 2;
+  m2 = (fft_size - k) * 2;
+  lre = fft_l[k2]; lim = fft_l[k2 + 1];
+  rre = fft_r[k2]; rim = fft_r[k2 + 1];
+  mre = 0.5 * (lre + rre) * gm; mim = 0.5 * (lim + rim) * gm;
+  sre = 0.5 * (lre - rre) * gs; sim = 0.5 * (lim - rim) * gs;
+  fft_l[k2] = mre + sre; fft_l[k2 + 1] = mim + sim;
+  fft_r[k2] = mre - sre; fft_r[k2 + 1] = mim - sim;
+  lre = fft_l[m2]; lim = fft_l[m2 + 1];
+  rre = fft_r[m2]; rim = fft_r[m2 + 1];
+  mre = 0.5 * (lre + rre) * gm; mim = 0.5 * (lim + rim) * gm;
+  sre = 0.5 * (lre - rre) * gs; sim = 0.5 * (lim - rim) * gs;
+  fft_l[m2] = mre + sre; fft_l[m2 + 1] = mim + sim;
+  fft_r[m2] = mre - sre; fft_r[m2 + 1] = mim - sim;
+);
+
+function wola_apply_gain_pair(fft_l, fft_r, k, fft_size, g) local(k2, m2) (
+  k2 = k * 2;
+  m2 = (fft_size - k) * 2;
+  fft_l[k2] *= g; fft_l[k2 + 1] *= g; fft_l[m2] *= g; fft_l[m2 + 1] *= g;
+  fft_r[k2] *= g; fft_r[k2 + 1] *= g; fft_r[m2] *= g; fft_r[m2 + 1] *= g;
+);
+
+function wola_fill_hann_weights(buf, n) local(k, w, w_sum) (
+  w_sum = 0.0;
+  k = 0;
+  loop(n,
+    w = 0.5 - 0.5 * cos(2.0 * $pi * (k + 0.5) / n);
+    buf[k] = w;
+    w_sum += w;
+    k += 1;
+  );
+  k = 0;
+  loop(n,
+    buf[k] /= w_sum;
+    k += 1;
+  );
+);
+

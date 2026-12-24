@@ -1,0 +1,163 @@
+desc:Alchemist 4-Band Phase-Coherent LR4+AP2 Multiband Dynamics + Noise-Gated Upward Density
+// Zero-latency (pdc=0) 4-band Cytomic LR4+AP2 crossover (120 / 600 / 3200 Hz, <0.001 dB flat sum)
+// with per-band soft-knee downward compression (capped 4.5 dB) and noise-floor-gated (>-52 dBFS)
+// upward/downward density lift (capped +3.0 dB so quiet tails never hiss).
+// 1:1 twin of PyTorch DiffMultibandDyn (diff_dynamics.py).
+
+slider1:-6.0<-28,-6,0.5>Low Down Thresh (dB)
+slider2:-6.0<-28,-6,0.5>LowMid Down Thresh (dB)
+slider3:-6.0<-28,-6,0.5>HiMid Down Thresh (dB)
+slider4:-6.0<-28,-6,0.5>Air Down Thresh (dB)
+slider5:1.0<1.0,4.0,0.05>Low Down Ratio
+slider6:1.0<1.0,4.0,0.05>LowMid Down Ratio
+slider7:1.0<1.0,4.0,0.05>HiMid Down Ratio
+slider8:1.0<1.0,4.0,0.05>Air Down Ratio
+slider9:0.0<0.0,0.45,0.01>Low Upward Amt
+slider10:0.0<0.0,0.45,0.01>LowMid Upward Amt
+slider11:0.0<0.0,0.45,0.01>HiMid Upward Amt
+slider12:0.0<0.0,0.45,0.01>Air Upward Amt
+slider13:0.0<0.0,100.0,0.5>Wet Mix (%)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+pdc_delay = 0; pdc_bot_ch = 0; pdc_top_ch = 2;
+ln10_20 = log(10.0) / 20.0;
+ln10_inv_10 = 10.0 / log(10.0);
+
+function svf_clr() ( this.ic1eq = 0.0; this.ic2eq = 0.0; );
+function svf_set(fc, sr) local(g) (
+  g = tan($pi * min(max(fc, 15.0), 0.44 * sr) / max(sr, 8000));
+  this.k = 1.4142135623730951;
+  this.a1 = 1.0 / (1.0 + g * (g + this.k));
+  this.a2 = g * this.a1;
+  this.a3 = g * this.a2;
+);
+function svf_lp(v0) local(v3, v1, v2) (
+  v3 = v0 - this.ic2eq;
+  v1 = this.a1 * this.ic1eq + this.a2 * v3;
+  v2 = this.ic2eq + this.a2 * this.ic1eq + this.a3 * v3;
+  this.ic1eq = 2.0 * v1 - this.ic1eq;
+  this.ic2eq = 2.0 * v2 - this.ic2eq;
+  v2;
+);
+function svf_hp(v0) local(v3, v1, v2) (
+  v3 = v0 - this.ic2eq;
+  v1 = this.a1 * this.ic1eq + this.a2 * v3;
+  v2 = this.ic2eq + this.a2 * this.ic1eq + this.a3 * v3;
+  this.ic1eq = 2.0 * v1 - this.ic1eq;
+  this.ic2eq = 2.0 * v2 - this.ic2eq;
+  v0 - this.k * v1 - v2;
+);
+function svf_ap(v0) local(v3, v1, v2) (
+  v3 = v0 - this.ic2eq;
+  v1 = this.a1 * this.ic1eq + this.a2 * v3;
+  v2 = this.ic2eq + this.a2 * this.ic1eq + this.a3 * v3;
+  this.ic1eq = 2.0 * v1 - this.ic1eq;
+  this.ic2eq = 2.0 * v2 - this.ic2eq;
+  v0 - 2.0 * this.k * v1;
+);
+
+function fast_tanh(x) local(x2) (
+  x > 3.0 ? 1.0 : (x < -3.0 ? -1.0 : (
+    x2 = x * x;
+    x * (27.0 + x2) / (27.0 + 9.0 * x2);
+  ));
+);
+function soft_knee_gr(ov, slope, max_gr) local(gr) (
+  ov <= -2.0 ? 0.0 : (
+    gr = ov < 2.0 ? (slope * (ov + 2.0) * (ov + 2.0) * 0.125) : (slope * ov);
+    min(gr, max_gr);
+  );
+);
+function band_dyn_gain(pwr, thr_db, slope, up_amt, att32, rel32, wmix) local(avg_p, lvl_db, gr_db, ug, gate, under, up_raw, up_db, gb) (
+  this.acc += pwr;
+  this.idx += 1;
+  this.idx >= 32 ? (
+    avg_p = this.acc * (1.0 / 32.0);
+    this.env = avg_p > this.env ? (att32 * this.env + (1.0 - att32) * avg_p)
+                                : (rel32 * this.env + (1.0 - rel32) * avg_p);
+    this.acc = 0.0;
+    this.idx = 0;
+  );
+  this.sm += 0.125 * (this.env - this.sm);
+  lvl_db = log(max(this.sm, 0.000000000001)) * ln10_inv_10;
+  gr_db = soft_knee_gr(lvl_db - thr_db, slope, 4.5);
+  ug = min(1.0, max(0.0, (lvl_db + 52.0) * (1.0 / 16.0)));
+  gate = ug * ug * ug;
+  under = max(0.0, (thr_db - 6.0) - lvl_db);
+  up_raw = up_amt * under;
+  up_db = up_raw > 0.000001 ? (3.0 * fast_tanh(up_raw * (1.0 / 3.0)) * gate) : 0.0;
+  gb = exp((up_db - gr_db) * ln10_20);
+  1.0 + wmix * (gb - 1.0);
+);
+function det_clr() ( this.env = 0.0; this.sm = 0.0; this.acc = 0.0; this.idx = 0; );
+
+// Explicit state reset on @init (REAPER seek / ysfx reset=True)
+lp1a_l.svf_clr(); lp1b_l.svf_clr(); hp1a_l.svf_clr(); hp1b_l.svf_clr();
+lp1a_r.svf_clr(); lp1b_r.svf_clr(); hp1a_r.svf_clr(); hp1b_r.svf_clr();
+ap2_b0_l.svf_clr(); lp2a_l.svf_clr(); lp2b_l.svf_clr(); hp2a_l.svf_clr(); hp2b_l.svf_clr();
+ap2_b0_r.svf_clr(); lp2a_r.svf_clr(); lp2b_r.svf_clr(); hp2a_r.svf_clr(); hp2b_r.svf_clr();
+ap3_b0_l.svf_clr(); ap3_b1_l.svf_clr(); lp3a_l.svf_clr(); lp3b_l.svf_clr(); hp3a_l.svf_clr(); hp3b_l.svf_clr();
+ap3_b0_r.svf_clr(); ap3_b1_r.svf_clr(); lp3a_r.svf_clr(); lp3b_r.svf_clr(); hp3a_r.svf_clr(); hp3b_r.svf_clr();
+d0.det_clr(); d1.det_clr(); d2.det_clr(); d3.det_clr();
+
+function update_params() local(sr_s) (
+  sr_s = max(srate, 8000);
+  pdc_delay = 0;
+  lp1a_l.svf_set(120.0, sr_s); lp1b_l.svf_set(120.0, sr_s); hp1a_l.svf_set(120.0, sr_s); hp1b_l.svf_set(120.0, sr_s);
+  lp1a_r.svf_set(120.0, sr_s); lp1b_r.svf_set(120.0, sr_s); hp1a_r.svf_set(120.0, sr_s); hp1b_r.svf_set(120.0, sr_s);
+  ap2_b0_l.svf_set(600.0, sr_s); lp2a_l.svf_set(600.0, sr_s); lp2b_l.svf_set(600.0, sr_s); hp2a_l.svf_set(600.0, sr_s); hp2b_l.svf_set(600.0, sr_s);
+  ap2_b0_r.svf_set(600.0, sr_s); lp2a_r.svf_set(600.0, sr_s); lp2b_r.svf_set(600.0, sr_s); hp2a_r.svf_set(600.0, sr_s); hp2b_r.svf_set(600.0, sr_s);
+  ap3_b0_l.svf_set(3200.0, sr_s); ap3_b1_l.svf_set(3200.0, sr_s); lp3a_l.svf_set(3200.0, sr_s); lp3b_l.svf_set(3200.0, sr_s); hp3a_l.svf_set(3200.0, sr_s); hp3b_l.svf_set(3200.0, sr_s);
+  ap3_b0_r.svf_set(3200.0, sr_s); ap3_b1_r.svf_set(3200.0, sr_s); lp3a_r.svf_set(3200.0, sr_s); lp3b_r.svf_set(3200.0, sr_s); hp3a_r.svf_set(3200.0, sr_s); hp3b_r.svf_set(3200.0, sr_s);
+
+  thr0 = slider1; thr1 = slider2; thr2 = slider3; thr3 = slider4;
+  slp0 = 1.0 - 1.0 / max(1.0, slider5); slp1 = 1.0 - 1.0 / max(1.0, slider6);
+  slp2 = 1.0 - 1.0 / max(1.0, slider7); slp3 = 1.0 - 1.0 / max(1.0, slider8);
+  up0 = max(0.0, min(0.45, slider9));  up1 = max(0.0, min(0.45, slider10));
+  up2 = max(0.0, min(0.45, slider11)); up3 = max(0.0, min(0.45, slider12));
+  wet_mix = max(0.0, min(1.0, slider13 * 0.01));
+  is_bypass = (wet_mix < 0.0001) || (slp0 < 0.0001 && slp1 < 0.0001 && slp2 < 0.0001 && slp3 < 0.0001 && up0 < 0.0001 && up1 < 0.0001 && up2 < 0.0001 && up3 < 0.0001);
+
+  // Band-scaled ballistics (hop=32 block-avg AR matching frame_ar_env hop=32)
+  att0 = exp(-32.0 / (sr_s * 0.025)); rel0 = exp(-32.0 / (sr_s * 0.040));
+  att1 = exp(-32.0 / (sr_s * 0.020)); rel1 = exp(-32.0 / (sr_s * 0.055));
+  att2 = exp(-32.0 / (sr_s * 0.012)); rel2 = exp(-32.0 / (sr_s * 0.045));
+  att3 = exp(-32.0 / (sr_s * 0.008)); rel3 = exp(-32.0 / (sr_s * 0.035));
+);
+update_params();
+
+@slider
+update_params();
+
+@sample
+!is_bypass ? (
+  xl = spl0; xr = spl1;
+
+  // Split 1 (120 Hz): LR4 LP + LR4 HP
+  lo1_l = lp1b_l.svf_lp(lp1a_l.svf_lp(xl)); hi1_l = hp1b_l.svf_hp(hp1a_l.svf_hp(xl));
+  lo1_r = lp1b_r.svf_lp(lp1a_r.svf_lp(xr)); hi1_r = hp1b_r.svf_hp(hp1a_r.svf_hp(xr));
+
+  // Split 2 (600 Hz): AP2 on Low + LR4 LP/HP on Hi1
+  b0p_l = ap2_b0_l.svf_ap(lo1_l); lo2_l = lp2b_l.svf_lp(lp2a_l.svf_lp(hi1_l)); hi2_l = hp2b_l.svf_hp(hp2a_l.svf_hp(hi1_l));
+  b0p_r = ap2_b0_r.svf_ap(lo1_r); lo2_r = lp2b_r.svf_lp(lp2a_r.svf_lp(hi1_r)); hi2_r = hp2b_r.svf_hp(hp2a_r.svf_hp(hi1_r));
+
+  // Split 3 (3200 Hz): AP2 on Low & LowMid + LR4 LP/HP on Hi2 -> exact 0.000 dB flat sum!
+  b0_l = ap3_b0_l.svf_ap(b0p_l); b1_l = ap3_b1_l.svf_ap(lo2_l);
+  b2_l = lp3b_l.svf_lp(lp3a_l.svf_lp(hi2_l)); b3_l = hp3b_l.svf_hp(hp3a_l.svf_hp(hi2_l));
+  b0_r = ap3_b0_r.svf_ap(b0p_r); b1_r = ap3_b1_r.svf_ap(lo2_r);
+  b2_r = lp3b_r.svf_lp(lp3a_r.svf_lp(hi2_r)); b3_r = hp3b_r.svf_hp(hp3a_r.svf_hp(hi2_r));
+
+  // 4 parallel stereo-linked band detectors + noise-gated upward/downward density
+  g0 = d0.band_dyn_gain(0.5 * (b0_l * b0_l + b0_r * b0_r), thr0, slp0, up0, att0, rel0, wet_mix);
+  g1 = d1.band_dyn_gain(0.5 * (b1_l * b1_l + b1_r * b1_r), thr1, slp1, up1, att1, rel1, wet_mix);
+  g2 = d2.band_dyn_gain(0.5 * (b2_l * b2_l + b2_r * b2_r), thr2, slp2, up2, att2, rel2, wet_mix);
+  g3 = d3.band_dyn_gain(0.5 * (b3_l * b3_l + b3_r * b3_r), thr3, slp3, up3, att3, rel3, wet_mix);
+
+  spl0 = g0 * b0_l + g1 * b1_l + g2 * b2_l + g3 * b3_l;
+  spl1 = g0 * b0_r + g1 * b1_r + g2 * b2_r + g3 * b3_r;
+);

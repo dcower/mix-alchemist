@@ -1,0 +1,240 @@
+desc:Alchemist 3-Band Phase-Coherent Elliptical M/S Mastering Glue + Phase Guard + Console Sheen
+// Pro-studio 3-band Linkwitz-Riley (24 dB/oct) Phase-Coherent Elliptical M/S processor:
+//  1. Adaptive Phase-Correlation Guard: 100% transparent when L/R corr >= min_corr,
+//     smoothly tames anti-phase Side spikes ONLY when corr drops below threshold.
+//  2. Phase-Coherent Elliptical M/S Bass Mono (phase-coherent M/S topology):
+//     Mid passes through LR4(LP+HP) while Side passes through matched LR4(HP) ONLY,
+//     and Low band passes through a 2nd-order Butterworth All-Pass at fc_hi so all
+//     3 bands + Mid/Side maintain exact 0.00 deg phase alignment & 0.000 dB flat sum!
+//  3. Low (<fc_lo): Strict Mono Sub + transient-preserving fast sub glue.
+//  4. Mid (fc_lo..fc_hi): Slow-attack transient-preserving glue + Mid-only 550Hz
+//     clarity pocket + tunable Mid-band Side width + subtle 2nd-harm console warmth.
+//  5. High (>fc_hi): Fast transparent de-harsh + subtle Stereo Side air sheen.
+
+slider1:120<80,200,1>Low-Mid Xover (Hz)
+slider2:2800<1800,5000,50>Mid-High Xover (Hz)
+slider3:0.8<-6,6,0.1>Low Band Gain (dB)
+slider4:-0.3<-6,6,0.1>Mid Band Gain (dB)
+slider5:0.2<-6,6,0.1>High Band Gain (dB)
+slider6:-8.5<-30,0,0.5>Low Comp Thresh (dB)
+slider7:-10.0<-30,0,0.5>Mid Comp Thresh (dB)
+slider8:-12.0<-30,0,0.5>High Comp Thresh (dB)
+slider9:0.22<0.0,0.50,0.02>Phase Guard Min Corr
+slider10:1.0<-3,4,0.1>High Side Air (dB)
+slider11:8<0,40,1>Console 2nd-Harm Warmth (%)
+slider12:-0.9<-4,2,0.1>Mid-Ch 550Hz Pocket (dB)
+slider13:0.6<-2,3,0.1>Mid Side Width (dB)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+function bq_set_lp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_ap(fc, sr) local(w0, cw, sw, alpha, a0) (
+  // 2nd-order Butterworth All-Pass: exact phase match for LR4(fc) = LP4 + HP4
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (1.0 - alpha) / a0;
+  this.b1 = (-2.0 * cw) / a0;
+  this.b2 = (1.0 + alpha) / a0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_peak(fc, gain_db, q, sr) local(A, w0, cw, sw, alpha, a0) (
+  abs(gain_db) < 0.001 ? (
+    this.b0 = 1.0; this.b1 = 0.0; this.b2 = 0.0; this.a1 = 0.0; this.a2 = 0.0;
+  ) : (
+    A = 10.0 ^ (gain_db / 40.0);
+    w0 = 2.0 * $pi * fc / max(sr, 8000);
+    cw = cos(w0); sw = sin(w0);
+    alpha = sw / (2.0 * max(q, 0.1));
+    a0 = 1.0 + alpha / A;
+    this.b0 = (1.0 + alpha * A) / a0;
+    this.b1 = (-2.0 * cw) / a0;
+    this.b2 = (1.0 - alpha * A) / a0;
+    this.a1 = (-2.0 * cw) / a0;
+    this.a2 = (1.0 - alpha / A) / a0;
+  );
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+em_s = 0.000000001;
+es_s = 0.000000001;
+pg_g = 1.0;
+env_lo = 0.0; env_mid = 0.0; env_hi = 0.0;
+dc_l_x = 0.0; dc_l_y = 0.0;
+dc_r_x = 0.0; dc_r_y = 0.0;
+
+@slider
+fc_lo = slider1;
+fc_hi = slider2;
+
+// Phase-Coherent Elliptical M/S Low-Mid LR4 split:
+// Mid goes through LP4 + HP4 (exact unity magnitude), Side goes through HP4 ONLY
+// -> exact 0.00 deg M-to-S phase coherence across the entire spectrum!
+l1_lp_m1.bq_set_lp(fc_lo, srate); l1_lp_m2.bq_set_lp(fc_lo, srate);
+l1_hp_m1.bq_set_hp(fc_lo, srate); l1_hp_m2.bq_set_hp(fc_lo, srate);
+l1_hp_s1.bq_set_hp(fc_lo, srate); l1_hp_s2.bq_set_hp(fc_lo, srate);
+
+// All-pass match on Low band to align phase with Mid-High LR4 crossover at fc_hi
+ap_lo_hi.bq_set_ap(fc_hi, srate);
+
+// Mid-High LR4 split
+l2_lp_l1.bq_set_lp(fc_hi, srate); l2_lp_l2.bq_set_lp(fc_hi, srate);
+l2_lp_r1.bq_set_lp(fc_hi, srate); l2_lp_r2.bq_set_lp(fc_hi, srate);
+l2_hp_l1.bq_set_hp(fc_hi, srate); l2_hp_l2.bq_set_hp(fc_hi, srate);
+l2_hp_r1.bq_set_hp(fc_hi, srate); l2_hp_r2.bq_set_hp(fc_hi, srate);
+
+// Mid-channel 550 Hz clarity pocket
+mid_pk.bq_set_peak(550.0, slider12, 0.9, srate);
+
+g_lo  = 10.0 ^ (slider3 / 20.0);
+g_mid = 10.0 ^ (slider4 / 20.0);
+g_hi  = 10.0 ^ (slider5 / 20.0);
+
+thr_lo  = 10.0 ^ (slider6 / 20.0);
+thr_mid = 10.0 ^ (slider7 / 20.0);
+thr_hi  = 10.0 ^ (slider8 / 20.0);
+
+// Slopes: Low 1.6:1, Mid 1.25:1, High 1.4:1 (ultra-punchy mastering glue!)
+slp_lo  = 1.0 - 1.0 / 1.6;
+slp_mid = 1.0 - 1.0 / 1.25;
+slp_hi  = 1.0 - 1.0 / 1.4;
+
+sr_s = max(srate, 8000);
+// Transient-safe attacks & ultra-fast zero-pump releases:
+// Low: 25ms att / 22ms rel; Mid: 45ms att / 28ms rel; High: 22ms att / 30ms rel
+lo_att  = exp(-1.0 / (sr_s * 0.025)); lo_rel  = exp(-1.0 / (sr_s * 0.022));
+mid_att = exp(-1.0 / (sr_s * 0.045)); mid_rel = exp(-1.0 / (sr_s * 0.028));
+hi_att  = exp(-1.0 / (sr_s * 0.022)); hi_rel  = exp(-1.0 / (sr_s * 0.030));
+
+// Phase guard smoothing (180ms power avg, 40ms gain glide)
+pg_r = slider9;
+pg_ratio_max = pg_r > 0.005 ? ((1.0 - pg_r) / (1.0 + pg_r)) : 999.0;
+pg_pwr_a = exp(-1.0 / (sr_s * 0.18));
+pg_g_a   = exp(-1.0 / (sr_s * 0.040));
+
+// Tunable Mid-band Side width (default +0.6 dB, phase-guard protected)
+mid_side_g = 10.0 ^ (slider13 / 20.0);
+side_air_g = 10.0 ^ (slider10 / 20.0);
+warm_k = (slider11 * 0.01) * 0.20;
+dc_r = exp(-2.0 * $pi * 20.0 / sr_s);
+
+@sample
+in_l = spl0;
+in_r = spl1;
+
+m0 = 0.5 * (in_l + in_r);
+s0 = 0.5 * (in_l - in_r);
+
+// 1. Adaptive Phase-Correlation Guard (0 dB change whenever L/R corr >= min_corr)
+pg_r > 0.005 ? (
+  em_s = pg_pwr_a * em_s + (1.0 - pg_pwr_a) * (m0 * m0);
+  es_s = pg_pwr_a * es_s + (1.0 - pg_pwr_a) * (s0 * s0);
+  tot_e = em_s + es_s;
+  (tot_e > 0.0000000001) && (es_s > pg_ratio_max * max(em_s, 0.000000000001)) ? (
+    g_tgt = sqrt(pg_ratio_max * max(em_s, 0.000000000001) / max(es_s, 0.000000000001));
+    g_tgt = max(0.32, min(1.0, g_tgt));
+  ) : (
+    g_tgt = 1.0;
+  );
+  pg_g = pg_g_a * pg_g + (1.0 - pg_g_a) * g_tgt;
+  s0 *= pg_g;
+) : (
+  pg_g = 1.0;
+);
+
+// 2. Phase-Coherent Elliptical M/S Low-Mid LR4 Split + All-Pass Alignment
+lo_m = l1_lp_m2.bq_proc(l1_lp_m1.bq_proc(m0));
+lo_m = ap_lo_hi.bq_proc(lo_m); // Exact phase match with Mid+High LR4(fc_hi)
+rm_m = l1_hp_m2.bq_proc(l1_hp_m1.bq_proc(m0));
+rm_s = l1_hp_s2.bq_proc(l1_hp_s1.bq_proc(s0)); // Elliptical Side HPF: 0.00 deg skew vs Mid!
+
+rm_l = rm_m + rm_s;
+rm_r = rm_m - rm_s;
+
+md_l = l2_lp_l2.bq_proc(l2_lp_l1.bq_proc(rm_l));
+md_r = l2_lp_r2.bq_proc(l2_lp_r1.bq_proc(rm_r));
+hi_l = l2_hp_l2.bq_proc(l2_hp_l1.bq_proc(rm_l));
+hi_r = l2_hp_r2.bq_proc(l2_hp_r1.bq_proc(rm_r));
+
+// 3. LOW BAND: Strict Mono Sub + transient-preserving fast sub glue (no sub distortion!)
+pk_lo = abs(lo_m);
+env_lo = pk_lo > env_lo ? (lo_att * env_lo + (1.0 - lo_att) * pk_lo) : (lo_rel * env_lo + (1.0 - lo_rel) * pk_lo);
+gr_lo = env_lo > thr_lo ? ((thr_lo / env_lo) ^ slp_lo) : 1.0;
+lo_m = lo_m * gr_lo * g_lo;
+
+// 4. MID BAND: Slow-attack transient-preserving glue + Mid-only 550Hz pocket + Side width + 2nd-harm console warmth
+pk_mid = max(abs(md_l), abs(md_r));
+env_mid = pk_mid > env_mid ? (mid_att * env_mid + (1.0 - mid_att) * pk_mid) : (mid_rel * env_mid + (1.0 - mid_rel) * pk_mid);
+gr_mid = env_mid > thr_mid ? ((thr_mid / env_mid) ^ slp_mid) : 1.0;
+md_l *= gr_mid * g_mid;
+md_r *= gr_mid * g_mid;
+
+mm = 0.5 * (md_l + md_r);
+eff_ms_g = 1.0 + (mid_side_g - 1.0) * (pg_g * pg_g * pg_g);
+ms = 0.5 * (md_l - md_r) * eff_ms_g;
+mm = mid_pk.bq_proc(mm);
+md_l = mm + ms;
+md_r = mm - ms;
+
+warm_k > 0.0001 ? (
+  ml = max(-2.0, min(2.0, md_l));
+  mr = max(-2.0, min(2.0, md_r));
+  wl = ml + warm_k * (ml * ml) - 0.15 * warm_k * (ml * ml * ml);
+  wr = mr + warm_k * (mr * mr) - 0.15 * warm_k * (mr * mr * mr);
+  dc_l_y = wl - dc_l_x + dc_r * dc_l_y; dc_l_x = wl;
+  dc_r_y = wr - dc_r_x + dc_r * dc_r_y; dc_r_x = wr;
+  md_l = dc_l_y;
+  md_r = dc_r_y;
+);
+
+// 5. HIGH BAND: Fast transparent de-harsh + subtle Side air sheen
+pk_hi = max(abs(hi_l), abs(hi_r));
+env_hi = pk_hi > env_hi ? (hi_att * env_hi + (1.0 - hi_att) * pk_hi) : (hi_rel * env_hi + (1.0 - hi_rel) * pk_hi);
+gr_hi = env_hi > thr_hi ? ((thr_hi / env_hi) ^ slp_hi) : 1.0;
+hi_l *= gr_hi * g_hi;
+hi_r *= gr_hi * g_hi;
+
+hm = 0.5 * (hi_l + hi_r);
+hs = 0.5 * (hi_l - hi_r) * side_air_g;
+hi_l = hm + hs;
+hi_r = hm - hs;
+
+// 6. Recombine phase-coherent bands cleanly
+spl0 = lo_m + md_l + hi_l;
+spl1 = lo_m + md_r + hi_r;

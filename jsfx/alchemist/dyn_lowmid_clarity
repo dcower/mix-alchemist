@@ -1,0 +1,298 @@
+desc:Alchemist Dynamic Low-Mid & Congestion Clarity Sculptor (Zero-Latency Cytomic SVF)
+// Zero-latency (pdc=0) frequency-selective dynamic mud/congestion sculptor:
+//  1. Optional sample-rate-safe 12 dB/oct Butterworth HPF/LPF (replaces clean_hpflpf with 0 extra slots).
+//  2. Two independent stereo-linked Fixed-Pole Cytomic-SVF Dynamic Bells with 4ms gain smoothing
+//     (zero coefficient stepping / zero >8k crackle):
+//       - Band A (Low-Mid Mud, 150-450 Hz): dynamically carves 220-400 Hz buildup only on dense stacks.
+//       - Band B (Mid Box/Congestion, 420-1100 Hz): dynamically tames 500-850 Hz stacking.
+//  3. Quiet Guard: tapers dynamic carving smoothly to 0.0 dB below Quiet Guard threshold so
+//     sparse/clean passages remain warm and full.
+//  4. Optional gentle 3.2 kHz presence compensation bell.
+
+slider1:82<0,400,1>HPF (Hz, 0=Off)
+slider2:10500<2000,22000,50>LPF (Hz, 22000=Off)
+slider3:280<150,450,5>Low-Mid Center (Hz)
+slider4:-20.0<-45.0,0.0,0.5>Low-Mid Dyn Thresh (dBFS)
+slider5:3.5<0.0,7.5,0.1>Low-Mid Max Cut (dB)
+slider6:620<420,1100,10>Box/Congestion Center (Hz)
+slider7:-21.0<-45.0,0.0,0.5>Box Dyn Thresh (dBFS)
+slider8:3.0<0.0,7.5,0.1>Box Max Cut (dB)
+slider9:-26.0<-90.0,-10.0,0.5>Quiet Guard Below (dBFS)
+slider10:0.0<-3.0,4.0,0.1>Presence 3.2kHz Lift (dB)
+slider11:100<0,100,1>Wet Mix (%)
+slider12:2600<1200,5500,25>Upper-Mid Center (Hz)
+slider13:-22.0<-45.0,0.0,0.5>Upper-Mid Dyn Thresh (dBFS)
+slider14:0.0<0.0,6.0,0.1>Upper-Mid Max Cut (dB)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+ext_tail_size = -1;
+pdc_delay = 0;
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+
+sr_cur = -1;
+ctrl_cnt = 0;
+ln10_inv_10 = 10.0 / log(10.0);
+ln10_20 = log(10.0) / 20.0;
+
+env_a_sq = 0.000000000001;
+env_b_sq = 0.000000000001;
+env_c_sq = 0.000000000001;
+env_rms_sq = 0.000000000001;
+cut_a_db = 0.0;
+cut_b_db = 0.0;
+cut_c_db = 0.0;
+q_gate = 1.0;
+
+function reset_state() (
+  this.ic1l = 0.0; this.ic2l = 0.0;
+  this.ic1r = 0.0; this.ic2r = 0.0;
+  this.xl1 = 0.0; this.xl2 = 0.0; this.yl1 = 0.0; this.yl2 = 0.0;
+  this.xr1 = 0.0; this.xr2 = 0.0; this.yr1 = 0.0; this.yr2 = 0.0;
+  this.m_sm = 0.0; this.m_tgt = 0.0;
+);
+
+function bq_set_hp(f_hz, sr) local(fc, w, cw, sw, al, a0) (
+  f_hz <= 5.0 ? (
+    this.on = 0;
+  ) : (
+    this.on = 1;
+    fc = min(max(f_hz, 15.0), 0.44 * sr);
+    w = 2.0 * $pi * fc / sr;
+    cw = cos(w); sw = sin(w);
+    al = sw * 0.7071067811865476;
+    a0 = 1.0 + al;
+    this.b0 = (0.5 * (1.0 + cw)) / a0;
+    this.b1 = -(1.0 + cw) / a0;
+    this.b2 = this.b0;
+    this.a1 = (-2.0 * cw) / a0;
+    this.a2 = (1.0 - al) / a0;
+  );
+);
+
+function bq_set_lp(f_hz, sr) local(fc, w, cw, sw, al, a0) (
+  f_hz >= min(21900.0, 0.44 * sr) ? (
+    this.on = 0;
+  ) : (
+    this.on = 1;
+    fc = min(max(f_hz, 100.0), 0.44 * sr);
+    w = 2.0 * $pi * fc / sr;
+    cw = cos(w); sw = sin(w);
+    al = sw * 0.7071067811865476;
+    a0 = 1.0 + al;
+    this.b0 = (0.5 * (1.0 - cw)) / a0;
+    this.b1 = (1.0 - cw) / a0;
+    this.b2 = this.b0;
+    this.a1 = (-2.0 * cw) / a0;
+    this.a2 = (1.0 - al) / a0;
+  );
+);
+
+function bq_proc_lr() local(yl, yr) (
+  this.on ? (
+    yl = this.b0 * s_l + this.b1 * this.xl1 + this.b2 * this.xl2 - this.a1 * this.yl1 - this.a2 * this.yl2;
+    yr = this.b0 * s_r + this.b1 * this.xr1 + this.b2 * this.xr2 - this.a1 * this.yr1 - this.a2 * this.yr2;
+    (abs(yl) < 1000000.0 && abs(yr) < 1000000.0) ? 0 : (
+      this.xl1 = this.xl2 = this.yl1 = this.yl2 = 0.0;
+      this.xr1 = this.xr2 = this.yr1 = this.yr2 = 0.0;
+      yl = s_l; yr = s_r;
+    );
+    this.xl2 = this.xl1; this.xl1 = s_l; this.yl2 = this.yl1; this.yl1 = yl;
+    this.xr2 = this.xr1; this.xr1 = s_r; this.yr2 = this.yr1; this.yr1 = yr;
+    s_l = yl; s_r = yr;
+  );
+);
+
+function svf_set_bp(f_hz, q_bp, sr) local(fc, g) (
+  fc = min(max(f_hz, 30.0), 0.44 * sr);
+  g = tan($pi * fc / sr);
+  this.k = 1.0 / max(q_bp, 0.25);
+  this.a1 = 1.0 / (1.0 + g * (g + this.k));
+  this.a2 = g * this.a1;
+  this.a3 = g * this.a2;
+);
+
+function svf_proc_bp(x) local(v3, v1, v2) (
+  v3 = x - this.ic2l;
+  v1 = this.a1 * this.ic1l + this.a2 * v3;
+  v2 = this.ic2l + this.a2 * this.ic1l + this.a3 * v3;
+  this.ic1l = 2.0 * v1 - this.ic1l;
+  this.ic2l = 2.0 * v2 - this.ic2l;
+  (abs(this.ic1l) < 1000000.0) ? 0 : (this.ic1l = 0.0; this.ic2l = 0.0;);
+  this.k * v1;
+);
+
+function svf_set_dyn_bell(f_hz, q_eq, sr) local(fc, g) (
+  fc = min(max(f_hz, 30.0), 0.44 * sr);
+  g = tan($pi * fc / sr);
+  this.k = 1.0 / max(q_eq, 0.25);
+  this.a1 = 1.0 / (1.0 + g * (g + this.k));
+  this.a2 = g * this.a1;
+  this.a3 = g * this.a2;
+);
+
+function svf_proc_dyn_bell_lr() local(v3l, v1l, v2l, v3r, v1r, v2r) (
+  this.m_sm = c_m_sm * this.m_sm + (1.0 - c_m_sm) * this.m_tgt;
+  v3l = s_l - this.ic2l;
+  v1l = this.a1 * this.ic1l + this.a2 * v3l;
+  v2l = this.ic2l + this.a2 * this.ic1l + this.a3 * v3l;
+  this.ic1l = 2.0 * v1l - this.ic1l;
+  this.ic2l = 2.0 * v2l - this.ic2l;
+
+  v3r = s_r - this.ic2r;
+  v1r = this.a1 * this.ic1r + this.a2 * v3r;
+  v2r = this.ic2r + this.a2 * this.ic1r + this.a3 * v3r;
+  this.ic1r = 2.0 * v1r - this.ic1r;
+  this.ic2r = 2.0 * v2r - this.ic2r;
+
+  (abs(this.ic1l) < 1000000.0 && abs(this.ic1r) < 1000000.0) ? 0 : (
+    this.ic1l = this.ic2l = this.ic1r = this.ic2r = 0.0;
+    v1l = 0.0; v1r = 0.0;
+  );
+  s_l += this.m_sm * (this.k * v1l);
+  s_r += this.m_sm * (this.k * v1r);
+);
+
+function svf_set_static_bell(f_hz, gain_db, q_eq, sr) local(fc, g, A) (
+  abs(gain_db) < 0.005 ? (
+    this.on = 0;
+  ) : (
+    this.on = 1;
+    A = 10.0 ^ (gain_db / 40.0);
+    fc = min(max(f_hz, 30.0), 0.44 * sr);
+    g = tan($pi * fc / sr);
+    this.k = 1.0 / max(q_eq * A, 0.15);
+    this.a1 = 1.0 / (1.0 + g * (g + this.k));
+    this.a2 = g * this.a1;
+    this.a3 = g * this.a2;
+    this.m1 = this.k * (A * A - 1.0);
+  );
+);
+
+function svf_proc_static_bell_lr() local(v3l, v1l, v2l, v3r, v1r, v2r) (
+  this.on ? (
+    v3l = s_l - this.ic2l;
+    v1l = this.a1 * this.ic1l + this.a2 * v3l;
+    v2l = this.ic2l + this.a2 * this.ic1l + this.a3 * v3l;
+    this.ic1l = 2.0 * v1l - this.ic1l;
+    this.ic2l = 2.0 * v2l - this.ic2l;
+
+    v3r = s_r - this.ic2r;
+    v1r = this.a1 * this.ic1r + this.a2 * v3r;
+    v2r = this.ic2r + this.a2 * this.ic1r + this.a3 * v3r;
+    this.ic1r = 2.0 * v1r - this.ic1r;
+    this.ic2r = 2.0 * v2r - this.ic2r;
+
+    s_l += this.m1 * v1l;
+    s_r += this.m1 * v1r;
+  );
+);
+
+function setup_all(sr) (
+  hpf.bq_set_hp(slider1, sr);
+  lpf.bq_set_lp(slider2, sr);
+  det_a.svf_set_bp(slider3, 0.85, sr);
+  det_b.svf_set_bp(slider6, 0.90, sr);
+  det_c.svf_set_bp(slider12, 0.95, sr);
+  eq_a.svf_set_dyn_bell(slider3, 1.05, sr);
+  eq_b.svf_set_dyn_bell(slider6, 1.15, sr);
+  eq_c.svf_set_dyn_bell(slider12, 1.25, sr);
+  eq_pres.svf_set_static_bell(3200.0, slider10, 0.72, sr);
+
+  att_b = exp(-1.0 / (0.010 * sr));
+  rel_b = exp(-1.0 / (0.065 * sr));
+  att_r = exp(-1.0 / (0.035 * sr));
+  rel_r = exp(-1.0 / (0.180 * sr));
+  c_m_sm = exp(-1.0 / (0.004 * sr));
+);
+
+@slider
+sr = max(srate, 8000);
+thr_a_db = slider4;
+max_cut_a = max(slider5, 0.0);
+thr_b_db = slider7;
+max_cut_b = max(slider8, 0.0);
+thr_c_db = slider13;
+max_cut_c = max(slider14, 0.0);
+q_guard_db = slider9;
+has_qguard = q_guard_db > -89.0;
+mix_wet = min(max(slider11 * 0.01, 0.0), 1.0);
+setup_all(sr);
+
+@sample
+sr = max(srate, 8000);
+sr != sr_cur ? (
+  sr_cur = sr;
+  hpf.reset_state(); lpf.reset_state();
+  det_a.reset_state(); det_b.reset_state(); det_c.reset_state();
+  eq_a.reset_state(); eq_b.reset_state(); eq_c.reset_state(); eq_pres.reset_state();
+  setup_all(sr);
+);
+
+in_l = spl0;
+in_r = spl1;
+s_l = in_l;
+s_r = in_r;
+
+// 1. Optional clean Butterworth HPF/LPF
+hpf.bq_proc_lr();
+lpf.bq_proc_lr();
+
+// 2. Stereo-linked band detectors on post-HPF/LPF signal
+mono_s = 0.5 * (s_l + s_r);
+ba = det_a.svf_proc_bp(mono_s);
+bb = det_b.svf_proc_bp(mono_s);
+bc = max_cut_c > 0.001 ? det_c.svf_proc_bp(mono_s) : 0.0;
+
+pa = ba * ba;
+pb = bb * bb;
+pc = bc * bc;
+pr = 0.5 * (s_l * s_l + s_r * s_r);
+
+env_a_sq = pa > env_a_sq ? (att_b * env_a_sq + (1.0 - att_b) * pa) : (rel_b * env_a_sq + (1.0 - rel_b) * pa);
+env_b_sq = pb > env_b_sq ? (att_b * env_b_sq + (1.0 - att_b) * pb) : (rel_b * env_b_sq + (1.0 - rel_b) * pb);
+env_c_sq = pc > env_c_sq ? (att_b * env_c_sq + (1.0 - att_b) * pc) : (rel_b * env_c_sq + (1.0 - rel_b) * pc);
+env_rms_sq = pr > env_rms_sq ? (att_r * env_rms_sq + (1.0 - att_r) * pr) : (rel_r * env_rms_sq + (1.0 - rel_r) * pr);
+
+ctrl_cnt += 1;
+ctrl_cnt >= 16 ? (
+  ctrl_cnt = 0;
+  has_qguard ? (
+    rms_db = log(max(env_rms_sq, 0.00000000000001)) * ln10_inv_10;
+    t_q = min(max((rms_db - q_guard_db) / 6.0, 0.0), 1.0);
+    q_gate = t_q * t_q * (3.0 - 2.0 * t_q);
+  ) : (
+    q_gate = 1.0;
+  );
+
+  da_db = log(max(env_a_sq, 0.00000000000001)) * ln10_inv_10;
+  db_db = log(max(env_b_sq, 0.00000000000001)) * ln10_inv_10;
+  dc_db = log(max(env_c_sq, 0.00000000000001)) * ln10_inv_10;
+
+  cut_a_db = min(max_cut_a, max(0.0, (da_db - thr_a_db) * 0.65)) * q_gate;
+  cut_b_db = min(max_cut_b, max(0.0, (db_db - thr_b_db) * 0.65)) * q_gate;
+  cut_c_db = min(max_cut_c, max(0.0, (dc_db - thr_c_db) * 0.65)) * q_gate;
+
+  eq_a.m_tgt = exp(-cut_a_db * ln10_20) - 1.0;
+  eq_b.m_tgt = exp(-cut_b_db * ln10_20) - 1.0;
+  eq_c.m_tgt = exp(-cut_c_db * ln10_20) - 1.0;
+);
+
+// 3. Fixed-pole Cytomic SVF dynamic bells (4ms per-sample m_sm glide)
+(max_cut_a > 0.001) ? eq_a.svf_proc_dyn_bell_lr();
+(max_cut_b > 0.001) ? eq_b.svf_proc_dyn_bell_lr();
+(max_cut_c > 0.001) ? eq_c.svf_proc_dyn_bell_lr();
+eq_pres.svf_proc_static_bell_lr();
+
+mix_wet < 0.9999 ? (
+  spl0 = (1.0 - mix_wet) * in_l + mix_wet * s_l;
+  spl1 = (1.0 - mix_wet) * in_r + mix_wet * s_r;
+) : (
+  spl0 = s_l;
+  spl1 = s_r;
+);

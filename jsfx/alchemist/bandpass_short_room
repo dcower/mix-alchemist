@@ -1,0 +1,222 @@
+desc:Alchemist Band-Limited 3D Short Room (22ms Pre-Delay + 450Hz-5kHz Bandpass + 4-Ch Hadamard FDN)
+// Pro-studio 3D short-room ambience glue for dry drums & guitars:
+//  1. 22ms Stereo Pre-Delay keeps attack transients 100% crisp & un-smeared.
+//  2. Band-Limited Bandpass (450Hz HPF / 5kHz LPF, 12dB/oct) strips all sub mud
+//     and cymbal/guitar fizz before the room tank (zero <150Hz sub bleed!).
+//  3. 2-Stage Stereo Schroeder All-Pass Diffuser creates lush early density.
+//  4. 4-Ch Orthogonal Hadamard FDN (mutually coprime wood-room delays + subtle
+//     LFO anti-comb modulation + 1-pole wooden HF damping) for zero-ringing
+//     0.55s studio depth & front-to-back 3D soundstage.
+//  5. Additive parallel wet blend (dry stays 100% unity, zero latency!).
+
+slider1:22<0,60,1>Pre-Delay (ms)
+slider2:450<150,1200,10>Bandpass HPF (Hz)
+slider3:5000<2000,12000,100>Bandpass LPF (Hz)
+slider4:0.55<0.20,1.50,0.05>Room Decay RT60 (s)
+slider5:3600<1500,10000,100>Wood HF Damping (Hz)
+slider6:100<0,150,5>Room Stereo Width (%)
+slider7:8.0<0,40,0.5>Wet Blend (%)
+
+in_pin:Left Input
+in_pin:Right Input
+out_pin:Left Output
+out_pin:Right Output
+
+@init
+function bq_set_hp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 + cw)) / a0;
+  this.b1 = -(1.0 + cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_set_lp(fc, sr) local(w0, cw, sw, alpha, a0) (
+  w0 = 2.0 * $pi * fc / max(sr, 8000);
+  cw = cos(w0); sw = sin(w0);
+  alpha = sw * 0.7071067811865476;
+  a0 = 1.0 + alpha;
+  this.b0 = (0.5 * (1.0 - cw)) / a0;
+  this.b1 = (1.0 - cw) / a0;
+  this.b2 = this.b0;
+  this.a1 = (-2.0 * cw) / a0;
+  this.a2 = (1.0 - alpha) / a0;
+);
+
+function bq_proc(x) local(y) (
+  y = this.b0 * x + this.z1;
+  this.z1 = this.b1 * x - this.a1 * y + this.z2;
+  this.z2 = this.b2 * x - this.a2 * y;
+  y;
+);
+
+// Fixed memory layout (all power-of-two masked circular buffers, zero allocations)
+// Pre-delay L/R: 8192 samples each (up to 185ms @ 44.1kHz)
+pd_mask = 8191;
+pd_buf_l = 0;
+pd_buf_r = 8192;
+
+// 4 Schroeder input allpass buffers (512 samples each)
+ap_mask = 511;
+ap1_l_buf = 16384; ap2_l_buf = 16896;
+ap1_r_buf = 17408; ap2_r_buf = 17920;
+
+// 4 FDN tank delay lines (4096 samples each -> up to 92ms @ 44.1kHz)
+fdn_mask = 4095;
+fdn0_buf = 20480;
+fdn1_buf = 24576;
+fdn2_buf = 28672;
+fdn3_buf = 32768;
+
+// Clear all delay buffers on init
+memset(0, 0, 36864);
+
+pd_w = 0;
+ap_w = 0;
+fdn_w = 0;
+lp0 = 0.0; lp1 = 0.0; lp2 = 0.0; lp3 = 0.0;
+lfo_ph = 0.0;
+dc_l_x = 0.0; dc_l_y = 0.0;
+dc_r_x = 0.0; dc_r_y = 0.0;
+
+@slider
+sr_s = max(srate, 8000);
+pd_samps = max(1, min(pd_mask - 2, floor(slider1 * 0.001 * sr_s + 0.5)));
+
+// Band-Limited Bandpass (12 dB/oct Butterworth HPF + LPF)
+hp_l.bq_set_hp(slider2, sr_s); hp_r.bq_set_hp(slider2, sr_s);
+lp_l.bq_set_lp(slider3, sr_s); lp_r.bq_set_lp(slider3, sr_s);
+
+// Scale input diffuser prime lengths to sample rate (stereo-decorrelated!)
+sr_scale = sr_s / 44100.0;
+ap1_l_len = max(16, min(480, floor(131 * sr_scale + 0.5)));
+ap2_l_len = max(16, min(480, floor(211 * sr_scale + 0.5)));
+ap1_r_len = max(16, min(480, floor(149 * sr_scale + 0.5)));
+ap2_r_len = max(16, min(480, floor(229 * sr_scale + 0.5)));
+ap_g = 0.55;
+
+// 4 mutually-coprime FDN room lengths (21.3, 27.7, 34.1, 42.9 ms)
+d0_len = max(64, min(3900, floor(0.0213 * sr_s + 0.5)));
+d1_len = max(64, min(3900, floor(0.0277 * sr_s + 0.5)));
+d2_len = max(64, min(3900, floor(0.0341 * sr_s + 0.5)));
+d3_len = max(64, min(3900, floor(0.0429 * sr_s + 0.5)));
+
+// Exact physical RT60 per-channel feedback gain: g_i = 10^(-3 * tau_i / RT60)
+rt60 = max(0.15, slider4);
+g0 = min(0.96, 10.0 ^ (-3.0 * (d0_len / sr_s) / rt60));
+g1 = min(0.96, 10.0 ^ (-3.0 * (d1_len / sr_s) / rt60));
+g2 = min(0.96, 10.0 ^ (-3.0 * (d2_len / sr_s) / rt60));
+g3 = min(0.96, 10.0 ^ (-3.0 * (d3_len / sr_s) / rt60));
+
+// 1-pole wooden HF damping inside FDN loop
+damp_a = exp(-2.0 * $pi * min(slider5, 0.42 * sr_s) / sr_s);
+damp_b = 1.0 - damp_a;
+
+// Subtle anti-comb LFO (0.41 Hz, +-0.16ms modulation depth)
+lfo_inc = 2.0 * $pi * 0.41 / sr_s;
+lfo_depth = 0.00016 * sr_s;
+
+// Width & Wet blend (calibrated so 10% slider ~= -21 dB lush studio room halo)
+room_w = slider6 * 0.01;
+wet_g = (slider7 * 0.01) * 2.4;
+dc_r = exp(-2.0 * $pi * 30.0 / sr_s);
+
+@sample
+dry_l = spl0;
+dry_r = spl1;
+
+wet_g > 0.0001 ? (
+  // 1. Write dry to stereo pre-delay & read delayed tap
+  pd_buf_l[pd_w] = dry_l;
+  pd_buf_r[pd_w] = dry_r;
+  pd_r = (pd_w - pd_samps) & pd_mask;
+  xl = pd_buf_l[pd_r];
+  xr = pd_buf_r[pd_r];
+  pd_w = (pd_w + 1) & pd_mask;
+
+  // 2. Band-Limited Bandpass (450Hz-5kHz)
+  xl = lp_l.bq_proc(hp_l.bq_proc(xl));
+  xr = lp_r.bq_proc(hp_r.bq_proc(xr));
+
+  // 3. 2-Stage Stereo Schroeder All-Pass Diffuser
+  r1l = ap1_l_buf[(ap_w - ap1_l_len) & ap_mask];
+  v1l = xl + ap_g * r1l;
+  ap1_l_buf[ap_w] = v1l;
+  xl = r1l - ap_g * v1l;
+
+  r2l = ap2_l_buf[(ap_w - ap2_l_len) & ap_mask];
+  v2l = xl + ap_g * r2l;
+  ap2_l_buf[ap_w] = v2l;
+  xl = r2l - ap_g * v2l;
+
+  r1r = ap1_r_buf[(ap_w - ap1_r_len) & ap_mask];
+  v1r = xr + ap_g * r1r;
+  ap1_r_buf[ap_w] = v1r;
+  xr = r1r - ap_g * v1r;
+
+  r2r = ap2_r_buf[(ap_w - ap2_r_len) & ap_mask];
+  v2r = xr + ap_g * r2r;
+  ap2_r_buf[ap_w] = v2r;
+  xr = r2r - ap_g * v2r;
+
+  ap_w = (ap_w + 1) & ap_mask;
+
+  // 4. 4-Ch Hadamard FDN Short Room Tank (with anti-comb LFO modulation on lines 2 & 3)
+  lfo_ph += lfo_inc;
+  lfo_ph > 6.283185307179586 ? lfo_ph -= 6.283185307179586;
+  mod2 = sin(lfo_ph) * lfo_depth;
+  mod3 = cos(lfo_ph * 0.79) * lfo_depth;
+
+  y0 = fdn0_buf[(fdn_w - d0_len) & fdn_mask];
+  y1 = fdn1_buf[(fdn_w - d1_len) & fdn_mask];
+
+  // Linear interpolated modulated read on lines 2 and 3
+  p2 = d2_len + mod2;
+  i2 = floor(p2); f2 = p2 - i2;
+  y2 = fdn2_buf[(fdn_w - i2) & fdn_mask] * (1.0 - f2) + fdn2_buf[(fdn_w - i2 - 1) & fdn_mask] * f2;
+
+  p3 = d3_len + mod3;
+  i3 = floor(p3); f3 = p3 - i3;
+  y3 = fdn3_buf[(fdn_w - i3) & fdn_mask] * (1.0 - f3) + fdn3_buf[(fdn_w - i3 - 1) & fdn_mask] * f3;
+
+  // 1-pole wooden HF damping + exact RT60 scaling
+  lp0 = damp_b * y0 + damp_a * lp0; s0 = lp0 * g0;
+  lp1 = damp_b * y1 + damp_a * lp1; s1 = lp1 * g1;
+  lp2 = damp_b * y2 + damp_a * lp2; s2 = lp2 * g2;
+  lp3 = damp_b * y3 + damp_a * lp3; s3 = lp3 * g3;
+
+  // Lossless 4x4 Hadamard orthogonal mixing matrix (norm = 0.5)
+  h0 = 0.5 * (s0 + s1 + s2 + s3);
+  h1 = 0.5 * (s0 - s1 + s2 - s3);
+  h2 = 0.5 * (s0 + s1 - s2 - s3);
+  h3 = 0.5 * (s0 - s1 - s2 + s3);
+
+  // Inject stereo diffused signal symmetrically into FDN tank
+  fdn0_buf[fdn_w] = h0 + 0.5 * xl;
+  fdn1_buf[fdn_w] = h1 + 0.5 * xr;
+  fdn2_buf[fdn_w] = h2 + 0.5 * (xl - xr) * 0.7071;
+  fdn3_buf[fdn_w] = h3 + 0.5 * (xl + xr) * 0.7071;
+  fdn_w = (fdn_w + 1) & fdn_mask;
+
+  // 5. Stereo-decorrelated room tap-out + width control + DC block
+  wl = 0.5 * (y0 + y2 + y3 - y1);
+  wr = 0.5 * (y1 + y3 + y0 - y2);
+
+  wm = 0.5 * (wl + wr);
+  ws = 0.5 * (wl - wr) * room_w;
+  wl = wm + ws;
+  wr = wm - ws;
+
+  dc_l_y = wl - dc_l_x + dc_r * dc_l_y; dc_l_x = wl;
+  dc_r_y = wr - dc_r_x + dc_r * dc_r_y; dc_r_x = wr;
+
+  spl0 = dry_l + wet_g * dc_l_y;
+  spl1 = dry_r + wet_g * dc_r_y;
+) : (
+  spl0 = dry_l;
+  spl1 = dry_r;
+);

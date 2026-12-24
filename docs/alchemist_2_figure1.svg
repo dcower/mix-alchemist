@@ -1,0 +1,992 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 1056" width="1660" height="1056" role="img" aria-label="Figure 1: Alchemist 2.0 Differentiable Audio Mixing and Mastering Architecture">
+  <defs>
+    <style>
+      svg { fill: #0F172A; }
+      .fig-title { font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; letter-spacing: -0.25px; fill: #0F172A; }
+      .fig-sub { font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 500; fill: #475569; }
+      .stage-hdr { font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 12.8px; font-weight: 700; letter-spacing: 0.15px; }
+      .hero-hdr { font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 14.2px; font-weight: 800; letter-spacing: 0.2px; fill: #1E3A5F; }
+      .step-hdr { font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 11.6px; font-weight: 700; fill: #0F172A; }
+      .mod-hdr { font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 10.5px; font-weight: 700; fill: #1E3A5F; }
+      .sub-txt { font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9.6px; font-weight: 500; fill: #475569; }
+      .lbl { font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9.8px; font-weight: 600; fill: #334155; }
+      .lbl-amber { font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9.3px; font-weight: 700; fill: #92400E; }
+      .lbl-violet { font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9.3px; font-weight: 700; fill: #5B21B6; }
+      .lbl-sm { font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9.0px; font-weight: 500; fill: #475569; }
+      .knob-lbl { font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 8.7px; font-weight: 600; fill: #334155; }
+      .axis { font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 8.5px; font-weight: 500; fill: #64748B; }
+      .pill-txt { font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9.2px; font-weight: 700; }
+      .grad-hdr { font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 11.8px; font-weight: 800; fill: #C23B22; }
+      .grad-sub { font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9.4px; font-weight: 500; fill: #7F1D1D; }
+      .mono { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 8.8px; font-weight: 700; }
+      .mono-sm { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 8.0px; font-weight: 600; }
+      .ml-tag { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 7.9px; font-weight: 700; }
+      .dom-pill-txt { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 7.5px; font-weight: 700; letter-spacing: 0.1px; }
+      .fft-pill-txt { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 7.5px; font-weight: 700; }
+      .panel { fill: #F8FAFC; stroke: #CBD5E1; stroke-width: 1.15; }
+      .subcard { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.0; }
+    </style>
+    <filter id="hero-shadow" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9 5 L 0 8.6 z" fill="#1E3A5F"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9 5 L 0 8.6 z" fill="#0F766E"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#C23B22"/>
+    </marker>
+    <marker id="arr-violet" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9 5 L 0 8.6 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9 5 L 0 8.6 z" fill="#D97706"/>
+    </marker>
+  </defs>
+
+  <!-- Pure White Canvas -->
+  <rect width="1660" height="1056" fill="#FFFFFF"/>
+
+  <!-- Title & Legend -->
+  <text x="24" y="32" class="fig-title">Alchemist 2.0 <tspan class="fig-sub">— End-to-End Differentiable Multitrack Mixing &amp; Mastering</tspan></text>
+  <g transform="translate(808, 28)">
+    <line x1="0" y1="0" x2="24" y2="0" stroke="#1E3A5F" stroke-width="2.0" marker-end="url(#arr-navy)"/>
+    <text x="30" y="3.5" class="lbl">Audio &amp; Knobs θ</text>
+    <line x1="138" y1="0" x2="162" y2="0" stroke="#0F766E" stroke-width="2.0" marker-end="url(#arr-teal)"/>
+    <text x="168" y="3.5" class="lbl" fill="#0F766E">Reference Target</text>
+    <line x1="274" y1="0" x2="300" y2="0" stroke="#C23B22" stroke-width="2.3" stroke-dasharray="6 3" marker-end="url(#arr-red)"/>
+    <text x="306" y="3.5" class="lbl" fill="#C23B22">Gradient Update (∂L/∂θ)</text>
+  </g>
+  <!-- 2-Swatch Domain Key -->
+  <g>
+    <rect x="1334" y="14" width="302" height="26" rx="13" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.05"/>
+    <text x="1346" y="30.5" class="lbl" fill="#334155">Domain Key:</text>
+    <rect x="1416" y="18" width="76" height="18" rx="9" fill="#FFFBEB" stroke="#D97706" stroke-width="1.1"/>
+    <rect x="1424" y="23" width="8" height="8" rx="2" fill="#D97706"/>
+    <text x="1436" y="30.2" class="lbl-amber">Time x(t)</text>
+    <line x1="1499" y1="20" x2="1499" y2="34" stroke="#CBD5E1" stroke-width="1.1"/>
+    <rect x="1506" y="18" width="122" height="18" rx="9" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.1"/>
+    <rect x="1514" y="23" width="8" height="8" rx="2" fill="#7C3AED"/>
+    <text x="1526" y="30.2" class="lbl-violet">Freq X(ω) (rFFT)</text>
+  </g>
+  <line x1="24" y1="45" x2="1636" y2="45" stroke="#E2E8F0" stroke-width="1.0"/>
+
+  <!-- ==================== STAGE 2: NEURAL WARM-START (StemSetHyperNet) ==================== -->
+  <rect x="176" y="56" width="706" height="172" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+  <rect x="176" y="56" width="706" height="28" rx="8" fill="#EFF6FF"/>
+  <rect x="176" y="74" width="706" height="10" fill="#EFF6FF"/>
+  <line x1="176" y1="84" x2="882" y2="84" stroke="#CBD5E1" stroke-width="0.9"/>
+  <text x="190" y="75" class="stage-hdr" fill="#1E3A5F">STAGE 2 · NEURAL WARM-START</text>
+  <rect x="415" y="61" width="194" height="18" rx="4" fill="#FFFFFF" stroke="#93C5FD" stroke-width="0.9"/>
+  <text x="512" y="73.3" text-anchor="middle" class="mono" fill="#1E3A5F">StemSetHyperNet (628k params)</text>
+  <text x="619" y="73.5" class="lbl-sm" font-weight="600" fill="#334155">Permutation-equivariant</text>
+  <rect x="758" y="61" width="112" height="18" rx="9" fill="#1E3A5F"/>
+  <text x="814" y="73.5" text-anchor="middle" class="pill-txt" fill="#FFFFFF">35 ms · 1 Pass</text>
+
+  <!-- Stage 2 Card 1: Stem Tokens [B, N, d] -->
+  <rect x="190" y="92" width="164" height="104" rx="5" class="subcard"/>
+  <text x="272" y="107" text-anchor="middle" class="mod-hdr">Stem Tokens</text>
+  <text x="272" y="119" text-anchor="middle" class="mono-sm" fill="#0F766E">[B, N, d] · N stem embeddings</text>
+  <text x="272" y="131" text-anchor="middle" class="axis">Drums · Bass · Guitar · Vocals</text>
+  <rect x="206" y="139" width="132" height="8" rx="2" fill="#1E3A5F" opacity="0.80"/>
+  <rect x="206" y="151" width="110" height="8" rx="2" fill="#0F766E" opacity="0.72"/>
+  <rect x="206" y="163" width="122" height="8" rx="2" fill="#335C85" opacity="0.72"/>
+  <rect x="206" y="175" width="96" height="8" rx="2" fill="#64748B" opacity="0.75"/>
+
+  <line x1="354" y1="144" x2="374" y2="144" stroke="#1E3A5F" stroke-width="1.6" marker-end="url(#arr-navy)"/>
+
+  <!-- Stage 2 Card 2: Set Transformer -->
+  <rect x="378" y="92" width="256" height="104" rx="5" class="subcard"/>
+  <text x="506" y="107" text-anchor="middle" class="mod-hdr">Set Transformer</text>
+  <text x="506" y="119" text-anchor="middle" class="mono-sm" fill="#1E3A5F">MHSA [B,N,d] + Cross-Attn → Ref [B,R,d]</text>
+  <g transform="translate(412, 130)">
+    <path d="M 14 14 Q 68 -3 122 14" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+    <path d="M 14 40 Q 68 54 122 40" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
+    <line x1="14" y1="14" x2="68" y2="27" stroke="#1E3A5F" stroke-width="1.1" opacity="0.55"/>
+    <line x1="14" y1="40" x2="68" y2="27" stroke="#1E3A5F" stroke-width="1.1" opacity="0.55"/>
+    <line x1="68" y1="27" x2="122" y2="14" stroke="#1E3A5F" stroke-width="1.1" opacity="0.55"/>
+    <line x1="68" y1="27" x2="122" y2="40" stroke="#1E3A5F" stroke-width="1.1" opacity="0.55"/>
+    <line x1="184" y1="27" x2="122" y2="14" stroke="#0F766E" stroke-width="1.4" stroke-dasharray="3 2"/>
+    <line x1="184" y1="27" x2="122" y2="40" stroke="#0F766E" stroke-width="1.4" stroke-dasharray="3 2"/>
+    <circle cx="14" cy="14" r="5.5" fill="#1E3A5F"/>
+    <circle cx="14" cy="40" r="5.5" fill="#335C85"/>
+    <circle cx="68" cy="27" r="7.5" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.5"/>
+    <circle cx="122" cy="14" r="5.5" fill="#1E3A5F"/>
+    <circle cx="122" cy="40" r="5.5" fill="#335C85"/>
+    <circle cx="184" cy="27" r="10.5" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.5"/>
+    <text x="184" y="30" text-anchor="middle" class="axis" font-weight="700" fill="#0F766E">Ref</text>
+    <text x="68" y="57" text-anchor="middle" class="axis" fill="#475569">Self-Attn</text>
+    <text x="158" y="57" text-anchor="middle" class="axis" fill="#0F766E">Cross-Attn</text>
+  </g>
+
+  <line x1="634" y1="144" x2="654" y2="144" stroke="#1E3A5F" stroke-width="1.6" marker-end="url(#arr-navy)"/>
+
+  <!-- Stage 2 Card 3: 3 MLP Heads -> Initial ~200 Knobs -->
+  <rect x="658" y="92" width="212" height="104" rx="5" class="subcard"/>
+  <text x="764" y="107" text-anchor="middle" class="mod-hdr">3 MLP Heads → Initial θ₀</text>
+  <rect x="670" y="114" width="56" height="16" rx="3.5" fill="#EFF6FF" stroke="#93C5FD" stroke-width="0.85"/>
+  <text x="698" y="124.5" text-anchor="middle" class="ml-tag" fill="#1E3A5F">θ<tspan dy="1.8" font-size="6.6">stem</tspan></text>
+  <rect x="734" y="114" width="56" height="16" rx="3.5" fill="#EFF6FF" stroke="#93C5FD" stroke-width="0.85"/>
+  <text x="762" y="124.5" text-anchor="middle" class="ml-tag" fill="#1E3A5F">M<tspan dy="1.8" font-size="6.6">i→j</tspan></text>
+  <rect x="798" y="114" width="60" height="16" rx="3.5" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="0.85"/>
+  <text x="828" y="124.5" text-anchor="middle" class="ml-tag" fill="#0F766E">θ<tspan dy="1.8" font-size="6.6">master</tspan></text>
+    <g>
+      <path d="M 680.8 169.7 A 13.7 13.7 0 1 1 700.2 169.7" fill="none" stroke="#E2E8F0" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 680.8 169.7 A 13.7 13.7 0 0 1 683.2 148.4" fill="none" stroke="#1E3A5F" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="690.5" cy="160.0" r="10.5" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.35"/>
+      <line x1="690.5" y1="160.0" x2="686.1" y2="153.1" stroke="#1E3A5F" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="690.5" cy="160.0" r="1.5" fill="#1E3A5F"/>
+      <text x="690.5" y="185.0" text-anchor="middle" class="knob-lbl">EQ</text>
+    </g>
+    <g>
+      <path d="M 729.8 169.7 A 13.7 13.7 0 1 1 749.2 169.7" fill="none" stroke="#E2E8F0" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 729.8 169.7 A 13.7 13.7 0 1 1 751.3 153.0" fill="none" stroke="#1E3A5F" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="739.5" cy="160.0" r="10.5" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.35"/>
+      <line x1="739.5" y1="160.0" x2="746.5" y2="155.8" stroke="#1E3A5F" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="739.5" cy="160.0" r="1.5" fill="#1E3A5F"/>
+      <text x="739.5" y="185.0" text-anchor="middle" class="knob-lbl">Comp</text>
+    </g>
+    <g>
+      <path d="M 778.8 169.7 A 13.7 13.7 0 1 1 798.2 169.7" fill="none" stroke="#E2E8F0" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 778.8 169.7 A 13.7 13.7 0 1 1 801.9 163.0" fill="none" stroke="#1E3A5F" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="788.5" cy="160.0" r="10.5" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.35"/>
+      <line x1="788.5" y1="160.0" x2="796.5" y2="161.8" stroke="#1E3A5F" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="788.5" cy="160.0" r="1.5" fill="#1E3A5F"/>
+      <text x="788.5" y="185.0" text-anchor="middle" class="knob-lbl">Bus</text>
+    </g>
+    <g>
+      <path d="M 827.8 169.7 A 13.7 13.7 0 1 1 847.2 169.7" fill="none" stroke="#E2E8F0" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 827.8 169.7 A 13.7 13.7 0 0 1 844.8 148.4" fill="none" stroke="#0F766E" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="837.5" cy="160.0" r="10.5" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.35"/>
+      <line x1="837.5" y1="160.0" x2="841.9" y2="153.1" stroke="#1E3A5F" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="837.5" cy="160.0" r="1.5" fill="#0F766E"/>
+      <text x="837.5" y="185.0" text-anchor="middle" class="knob-lbl">Master</text>
+    </g>
+
+  <!-- Stage 2 Pretraining Footer Strip -->
+  <rect x="190" y="202" width="680" height="19" rx="4" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="0.85"/>
+  <text x="530" y="214.5" text-anchor="middle" class="lbl-sm" fill="#1E3A5F"><tspan font-weight="700">Pretraining:</tspan> Self-play un-mixing on <tspan font-weight="700">39 multi-genre tracks</tspan> (zero-shot warm-start for ~200 mix knobs)</text>
+
+  <!-- ==================== STAGE 1: REFERENCE AUDIO TARGET ==================== -->
+  <rect x="902" y="56" width="322" height="172" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.3"/>
+  <rect x="902" y="56" width="322" height="28" rx="8" fill="#CCFBF1"/>
+  <rect x="902" y="74" width="322" height="10" fill="#CCFBF1"/>
+  <line x1="902" y1="84" x2="1224" y2="84" stroke="#99F6E4" stroke-width="1.0"/>
+  <text x="916" y="75" class="stage-hdr" fill="#0F766E">STAGE 1 · REFERENCE AUDIO</text>
+  <text x="1210" y="74.5" text-anchor="end" class="lbl-sm" fill="#0F766E">Any target song</text>
+
+  <rect x="916" y="94" width="138" height="100" rx="5" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.0"/>
+  <text x="985" y="110" text-anchor="middle" class="mod-hdr" fill="#0F766E">Reference Track</text>
+  <line x1="922" y1="148" x2="1048" y2="148" stroke="#CBD5E1" stroke-width="0.7" stroke-dasharray="2 2"/>
+  <path d="M 922.0 144.6 L 924.3 142.3 L 926.7 136.9 L 929.0 134.9 L 931.3 136.1 L 933.7 132.5 L 936.0 136.9 L 938.3 127.1 L 940.7 128.3 L 943.0 127.8 L 945.3 124.7 L 947.7 133.3 L 950.0 129.6 L 952.3 135.5 L 954.7 130.0 L 957.0 125.9 L 959.3 129.9 L 961.7 123.6 L 964.0 132.2 L 966.3 130.9 L 968.7 133.5 L 971.0 133.2 L 973.3 124.6 L 975.7 130.3 L 978.0 124.6 L 980.3 129.3 L 982.7 132.9 L 985.0 131.9 L 987.3 135.0 L 989.7 125.3 L 992.0 128.8 L 994.3 126.9 L 996.7 126.2 L 999.0 134.3 L 1001.3 130.8 L 1003.7 134.8 L 1006.0 127.9 L 1008.3 126.3 L 1010.7 129.3 L 1013.0 124.3 L 1015.3 133.8 L 1017.7 131.4 L 1020.0 133.1 L 1022.3 131.1 L 1024.7 124.3 L 1027.0 130.3 L 1029.3 124.4 L 1031.7 131.5 L 1034.0 134.1 L 1036.3 133.3 L 1038.7 136.9 L 1041.0 132.8 L 1043.3 138.9 L 1045.7 141.0 L 1048.0 145.0 L 1048.0 151.0 L 1045.7 155.0 L 1043.3 157.1 L 1041.0 163.2 L 1038.7 159.1 L 1036.3 162.7 L 1034.0 161.9 L 1031.7 164.5 L 1029.3 171.6 L 1027.0 165.7 L 1024.7 171.7 L 1022.3 164.9 L 1020.0 162.9 L 1017.7 164.6 L 1015.3 162.2 L 1013.0 171.7 L 1010.7 166.7 L 1008.3 169.7 L 1006.0 168.1 L 1003.7 161.2 L 1001.3 165.2 L 999.0 161.7 L 996.7 169.8 L 994.3 169.1 L 992.0 167.2 L 989.7 170.7 L 987.3 161.0 L 985.0 164.1 L 982.7 163.1 L 980.3 166.7 L 978.0 171.4 L 975.7 165.7 L 973.3 171.4 L 971.0 162.8 L 968.7 162.5 L 966.3 165.1 L 964.0 163.8 L 961.7 172.4 L 959.3 166.1 L 957.0 170.1 L 954.7 166.0 L 952.3 160.5 L 950.0 166.4 L 947.7 162.7 L 945.3 171.3 L 943.0 168.2 L 940.7 167.7 L 938.3 168.9 L 936.0 159.1 L 933.7 163.5 L 931.3 159.9 L 929.0 161.1 L 926.7 159.1 L 924.3 153.7 L 922.0 151.4 Z" fill="#0F766E" opacity="0.62"/>
+  <text x="985" y="186" text-anchor="middle" class="axis">Commercial / Artist Master</text>
+
+  <line x1="1054" y1="144" x2="1072" y2="144" stroke="#0F766E" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+
+  <g transform="translate(1076, 94)">
+    <rect x="0" y="0" width="134" height="29" rx="4" fill="#FFFFFF" stroke="#99F6E4" stroke-width="0.95"/>
+    <path d="M 8 20 Q 24 8 42 15 T 76 18" fill="none" stroke="#0F766E" stroke-width="1.8" stroke-linecap="round"/>
+    <text x="84" y="18" class="lbl-sm" font-weight="700" fill="#0F766E">Tone</text>
+
+    <rect x="0" y="35.5" width="134" height="29" rx="4" fill="#FFFFFF" stroke="#99F6E4" stroke-width="0.95"/>
+    <rect x="8" y="46" width="60" height="8" rx="2" fill="#E2E8F0"/>
+    <rect x="8" y="46" width="44" height="8" rx="2" fill="#0F766E" opacity="0.8"/>
+    <line x1="52" y1="43" x2="52" y2="57" stroke="#1E3A5F" stroke-width="1.4"/>
+    <text x="74" y="53.5" class="lbl-sm" font-weight="700" fill="#0F766E">Loudness</text>
+
+    <rect x="0" y="71" width="134" height="29" rx="4" fill="#FFFFFF" stroke="#99F6E4" stroke-width="0.95"/>
+    <rect x="18" y="81.5" width="40" height="8" rx="4" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.0"/>
+    <line x1="38" y1="79.5" x2="38" y2="91.5" stroke="#0F766E" stroke-width="1.3"/>
+    <text x="74" y="89" class="lbl-sm" font-weight="700" fill="#0F766E">Width</text>
+  </g>
+
+  <rect x="916" y="202" width="294" height="19" rx="4" fill="#FFFFFF" stroke="#99F6E4" stroke-width="0.85"/>
+  <text x="1063" y="214.5" text-anchor="middle" class="mono-sm" fill="#0F766E">Ref tokens [B, R, d] · ERB / LUFS / Stereo targets</text>
+
+  <!-- Arrow: Stage 1 -> Stage 2 -->
+  <line x1="902" y1="144" x2="885" y2="144" stroke="#0F766E" stroke-width="1.9" marker-end="url(#arr-teal)"/>
+
+  <!-- ==================== HERO CENTERPIECE: STAGE 3 DIFFERENTIABLE AUDIO ENGINE ==================== -->
+  <rect x="24" y="266" width="1200" height="768" rx="10" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2.1" filter="url(#hero-shadow)"/>
+  <rect x="25" y="267" width="1198" height="48" rx="9" fill="#F8FAFC"/>
+  <rect x="25" y="303" width="1198" height="12" fill="#F8FAFC"/>
+  <line x1="25" y1="315" x2="1223" y2="315" stroke="#CBD5E1" stroke-width="1.0"/>
+
+  <text x="144" y="289" class="hero-hdr">STAGE 3 · DIFFERENTIABLE AUDIO ENGINE</text>
+  <text x="144" y="305" class="sub-txt">Hybrid <tspan font-weight="700" fill="#92400E">Time x(t)</tspan> / <tspan font-weight="700" fill="#5B21B6">Freq X(ω)</tspan> · PyTorch (MPS) autodiff, exact gradients</text>
+  <rect x="720" y="276" width="292" height="26" rx="13" fill="#FEF2F2" stroke="#C23B22" stroke-width="1.2"/>
+  <text x="866" y="292.5" text-anchor="middle" class="pill-txt" fill="#C23B22">~200 Tunable Knobs θ · Exact ∂L/∂θ · Metal/C++</text>
+
+  <!-- Wire 1: (a) Raw Stems -> UP to Stage 2 Neural Warm-Start -->
+  <path d="M 113 339 L 113 144 L 173 144" fill="none" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#arr-navy)"/>
+  <rect x="65" y="236" width="96" height="20" rx="10" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.0"/>
+  <text x="113" y="249.5" text-anchor="middle" class="pill-txt" fill="#1E3A5F">Stems [B,N,T]</text>
+
+  <!-- Wire 2: Stage 2 Warm-Start -> Starting Knobs rail feeding (b), (c), (d) -->
+  <line x1="588" y1="228" x2="588" y2="325" stroke="#1E3A5F" stroke-width="1.9"/>
+  <rect x="508" y="236" width="160" height="20" rx="10" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.0"/>
+  <text x="588" y="249.5" text-anchor="middle" class="pill-txt" fill="#1E3A5F">Initial θ₀ (35 ms)</text>
+  <line x1="337" y1="325" x2="838" y2="325" stroke="#1E3A5F" stroke-width="1.4" stroke-dasharray="4 2.5"/>
+  <circle cx="588" cy="325" r="2.8" fill="#1E3A5F"/>
+  <line x1="337" y1="325" x2="337" y2="337" stroke="#1E3A5F" stroke-width="1.5" marker-end="url(#arr-navy)"/>
+  <line x1="588" y1="325" x2="588" y2="337" stroke="#1E3A5F" stroke-width="1.5" marker-end="url(#arr-navy)"/>
+  <line x1="838" y1="325" x2="838" y2="337" stroke="#1E3A5F" stroke-width="1.5" marker-end="url(#arr-navy)"/>
+
+  <!-- Wire 3: Stage 1 Reference -> Straight down into (e) DiffJudge Loss -->
+  <line x1="1097" y1="228" x2="1097" y2="336" stroke="#0F766E" stroke-width="2.1" marker-end="url(#arr-teal)"/>
+  <rect x="1032" y="236" width="130" height="20" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.05"/>
+  <text x="1097" y="249.5" text-anchor="middle" class="pill-txt" fill="#0F766E">Reference targets</text>
+
+  <!-- Step (a): Raw Stem Waveforms -->
+  <rect x="40" y="339" width="146" height="531" rx="7" class="panel"/>
+  <text x="50" y="358" class="step-hdr">(a) Raw Stems</text>
+  <text x="50" y="373" class="sub-txt">Audio in</text>
+  <rect x="115" y="362" width="63" height="14" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="0.95"/>
+  <text x="146.5" y="371.6" text-anchor="middle" class="dom-pill-txt" fill="#92400E">TIME x(t)</text>
+  <line x1="50" y1="381" x2="176" y2="381" stroke="#E2E8F0" stroke-width="0.9"/>
+
+  <rect x="50" y="396" width="126" height="98" rx="5" class="subcard"/>
+  <rect x="56" y="403" width="54" height="16" rx="8" fill="#1E3A5F" opacity="0.12"/>
+  <text x="83" y="414.5" text-anchor="middle" class="pill-txt" fill="#1E3A5F">Drums</text>
+  <line x1="56" y1="450" x2="170" y2="450" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="2 2"/>
+  <path d="M 56.0 448.8 L 58.0 448.6 L 60.1 448.6 L 62.1 448.6 L 64.1 448.8 L 66.2 449.0 L 68.2 436.7 L 70.2 441.2 L 72.3 443.8 L 74.3 445.9 L 76.4 447.5 L 78.4 448.6 L 80.4 448.9 L 82.5 449.0 L 84.5 449.0 L 86.5 448.8 L 88.6 448.7 L 90.6 448.6 L 92.6 435.4 L 94.7 442.0 L 96.7 445.8 L 98.8 447.7 L 100.8 448.5 L 102.8 448.8 L 104.9 448.6 L 106.9 448.6 L 108.9 448.6 L 111.0 448.8 L 113.0 433.1 L 115.0 440.2 L 117.1 443.5 L 119.1 445.5 L 121.1 447.0 L 123.2 448.1 L 125.2 448.7 L 127.2 448.8 L 129.3 449.0 L 131.3 449.0 L 133.4 448.9 L 135.4 448.7 L 137.4 448.6 L 139.5 439.1 L 141.5 444.0 L 143.5 446.9 L 145.6 448.3 L 147.6 448.9 L 149.6 448.8 L 151.7 448.6 L 153.7 448.6 L 155.8 448.6 L 157.8 436.3 L 159.8 442.8 L 161.9 445.9 L 163.9 447.3 L 165.9 448.1 L 168.0 448.6 L 170.0 448.6 L 170.0 451.4 L 168.0 451.4 L 165.9 451.9 L 163.9 452.7 L 161.9 454.1 L 159.8 457.2 L 157.8 463.7 L 155.8 451.4 L 153.7 451.4 L 151.7 451.4 L 149.6 451.2 L 147.6 451.1 L 145.6 451.7 L 143.5 453.1 L 141.5 456.0 L 139.5 460.9 L 137.4 451.4 L 135.4 451.3 L 133.4 451.1 L 131.3 451.0 L 129.3 451.0 L 127.2 451.2 L 125.2 451.3 L 123.2 451.9 L 121.1 453.0 L 119.1 454.5 L 117.1 456.5 L 115.0 459.8 L 113.0 466.9 L 111.0 451.2 L 108.9 451.4 L 106.9 451.4 L 104.9 451.4 L 102.8 451.2 L 100.8 451.5 L 98.8 452.3 L 96.7 454.2 L 94.7 458.0 L 92.6 464.6 L 90.6 451.4 L 88.6 451.3 L 86.5 451.2 L 84.5 451.0 L 82.5 451.0 L 80.4 451.1 L 78.4 451.4 L 76.4 452.5 L 74.3 454.1 L 72.3 456.2 L 70.2 458.8 L 68.2 463.3 L 66.2 451.0 L 64.1 451.2 L 62.1 451.4 L 60.1 451.4 L 58.0 451.4 L 56.0 451.2 Z" fill="#1E3A5F" opacity="0.78"/>
+  <!-- rFFT transition marker on entry to (b1) EQ -->
+  <rect x="187" y="424" width="26" height="14" rx="7" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.05"/>
+  <text x="200" y="433.6" text-anchor="middle" class="fft-pill-txt" fill="#5B21B6">rFFT</text>
+  <line x1="186" y1="445" x2="211" y2="445" stroke="#7C3AED" stroke-width="1.8" marker-end="url(#arr-violet)"/>
+
+  <rect x="50" y="515" width="126" height="98" rx="5" class="subcard"/>
+  <rect x="56" y="522" width="54" height="16" rx="8" fill="#0F766E" opacity="0.12"/>
+  <text x="83" y="533.5" text-anchor="middle" class="pill-txt" fill="#0F766E">Bass</text>
+  <line x1="56" y1="569" x2="170" y2="569" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="2 2"/>
+  <path d="M 56.0 559.5 L 58.0 554.0 L 60.1 551.5 L 62.1 553.9 L 64.1 550.9 L 66.2 548.0 L 68.2 550.9 L 70.2 552.2 L 72.3 549.4 L 74.3 552.1 L 76.4 557.0 L 78.4 555.1 L 80.4 557.2 L 82.5 560.5 L 84.5 556.5 L 86.5 553.2 L 88.6 554.3 L 90.6 552.7 L 92.6 548.6 L 94.7 550.1 L 96.7 552.9 L 98.8 548.8 L 100.8 550.2 L 102.8 556.0 L 104.9 553.6 L 106.9 554.7 L 108.9 559.3 L 111.0 559.1 L 113.0 555.3 L 115.0 555.2 L 117.1 554.9 L 119.1 549.9 L 121.1 549.9 L 123.2 554.0 L 125.2 548.9 L 127.2 548.8 L 129.3 554.0 L 131.3 552.5 L 133.4 552.5 L 135.4 556.8 L 137.4 559.0 L 139.5 557.7 L 141.5 556.5 L 143.5 557.2 L 145.6 551.8 L 147.6 550.4 L 149.6 554.1 L 151.7 549.6 L 153.7 548.0 L 155.8 552.2 L 157.8 552.1 L 159.8 550.7 L 161.9 554.4 L 163.9 557.8 L 165.9 557.1 L 168.0 558.3 L 170.0 559.5 L 170.0 578.5 L 168.0 579.7 L 165.9 580.9 L 163.9 580.2 L 161.9 583.6 L 159.8 587.3 L 157.8 585.9 L 155.8 585.8 L 153.7 590.0 L 151.7 588.4 L 149.6 583.9 L 147.6 587.6 L 145.6 586.2 L 143.5 580.8 L 141.5 581.5 L 139.5 580.3 L 137.4 579.0 L 135.4 581.2 L 133.4 585.5 L 131.3 585.5 L 129.3 584.0 L 127.2 589.2 L 125.2 589.1 L 123.2 584.0 L 121.1 588.1 L 119.1 588.1 L 117.1 583.1 L 115.0 582.8 L 113.0 582.7 L 111.0 578.9 L 108.9 578.7 L 106.9 583.3 L 104.9 584.4 L 102.8 582.0 L 100.8 587.8 L 98.8 589.2 L 96.7 585.1 L 94.7 587.9 L 92.6 589.4 L 90.6 585.3 L 88.6 583.7 L 86.5 584.8 L 84.5 581.5 L 82.5 577.5 L 80.4 580.8 L 78.4 582.9 L 76.4 581.0 L 74.3 585.9 L 72.3 588.6 L 70.2 585.8 L 68.2 587.1 L 66.2 590.0 L 64.1 587.1 L 62.1 584.1 L 60.1 586.5 L 58.0 584.0 L 56.0 578.5 Z" fill="#0F766E" opacity="0.78"/>
+  <line x1="186" y1="564" x2="211" y2="564" stroke="#7C3AED" stroke-width="1.8" marker-end="url(#arr-violet)"/>
+
+  <rect x="50" y="634" width="126" height="98" rx="5" class="subcard"/>
+  <rect x="56" y="641" width="54" height="16" rx="8" fill="#335C85" opacity="0.12"/>
+  <text x="83" y="652.5" text-anchor="middle" class="pill-txt" fill="#335C85">Guitar</text>
+  <line x1="56" y1="688" x2="170" y2="688" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="2 2"/>
+  <path d="M 56.0 675.9 L 58.0 673.9 L 60.1 678.0 L 62.1 673.9 L 64.1 676.8 L 66.2 678.1 L 68.2 675.1 L 70.2 679.6 L 72.3 676.7 L 74.3 676.3 L 76.4 679.1 L 78.4 673.5 L 80.4 676.9 L 82.5 675.5 L 84.5 671.9 L 86.5 677.6 L 88.6 672.6 L 90.6 675.2 L 92.6 678.3 L 94.7 675.0 L 96.7 680.6 L 98.8 680.0 L 100.8 680.6 L 102.8 683.8 L 104.9 682.4 L 106.9 684.0 L 108.9 684.2 L 111.0 682.7 L 113.0 684.2 L 115.0 682.2 L 117.1 681.9 L 119.1 683.1 L 121.1 680.6 L 123.2 682.9 L 125.2 682.6 L 127.2 682.4 L 129.3 684.7 L 131.3 683.9 L 133.4 684.9 L 135.4 685.1 L 137.4 683.7 L 139.5 684.2 L 141.5 681.8 L 143.5 679.7 L 145.6 679.9 L 147.6 674.3 L 149.6 675.3 L 151.7 673.4 L 153.7 669.0 L 155.8 673.5 L 157.8 668.8 L 159.8 670.4 L 161.9 673.4 L 163.9 669.3 L 165.9 674.4 L 168.0 672.9 L 170.0 671.6 L 170.0 704.4 L 168.0 703.1 L 165.9 701.6 L 163.9 706.7 L 161.9 702.6 L 159.8 705.6 L 157.8 707.2 L 155.8 702.5 L 153.7 707.0 L 151.7 702.6 L 149.6 700.7 L 147.6 701.7 L 145.6 696.1 L 143.5 696.3 L 141.5 694.2 L 139.5 691.8 L 137.4 692.3 L 135.4 690.9 L 133.4 691.1 L 131.3 692.1 L 129.3 691.3 L 127.2 693.6 L 125.2 693.4 L 123.2 693.1 L 121.1 695.4 L 119.1 692.9 L 117.1 694.1 L 115.0 693.8 L 113.0 691.8 L 111.0 693.3 L 108.9 691.8 L 106.9 692.0 L 104.9 693.6 L 102.8 692.2 L 100.8 695.4 L 98.8 696.0 L 96.7 695.4 L 94.7 701.0 L 92.6 697.7 L 90.6 700.8 L 88.6 703.4 L 86.5 698.4 L 84.5 704.1 L 82.5 700.5 L 80.4 699.1 L 78.4 702.5 L 76.4 696.9 L 74.3 699.7 L 72.3 699.3 L 70.2 696.4 L 68.2 700.9 L 66.2 697.9 L 64.1 699.2 L 62.1 702.1 L 60.1 698.0 L 58.0 702.1 L 56.0 700.1 Z" fill="#335C85" opacity="0.78"/>
+  <line x1="186" y1="683" x2="211" y2="683" stroke="#7C3AED" stroke-width="1.8" marker-end="url(#arr-violet)"/>
+
+  <rect x="50" y="753" width="126" height="98" rx="5" class="subcard"/>
+  <rect x="56" y="760" width="54" height="16" rx="8" fill="#475569" opacity="0.12"/>
+  <text x="83" y="771.5" text-anchor="middle" class="pill-txt" fill="#475569">Vocals</text>
+  <line x1="56" y1="807" x2="170" y2="807" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="2 2"/>
+  <path d="M 56.0 805.6 L 58.0 805.6 L 60.1 805.0 L 62.1 804.2 L 64.1 803.3 L 66.2 802.3 L 68.2 801.4 L 70.2 800.9 L 72.3 800.8 L 74.3 797.7 L 76.4 794.2 L 78.4 791.0 L 80.4 788.7 L 82.5 788.1 L 84.5 789.3 L 86.5 792.0 L 88.6 789.4 L 90.6 787.1 L 92.6 786.5 L 94.7 788.0 L 96.7 790.9 L 98.8 794.7 L 100.8 798.4 L 102.8 799.2 L 104.9 799.6 L 106.9 800.6 L 108.9 801.3 L 111.0 800.4 L 113.0 799.9 L 115.0 800.0 L 117.1 798.2 L 119.1 795.0 L 121.1 792.0 L 123.2 789.7 L 125.2 788.7 L 127.2 789.4 L 129.3 791.4 L 131.3 790.7 L 133.4 787.4 L 135.4 785.4 L 137.4 785.3 L 139.5 787.0 L 141.5 790.1 L 143.5 794.0 L 145.6 795.7 L 147.6 795.1 L 149.6 795.5 L 151.7 796.8 L 153.7 798.6 L 155.8 800.7 L 157.8 802.6 L 159.8 803.7 L 161.9 803.7 L 163.9 803.9 L 165.9 804.3 L 168.0 804.7 L 170.0 805.2 L 170.0 808.8 L 168.0 809.3 L 165.9 809.7 L 163.9 810.1 L 161.9 810.3 L 159.8 810.3 L 157.8 811.4 L 155.8 813.3 L 153.7 815.4 L 151.7 817.2 L 149.6 818.5 L 147.6 818.9 L 145.6 818.3 L 143.5 820.0 L 141.5 823.9 L 139.5 827.0 L 137.4 828.7 L 135.4 828.6 L 133.4 826.6 L 131.3 823.3 L 129.3 822.6 L 127.2 824.6 L 125.2 825.3 L 123.2 824.3 L 121.1 822.0 L 119.1 819.0 L 117.1 815.8 L 115.0 814.0 L 113.0 814.1 L 111.0 813.6 L 108.9 812.7 L 106.9 813.4 L 104.9 814.4 L 102.8 814.8 L 100.8 815.6 L 98.8 819.3 L 96.7 823.1 L 94.7 826.0 L 92.6 827.5 L 90.6 826.9 L 88.6 824.6 L 86.5 822.0 L 84.5 824.7 L 82.5 825.9 L 80.4 825.3 L 78.4 823.0 L 76.4 819.8 L 74.3 816.3 L 72.3 813.2 L 70.2 813.1 L 68.2 812.6 L 66.2 811.7 L 64.1 810.7 L 62.1 809.8 L 60.1 809.0 L 58.0 808.4 L 56.0 808.4 Z" fill="#475569" opacity="0.78"/>
+  <line x1="186" y1="802" x2="211" y2="802" stroke="#7C3AED" stroke-width="1.8" marker-end="url(#arr-violet)"/>
+
+  <!-- Step (b): Per-Stem Channel Strip -->
+  <rect x="220" y="333" width="246" height="531" rx="7" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="0.9"/>
+  <rect x="217" y="336" width="246" height="531" rx="7" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.0"/>
+  <rect x="214" y="339" width="246" height="531" rx="7" fill="#F8FAFC" stroke="#1E3A5F" stroke-width="1.25"/>
+  <text x="226" y="359" class="step-hdr">(b) Channel Strip</text>
+  <text x="226" y="373" class="sub-txt">Per-stem tone &amp; dynamics (θ<tspan dy="1.5" font-size="7.5">stem</tspan><tspan dy="-1.5">)</tspan></text>
+  <rect x="394" y="346" width="56" height="18" rx="9" fill="#EFF6FF" stroke="#93C5FD" stroke-width="0.9"/>
+  <text x="422" y="358.3" text-anchor="middle" class="pill-txt" fill="#1E3A5F">×N stems</text>
+  <line x1="224" y1="381" x2="450" y2="381" stroke="#E2E8F0" stroke-width="0.9"/>
+
+  <!-- Module (b1): Parametric EQ (FREQUENCY DOMAIN X(ω)) -->
+  <rect x="226" y="390" width="222" height="209" rx="6" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.15"/>
+  <rect x="226.5" y="390.5" width="221" height="22" rx="5.5" fill="#F5F3FF"/>
+  <rect x="226.5" y="406" width="221" height="7" fill="#F5F3FF"/>
+  <line x1="226" y1="413" x2="448" y2="413" stroke="#DDD6FE" stroke-width="0.8"/>
+  <rect x="226" y="390" width="4.5" height="209" rx="2.2" fill="#7C3AED"/>
+  <text x="237" y="405" class="mod-hdr" fill="#5B21B6">Parametric EQ</text>
+  <rect x="374" y="394" width="67" height="15" rx="7.5" fill="#EDE9FE" stroke="#7C3AED" stroke-width="0.95"/>
+  <text x="407.5" y="404.2" text-anchor="middle" class="dom-pill-txt" fill="#5B21B6">FREQ X(ω)</text>
+
+  <rect x="237" y="416" width="204" height="14" rx="3" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="0.7"/>
+  <text x="339" y="425.6" text-anchor="middle" class="fft-pill-txt" fill="#5B21B6">rFFT · H(ω) Cytomic SVF (0 IIR blowup)</text>
+
+  <rect x="238" y="434" width="198" height="87" rx="3" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.9"/>
+  <line x1="286" y1="434" x2="286" y2="521" stroke="#E2E8F0" stroke-width="0.7"/>
+  <line x1="337" y1="434" x2="337" y2="521" stroke="#E2E8F0" stroke-width="0.7"/>
+  <line x1="388" y1="434" x2="388" y2="521" stroke="#E2E8F0" stroke-width="0.7"/>
+  <g transform="translate(0, 6)">
+    <line x1="238" y1="471" x2="436" y2="471" stroke="#94A3B8" stroke-width="0.9" stroke-dasharray="3 2.5"/>
+    <path d="M 238.0 503.8 L 241.3 503.2 L 244.6 501.5 L 247.9 498.5 L 251.2 494.5 L 254.5 490.0 L 257.8 485.6 L 261.1 481.5 L 264.4 478.1 L 267.7 475.5 L 271.0 473.7 L 274.3 472.5 L 277.6 471.8 L 280.9 471.4 L 284.2 471.2 L 287.5 471.2 L 290.8 471.2 L 294.1 471.4 L 297.4 471.7 L 300.7 472.2 L 304.0 473.1 L 307.3 474.3 L 310.6 475.9 L 313.9 477.9 L 317.2 480.3 L 320.5 482.8 L 323.8 485.2 L 327.1 487.1 L 330.4 488.3 L 333.7 488.6 L 337.0 487.9 L 340.3 486.3 L 343.6 484.1 L 346.9 481.5 L 350.2 478.7 L 353.5 476.0 L 356.8 473.4 L 360.1 470.9 L 363.4 468.3 L 366.7 465.5 L 370.0 462.5 L 373.3 459.3 L 376.6 455.8 L 379.9 452.4 L 383.2 449.3 L 386.5 446.8 L 389.8 445.3 L 393.1 445.0 L 396.4 445.8 L 399.7 447.7 L 403.0 450.4 L 406.3 453.6 L 409.6 457.0 L 412.9 460.2 L 416.2 463.1 L 419.5 465.4 L 422.8 467.3 L 426.1 468.6 L 429.4 469.5 L 432.7 470.1 L 436.0 470.5 L 436.0 471.0 L 238.0 471.0 Z" fill="#7C3AED" opacity="0.12"/>
+    <path d="M 238.0 503.8 L 241.3 503.2 L 244.6 501.5 L 247.9 498.5 L 251.2 494.5 L 254.5 490.0 L 257.8 485.6 L 261.1 481.5 L 264.4 478.1 L 267.7 475.5 L 271.0 473.7 L 274.3 472.5 L 277.6 471.8 L 280.9 471.4 L 284.2 471.2 L 287.5 471.2 L 290.8 471.2 L 294.1 471.4 L 297.4 471.7 L 300.7 472.2 L 304.0 473.1 L 307.3 474.3 L 310.6 475.9 L 313.9 477.9 L 317.2 480.3 L 320.5 482.8 L 323.8 485.2 L 327.1 487.1 L 330.4 488.3 L 333.7 488.6 L 337.0 487.9 L 340.3 486.3 L 343.6 484.1 L 346.9 481.5 L 350.2 478.7 L 353.5 476.0 L 356.8 473.4 L 360.1 470.9 L 363.4 468.3 L 366.7 465.5 L 370.0 462.5 L 373.3 459.3 L 376.6 455.8 L 379.9 452.4 L 383.2 449.3 L 386.5 446.8 L 389.8 445.3 L 393.1 445.0 L 396.4 445.8 L 399.7 447.7 L 403.0 450.4 L 406.3 453.6 L 409.6 457.0 L 412.9 460.2 L 416.2 463.1 L 419.5 465.4 L 422.8 467.3 L 426.1 468.6 L 429.4 469.5 L 432.7 470.1 L 436.0 470.5" fill="none" stroke="#5B21B6" stroke-width="2.1" stroke-linecap="round"/>
+    <circle cx="269.7" cy="474.4" r="3.8" fill="#FFFFFF" stroke="#C23B22" stroke-width="1.9"/>
+    <circle cx="333.0" cy="488.6" r="3.8" fill="#FFFFFF" stroke="#C23B22" stroke-width="1.9"/>
+    <circle cx="392.4" cy="445.0" r="3.8" fill="#FFFFFF" stroke="#C23B22" stroke-width="1.9"/>
+  </g>
+
+  <text x="240" y="532" class="axis">20 Hz</text>
+  <text x="286" y="532" text-anchor="middle" class="axis">250</text>
+  <text x="337" y="532" text-anchor="middle" class="axis">1k</text>
+  <text x="388" y="532" text-anchor="middle" class="axis">4k</text>
+  <text x="435" y="532" text-anchor="end" class="axis">20k</text>
+
+  <g transform="translate(0, -3)">
+    <g>
+      <path d="M 261.3 575.7 A 15.2 15.2 0 1 1 282.7 575.7" fill="none" stroke="#E2E8F0" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 261.3 575.7 A 15.2 15.2 0 0 1 262.1 553.4" fill="none" stroke="#C23B22" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="272.0" cy="565.0" r="12.0" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.35"/>
+      <line x1="272.0" y1="565.0" x2="265.9" y2="557.9" stroke="#1E3A5F" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="272.0" cy="565.0" r="1.5" fill="#C23B22"/>
+      <text x="272.0" y="591.5" text-anchor="middle" class="knob-lbl">Freq</text>
+    </g>
+    <g>
+      <path d="M 326.3 575.7 A 15.2 15.2 0 1 1 347.7 575.7" fill="none" stroke="#E2E8F0" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 326.3 575.7 A 15.2 15.2 0 1 1 351.8 568.3" fill="none" stroke="#C23B22" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="337.0" cy="565.0" r="12.0" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.35"/>
+      <line x1="337.0" y1="565.0" x2="346.1" y2="567.0" stroke="#1E3A5F" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="337.0" cy="565.0" r="1.5" fill="#C23B22"/>
+      <text x="337.0" y="591.5" text-anchor="middle" class="knob-lbl">Gain</text>
+    </g>
+    <g>
+      <path d="M 391.3 575.7 A 15.2 15.2 0 1 1 412.7 575.7" fill="none" stroke="#E2E8F0" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 391.3 575.7 A 15.2 15.2 0 1 1 415.1 557.3" fill="none" stroke="#C23B22" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="402.0" cy="565.0" r="12.0" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.35"/>
+      <line x1="402.0" y1="565.0" x2="410.1" y2="560.2" stroke="#1E3A5F" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="402.0" cy="565.0" r="1.5" fill="#C23B22"/>
+      <text x="402.0" y="591.5" text-anchor="middle" class="knob-lbl">Width</text>
+    </g>
+  </g>
+  <!-- irFFT transition marker: Freq X(ω) -> Time x(t) -->
+  <line x1="337" y1="599" x2="337" y2="630" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#arr-navy)"/>
+  <rect x="287" y="604" width="100" height="15" rx="7.5" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.15"/>
+  <text x="337" y="614.2" text-anchor="middle" class="fft-pill-txt"><tspan fill="#5B21B6">irFFT</tspan><tspan fill="#64748B"> · </tspan><tspan fill="#92400E">X(ω)→x(t)</tspan></text>
+
+  <!-- Module (b2): Compressor (TIME DOMAIN x(t)) -->
+  <rect x="226" y="633" width="222" height="229" rx="6" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.15"/>
+  <rect x="226.5" y="633.5" width="221" height="22" rx="5.5" fill="#FFFBEB"/>
+  <rect x="226.5" y="649" width="221" height="7" fill="#FFFBEB"/>
+  <line x1="226" y1="656" x2="448" y2="656" stroke="#FDE68A" stroke-width="0.8"/>
+  <rect x="226" y="633" width="4.5" height="229" rx="2.2" fill="#D97706"/>
+  <text x="237" y="648" class="mod-hdr" fill="#92400E">Compressor (Att / Rel)</text>
+  <rect x="376" y="637" width="65" height="15" rx="7.5" fill="#FEF3C7" stroke="#D97706" stroke-width="0.95"/>
+  <text x="408.5" y="647.2" text-anchor="middle" class="dom-pill-txt" fill="#92400E">TIME x(t)</text>
+
+  <rect x="238" y="660" width="198" height="98" rx="3" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.9"/>
+  <g transform="translate(0, 6)">
+    <line x1="238" y1="747" x2="436" y2="747" stroke="#CBD5E1" stroke-width="0.8"/>
+    <line x1="238" y1="696" x2="436" y2="696" stroke="#64748B" stroke-width="1.1" stroke-dasharray="4 3"/>
+
+    <path d="M 244 747 L 260 729 L 274 667 L 284 710 L 296 727 L 310 733 L 326 725 L 340 663 L 352 706 L 368 727 L 384 731 L 394 708 L 408 729 L 430 747"
+          fill="#94A3B8" fill-opacity="0.16" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="3.5 2.5"/>
+    <path d="M 244 747 L 260 729 L 274 688 L 284 714 L 296 727 L 310 733 L 326 725 L 340 686 L 352 710 L 368 727 L 384 731 L 394 708 L 408 729 L 430 747 Z"
+          fill="#1E3A5F" opacity="0.28"/>
+    <path d="M 244 747 L 260 729 L 274 688 L 284 714 L 296 727 L 310 733 L 326 725 L 340 686 L 352 710 L 368 727 L 384 731 L 394 708 L 408 729 L 430 747"
+          fill="none" stroke="#1E3A5F" stroke-width="1.9"/>
+
+    <path d="M 244 737 C 258 731 268 684 276 682 C 288 682 298 717 318 725 C 330 725 335 680 343 680 C 356 680 368 719 386 725 C 392 709 396 703 402 709 C 410 721 420 731 432 737"
+          fill="none" stroke="#D97706" stroke-width="2.1" stroke-linecap="round"/>
+
+    <line x1="274" y1="669" x2="274" y2="683" stroke="#C23B22" stroke-width="1.5" marker-end="url(#arr-red)"/>
+    <line x1="340" y1="665" x2="340" y2="681" stroke="#C23B22" stroke-width="1.5" marker-end="url(#arr-red)"/>
+
+    <text x="242" y="663" class="axis" font-weight="600" fill="#64748B">Peaks</text>
+    <text x="242" y="673" class="axis" font-weight="600" fill="#64748B">tamed</text>
+    <text x="366" y="669" class="axis" font-weight="700" fill="#92400E">Envelope</text>
+    <text x="433" y="692" text-anchor="end" class="axis" font-weight="600" fill="#475569" stroke="#F8FAFC" stroke-width="3" paint-order="stroke">Threshold</text>
+  </g>
+
+    <g>
+      <path d="M 261.6 802.4 A 14.7 14.7 0 1 1 282.4 802.4" fill="none" stroke="#E2E8F0" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 261.6 802.4 A 14.7 14.7 0 0 1 281.5 780.8" fill="none" stroke="#C23B22" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="272.0" cy="792.0" r="11.5" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.35"/>
+      <line x1="272.0" y1="792.0" x2="277.8" y2="785.2" stroke="#1E3A5F" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="272.0" cy="792.0" r="1.5" fill="#C23B22"/>
+      <text x="272.0" y="818.0" text-anchor="middle" class="knob-lbl">Thresh</text>
+    </g>
+    <g>
+      <path d="M 326.6 802.4 A 14.7 14.7 0 1 1 347.4 802.4" fill="none" stroke="#E2E8F0" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 326.6 802.4 A 14.7 14.7 0 1 1 351.7 793.2" fill="none" stroke="#C23B22" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="337.0" cy="792.0" r="11.5" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.35"/>
+      <line x1="337.0" y1="792.0" x2="345.9" y2="792.7" stroke="#1E3A5F" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="337.0" cy="792.0" r="1.5" fill="#C23B22"/>
+      <text x="337.0" y="818.0" text-anchor="middle" class="knob-lbl">Ratio</text>
+    </g>
+    <g>
+      <path d="M 391.6 802.4 A 14.7 14.7 0 1 1 412.4 802.4" fill="none" stroke="#E2E8F0" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 391.6 802.4 A 14.7 14.7 0 0 1 396.6 778.3" fill="none" stroke="#C23B22" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="402.0" cy="792.0" r="11.5" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.35"/>
+      <line x1="402.0" y1="792.0" x2="398.7" y2="783.7" stroke="#1E3A5F" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="402.0" cy="792.0" r="1.5" fill="#C23B22"/>
+      <text x="402.0" y="818.0" text-anchor="middle" class="knob-lbl">Att / Rel</text>
+    </g>
+
+  <!-- Compressor Custom Autodiff Kernel Badge -->
+  <rect x="235" y="825" width="206" height="30" rx="4" fill="#FFFBEB" stroke="#F59E0B" stroke-width="0.9"/>
+  <text x="338" y="837.0" text-anchor="middle" class="ml-tag" fill="#92400E">Metal/C++ Clarke-adjoint · O(1) mem</text>
+  <text x="338" y="849.0" text-anchor="middle" class="ml-tag" fill="#1E3A5F">O(log T) Blelloch scan · time-varying</text>
+
+  <line x1="466" y1="445" x2="483" y2="445" stroke="#D97706" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+  <line x1="466" y1="564" x2="483" y2="564" stroke="#D97706" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+  <line x1="466" y1="683" x2="483" y2="683" stroke="#D97706" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+  <line x1="466" y1="802" x2="483" y2="802" stroke="#D97706" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+
+  <!-- Step (c): Bus Summing & Cross-Stem Unmasking -->
+  <rect x="486" y="339" width="206" height="531" rx="7" fill="#F8FAFC" stroke="#1E3A5F" stroke-width="1.25"/>
+  <text x="498" y="359" class="step-hdr">(c) Bus &amp; Unmasking</text>
+  <text x="498" y="373" class="sub-txt">Sidechain envelopes &amp; sum</text>
+  <line x1="496" y1="381" x2="682" y2="381" stroke="#E2E8F0" stroke-width="0.9"/>
+
+  <rect x="498" y="391" width="182" height="282" rx="6" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.15"/>
+  <rect x="498.5" y="391.5" width="181" height="33" rx="5.5" fill="#FFFBEB"/>
+  <rect x="498.5" y="418" width="181" height="7" fill="#FFFBEB"/>
+  <line x1="498" y1="425" x2="680" y2="425" stroke="#FDE68A" stroke-width="0.8"/>
+  <rect x="498" y="391" width="4.5" height="282" rx="2.2" fill="#D97706"/>
+  <text x="508" y="405.5" class="mod-hdr" fill="#92400E">Stem Unmasking</text>
+  <rect x="613" y="394.5" width="61" height="14" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="0.95"/>
+  <text x="643.5" y="404.1" text-anchor="middle" class="dom-pill-txt" fill="#92400E">TIME x(t)</text>
+  <text x="590" y="420" text-anchor="middle" class="mono-sm" fill="#92400E">Sidechain Envelopes · M<tspan dy="1.6" font-size="6.5">i→j</tspan></text>
+
+  <!-- Interaction 1: Kick carves notch in Bass -->
+  <rect x="508" y="431" width="162" height="108" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.85"/>
+  <rect x="515" y="439" width="46" height="18" rx="4" fill="#1E3A5F"/>
+  <text x="538" y="451" text-anchor="middle" class="pill-txt" fill="#FFFFFF">Kick</text>
+  <path d="M 561 448 C 584 448 590 460 590 476" fill="none" stroke="#C23B22" stroke-width="1.7" stroke-dasharray="3.5 2" marker-end="url(#arr-red)"/>
+  <text x="630" y="450" text-anchor="middle" class="axis" font-weight="700" fill="#C23B22">Sidechain</text>
+  <text x="630" y="460" text-anchor="middle" class="axis" font-weight="700" fill="#C23B22">Carve</text>
+  <line x1="516" y1="518" x2="662" y2="518" stroke="#CBD5E1" stroke-width="0.8"/>
+  <path d="M 518 512 C 540 482 575 472 604 478 C 626 484 644 498 660 510" fill="none" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <path d="M 574 476 Q 590 512 606 478 Q 590 474 574 476 Z" fill="#FEE2E2"/>
+  <path d="M 518 512 C 540 482 562 474 574 476 Q 590 512 606 478 C 626 484 644 498 660 510" fill="none" stroke="#0F766E" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="589" y="532" text-anchor="middle" class="axis" font-weight="600" fill="#334155">Kick carves 80 Hz in Bass</text>
+
+  <!-- Interaction 2: Vocals carve pocket in Guitar -->
+  <rect x="508" y="551" width="162" height="108" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.85"/>
+  <rect x="515" y="559" width="54" height="18" rx="4" fill="#0F766E"/>
+  <text x="542" y="571" text-anchor="middle" class="pill-txt" fill="#FFFFFF">Vocals</text>
+  <path d="M 569 568 C 594 568 606 578 606 594" fill="none" stroke="#C23B22" stroke-width="1.7" stroke-dasharray="3.5 2" marker-end="url(#arr-red)"/>
+  <text x="636" y="571" text-anchor="middle" class="axis" font-weight="700" fill="#C23B22">Pocket</text>
+  <line x1="516" y1="638" x2="662" y2="638" stroke="#CBD5E1" stroke-width="0.8"/>
+  <path d="M 518 630 C 544 612 576 594 610 592 C 632 592 648 604 660 622" fill="none" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <path d="M 590 594 Q 606 630 622 594 Q 606 591 590 594 Z" fill="#FEE2E2"/>
+  <path d="M 518 630 C 544 612 572 596 590 594 Q 606 630 622 594 C 636 596 648 606 660 622" fill="none" stroke="#335C85" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="589" y="652" text-anchor="middle" class="axis" font-weight="600" fill="#334155">Vocals carve 3 kHz in Guitar</text>
+
+  <!-- Sub-card (c2): Hierarchical Bus Summing -->
+  <rect x="498" y="685" width="182" height="175" rx="6" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.15"/>
+  <rect x="498.5" y="685.5" width="181" height="21" rx="5.5" fill="#FFFBEB"/>
+  <rect x="498.5" y="700" width="181" height="7" fill="#FFFBEB"/>
+  <line x1="498" y1="707" x2="680" y2="707" stroke="#FDE68A" stroke-width="0.8"/>
+  <rect x="498" y="685" width="4.5" height="175" rx="2.2" fill="#D97706"/>
+  <text x="508" y="699.5" class="mod-hdr" fill="#92400E">Bus Summing</text>
+  <rect x="613" y="688.5" width="61" height="14" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="0.95"/>
+  <text x="643.5" y="698.1" text-anchor="middle" class="dom-pill-txt" fill="#92400E">TIME x(t)</text>
+
+  <g>
+    <path d="M 512 720 C 540 720 548 742 569 742" fill="none" stroke="#1E3A5F" stroke-width="1.6"/>
+    <path d="M 512 735 C 540 735 548 744 569 744" fill="none" stroke="#0F766E" stroke-width="1.6"/>
+    <path d="M 512 750 C 540 750 548 748 569 748" fill="none" stroke="#335C85" stroke-width="1.6"/>
+    <path d="M 512 765 C 540 765 548 751 569 751" fill="none" stroke="#64748B" stroke-width="1.6"/>
+    <circle cx="589" cy="745" r="19" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.8"/>
+    <text x="589" y="751" text-anchor="middle" font-family="'Inter', sans-serif" font-size="18" font-weight="800" fill="#1E3A5F">Σ</text>
+    <line x1="608" y1="745" x2="666" y2="745" stroke="#1E3A5F" stroke-width="2.4" marker-end="url(#arr-navy)"/>
+    <text x="642" y="737" text-anchor="middle" class="axis" font-weight="700" fill="#1E3A5F">Stereo</text>
+  </g>
+
+    <g>
+      <path d="M 521.3 820.7 A 15.2 15.2 0 1 1 542.7 820.7" fill="none" stroke="#E2E8F0" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 521.3 820.7 A 15.2 15.2 0 1 1 543.4 799.9" fill="none" stroke="#C23B22" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="532.0" cy="810.0" r="12.0" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.35"/>
+      <line x1="532.0" y1="810.0" x2="539.0" y2="803.8" stroke="#1E3A5F" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="532.0" cy="810.0" r="1.5" fill="#C23B22"/>
+      <text x="532.0" y="836.5" text-anchor="middle" class="knob-lbl">Level</text>
+    </g>
+    <g>
+      <path d="M 578.3 820.7 A 15.2 15.2 0 1 1 599.7 820.7" fill="none" stroke="#E2E8F0" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 578.3 820.7 A 15.2 15.2 0 1 1 604.0 807.6" fill="none" stroke="#C23B22" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="589.0" cy="810.0" r="12.0" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.35"/>
+      <line x1="589.0" y1="810.0" x2="598.2" y2="808.5" stroke="#1E3A5F" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="589.0" cy="810.0" r="1.5" fill="#C23B22"/>
+      <text x="589.0" y="836.5" text-anchor="middle" class="knob-lbl">Pan</text>
+    </g>
+    <g>
+      <path d="M 635.3 820.7 A 15.2 15.2 0 1 1 656.7 820.7" fill="none" stroke="#E2E8F0" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 635.3 820.7 A 15.2 15.2 0 1 1 659.9 816.0" fill="none" stroke="#C23B22" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="646.0" cy="810.0" r="12.0" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.35"/>
+      <line x1="646.0" y1="810.0" x2="654.6" y2="813.7" stroke="#1E3A5F" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="646.0" cy="810.0" r="1.5" fill="#C23B22"/>
+      <text x="646.0" y="836.5" text-anchor="middle" class="knob-lbl">Carve</text>
+    </g>
+  <!-- rFFT transition marker: Time x(t) bus -> Freq X(ω) Master EQ/XO -->
+  <rect x="692" y="579" width="26" height="14" rx="7" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.05"/>
+  <text x="705" y="588.6" text-anchor="middle" class="fft-pill-txt" fill="#5B21B6">rFFT</text>
+  <line x1="692" y1="600" x2="715" y2="600" stroke="#7C3AED" stroke-width="2.4" marker-end="url(#arr-violet)"/>
+
+  <!-- Step (d): Differentiable Master Chain -->
+  <rect x="718" y="339" width="240" height="531" rx="7" fill="#F8FAFC" stroke="#0F766E" stroke-width="1.35"/>
+  <text x="730" y="359" class="step-hdr" fill="#0F766E">(d) Master Chain</text>
+  <text x="730" y="373" class="sub-txt">LTI in X(ω), nonlinear in x(t)</text>
+  <rect x="894" y="346" width="54" height="17" rx="8.5" fill="#CCFBF1" stroke="#5EEAD4" stroke-width="0.9"/>
+  <text x="921" y="357" text-anchor="middle" class="ml-tag" fill="#0F766E">θ<tspan dy="1.6" font-size="6.5">master</tspan></text>
+  <line x1="728" y1="381" x2="948" y2="381" stroke="#CCFBF1" stroke-width="1.0"/>
+
+  <!-- Master Module 1: 10-Band M/S EQ (FREQUENCY DOMAIN X(ω)) -->
+  <rect x="730" y="389" width="216" height="100" rx="6" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.15"/>
+  <rect x="730.5" y="389.5" width="215" height="20" rx="5.5" fill="#F5F3FF"/>
+  <rect x="730.5" y="403" width="215" height="6.5" fill="#F5F3FF"/>
+  <line x1="730" y1="409.5" x2="946" y2="409.5" stroke="#DDD6FE" stroke-width="0.8"/>
+  <rect x="730" y="389" width="4.5" height="100" rx="2.2" fill="#7C3AED"/>
+  <text x="740" y="402.5" class="mod-hdr" fill="#5B21B6">1. 10-Band M/S EQ</text>
+  <rect x="876" y="392" width="65" height="14" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="0.95"/>
+  <text x="908.5" y="401.6" text-anchor="middle" class="dom-pill-txt" fill="#5B21B6">FREQ X(ω)</text>
+  <rect x="740" y="413" width="144" height="66" rx="3" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.85"/>
+  <g transform="translate(0, -2)">
+    <line x1="740" y1="448" x2="884" y2="448" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="2.5 2"/>
+    <path d="M 744 453 C 768 437 792 455 818 447 C 844 441 864 433 880 441" fill="none" stroke="#5B21B6" stroke-width="1.9" stroke-linecap="round"/>
+    <path d="M 744 463 C 770 463 794 451 820 441 C 844 433 864 427 880 431" fill="none" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="4 2.5" stroke-linecap="round"/>
+    <text x="746" y="425.5" class="axis" font-weight="700" fill="#5B21B6">Mid</text>
+    <text x="880" y="424.0" text-anchor="end" class="fft-pill-txt" fill="#5B21B6">H(ω) Cytomic SVF</text>
+    <text x="878" y="475" text-anchor="end" class="axis" font-weight="700" fill="#0F766E">Side Air</text>
+  </g>
+  <g transform="translate(0, -2)">
+    <g>
+      <path d="M 903.3 451.7 A 15.2 15.2 0 1 1 924.7 451.7" fill="none" stroke="#E2E8F0" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 903.3 451.7 A 15.2 15.2 0 1 1 929.2 442.2" fill="none" stroke="#C23B22" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="914.0" cy="441.0" r="12.0" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.35"/>
+      <line x1="914.0" y1="441.0" x2="923.3" y2="441.7" stroke="#1E3A5F" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="914.0" cy="441.0" r="1.5" fill="#C23B22"/>
+      <text x="914.0" y="467.5" text-anchor="middle" class="knob-lbl">Tone</text>
+    </g>
+  </g>
+  <line x1="838" y1="489" x2="838" y2="503" stroke="#7C3AED" stroke-width="1.8" marker-end="url(#arr-violet)"/>
+  <text x="847" y="499.5" class="fft-pill-txt" fill="#5B21B6">× H(ω) (stays X(ω))</text>
+
+  <!-- Master Module 2: Bass-to-Mono Crossover (FREQUENCY DOMAIN X(ω)) -->
+  <rect x="730" y="505" width="216" height="100" rx="6" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.15"/>
+  <rect x="730.5" y="505.5" width="215" height="20" rx="5.5" fill="#F5F3FF"/>
+  <rect x="730.5" y="519" width="215" height="6.5" fill="#F5F3FF"/>
+  <line x1="730" y1="525.5" x2="946" y2="525.5" stroke="#DDD6FE" stroke-width="0.8"/>
+  <rect x="730" y="505" width="4.5" height="100" rx="2.2" fill="#7C3AED"/>
+  <text x="740" y="518.5" class="mod-hdr" fill="#5B21B6">2. Bass-to-Mono XO</text>
+  <rect x="876" y="508" width="65" height="14" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="0.95"/>
+  <text x="908.5" y="517.6" text-anchor="middle" class="dom-pill-txt" fill="#5B21B6">FREQ X(ω)</text>
+  <rect x="740" y="529" width="144" height="66" rx="3" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.85"/>
+  <g transform="translate(0, -6)">
+    <rect x="740.5" y="535.5" width="52" height="65" fill="#EDE9FE" opacity="0.58"/>
+    <line x1="792.5" y1="535" x2="792.5" y2="601" stroke="#7C3AED" stroke-width="1.3" stroke-dasharray="3 2"/>
+    <line x1="746" y1="568" x2="790" y2="568" stroke="#5B21B6" stroke-width="3.0" stroke-linecap="round"/>
+    <path d="M 792 568 C 810 568 818 553 878 552" fill="none" stroke="#1E3A5F" stroke-width="1.9" stroke-linecap="round"/>
+    <path d="M 792 568 C 810 568 818 585 878 587" fill="none" stroke="#1E3A5F" stroke-width="1.9" stroke-linecap="round"/>
+    <path d="M 792 568 C 810 568 818 553 878 552 L 878 587 C 818 585 810 568 792 568 Z" fill="#7C3AED" opacity="0.11"/>
+    <text x="766" y="550" text-anchor="middle" class="axis" font-weight="700" fill="#5B21B6">MONO</text>
+    <text x="766" y="594" text-anchor="middle" class="axis" fill="#5B21B6">&lt;150 Hz</text>
+    <text x="840" y="572" text-anchor="middle" class="axis" font-weight="700" fill="#1E3A5F">WIDE STEREO</text>
+    <text x="880" y="544" text-anchor="end" class="fft-pill-txt" fill="#5B21B6">LR4 / AP2 · H(ω)</text>
+  </g>
+  <g transform="translate(0, -6)">
+    <g>
+      <path d="M 903.3 571.7 A 15.2 15.2 0 1 1 924.7 571.7" fill="none" stroke="#E2E8F0" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 903.3 571.7 A 15.2 15.2 0 0 1 919.6 546.9" fill="none" stroke="#C23B22" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="914.0" cy="561.0" r="12.0" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.35"/>
+      <line x1="914.0" y1="561.0" x2="917.4" y2="552.3" stroke="#1E3A5F" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="914.0" cy="561.0" r="1.5" fill="#C23B22"/>
+      <text x="914.0" y="587.5" text-anchor="middle" class="knob-lbl">Split</text>
+    </g>
+  </g>
+  <!-- irFFT transition marker: Freq X(ω) -> Time x(t) nonlinear master ops -->
+  <line x1="838" y1="605" x2="838" y2="633" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#arr-navy)"/>
+  <rect x="788" y="609" width="100" height="15" rx="7.5" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.15"/>
+  <text x="838" y="619.2" text-anchor="middle" class="fft-pill-txt"><tspan fill="#5B21B6">irFFT</tspan><tspan fill="#64748B"> · </tspan><tspan fill="#92400E">X(ω)→x(t)</tspan></text>
+
+  <!-- Master Module 3: Smooth Saturation (TIME DOMAIN x(t)) -->
+  <rect x="730" y="635" width="216" height="100" rx="6" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.15"/>
+  <rect x="730.5" y="635.5" width="215" height="20" rx="5.5" fill="#FFFBEB"/>
+  <rect x="730.5" y="649" width="215" height="6.5" fill="#FFFBEB"/>
+  <line x1="730" y1="655.5" x2="946" y2="655.5" stroke="#FDE68A" stroke-width="0.8"/>
+  <rect x="730" y="635" width="4.5" height="100" rx="2.2" fill="#D97706"/>
+  <text x="740" y="648.5" class="mod-hdr" fill="#92400E">3. Saturation</text>
+  <rect x="878" y="638" width="63" height="14" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="0.95"/>
+  <text x="909.5" y="647.6" text-anchor="middle" class="dom-pill-txt" fill="#92400E">TIME x(t)</text>
+  <rect x="740" y="659" width="144" height="66" rx="3" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.85"/>
+  <g transform="translate(0, 4)">
+    <line x1="812" y1="655" x2="812" y2="721" stroke="#E2E8F0" stroke-width="0.8"/>
+    <line x1="740" y1="688" x2="884" y2="688" stroke="#E2E8F0" stroke-width="0.8"/>
+    <line x1="752" y1="716" x2="872" y2="660" stroke="#94A3B8" stroke-width="1.1" stroke-dasharray="3 2.5"/>
+    <path d="M 748 712 C 774 712 794 705 812 688 C 830 671 850 664 876 664" fill="none" stroke="#D97706" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="745" y="667" class="fft-pill-txt" fill="#92400E">ADAA1 · 2×-OS</text>
+    <text x="878" y="715" text-anchor="end" class="axis" font-weight="600" fill="#475569">Warm S-curve</text>
+  </g>
+  <g transform="translate(0, 4)">
+    <g>
+      <path d="M 903.3 691.7 A 15.2 15.2 0 1 1 924.7 691.7" fill="none" stroke="#E2E8F0" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 903.3 691.7 A 15.2 15.2 0 1 1 929.2 680.0" fill="none" stroke="#C23B22" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="914.0" cy="681.0" r="12.0" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.35"/>
+      <line x1="914.0" y1="681.0" x2="923.3" y2="680.4" stroke="#1E3A5F" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="914.0" cy="681.0" r="1.5" fill="#C23B22"/>
+      <text x="914.0" y="707.5" text-anchor="middle" class="knob-lbl">Drive</text>
+    </g>
+  </g>
+  <line x1="838" y1="735" x2="838" y2="749" stroke="#D97706" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+  <text x="847" y="745.5" class="fft-pill-txt" fill="#92400E">stays x(t)</text>
+
+  <!-- Master Module 4: Lookahead Peak Limiter (TIME DOMAIN x(t)) -->
+  <rect x="730" y="751" width="216" height="109" rx="6" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.15"/>
+  <rect x="730.5" y="751.5" width="215" height="20" rx="5.5" fill="#FFFBEB"/>
+  <rect x="730.5" y="765" width="215" height="6.5" fill="#FFFBEB"/>
+  <line x1="730" y1="771.5" x2="946" y2="771.5" stroke="#FDE68A" stroke-width="0.8"/>
+  <rect x="730" y="751" width="4.5" height="109" rx="2.2" fill="#D97706"/>
+  <text x="740" y="764.5" class="mod-hdr" fill="#92400E">4. Lookahead Limiter</text>
+  <rect x="878" y="754" width="63" height="14" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="0.95"/>
+  <text x="909.5" y="763.6" text-anchor="middle" class="dom-pill-txt" fill="#92400E">TIME x(t)</text>
+  <rect x="740" y="775" width="144" height="69" rx="3" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.85"/>
+  <g transform="translate(0, -1)">
+    <line x1="740" y1="839" x2="884" y2="839" stroke="#CBD5E1" stroke-width="0.8"/>
+    <path d="M 746 839 L 758 817 L 770 783 L 782 817 L 794 823 L 806 781 L 818 819 L 834 823 L 848 809 L 862 825 L 876 839"
+          fill="none" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="2.5 2"/>
+    <path d="M 746 839 L 758 817 L 765 799 L 775 799 L 782 817 L 794 823 L 800 799 L 812 799 L 818 819 L 834 823 L 848 809 L 862 825 L 876 839 Z"
+          fill="#1E3A5F" opacity="0.24"/>
+    <path d="M 746 839 L 758 817 L 765 799 L 775 799 L 782 817 L 794 823 L 800 799 L 812 799 L 818 819 L 834 823 L 848 809 L 862 825 L 876 839"
+          fill="none" stroke="#1E3A5F" stroke-width="1.9"/>
+    <line x1="740" y1="799" x2="884" y2="799" stroke="#C23B22" stroke-width="1.6" stroke-dasharray="5 2.5"/>
+    <text x="880" y="793" text-anchor="end" class="axis" font-weight="700" fill="#C23B22" stroke="#F8FAFC" stroke-width="3" paint-order="stroke">−1 dB Ceiling</text>
+  </g>
+  <text x="812" y="855" text-anchor="middle" class="fft-pill-txt" fill="#92400E">Metal Clarke-adjoint · lookahead</text>
+    <g>
+      <path d="M 903.3 814.7 A 15.2 15.2 0 1 1 924.7 814.7" fill="none" stroke="#E2E8F0" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 903.3 814.7 A 15.2 15.2 0 1 1 926.6 812.5" fill="none" stroke="#C23B22" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="914.0" cy="804.0" r="12.0" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.35"/>
+      <line x1="914.0" y1="804.0" x2="921.7" y2="809.3" stroke="#1E3A5F" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="914.0" cy="804.0" r="1.5" fill="#C23B22"/>
+      <text x="914.0" y="830.5" text-anchor="middle" class="knob-lbl">Ceiling</text>
+    </g>
+  <line x1="958" y1="600" x2="981" y2="600" stroke="#D97706" stroke-width="2.4" marker-end="url(#arr-amber)"/>
+  <text x="969.5" y="592" text-anchor="middle" class="fft-pill-txt" fill="#92400E">x(t)</text>
+
+  <!-- ==================== Step (e): DiffJudge Differentiable Loss (HYBRID) ==================== -->
+  <rect x="984" y="339" width="226" height="531" rx="7" fill="#FFFDFD" stroke="#C23B22" stroke-width="1.35"/>
+  <text x="996" y="359" class="step-hdr" fill="#C23B22">(e) DiffJudge Loss</text>
+  <rect x="1152" y="346" width="48" height="16" rx="8" fill="#FEF2F2" stroke="#C23B22" stroke-width="0.9"/>
+  <text x="FET" y="356.8" text-anchor="middle" class="dom-pill-txt" fill="#C23B22">Hybrid</text>
+  <text x="996" y="373" class="sub-txt">Time-Freq + Time-Domain loss</text>
+  <line x1="994" y1="381" x2="1200" y2="381" stroke="#FECACA" stroke-width="1.0"/>
+
+  <!-- Box 1: Mixed Output Waveform (TIME x(t)) -->
+  <rect x="996" y="389" width="202" height="61" rx="5" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.1"/>
+  <rect x="996" y="389" width="4" height="61" rx="2" fill="#D97706"/>
+  <text x="1006" y="403" class="mod-hdr" fill="#92400E">Mixed Output</text>
+  <rect x="1132" y="392" width="61" height="14" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="0.95"/>
+  <text x="1162.5" y="401.6" text-anchor="middle" class="dom-pill-txt" fill="#92400E">TIME x(t)</text>
+  <g transform="translate(0, -1.5)">
+    <line x1="1002" y1="428" x2="1192" y2="428" stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="2 2"/>
+    <path d="M 1002.0 425.5 L 1005.2 423.2 L 1008.3 420.4 L 1011.5 416.8 L 1014.7 413.6 L 1017.8 412.8 L 1021.0 415.4 L 1024.2 415.8 L 1027.3 414.7 L 1030.5 412.3 L 1033.7 410.0 L 1036.8 409.7 L 1040.0 412.4 L 1043.2 416.7 L 1046.3 415.9 L 1049.5 413.7 L 1052.7 410.8 L 1055.8 409.1 L 1059.0 410.4 L 1062.2 414.5 L 1065.3 417.0 L 1068.5 415.3 L 1071.7 412.2 L 1074.8 409.4 L 1078.0 409.1 L 1081.2 412.0 L 1084.3 416.8 L 1087.5 416.8 L 1090.7 413.9 L 1093.8 410.4 L 1097.0 409.0 L 1100.2 410.1 L 1103.3 414.2 L 1106.5 418.2 L 1109.7 415.8 L 1112.8 412.1 L 1116.0 409.1 L 1119.2 409.0 L 1122.3 411.8 L 1125.5 416.3 L 1128.7 417.7 L 1131.8 414.1 L 1135.0 410.3 L 1138.2 409.0 L 1141.3 409.9 L 1144.5 413.9 L 1147.7 418.0 L 1150.8 416.3 L 1154.0 412.1 L 1157.2 409.0 L 1160.3 409.0 L 1163.5 411.7 L 1166.7 415.9 L 1169.8 418.5 L 1173.0 414.9 L FET.2 412.1 L 1179.3 412.9 L 1182.5 415.9 L 1185.7 420.5 L 1188.8 424.1 L 1192.0 425.8 L 1192.0 430.2 L 1188.8 431.9 L 1185.7 435.5 L 1182.5 440.1 L 1179.3 443.1 L FET.2 443.9 L 1173.0 441.1 L 1169.8 437.5 L 1166.7 440.1 L 1163.5 444.3 L 1160.3 447.0 L 1157.2 447.0 L 1154.0 443.9 L 1150.8 439.7 L 1147.7 438.0 L 1144.5 442.1 L 1141.3 446.1 L 1138.2 447.0 L 1135.0 445.7 L 1131.8 441.9 L 1128.7 438.3 L 1125.5 439.7 L 1122.3 444.2 L 1119.2 447.0 L 1116.0 446.9 L 1112.8 443.9 L 1109.7 440.2 L 1106.5 437.8 L 1103.3 441.8 L 1100.2 445.9 L 1097.0 447.0 L 1093.8 445.6 L 1090.7 442.1 L 1087.5 439.2 L 1084.3 439.2 L 1081.2 444.0 L 1078.0 446.9 L 1074.8 446.6 L 1071.7 443.8 L 1068.5 440.7 L 1065.3 439.0 L 1062.2 441.5 L 1059.0 445.6 L 1055.8 446.9 L 1052.7 445.2 L 1049.5 442.3 L 1046.3 440.1 L 1043.2 439.3 L 1040.0 443.6 L 1036.8 446.3 L 1033.7 446.0 L 1030.5 443.7 L 1027.3 441.3 L 1024.2 440.2 L 1021.0 440.6 L 1017.8 443.2 L 1014.7 442.4 L 1011.5 439.2 L 1008.3 435.6 L 1005.2 432.8 L 1002.0 430.5 Z" fill="#1E3A5F" opacity="0.72"/>
+  </g>
+
+  <!-- Box 2: Time-Frequency Losses (Multi-Res STFT, 32-band ERB, FxEnc++/CNN14) -->
+  <rect x="996" y="458" width="202" height="144" rx="5" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.15"/>
+  <rect x="996.5" y="458.5" width="201" height="20" rx="4.5" fill="#F5F3FF"/>
+  <rect x="996.5" y="472" width="201" height="6.5" fill="#F5F3FF"/>
+  <line x1="996" y1="478.5" x2="1198" y2="478.5" stroke="#DDD6FE" stroke-width="0.8"/>
+  <rect x="996" y="458" width="4" height="144" rx="2" fill="#7C3AED"/>
+  <text x="1006" y="471.5" class="mod-hdr" fill="#5B21B6">Time-Freq Loss</text>
+  <rect x="1122" y="461" width="71" height="14" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="0.95"/>
+  <text x="1157.5" y="470.6" text-anchor="middle" class="dom-pill-txt" fill="#5B21B6">T-F X(ω,t)</text>
+
+  <rect x="1006" y="482" width="182" height="64" rx="3" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.85"/>
+  <line x1="1102" y1="490" x2="1115" y2="490" stroke="#1E3A5F" stroke-width="1.8"/>
+  <text x="1118" y="493" class="axis" font-weight="700" fill="#1E3A5F">Mix</text>
+  <line x1="1144" y1="490" x2="1157" y2="490" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="3 2"/>
+  <text x="1160" y="493" class="axis" font-weight="700" fill="#0F766E">Ref</text>
+  <g transform="translate(0, -9)">
+    <path d="M 1010 521 C 1034 506 1062 515 1094 528 C 1126 539 1154 524 1184 541
+             L 1184 530 C 1154 515 1126 520 1094 515 C 1062 508 1034 497 1010 513 Z"
+          fill="#FCA5A5" opacity="0.45"/>
+    <path d="M 1010 513 C 1034 497 1062 508 1094 515 C 1126 520 1154 515 1184 530"
+          fill="none" stroke="#0F766E" stroke-width="2.0" stroke-dasharray="4.5 2.5" stroke-linecap="round"/>
+    <path d="M 1010 521 C 1034 506 1062 515 1094 528 C 1126 539 1154 524 1184 541"
+          fill="none" stroke="#1E3A5F" stroke-width="2.0" stroke-linecap="round"/>
+  </g>
+  <text x="1114" y="541" text-anchor="middle" class="axis" font-weight="700" fill="#C23B22">Red gap = Spectral Error</text>
+  <text x="1008" y="556" class="axis">Bass</text>
+  <text x="1097" y="556" text-anchor="middle" class="axis">Mids</text>
+  <text x="1186" y="556" text-anchor="end" class="axis">Highs</text>
+
+  <rect x="1005" y="561" width="185" height="16" rx="3.5" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="0.8"/>
+  <text x="1097.5" y="571.8" text-anchor="middle" class="ml-tag" fill="#5B21B6">Multi-Res STFT + 32-band ERB</text>
+  <rect x="1005" y="581" width="185" height="16" rx="3.5" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="0.8"/>
+  <text x="1097.5" y="591.8" text-anchor="middle" class="ml-tag" fill="#5B21B6">FxEnc++ / CNN14 embeddings</text>
+
+  <!-- Box 3: Time-Domain Losses & Neural Judges (BS.1770 LUFS, True-Peak, Sub-Mono, WavLM) -->
+  <rect x="996" y="610" width="202" height="170" rx="5" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.15"/>
+  <rect x="996.5" y="610.5" width="201" height="20" rx="4.5" fill="#FFFBEB"/>
+  <rect x="996.5" y="624" width="201" height="6.5" fill="#FFFBEB"/>
+  <line x1="996" y1="630.5" x2="1198" y2="630.5" stroke="#FDE68A" stroke-width="0.8"/>
+  <rect x="996" y="610" width="4" height="170" rx="2" fill="#D97706"/>
+  <text x="1006" y="623.5" class="mod-hdr" fill="#92400E">Time-Domain Loss</text>
+  <rect x="1132" y="613" width="61" height="14" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="0.95"/>
+  <text x="1162.5" y="622.6" text-anchor="middle" class="dom-pill-txt" fill="#92400E">TIME x(t)</text>
+
+  <rect x="1006" y="635" width="182" height="12" rx="3" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.8"/>
+  <rect x="1006" y="635" width="116" height="12" rx="3" fill="#1E3A5F" opacity="0.80"/>
+  <text x="1064" y="643.8" text-anchor="middle" font-family="'Inter', sans-serif" font-size="7.8" font-weight="700" fill="#FFFFFF">Mix LUFS</text>
+  <rect x="1122" y="635" width="26" height="12" fill="#FCA5A5" opacity="0.65"/>
+  <line x1="1148" y1="632" x2="1148" y2="650" stroke="#0F766E" stroke-width="2.1"/>
+  <text x="1153" y="644.2" class="axis" font-weight="700" fill="#0F766E">Ref</text>
+
+  <rect x="1006" y="655" width="182" height="13" rx="6.5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.8"/>
+  <rect x="1032" y="656" width="130" height="11" rx="5.5" fill="#CCFBF1" opacity="0.7" stroke="#0F766E" stroke-width="1.1" stroke-dasharray="3 2"/>
+  <rect x="1050" y="657.5" width="94" height="8" rx="4" fill="#1E3A5F" opacity="0.80"/>
+  <line x1="1097" y1="652" x2="1097" y2="671" stroke="#64748B" stroke-width="1.0"/>
+  <text x="1012" y="678.5" class="axis">L</text>
+  <text x="1097" y="678.5" text-anchor="middle" class="axis">Sub-Mono / Stereo</text>
+  <text x="1182" y="678.5" text-anchor="end" class="axis">R</text>
+
+  <rect x="1005" y="684" width="185" height="16" rx="3.5" fill="#FFFBEB" stroke="#F59E0B" stroke-width="0.8"/>
+  <text x="1097.5" y="694.8" text-anchor="middle" class="ml-tag" fill="#92400E">BS.1770 LUFS · True-Peak · Sub-Mono</text>
+
+  <!-- Neural Perceptual & RLHF Sub-card -->
+  <rect x="1005" y="706" width="185" height="67" rx="4.5" fill="#F8FAFC" stroke="#94A3B8" stroke-width="0.9"/>
+  <text x="1097.5" y="719" text-anchor="middle" class="lbl-sm" font-weight="700" fill="#1E3A5F">Frozen Neural Judge &amp; RLHF</text>
+  <line x1="1012" y1="724" x2="1183" y2="724" stroke="#E2E8F0" stroke-width="0.8"/>
+  <rect x="1011" y="729" width="173" height="17" rx="3" fill="#FFFBEB" stroke="#F59E0B" stroke-width="0.8"/>
+  <text x="1097.5" y="740.2" text-anchor="middle" class="ml-tag" fill="#92400E">WavLM (Meta Audiobox PQ · x(t))</text>
+  <rect x="1011" y="750" width="173" height="17" rx="3" fill="#F0FDFA" stroke="#99F6E4" stroke-width="0.8"/>
+  <text x="1097.5" y="761.2" text-anchor="middle" class="ml-tag" fill="#0F766E">Opt. Bradley-Terry RLHF (w<tspan dy="-2.2" font-size="6.0">T</tspan><tspan dy="2.2">φ)</tspan></text>
+
+  <!-- Box 4: Total Loss Launch Box -->
+  <rect x="996" y="788" width="202" height="72" rx="6" fill="#FEF2F2" stroke="#C23B22" stroke-width="1.8"/>
+  <text x="1097" y="810" text-anchor="middle" font-family="'Inter', sans-serif" font-size="12.6px" font-weight="800" fill="#C23B22">Total Loss L(θ)</text>
+  <text x="1097" y="827.5" text-anchor="middle" class="mono-sm" fill="#7F1D1D">STFT + ERB + Neural + λ·g(θ) − w<tspan dy="-2.2" font-size="6.0">T</tspan><tspan dy="2.2">φ</tspan></text>
+  <text x="1097" y="844" text-anchor="middle" class="lbl-sm" fill="#7F1D1D">Backpropagates exact ∂L/∂θ to all knobs</text>
+
+  <!-- ==================== STEP (f): PROMINENT RED BACKWARD GRADIENT LOOP ==================== -->
+  <path d="M 1097 860 L 1097 918 L 337 918" fill="none" stroke="#C23B22" stroke-width="3.2" stroke-dasharray="9 5" stroke-linejoin="round"/>
+  <polygon points="960,918 972,912.5 972,923.5" fill="#C23B22"/>
+  <polygon points="706,918 718,912.5 718,923.5" fill="#C23B22"/>
+  <polygon points="456,918 468,912.5 468,923.5" fill="#C23B22"/>
+
+  <circle cx="838" cy="918" r="3.8" fill="#C23B22"/>
+  <line x1="838" y1="918" x2="838" y2="874" stroke="#C23B22" stroke-width="2.8" stroke-dasharray="6 3" marker-end="url(#arr-red)"/>
+  <circle cx="589" cy="918" r="3.8" fill="#C23B22"/>
+  <line x1="589" y1="918" x2="589" y2="874" stroke="#C23B22" stroke-width="2.8" stroke-dasharray="6 3" marker-end="url(#arr-red)"/>
+  <line x1="337" y1="918" x2="337" y2="874" stroke="#C23B22" stroke-width="2.8" stroke-dasharray="6 3" marker-end="url(#arr-red)"/>
+
+  <rect x="292" y="889" width="90" height="17" rx="8.5" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="0.9"/>
+  <text x="337" y="900.5" text-anchor="middle" class="axis" font-weight="700" fill="#C23B22">EQ &amp; Comp</text>
+  <rect x="541" y="889" width="96" height="17" rx="8.5" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="0.9"/>
+  <text x="589" y="900.5" text-anchor="middle" class="axis" font-weight="700" fill="#C23B22">Bus &amp; Carve</text>
+  <rect x="790" y="889" width="96" height="17" rx="8.5" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="0.9"/>
+  <text x="838" y="900.5" text-anchor="middle" class="axis" font-weight="700" fill="#C23B22">Master Knobs</text>
+
+  <!-- Optimization Loop & Autodiff Runtime Banner -->
+  <rect x="214" y="934" width="996" height="86" rx="8" fill="#FEF2F2" stroke="#C23B22" stroke-width="1.45"/>
+  <text x="712" y="954" text-anchor="middle" class="grad-hdr">Optimization Loop: Adam (30–96 steps) updates all ~200 knobs θ simultaneously</text>
+  <text x="712" y="971" text-anchor="middle" class="grad-sub">Group-Lasso sparsity pruning + primal-dual constraint multipliers — every knob learns its exact direction to minimize DiffJudge loss</text>
+  <line x1="230" y1="981" x2="1194" y2="981" stroke="#FECACA" stroke-width="0.9"/>
+
+  <!-- Autodiff Runtime Chips Row -->
+  <text x="234" y="1003" class="lbl-sm" font-weight="700" fill="#7F1D1D">Autodiff Stack:</text>
+  <rect x="312" y="990" width="94" height="20" rx="4" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="0.85"/>
+  <text x="359" y="1003" text-anchor="middle" class="ml-tag" fill="#1E3A5F">PyTorch (MPS)</text>
+  <rect x="414" y="990" width="218" height="20" rx="4" fill="#FFFBEB" stroke="#F59E0B" stroke-width="0.9"/>
+  <text x="523" y="1003" text-anchor="middle" class="ml-tag" fill="#92400E">x(t): Metal Clarke-adjoint O(1) mem</text>
+  <rect x="640" y="990" width="136" height="20" rx="4" fill="#FFFBEB" stroke="#F59E0B" stroke-width="0.9"/>
+  <text x="708" y="1003" text-anchor="middle" class="ml-tag" fill="#92400E">x(t): Blelloch O(log T)</text>
+  <rect x="784" y="990" width="194" height="20" rx="4" fill="#F5F3FF" stroke="#7C3AED" stroke-width="0.9"/>
+  <text x="881" y="1003" text-anchor="middle" class="ml-tag" fill="#5B21B6">X(ω): rFFT H(ω) SVF · LR4/AP2</text>
+  <rect x="986" y="990" width="118" height="20" rx="4" fill="#FFFBEB" stroke="#F59E0B" stroke-width="0.9"/>
+  <text x="1045" y="1003" text-anchor="middle" class="ml-tag" fill="#92400E">x(t): ADAA1 2×-OS</text>
+  <rect x="1112" y="990" width="78" height="20" rx="4" fill="#C23B22"/>
+  <text x="1151" y="1003" text-anchor="middle" class="ml-tag" fill="#FFFFFF">Exact ∂L/∂θ</text>
+
+  <!-- Wire: Stage 3 -> Stage 3B -->
+  <path d="M 1224 332 L 1250 332 L 1250 175 L 1273 175" fill="none" stroke="#1E3A5F" stroke-width="2.3" stroke-linejoin="round" marker-end="url(#arr-navy)"/>
+  <rect x="1226" y="236" width="48" height="36" rx="6" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.0"/>
+  <text x="1250" y="249.5" text-anchor="middle" class="axis" font-weight="700" fill="#1E3A5F">Tuned</text>
+  <text x="1250" y="261.5" text-anchor="middle" class="ml-tag" fill="#1E3A5F">θ*, ∇L</text>
+
+  <!-- ==================== STAGE 3B: FAST POLISH (SCBO) ==================== -->
+  <rect x="1276" y="56" width="360" height="356" rx="8" class="panel"/>
+  <rect x="1276" y="56" width="360" height="28" rx="8" fill="#EFF6FF"/>
+  <rect x="1276" y="74" width="360" height="10" fill="#EFF6FF"/>
+  <line x1="1276" y1="84" x2="1636" y2="84" stroke="#CBD5E1" stroke-width="0.9"/>
+  <text x="1290" y="75" class="stage-hdr" fill="#1E3A5F">STAGE 3B · FAST POLISH</text>
+  <rect x="1508" y="61" width="116" height="18" rx="9" fill="#1E3A5F"/>
+  <text x="1566" y="73.3" text-anchor="middle" class="pill-txt" fill="#FFFFFF">Active Subspace · BO</text>
+
+  <!-- Stage 3B Step 0: Jacobian Active Subspace -->
+  <rect x="1292" y="93" width="328" height="38" rx="5" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.05"/>
+  <text x="1456" y="108" text-anchor="middle" class="mod-hdr">Jacobian Active Subspace <tspan class="mono-sm" fill="#0F766E">(d = 5–6, SVD of ∂L/∂θ)</tspan></text>
+  <text x="1456" y="122" text-anchor="middle" class="lbl-sm">Compresses ~200 knobs into top-d sensitive directions</text>
+
+  <line x1="1456" y1="131" x2="1456" y2="143" stroke="#1E3A5F" stroke-width="1.6" marker-end="url(#arr-navy)"/>
+
+  <!-- Funnel Tier 1: 2-Fidelity Constrained Matérn-5/2 ARD GP (SCBO) -->
+  <polygon points="1294,146 1618,146 1594,218 1318,218" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.15"/>
+  <text x="1456" y="164" text-anchor="middle" class="mod-hdr">2-Fidelity Constrained GP (SCBO)</text>
+  <text x="1456" y="178" text-anchor="middle" class="mono-sm" fill="#1E3A5F">Matérn-5/2 ARD · Batch q=6 Thompson Sampling</text>
+  <text x="1456" y="192" text-anchor="middle" class="axis">Local real-plugin variations evaluated in subspace</text>
+  <g fill="#335C85" opacity="0.68">
+    <circle cx="1352" cy="206" r="2.6"/><circle cx="1368" cy="204" r="2.6"/><circle cx="1384" cy="207" r="2.6"/>
+    <circle cx="1400" cy="203" r="2.6"/><circle cx="1416" cy="206" r="2.6"/><circle cx="1432" cy="204" r="2.6"/>
+    <circle cx="1448" cy="207" r="2.6"/><circle cx="1464" cy="204" r="2.6"/><circle cx="1480" cy="206" r="2.6"/>
+    <circle cx="1496" cy="203" r="2.6"/><circle cx="1512" cy="207" r="2.6"/><circle cx="1528" cy="204" r="2.6"/>
+    <circle cx="1544" cy="206" r="2.6"/><circle cx="1560" cy="204" r="2.6"/>
+  </g>
+
+  <line x1="1456" y1="218" x2="1456" y2="232" stroke="#1E3A5F" stroke-width="1.6" marker-end="url(#arr-navy)"/>
+
+  <!-- Funnel Tier 2: Low-Fidelity 5-Section Screen -->
+  <polygon points="1322,235 1590,235 1566,294 1346,294" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.15"/>
+  <text x="1456" y="253" text-anchor="middle" class="mod-hdr">Fast Low-Fidelity Screen (5 Sections)</text>
+  <text x="1456" y="267" text-anchor="middle" class="lbl-sm">Checks tone, loudness &amp; zero-clipping constraints</text>
+  <g fill="#1E3A5F">
+    <circle cx="1408" cy="281" r="3.3"/><circle cx="1432" cy="281" r="3.3"/><circle cx="1456" cy="281" r="3.3"/>
+    <circle cx="1480" cy="281" r="3.3"/><circle cx="1504" cy="281" r="3.3"/>
+  </g>
+
+  <line x1="1456" y1="294" x2="1456" y2="308" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+  <!-- Funnel Tier 3: High-Fidelity Finalist Scoring -->
+  <rect x="1332" y="311" width="248" height="68" rx="7" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+  <text x="1456" y="329" text-anchor="middle" class="mod-hdr" fill="#0F766E">High-Fidelity Finalist Audit (Top 5)</text>
+  <text x="1456" y="346" text-anchor="middle" class="mono-sm" fill="#1E3A5F">Scored via HTDemucs + Meta Audiobox</text>
+  <text x="1456" y="365" text-anchor="middle" class="pill-txt" fill="#0F766E">★ Selects Best Real-Audio Mix</text>
+
+  <text x="1456" y="399" text-anchor="middle" class="axis">Closes sim-to-real gap on actual studio audio plugins</text>
+
+  <line x1="1456" y1="412" x2="1456" y2="433" stroke="#1E3A5F" stroke-width="2.0" marker-end="url(#arr-navy)"/>
+
+  <!-- ==================== STAGE 4: SMOOTH VOLUME & EQ AUTOMATION ==================== -->
+  <rect x="1276" y="436" width="360" height="244" rx="8" class="panel"/>
+  <rect x="1276" y="436" width="360" height="28" rx="8" fill="#F0FDFA"/>
+  <rect x="1276" y="454" width="360" height="10" fill="#F0FDFA"/>
+  <line x1="1276" y1="464" x2="1636" y2="464" stroke="#99F6E4" stroke-width="0.9"/>
+  <text x="1290" y="455" class="stage-hdr" fill="#0F766E">STAGE 4 · SMOOTH AUTOMATION</text>
+
+  <text x="1456" y="482" text-anchor="middle" class="mod-hdr">Smooth Volume &amp; EQ Automation</text>
+
+  <rect x="1292" y="492" width="328" height="124" rx="5" class="subcard"/>
+  <rect x="1292.5" y="492.5" width="54" height="104" fill="#F8FAFC"/>
+  <rect x="1346.5" y="492.5" width="70" height="104" fill="#FFFFFF"/>
+  <rect x="1416.5" y="492.5" width="84" height="104" fill="#F0FDFA"/>
+  <rect x="1500.5" y="492.5" width="60" height="104" fill="#FFFFFF"/>
+  <rect x="1560.5" y="492.5" width="59" height="104" fill="#F8FAFC"/>
+  <line x1="1346.5" y1="492" x2="1346.5" y2="596" stroke="#E2E8F0" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+  <line x1="1416.5" y1="492" x2="1416.5" y2="596" stroke="#99F6E4" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+  <line x1="1500.5" y1="492" x2="1500.5" y2="596" stroke="#99F6E4" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+  <line x1="1560.5" y1="492" x2="1560.5" y2="596" stroke="#E2E8F0" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+  <line x1="1292" y1="596" x2="1620" y2="596" stroke="#CBD5E1" stroke-width="0.9"/>
+
+  <text x="1319" y="609" text-anchor="middle" class="axis">Intro</text>
+  <text x="1381" y="609" text-anchor="middle" class="axis">Verse</text>
+  <text x="1458" y="609" text-anchor="middle" class="axis" font-weight="700" fill="#0F766E">Chorus</text>
+  <text x="1530" y="609" text-anchor="middle" class="axis">Bridge</text>
+  <text x="1590" y="609" text-anchor="middle" class="axis">Outro</text>
+
+  <path d="M 1300 572 C 1326 568 1350 546 1384 546 C 1412 546 1428 518 1458 518 C 1488 518 1506 542 1532 544 C 1558 546 1582 560 1612 574"
+        fill="none" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="1300" cy="572" r="3.2" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6"/>
+  <circle cx="1384" cy="546" r="3.2" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6"/>
+  <circle cx="1458" cy="518" r="3.2" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6"/>
+  <circle cx="1532" cy="544" r="3.2" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6"/>
+  <circle cx="1612" cy="574" r="3.2" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6"/>
+
+  <path d="M 1300 584 C 1334 578 1362 570 1396 566 C 1424 562 1444 548 1474 550 C 1502 552 1522 574 1550 570 C 1574 566 1592 576 1612 582"
+        fill="none" stroke="#1E3A5F" stroke-width="1.9" stroke-dasharray="4.5 2.5" stroke-linecap="round"/>
+  <circle cx="1396" cy="566" r="2.8" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.4"/>
+  <circle cx="1474" cy="550" r="2.8" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.4"/>
+  <circle cx="1550" cy="570" r="2.8" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.4"/>
+
+  <line x1="1302" y1="504" x2="1318" y2="504" stroke="#0F766E" stroke-width="2.1"/>
+  <text x="1323" y="507.5" class="axis" font-weight="700" fill="#0F766E">Volume rides</text>
+  <line x1="1496" y1="504" x2="1512" y2="504" stroke="#1E3A5F" stroke-width="1.9" stroke-dasharray="4 2"/>
+  <text x="1517" y="507.5" class="axis" font-weight="700" fill="#1E3A5F">EQ automation</text>
+
+  <text x="1456" y="640" text-anchor="middle" class="lbl-sm">Gradual section-to-section curves — zero abrupt jumps</text>
+  <text x="1456" y="658" text-anchor="middle" class="axis">Simplified breakpoints stay clean &amp; easy to edit</text>
+
+  <line x1="1456" y1="680" x2="1456" y2="703" stroke="#0F766E" stroke-width="2.0" marker-end="url(#arr-teal)"/>
+
+  <!-- ==================== STAGE 5: EDITABLE REAPER PROJECT (.rpp) ==================== -->
+  <rect x="1276" y="706" width="360" height="328" rx="8" fill="#F8FAFC" stroke="#1E3A5F" stroke-width="1.35"/>
+  <rect x="1276" y="706" width="360" height="28" rx="8" fill="#1E3A5F"/>
+  <rect x="1276" y="724" width="360" height="10" fill="#1E3A5F"/>
+  <text x="1290" y="725" class="stage-hdr" fill="#FFFFFF">STAGE 5 · EDITABLE REAPER (.rpp)</text>
+
+  <text x="1456" y="752" text-anchor="middle" class="sub-txt">Open directly in DAW — every knob &amp; curve stays editable</text>
+
+  <rect x="1290" y="762" width="332" height="198" rx="5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.05"/>
+  <rect x="1290.5" y="762.5" width="331" height="20" rx="4" fill="#F1F5F9"/>
+  <line x1="1290" y1="782.5" x2="1622" y2="782.5" stroke="#CBD5E1" stroke-width="0.9"/>
+  <line x1="1408" y1="762" x2="1408" y2="960" stroke="#CBD5E1" stroke-width="1.0"/>
+  <text x="1298" y="776" class="mono" fill="#1E3A5F">song_mix.rpp</text>
+  <text x="1418" y="776" class="axis">1</text>
+  <text x="1466" y="776" class="axis">17</text>
+  <text x="1514" y="776" class="axis">33</text>
+  <text x="1562" y="776" class="axis">49</text>
+  <text x="1604" y="776" class="axis">65</text>
+
+  <line x1="1290" y1="817" x2="1622" y2="817" stroke="#E2E8F0" stroke-width="0.8"/>
+  <text x="1297" y="796" class="lbl-sm" font-weight="700" fill="#0F172A">Drums</text>
+  <rect x="1297" y="801" width="34" height="12" rx="2.5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.7"/>
+  <text x="1314.0" y="809.8" text-anchor="middle" font-family="'Inter', sans-serif" font-size="7.8" font-weight="700" fill="#1E3A5F">EQ</text>
+  <rect x="1336" y="801" width="34" height="12" rx="2.5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.7"/>
+  <text x="1353.0" y="809.8" text-anchor="middle" font-family="'Inter', sans-serif" font-size="7.8" font-weight="700" fill="#1E3A5F">Comp</text>
+  <rect x="1414" y="788" width="202" height="24" rx="2.5" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.7"/>
+  <path d="M 1418.0 799.6 L 1422.2 799.5 L 1426.4 799.5 L 1430.7 799.5 L 1434.9 799.6 L 1439.1 795.3 L 1443.3 797.6 L 1447.5 798.5 L 1451.7 799.1 L 1456.0 799.4 L 1460.2 799.5 L 1464.4 799.5 L 1468.6 799.6 L 1472.8 799.6 L 1477.0 799.6 L 1481.3 796.3 L 1485.5 797.7 L 1489.7 798.6 L 1493.9 799.3 L 1498.1 799.6 L 1502.3 799.6 L 1506.6 799.6 L 1510.8 799.6 L 1515.0 793.1 L 1519.2 795.8 L 1523.4 797.6 L 1527.7 798.7 L 1531.9 799.4 L 1536.1 799.6 L 1540.3 799.6 L 1544.5 799.6 L 1548.7 799.6 L 1553.0 799.5 L 1557.2 799.5 L 1561.4 797.0 L 1565.6 798.6 L 1569.8 799.3 L 1574.0 799.6 L 1578.3 799.6 L 1582.5 799.5 L 1586.7 799.5 L 1590.9 794.2 L 1595.1 797.1 L 1599.3 798.6 L 1603.6 799.3 L 1607.8 799.6 L 1612.0 799.6 L 1612.0 800.4 L 1607.8 800.4 L 1603.6 800.7 L 1599.3 801.4 L 1595.1 802.9 L 1590.9 805.8 L 1586.7 800.5 L 1582.5 800.5 L 1578.3 800.4 L 1574.0 800.4 L 1569.8 800.7 L 1565.6 801.4 L 1561.4 803.0 L 1557.2 800.5 L 1553.0 800.5 L 1548.7 800.4 L 1544.5 800.4 L 1540.3 800.4 L 1536.1 800.4 L 1531.9 800.6 L 1527.7 801.3 L 1523.4 802.4 L 1519.2 804.2 L 1515.0 806.9 L 1510.8 800.4 L 1506.6 800.4 L 1502.3 800.4 L 1498.1 800.4 L 1493.9 800.7 L 1489.7 801.4 L 1485.5 802.3 L 1481.3 803.7 L 1477.0 800.4 L 1472.8 800.4 L 1468.6 800.4 L 1464.4 800.5 L 1460.2 800.5 L 1456.0 800.6 L 1451.7 800.9 L 1447.5 801.5 L 1443.3 802.4 L 1439.1 804.7 L 1434.9 800.4 L 1430.7 800.5 L 1426.4 800.5 L 1422.2 800.5 L 1418.0 800.4 Z" fill="#1E3A5F" opacity="0.50"/>
+
+  <line x1="1290" y1="851" x2="1622" y2="851" stroke="#E2E8F0" stroke-width="0.8"/>
+  <text x="1297" y="830" class="lbl-sm" font-weight="700" fill="#0F172A">Bass</text>
+  <rect x="1297" y="835" width="34" height="12" rx="2.5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.7"/>
+  <text x="1314.0" y="843.8" text-anchor="middle" font-family="'Inter', sans-serif" font-size="7.8" font-weight="700" fill="#1E3A5F">EQ</text>
+  <rect x="1336" y="835" width="34" height="12" rx="2.5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.7"/>
+  <text x="1353.0" y="843.8" text-anchor="middle" font-family="'Inter', sans-serif" font-size="7.8" font-weight="700" fill="#1E3A5F">Carve</text>
+  <rect x="1414" y="822" width="202" height="24" rx="2.5" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.7"/>
+  <path d="M 1418.0 830.6 L 1422.2 828.4 L 1426.4 828.0 L 1430.7 828.3 L 1434.9 826.6 L 1439.1 827.8 L 1443.3 827.6 L 1447.5 827.3 L 1451.7 829.6 L 1456.0 829.1 L 1460.2 830.1 L 1464.4 830.7 L 1468.6 828.7 L 1472.8 828.6 L 1477.0 828.1 L 1481.3 826.7 L 1485.5 828.2 L 1489.7 827.1 L 1493.9 827.2 L 1498.1 829.4 L 1502.3 828.5 L 1506.6 829.8 L 1510.8 830.9 L 1515.0 829.1 L 1519.2 829.3 L 1523.4 828.1 L 1527.7 827.0 L 1531.9 828.7 L 1536.1 826.8 L 1540.3 827.3 L 1544.5 828.8 L 1548.7 828.0 L 1553.0 829.6 L 1557.2 830.4 L 1561.4 829.7 L 1565.6 830.0 L 1569.8 828.2 L 1574.0 827.4 L 1578.3 828.6 L 1582.5 826.6 L 1586.7 827.4 L 1590.9 828.1 L 1595.1 827.6 L 1599.3 829.5 L 1603.6 829.7 L 1607.8 830.2 L 1612.0 830.6 L 1612.0 837.4 L 1607.8 837.8 L 1603.6 838.3 L 1599.3 838.5 L 1595.1 840.4 L 1590.9 839.9 L 1586.7 840.6 L 1582.5 841.4 L 1578.3 839.4 L 1574.0 840.6 L 1569.8 839.8 L 1565.6 838.0 L 1561.4 838.3 L 1557.2 837.6 L 1553.0 838.4 L 1548.7 840.0 L 1544.5 839.2 L 1540.3 840.7 L 1536.1 841.2 L 1531.9 839.3 L 1527.7 841.0 L 1523.4 839.9 L 1519.2 838.7 L 1515.0 838.9 L 1510.8 837.1 L 1506.6 838.2 L 1502.3 839.5 L 1498.1 838.6 L 1493.9 840.8 L 1489.7 840.9 L 1485.5 839.8 L 1481.3 841.3 L 1477.0 839.9 L 1472.8 839.4 L 1468.6 839.3 L 1464.4 837.3 L 1460.2 837.9 L 1456.0 838.9 L 1451.7 838.4 L 1447.5 840.7 L 1443.3 840.4 L 1439.1 840.2 L 1434.9 841.4 L 1430.7 839.7 L 1426.4 840.0 L 1422.2 839.6 L 1418.0 837.4 Z" fill="#0F766E" opacity="0.50"/>
+  <path d="M 1418 839 L 1468 834 L 1522 828 L 1570 832 L 1612 836" fill="none" stroke="#0F766E" stroke-width="1.35"/>
+  <circle cx="1468" cy="834" r="2.0" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.0"/>
+  <circle cx="1522" cy="828" r="2.0" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.0"/>
+  <circle cx="1570" cy="832" r="2.0" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.0"/>
+
+  <line x1="1290" y1="885" x2="1622" y2="885" stroke="#E2E8F0" stroke-width="0.8"/>
+  <text x="1297" y="864" class="lbl-sm" font-weight="700" fill="#0F172A">Guitar</text>
+  <rect x="1297" y="869" width="34" height="12" rx="2.5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.7"/>
+  <text x="1314.0" y="877.8" text-anchor="middle" font-family="'Inter', sans-serif" font-size="7.8" font-weight="700" fill="#1E3A5F">EQ</text>
+  <rect x="1336" y="869" width="62" height="12" rx="2.5" fill="#FEF2F2" stroke="#C23B22" stroke-width="0.7"/>
+  <path d="M 1342.5 874.6 L 1342.5 873.3 A 1.7 1.7 0 0 1 1345.9 873.3 L 1345.9 874.6" fill="none" stroke="#C23B22" stroke-width="0.85"/>
+  <rect x="1341.4" y="874.4" width="5.6" height="4.0" rx="0.8" fill="#C23B22"/>
+  <text x="1372.0" y="877.8" text-anchor="middle" font-family="'Inter', sans-serif" font-size="7.6" font-weight="700" fill="#C23B22">Artist FX</text>
+  <rect x="1414" y="856" width="202" height="24" rx="2.5" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.7"/>
+  <path d="M 1418.0 863.7 L 1422.2 863.0 L 1426.4 864.5 L 1430.7 863.1 L 1434.9 864.1 L 1439.1 864.6 L 1443.3 863.5 L 1447.5 864.9 L 1451.7 863.7 L 1456.0 863.3 L 1460.2 864.3 L 1464.4 862.1 L 1468.6 863.6 L 1472.8 863.4 L 1477.0 862.6 L 1481.3 864.9 L 1485.5 863.9 L 1489.7 865.1 L 1493.9 866.1 L 1498.1 865.7 L 1502.3 866.7 L 1506.6 866.5 L 1510.8 866.3 L 1515.0 866.8 L 1519.2 865.8 L 1523.4 866.2 L 1527.7 866.2 L 1531.9 865.7 L 1536.1 866.6 L 1540.3 866.4 L 1544.5 866.7 L 1548.7 867.0 L 1553.0 866.8 L 1557.2 867.0 L 1561.4 866.4 L 1565.6 865.5 L 1569.8 865.6 L 1574.0 863.7 L 1578.3 863.6 L 1582.5 863.5 L 1586.7 861.5 L 1590.9 863.3 L 1595.1 862.2 L 1599.3 862.2 L 1603.6 863.7 L 1607.8 862.2 L 1612.0 863.4 L 1612.0 872.6 L 1607.8 873.8 L 1603.6 872.3 L 1599.3 873.8 L 1595.1 873.8 L 1590.9 872.7 L 1586.7 874.5 L 1582.5 872.5 L 1578.3 872.4 L 1574.0 872.3 L 1569.8 870.4 L 1565.6 870.5 L 1561.4 869.6 L 1557.2 869.0 L 1553.0 869.2 L 1548.7 869.0 L 1544.5 869.3 L 1540.3 869.6 L 1536.1 869.4 L 1531.9 870.3 L 1527.7 869.8 L 1523.4 869.8 L 1519.2 870.2 L 1515.0 869.2 L 1510.8 869.7 L 1506.6 869.5 L 1502.3 869.3 L 1498.1 870.3 L 1493.9 869.9 L 1489.7 870.9 L 1485.5 872.1 L 1481.3 871.1 L 1477.0 873.4 L 1472.8 872.6 L 1468.6 872.4 L 1464.4 873.9 L 1460.2 871.7 L 1456.0 872.7 L 1451.7 872.3 L 1447.5 871.1 L 1443.3 872.5 L 1439.1 871.4 L 1434.9 871.9 L 1430.7 872.9 L 1426.4 871.5 L 1422.2 873.0 L 1418.0 872.3 Z" fill="#335C85" opacity="0.50"/>
+
+  <line x1="1290" y1="919" x2="1622" y2="919" stroke="#E2E8F0" stroke-width="0.8"/>
+  <text x="1297" y="898" class="lbl-sm" font-weight="700" fill="#0F172A">Vocals</text>
+  <rect x="1297" y="903" width="34" height="12" rx="2.5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.7"/>
+  <text x="1314.0" y="911.8" text-anchor="middle" font-family="'Inter', sans-serif" font-size="7.8" font-weight="700" fill="#1E3A5F">Comp</text>
+  <rect x="1336" y="903" width="62" height="12" rx="2.5" fill="#FEF2F2" stroke="#C23B22" stroke-width="0.7"/>
+  <path d="M 1342.5 908.6 L 1342.5 907.3 A 1.7 1.7 0 0 1 1345.9 907.3 L 1345.9 908.6" fill="none" stroke="#C23B22" stroke-width="0.85"/>
+  <rect x="1341.4" y="908.4" width="5.6" height="4.0" rx="0.8" fill="#C23B22"/>
+  <text x="1372.0" y="911.8" text-anchor="middle" font-family="'Inter', sans-serif" font-size="7.6" font-weight="700" fill="#C23B22">Artist FX</text>
+  <rect x="1414" y="890" width="202" height="24" rx="2.5" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.7"/>
+  <path d="M 1418.0 901.5 L 1422.2 901.5 L 1426.4 901.2 L 1430.7 900.9 L 1434.9 900.4 L 1439.1 899.8 L 1443.3 899.3 L 1447.5 899.0 L 1451.7 898.9 L 1456.0 897.4 L 1460.2 895.9 L 1464.4 894.7 L 1468.6 894.2 L 1472.8 894.5 L 1477.0 895.6 L 1481.3 897.2 L 1485.5 897.0 L 1489.7 897.0 L 1493.9 897.6 L 1498.1 898.5 L 1502.3 899.4 L 1506.6 900.3 L 1510.8 900.4 L 1515.0 899.7 L 1519.2 898.7 L 1523.4 897.7 L 1527.7 896.8 L 1531.9 896.2 L 1536.1 896.2 L 1540.3 896.8 L 1544.5 896.2 L 1548.7 895.0 L 1553.0 894.3 L 1557.2 894.4 L 1561.4 895.1 L 1565.6 896.4 L 1569.8 897.9 L 1574.0 898.4 L 1578.3 898.5 L 1582.5 898.8 L 1586.7 899.3 L 1590.9 900.0 L 1595.1 900.6 L 1599.3 901.0 L 1603.6 901.3 L 1607.8 901.3 L 1612.0 901.3 L 1612.0 902.7 L 1607.8 902.7 L 1603.6 902.7 L 1599.3 903.0 L 1595.1 903.4 L 1590.9 904.0 L 1586.7 904.7 L 1582.5 905.2 L 1578.3 905.5 L 1574.0 905.6 L 1569.8 906.1 L 1565.6 907.6 L 1561.4 908.9 L 1557.2 909.6 L 1553.0 909.7 L 1548.7 909.0 L 1544.5 907.8 L 1540.3 907.2 L 1536.1 907.8 L 1531.9 907.8 L 1527.7 907.2 L 1523.4 906.3 L 1519.2 905.3 L 1515.0 904.3 L 1510.8 903.6 L 1506.6 903.7 L 1502.3 904.6 L 1498.1 905.5 L 1493.9 906.4 L 1489.7 907.0 L 1485.5 907.0 L 1481.3 906.8 L 1477.0 908.4 L 1472.8 909.5 L 1468.6 909.8 L 1464.4 909.3 L 1460.2 908.1 L 1456.0 906.6 L 1451.7 905.1 L 1447.5 905.0 L 1443.3 904.7 L 1439.1 904.2 L 1434.9 903.6 L 1430.7 903.1 L 1426.4 902.8 L 1422.2 902.5 L 1418.0 902.5 Z" fill="#475569" opacity="0.50"/>
+  <path d="M 1418 907 L 1468 902 L 1522 896 L 1570 900 L 1612 904" fill="none" stroke="#0F766E" stroke-width="1.35"/>
+  <circle cx="1468" cy="902" r="2.0" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.0"/>
+  <circle cx="1522" cy="896" r="2.0" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.0"/>
+  <circle cx="1570" cy="900" r="2.0" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.0"/>
+
+  <rect x="1290.5" y="919" width="331" height="40.5" rx="3" fill="#F0FDFA"/>
+  <line x1="1290" y1="919" x2="1622" y2="919" stroke="#0F766E" stroke-width="1.0"/>
+  <line x1="1408" y1="919" x2="1408" y2="960" stroke="#99F6E4" stroke-width="0.9"/>
+  <text x="1297" y="936" class="lbl-sm" font-weight="800" fill="#0F766E">Master Bus</text>
+  <text x="1297" y="949" class="axis" fill="#334155">4 Clean Plugins</text>
+
+  <rect x="1414" y="929" width="44" height="20" rx="3" fill="#FFFFFF" stroke="#0F766E" stroke-width="0.95"/>
+  <text x="1436" y="942" text-anchor="middle" class="axis" font-weight="700" fill="#1E3A5F">EQ</text>
+  <line x1="1458" y1="939" x2="1465" y2="939" stroke="#0F766E" stroke-width="1.1"/>
+  <rect x="1465" y="929" width="46" height="20" rx="3" fill="#FFFFFF" stroke="#0F766E" stroke-width="0.95"/>
+  <text x="1488" y="942" text-anchor="middle" class="axis" font-weight="700" fill="#1E3A5F">Mono</text>
+  <line x1="1511" y1="939" x2="1518" y2="939" stroke="#0F766E" stroke-width="1.1"/>
+  <rect x="1518" y="929" width="46" height="20" rx="3" fill="#FFFFFF" stroke="#0F766E" stroke-width="0.95"/>
+  <text x="1541" y="942" text-anchor="middle" class="axis" font-weight="700" fill="#1E3A5F">Warm</text>
+  <line x1="1564" y1="939" x2="1571" y2="939" stroke="#0F766E" stroke-width="1.1"/>
+  <rect x="1571" y="929" width="45" height="20" rx="3" fill="#FFFFFF" stroke="#0F766E" stroke-width="0.95"/>
+  <text x="1593.5" y="942" text-anchor="middle" class="axis" font-weight="700" fill="#1E3A5F">Limit</text>
+
+  <!-- Bottom Deliverable Badges -->
+  <rect x="1290" y="976" width="162" height="40" rx="5" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.1"/>
+  <text x="1371" y="993" text-anchor="middle" class="pill-txt" fill="#1E3A5F">Editable Session</text>
+  <text x="1371" y="1007" text-anchor="middle" class="axis">REAPER (.rpp) · Artist FX safe</text>
+
+  <rect x="1462" y="976" width="160" height="40" rx="5" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.1"/>
+  <text x="1542" y="993" text-anchor="middle" class="pill-txt" fill="#0F766E">Master Audio</text>
+  <text x="1542" y="1007" text-anchor="middle" class="axis">24-bit WAV · Zero clips</text>
+</svg>
