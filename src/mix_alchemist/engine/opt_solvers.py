@@ -311,6 +311,33 @@ def config_combine_buckets(
     return (g_star, info) if return_info else g_star
 
 
+def apply_gradient_share_floor(
+    g_term: torch.Tensor | None,
+    ref_norm: float,
+    *,
+    min_share: float,
+    max_boost: float = 8.0,
+    eps: float = 1e-12,
+) -> tuple[torch.Tensor | None, float]:
+    """Boost an active non-zero term gradient toward `min_share * ref_norm`, capped at `max_boost`x.
+
+    Returns `(scaled_grad, boost_factor)`. Strictly leaves `None` and zero/near-zero gradients untouched
+    so inactive terms or numerical noise never amplify.
+    """
+    if g_term is None or not math.isfinite(float(ref_norm)) or float(ref_norm) <= eps:
+        return g_term, 1.0
+    if float(min_share) <= 0.0 or float(max_boost) <= 1.0:
+        return g_term, 1.0
+    t_norm = float(torch.linalg.norm(g_term.detach().float()).item())
+    if not math.isfinite(t_norm) or t_norm <= eps:
+        return g_term, 1.0
+    target_norm = float(min_share) * float(ref_norm)
+    if t_norm >= target_norm:
+        return g_term, 1.0
+    boost = min(float(max_boost), target_norm / t_norm)
+    return g_term * boost, boost
+
+
 def compute_asam_perturbation(
     params: Sequence[nn.Parameter],
     group_scales: Sequence[float] | Mapping[int, float] | float = 1.0,

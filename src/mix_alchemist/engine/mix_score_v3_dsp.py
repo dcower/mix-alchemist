@@ -870,20 +870,52 @@ def _corridor_dev(val: float, lo: float, hi: float) -> float:
     return 0.0
 
 
-def infer_genre_from_audio(audio_stereo: np.ndarray, sr: int = SR_DEFAULT) -> str:
-    """Soft heuristic genre classifier across the 5 commercial corridors when genre='auto'."""
+def _sigmoid(x: float) -> float:
+    x_c = max(-40.0, min(40.0, float(x)))
+    return 1.0 / (1.0 + math.exp(-x_c))
+
+
+def infer_genre_posterior(
+    audio_stereo: np.ndarray, sr: int = SR_DEFAULT, *, temperature: float = 1.0
+) -> dict[str, float]:
+    """Smooth temperature-scaled posterior over the 5 commercial genre corridors.
+
+    Avoids discontinuous loudness cliffs around -12..-14 LUFS when spectral balance
+    strongly indicates a guitar-driven, sub-heavy, or high-DR acoustic profile.
+    """
     lufs = measure_lufs_bs1770(audio_stereo, sr)
     tp = measure_true_peak_dbtp(audio_stereo)
     plr = tp - lufs
     erb_db, freqs, psd, _ = compute_erb32_profile(audio_stereo, sr)
     sub_e = float(np.sum(psd[(freqs >= 30.0) & (freqs <= 75.0)])) / max(float(np.sum(psd)), 1e-24)
-    if lufs < -14.2 and plr > 12.8:
-        return "acoustic_jazz"
-    if sub_e > 0.28 and lufs > -11.5:
-        return "edm_electronic" if plr < 10.2 else "hiphop_808"
-    if float(np.mean(erb_db[18:26])) - float(np.mean(erb_db[6:14])) > -6.0 and lufs > -12.5:
-        return "rock_metal"
-    return "pop_vocal"
+    tilt = float(np.mean(erb_db[18:26])) - float(np.mean(erb_db[6:14]))
+
+    # Smooth continuous evidence features (zero hard loudness cliff at -12.5 LUFS)
+    quiet_dr = _sigmoid((-14.2 - lufs) / 1.2) * _sigmoid((plr - 12.8) / 1.4)
+    sub_heavy = _sigmoid((sub_e - 0.28) / 0.06) * _sigmoid((lufs + 13.0) / 1.5)
+    edm_vs_hh = _sigmoid((10.2 - plr) / 1.4)
+    rock_tilt = _sigmoid((tilt + 6.0) / 1.8)
+    rock_loud = _sigmoid((lufs + 14.5) / 1.8)  # gentle transition across -12..-16 LUFS
+
+    logits = {
+        "acoustic_jazz": 3.4 * quiet_dr - 1.4 * sub_heavy - 0.6,
+        "edm_electronic": 3.2 * sub_heavy * edm_vs_hh - 0.8,
+        "hiphop_808": 3.2 * sub_heavy * (1.0 - edm_vs_hh) - 0.8,
+        "rock_metal": 2.4 * rock_tilt * rock_loud - 0.8 * sub_heavy - 0.2,
+        "pop_vocal": 0.9 * (1.0 - rock_tilt) * (1.0 - sub_heavy) * (1.0 - quiet_dr) + 0.15,
+    }
+    inv_t = 1.0 / max(0.1, float(temperature))
+    scaled = {k: v * inv_t for k, v in logits.items()}
+    m = max(scaled.values())
+    exps = {k: math.exp(v - m) for k, v in scaled.items()}
+    z = sum(exps.values()) or 1.0
+    return {k: float(v / z) for k, v in exps.items()}
+
+
+def infer_genre_from_audio(audio_stereo: np.ndarray, sr: int = SR_DEFAULT) -> str:
+    """Soft heuristic genre classifier across the 5 commercial corridors when genre='auto'."""
+    post = infer_genre_posterior(audio_stereo, sr)
+    return max(post, key=lambda k: post[k])
 
 
 def compute_tonal_dyn_pillar(

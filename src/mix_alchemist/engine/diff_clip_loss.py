@@ -131,6 +131,43 @@ class ClipDistortionConfig:
     w_lr_d2_asym: float = 3.5
     w_bass_thd: float = 8.0
     w_bass_kurt: float = 1.5
+    pooling_mode: str = "cvar_p95"
+    frame_ms: float = 50.0
+
+
+def _frame_cvar_pool(
+    vals: torch.Tensor,
+    mask: torch.Tensor | None = None,
+    *,
+    pooling_mode: str = "cvar_p95",
+    mean_w: float = 0.35,
+    cvar_w: float = 0.65,
+    cvar_frac: float = 0.05,
+) -> torch.Tensor:
+    """Pool frame tensor `[..., T]` via `0.35 * mean + 0.65 * CVaR-p95` (or pure `'mean'`)."""
+    t_len = int(vals.shape[-1])
+    if t_len == 0:
+        return vals.new_zeros(vals.shape[:-1])
+    if mask is None:
+        m_mean = vals.mean(dim=-1)
+        if pooling_mode == "mean" or t_len == 1:
+            return m_mean
+        k = max(1, int(math.ceil(float(cvar_frac) * t_len)))
+        return float(mean_w) * m_mean + float(cvar_w) * torch.topk(vals, k=k, dim=-1).values.mean(
+            dim=-1
+        )
+    m = mask.to(device=vals.device, dtype=vals.dtype)
+    masked_vals = vals * m
+    m_mean = masked_vals.sum(dim=-1) / m.sum(dim=-1).clamp(min=1.0)
+    if pooling_mode == "mean" or t_len == 1:
+        return m_mean
+    k_max = max(1, int(math.ceil(float(cvar_frac) * t_len)))
+    k_eff = torch.clamp(torch.ceil(float(cvar_frac) * m.sum(dim=-1)), min=1.0, max=float(k_max))
+    top_v = torch.topk(masked_vals, k=k_max, dim=-1).values
+    ranks = torch.arange(k_max, device=vals.device, dtype=vals.dtype)
+    sel = (ranks.view(*([1] * (top_v.ndim - 1)), k_max) < k_eff.unsqueeze(-1)).to(vals.dtype)
+    cvar = (top_v * sel).sum(dim=-1) / sel.sum(dim=-1).clamp(min=1.0)
+    return float(mean_w) * m_mean + float(cvar_w) * cvar
 
 
 def measure_ref_bass_thd_corridor(
@@ -355,66 +392,130 @@ class DiffClipDistortionLoss(nn.Module):
         pk_all = x4.detach().abs().amax(dim=(-2, -1))
         act_bs = (pk_all >= float(self.cfg.min_active_peak_lin)).to(dt)
 
-        # (a1) Half-wave peak asymmetry & DC offset asymmetry (per channel, then max/mean)
-        pk_pos = _smooth_pos_peak(x4, dim=-1)  # [B, S, C]
-        pk_neg = _smooth_pos_peak(-x4, dim=-1)  # [B, S, C]
-        hw_asym_ch = torch.abs(pk_pos - pk_neg) / (pk_pos + pk_neg + 1e-4)  # [B, S, C]
-        hw_asym = hw_asym_ch.amax(dim=-1)  # [B, S]
-
-        rms_ch = torch.sqrt((x4 * x4).mean(dim=-1) + 1e-12)  # [B, S, C]
-        dc_ratio = (torch.abs(x4.mean(dim=-1)) / (rms_ch + 1e-4)).amax(dim=-1)  # [B, S]
-
-        l_hw_bs = float(self.cfg.w_halfwave_asym) * (
-            F.relu(hw_asym - float(self.cfg.max_halfwave_asym_ratio)) ** 2
-        )
-        l_dc_bs = float(self.cfg.w_dc_asym) * (
-            F.relu(dc_ratio - float(self.cfg.max_dc_offset_ratio)) ** 2
-        )
-
-        # (a2) Stereo L/R peak asymmetry & single-channel HF 2nd-difference crackle asymmetry
-        if c >= 2:
-            pk_lr = torch.maximum(pk_pos[:, :, :2], pk_neg[:, :, :2])  # [B, S, 2]
-            lr_pk_asym_db = torch.abs(
-                20.0
-                * (
-                    torch.log10(pk_lr[:, :, 0].clamp(min=1e-5))
-                    - torch.log10(pk_lr[:, :, 1].clamp(min=1e-5))
-                )
+        # (a1)/(a2) 50 ms frame temporal pooling (CVaR-p95 blend avoids 30-100x burst dilution)
+        win_f = max(64, int(round((float(self.cfg.frame_ms) / 1000.0) * float(self.sr))))
+        hop_f = max(32, win_f // 2)
+        if n >= win_f * 2:
+            x_fr = x4.unfold(dimension=-1, size=win_f, step=hop_f)  # [B, S, C, n_fr, win_f]
+            fr_pk = x_fr.detach().abs().amax(dim=(-3, -1))  # [B, S, n_fr]
+            fr_act = (fr_pk >= float(self.cfg.min_active_peak_lin)).to(dt)
+            f_pos = _smooth_pos_peak(x_fr, dim=-1)  # [B, S, C, n_fr]
+            f_neg = _smooth_pos_peak(-x_fr, dim=-1)
+            hw_fr = (torch.abs(f_pos - f_neg) / (f_pos + f_neg + 1e-4)).amax(dim=2)  # [B, S, n_fr]
+            rms_fr = torch.sqrt((x_fr * x_fr).mean(dim=-1) + 1e-12)
+            dc_fr = (torch.abs(x_fr.mean(dim=-1)) / (rms_fr + 1e-4)).amax(dim=2)
+            pm = str(self.cfg.pooling_mode)
+            l_hw_bs = float(self.cfg.w_halfwave_asym) * _frame_cvar_pool(
+                F.relu(hw_fr - float(self.cfg.max_halfwave_asym_ratio)) ** 2,
+                fr_act,
+                pooling_mode=pm,
             )
-            # Gate L/R peak asymmetry slightly by peak level so quiet ambiences aren't penalized
-            hot_gate = torch.sigmoid(18.0 * (pk_lr.amax(dim=-1) - 0.12))
-            l_lr_pk_bs = (
-                float(self.cfg.w_lr_peak_asym)
-                * hot_gate
-                * (F.relu(lr_pk_asym_db - float(self.cfg.max_lr_peak_asym_db)) ** 2)
+            l_dc_bs = float(self.cfg.w_dc_asym) * _frame_cvar_pool(
+                F.relu(dc_fr - float(self.cfg.max_dc_offset_ratio)) ** 2,
+                fr_act,
+                pooling_mode=pm,
             )
-
-            if n >= 8:
-                d2_lr = x4[:, :, :2, 2:] - 2.0 * x4[:, :, :2, 1:-1] + x4[:, :, :2, :-2]
-                d2_pk_lr = _smooth_peak(d2_lr, dim=-1)  # [B, S, 2]
-                d2_rms_lr = torch.sqrt((d2_lr * d2_lr).mean(dim=-1) + 1e-12)
-                # Normalize d2 peak by channel RMS so normal stereo panning isn't flagged as crackle
-                d2_cf_lr = d2_pk_lr / (d2_rms_lr + 1e-5)
-                lr_d2_asym_db = torch.abs(
+            hw_asym = _frame_cvar_pool(hw_fr, fr_act, pooling_mode=pm)
+            dc_ratio = _frame_cvar_pool(dc_fr, fr_act, pooling_mode=pm)
+            if c >= 2:
+                pk_lr_fr = torch.maximum(f_pos[:, :, :2], f_neg[:, :, :2])  # [B, S, 2, n_fr]
+                lr_pk_db_fr = torch.abs(
                     20.0
                     * (
-                        torch.log10(d2_cf_lr[:, :, 0].clamp(min=1e-4))
-                        - torch.log10(d2_cf_lr[:, :, 1].clamp(min=1e-4))
+                        torch.log10(pk_lr_fr[:, :, 0].clamp(min=1e-5))
+                        - torch.log10(pk_lr_fr[:, :, 1].clamp(min=1e-5))
                     )
                 )
-                l_lr_d2_bs = (
-                    float(self.cfg.w_lr_d2_asym)
-                    * hot_gate
-                    * (F.relu(lr_d2_asym_db - float(self.cfg.max_lr_d2_asym_db)) ** 2)
+                hot_fr = torch.sigmoid(18.0 * (pk_lr_fr.amax(dim=2) - 0.12))
+                l_lr_pk_bs = float(self.cfg.w_lr_peak_asym) * _frame_cvar_pool(
+                    hot_fr * (F.relu(lr_pk_db_fr - float(self.cfg.max_lr_peak_asym_db)) ** 2),
+                    fr_act,
+                    pooling_mode=pm,
                 )
+                lr_pk_asym_db = _frame_cvar_pool(lr_pk_db_fr, fr_act, pooling_mode=pm)
+                d2_fr = (
+                    x_fr[:, :, :2, :, 2:] - 2.0 * x_fr[:, :, :2, :, 1:-1] + x_fr[:, :, :2, :, :-2]
+                )
+                d2_pk_fr = _smooth_peak(d2_fr, dim=-1)
+                d2_rms_fr = torch.sqrt((d2_fr * d2_fr).mean(dim=-1) + 1e-12)
+                d2_cf_fr = d2_pk_fr / (d2_rms_fr + 1e-5)
+                lr_d2_db_fr = torch.abs(
+                    20.0
+                    * (
+                        torch.log10(d2_cf_fr[:, :, 0].clamp(min=1e-4))
+                        - torch.log10(d2_cf_fr[:, :, 1].clamp(min=1e-4))
+                    )
+                )
+                l_lr_d2_bs = float(self.cfg.w_lr_d2_asym) * _frame_cvar_pool(
+                    hot_fr * (F.relu(lr_d2_db_fr - float(self.cfg.max_lr_d2_asym_db)) ** 2),
+                    fr_act,
+                    pooling_mode=pm,
+                )
+                lr_d2_asym_db = _frame_cvar_pool(lr_d2_db_fr, fr_act, pooling_mode=pm)
             else:
+                lr_pk_asym_db = z_bs
                 lr_d2_asym_db = z_bs
+                l_lr_pk_bs = z_bs
                 l_lr_d2_bs = z_bs
         else:
-            lr_pk_asym_db = z_bs
-            lr_d2_asym_db = z_bs
-            l_lr_pk_bs = z_bs
-            l_lr_d2_bs = z_bs
+            # Short-buffer fallback: single full window
+            pk_pos = _smooth_pos_peak(x4, dim=-1)  # [B, S, C]
+            pk_neg = _smooth_pos_peak(-x4, dim=-1)  # [B, S, C]
+            hw_asym_ch = torch.abs(pk_pos - pk_neg) / (pk_pos + pk_neg + 1e-4)  # [B, S, C]
+            hw_asym = hw_asym_ch.amax(dim=-1)  # [B, S]
+
+            rms_ch = torch.sqrt((x4 * x4).mean(dim=-1) + 1e-12)  # [B, S, C]
+            dc_ratio = (torch.abs(x4.mean(dim=-1)) / (rms_ch + 1e-4)).amax(dim=-1)  # [B, S]
+
+            l_hw_bs = float(self.cfg.w_halfwave_asym) * (
+                F.relu(hw_asym - float(self.cfg.max_halfwave_asym_ratio)) ** 2
+            )
+            l_dc_bs = float(self.cfg.w_dc_asym) * (
+                F.relu(dc_ratio - float(self.cfg.max_dc_offset_ratio)) ** 2
+            )
+
+            # (a2) Stereo L/R peak asymmetry & single-channel HF 2nd-difference crackle asymmetry
+            if c >= 2:
+                pk_lr = torch.maximum(pk_pos[:, :, :2], pk_neg[:, :, :2])  # [B, S, 2]
+                lr_pk_asym_db = torch.abs(
+                    20.0
+                    * (
+                        torch.log10(pk_lr[:, :, 0].clamp(min=1e-5))
+                        - torch.log10(pk_lr[:, :, 1].clamp(min=1e-5))
+                    )
+                )
+                hot_gate = torch.sigmoid(18.0 * (pk_lr.amax(dim=-1) - 0.12))
+                l_lr_pk_bs = (
+                    float(self.cfg.w_lr_peak_asym)
+                    * hot_gate
+                    * (F.relu(lr_pk_asym_db - float(self.cfg.max_lr_peak_asym_db)) ** 2)
+                )
+
+                if n >= 8:
+                    d2_lr = x4[:, :, :2, 2:] - 2.0 * x4[:, :, :2, 1:-1] + x4[:, :, :2, :-2]
+                    d2_pk_lr = _smooth_peak(d2_lr, dim=-1)  # [B, S, 2]
+                    d2_rms_lr = torch.sqrt((d2_lr * d2_lr).mean(dim=-1) + 1e-12)
+                    d2_cf_lr = d2_pk_lr / (d2_rms_lr + 1e-5)
+                    lr_d2_asym_db = torch.abs(
+                        20.0
+                        * (
+                            torch.log10(d2_cf_lr[:, :, 0].clamp(min=1e-4))
+                            - torch.log10(d2_cf_lr[:, :, 1].clamp(min=1e-4))
+                        )
+                    )
+                    l_lr_d2_bs = (
+                        float(self.cfg.w_lr_d2_asym)
+                        * hot_gate
+                        * (F.relu(lr_d2_asym_db - float(self.cfg.max_lr_d2_asym_db)) ** 2)
+                    )
+                else:
+                    lr_d2_asym_db = z_bs
+                    l_lr_d2_bs = z_bs
+            else:
+                lr_pk_asym_db = z_bs
+                lr_d2_asym_db = z_bs
+                l_lr_pk_bs = z_bs
+                l_lr_d2_bs = z_bs
 
         l_asym_bs = l_lr_pk_bs + l_hw_bs + l_dc_bs + l_lr_d2_bs
 

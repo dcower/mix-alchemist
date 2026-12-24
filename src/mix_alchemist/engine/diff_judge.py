@@ -673,20 +673,34 @@ class DiffJudge(nn.Module):
             tot = tot + l_ma_w
             info.update(ma_i)
             loss_terms["diff_macro_arc"] = l_ma_w
+            dm_j = dual_mult or {}
+            clip_dm = float(dm_j.get("clip_burst", 1.0))
+            vdip_dm = float(dm_j.get("phase_vdip", 1.0))
             l_clip, clip_i = self.clip_dist_loss(x4, bass_bus=bass_bus, loud_mask=lm_eff)
-            l_clip_w = float(self.weights.w_clip_dist) * l_clip.mean()
+            l_clip_w = clip_dm * float(self.weights.w_clip_dist) * l_clip.mean()
             tot = tot + l_clip_w
             info.update(clip_i)
             loss_terms["diff_clip_dist"] = l_clip_w
             if self.int6_guard is not None:
-                l_i6, i6_i = self.int6_guard(x4, loud_mask=lm_eff)
-                l_i6_w = float(self.w_int6) * l_i6
+                _l_i6_raw, i6_i = self.int6_guard(x4, loud_mask=lm_eff)
+                i6_clip_part = i6_i["crackle_asym"] + i6_i["sub_clip"] + i6_i["asym_pin"]
+                i6_vdip_part = i6_i["phase_vdip"]
+                i6_other_part = i6_i["upper_mid_surge"]
+                l_i6_w = float(self.w_int6) * (
+                    clip_dm * i6_clip_part + vdip_dm * i6_vdip_part + i6_other_part
+                )
                 tot = tot + l_i6_w
                 info["loss_int6_guard"] = l_i6_w
                 info.update({f"int6_{k}": v for k, v in i6_i.items()})
+                info["max_clip_burst"] = (
+                    i6_i["sub_clip"] + i6_i["asym_pin"] + l_clip.mean()
+                ).detach()
+                info["max_phase_vdip"] = i6_vdip_part.detach()
                 loss_terms["diff_int6_guard"] = l_i6_w
             else:
                 info["loss_int6_guard"] = torch.zeros((), dtype=x4.dtype, device=x4.device)
+                info["max_clip_burst"] = l_clip.mean().detach()
+                info["max_phase_vdip"] = torch.zeros((), dtype=x4.dtype, device=x4.device)
             if drum_leaves:
                 l_kit, kit_i = self.drum_kit_prior(drum_leaves, room_wet=room_wet, loud_mask=lm_eff)
                 l_kit_w = float(self.weights.w_drum_kit) * l_kit.mean()

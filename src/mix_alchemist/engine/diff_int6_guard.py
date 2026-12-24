@@ -62,6 +62,43 @@ def _smooth_max_last(x: torch.Tensor, *, beta: float = 28.0) -> torch.Tensor:
     return pk_sm + (pk_ex - pk_sm).detach()
 
 
+def _masked_temporal_pool(
+    vals: torch.Tensor,
+    mask: torch.Tensor | None = None,
+    *,
+    pooling_mode: str = "cvar_p95",
+    mean_w: float = 0.35,
+    cvar_w: float = 0.65,
+    cvar_frac: float = 0.05,
+) -> torch.Tensor:
+    """Pool frame tensor `[..., T]` via `0.35 * mean + 0.65 * CVaR-p95` (or pure `'mean'`)."""
+    t_len = int(vals.shape[-1])
+    if t_len == 0:
+        return vals.new_zeros(vals.shape[:-1])
+    if mask is None:
+        m_mean = vals.mean(dim=-1)
+        if pooling_mode == "mean" or t_len == 1:
+            return m_mean
+        k = max(1, int(math.ceil(float(cvar_frac) * t_len)))
+        cvar = torch.topk(vals, k=k, dim=-1).values.mean(dim=-1)
+        return float(mean_w) * m_mean + float(cvar_w) * cvar
+    m = mask.to(device=vals.device, dtype=vals.dtype)
+    denom = m.sum(dim=-1).clamp(min=1.0)
+    masked_vals = vals * m
+    m_mean = masked_vals.sum(dim=-1) / denom
+    if pooling_mode == "mean" or t_len == 1:
+        return m_mean
+    # Compute top-k over active frames; inactive frames stay at 0 (or -inf when needed).
+    k_max = max(1, int(math.ceil(float(cvar_frac) * t_len)))
+    n_act = m.sum(dim=-1)
+    k_eff = torch.clamp(torch.ceil(float(cvar_frac) * n_act), min=1.0, max=float(k_max))
+    top_v = torch.topk(masked_vals, k=k_max, dim=-1).values
+    ranks = torch.arange(k_max, device=vals.device, dtype=vals.dtype)
+    sel = (ranks.unsqueeze(0) < k_eff.unsqueeze(-1)).to(vals.dtype)
+    cvar = (top_v * sel).sum(dim=-1) / sel.sum(dim=-1).clamp(min=1.0)
+    return float(mean_w) * m_mean + float(cvar_w) * cvar
+
+
 def _masked_mean_bs(
     vals_bs: torch.Tensor,
     loud_mask: torch.Tensor | None = None,
@@ -141,6 +178,9 @@ class Int6GuardConfig:
     um_surge_bass_share_thr: float = 0.55
     um_surge_thr_db: float = -7.0
     w_um_surge: float = 0.20
+
+    # Temporal pooling mode ("cvar_p95" blends 0.35*mean + 0.65*top-5% CVaR; "mean" is pure mean)
+    pooling_mode: str = "cvar_p95"
 
     # Global calibrated multiplier (~2-5% grad share when violated, <0.05 on clean audio)
     guard_scale: float = 1.0
@@ -233,7 +273,6 @@ class DiffInt6Guard(nn.Module):
         d2_rms_ref = d2_rms_fr.amax(dim=(-2, -1), keepdim=True).detach().clamp(min=1e-5)
         hf_act = (d2_rms_fr.amax(dim=1) > 0.05 * d2_rms_ref.squeeze(-1)).to(x_flat.dtype)
         # Require both channels to have tiny HF presence only? No, single-channel crackle MUST fire!
-        hf_act_denom = hf_act.sum(dim=-1).clamp(min=1.0)
 
         # Per-channel normalized 4th moment (kurtosis) of Δ²x per frame -> log1p asymmetry
         u = d2_fr / (d2_rms_fr.unsqueeze(-1) + 1e-6)
@@ -242,17 +281,21 @@ class DiffInt6Guard(nn.Module):
         kurt_asym_fr = _smooth_abs(
             torch.log1p(kurt_fr[:, 0]) - torch.log1p(kurt_fr[:, 1]), eps=1e-4
         )
-        l_kurt = ((F.relu(kurt_asym_fr - cfg.crackle_kurt_asym_thr) ** 2) * hf_act).sum(
-            dim=-1
-        ) / hf_act_denom
+        l_kurt = _masked_temporal_pool(
+            F.relu(kurt_asym_fr - cfg.crackle_kurt_asym_thr) ** 2,
+            hf_act,
+            pooling_mode=cfg.pooling_mode,
+        )
 
         # Per-channel Δ²x crest factor asymmetry per frame (scale-invariant -> tolerates panned instruments)
         pk_d2_fr = _smooth_max_last(_smooth_abs(d2_fr, eps=1e-6), beta=24.0)
         crest_d2_fr = pk_d2_fr / (d2_rms_fr + 1e-6)
         crest_asym_fr = _smooth_abs(crest_d2_fr[:, 0] - crest_d2_fr[:, 1], eps=1e-4)
-        l_crest = ((F.relu(crest_asym_fr - cfg.crackle_crest_asym_thr) ** 2) * hf_act).sum(
-            dim=-1
-        ) / hf_act_denom
+        l_crest = _masked_temporal_pool(
+            F.relu(crest_asym_fr - cfg.crackle_crest_asym_thr) ** 2,
+            hf_act,
+            pooling_mode=cfg.pooling_mode,
+        )
 
         # Raw waveform frame-level peak asymmetry |pk_L - pk_R| / (rms + eps)
         win_x = min(int(cfg.crackle_frame_samples), n)
@@ -262,9 +305,11 @@ class DiffInt6Guard(nn.Module):
         x_act = (x_rms_fr > cfg.min_active_rms).to(x_flat.dtype)
         pk_x_fr = _smooth_max_last(_smooth_abs(x_fr, eps=1e-6), beta=28.0)
         pk_asym_fr = _smooth_abs(pk_x_fr[:, 0] - pk_x_fr[:, 1], eps=1e-5) / (x_rms_fr + 1e-5)
-        l_pk = ((F.relu(pk_asym_fr - cfg.crackle_pk_asym_thr) ** 2) * x_act).sum(
-            dim=-1
-        ) / x_act.sum(dim=-1).clamp(min=1.0)
+        l_pk = _masked_temporal_pool(
+            F.relu(pk_asym_fr - cfg.crackle_pk_asym_thr) ** 2,
+            x_act,
+            pooling_mode=cfg.pooling_mode,
+        )
 
         return cfg.w_crackle_asym * (
             cfg.w_crackle_kurt * l_kurt + cfg.w_crackle_crest * l_crest + cfg.w_crackle_pk * l_pk
@@ -318,7 +363,8 @@ class DiffInt6Guard(nn.Module):
             cfg.sub_clip_sigmoid_k * (abs_mid / (pk_b + eps) - cfg.sub_clip_ratio_thr)
         )
         is_flat = torch.exp(-cfg.sub_clip_curv_k * (abs_d2 / (pk_b + eps)))
-        flat_rate = (near_ceil * is_flat).mean(dim=(-3, -2, -1))
+        flat_fr = (near_ceil * is_flat).mean(dim=-1).reshape(bs, 2 * k_sel)
+        flat_rate = _masked_temporal_pool(flat_fr, pooling_mode=cfg.pooling_mode)
         return cfg.w_sub_clip * (F.relu(flat_rate - cfg.sub_clip_base_thr) ** 2)
 
     def _loss_asym_pin(self, x_flat: torch.Tensor) -> torch.Tensor:
@@ -402,9 +448,11 @@ class DiffInt6Guard(nn.Module):
         ) / sub_denom
         sub_vdip = cfg.w_vdip_shallow * shallow_sub + cfg.w_vdip_deep * deep_sub
         sub_act = (band_act.sum(dim=-1) > 0.5).to(x_flat.dtype)
-        vdip_mean = (sub_vdip * sub_act).sum(dim=-1) / sub_act.sum(dim=-1).clamp(min=1.0)
+        vdip_pool = _masked_temporal_pool(sub_vdip, sub_act, pooling_mode=cfg.pooling_mode)
         vdip_peak = (sub_vdip * sub_act).amax(dim=-1)
-        l_vdip = cfg.w_phase_vdip * (0.5 * vdip_mean + 0.5 * vdip_peak)
+        l_vdip = cfg.w_phase_vdip * (
+            vdip_pool if cfg.pooling_mode == "mean" else (0.75 * vdip_pool + 0.25 * vdip_peak)
+        )
 
         # (d) Bass-dominant upper-mid surge hinge (1.2-5 kHz vs 35-220 Hz excess)
         ptot_ft = 0.5 * (pl_ft + pr_ft)

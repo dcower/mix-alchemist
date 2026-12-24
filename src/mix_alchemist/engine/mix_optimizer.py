@@ -46,6 +46,7 @@ from mix_alchemist.engine.opt_solvers import (
     CurriculumStageSchedule,
     LookSAMState,
     apply_asam_perturbation,
+    apply_gradient_share_floor,
     classify_loss_term_bucket,
     compute_asam_perturbation,
     config_combine_buckets,
@@ -75,6 +76,24 @@ def _apply_phase_grad_masks(graph: Any, masks: Mapping[str, torch.Tensor]) -> No
     ):
         if prm.grad is not None:
             prm.grad.mul_(masks[nm])
+
+
+def post_prune_lr_lambda(s: int, t_pol: int, warmup_steps: int = 3) -> float:
+    """Smooth 3-step linear warmup (`0.48 -> 0.76 -> 1.00`) followed by cosine decay to `0.18`."""
+    s_i = max(0, int(s))
+    t_i = max(1, int(t_pol))
+    w_i = max(0, int(warmup_steps))
+    if w_i > 0 and s_i < w_i:
+        ramp = (
+            (0.48, 0.76, 1.00)
+            if w_i == 3
+            else tuple(0.48 + (0.52 * (j + 1) / float(w_i)) for j in range(w_i))
+        )
+        return float(ramp[s_i])
+    if t_i <= w_i:
+        return 1.0
+    progress = min(s_i - w_i, t_i - w_i) / float(max(1, t_i - w_i))
+    return 0.18 + 0.82 * 0.5 * (1.0 + math.cos(math.pi * progress))
 
 
 def _flat_cat(
@@ -163,6 +182,54 @@ def _backward_config_chunk(
             g_y_tot = (
                 next(iter(g_y_b.values())).to(y_mix_t.device, y_mix_t.dtype) if g_y_b else None
             )
+        # Bounded gradient-share floors for active critique & guard/clip terms (max_boost <= 8.0x)
+        share_terms = b_out.get("floor_share_terms") or {}
+        boost_log: dict[str, float] = {}
+        extra_p_dir: list[torch.Tensor | None] = [None] * len(p_trainable)
+        if share_terms and g_y_tot is not None:
+            ref_y_norm = float(torch.linalg.norm(g_y_tot.detach().float()).item())
+            for st_key, min_sh in (("critique_all", 0.04), ("guard_clip", 0.025)):
+                st_t = share_terms.get(st_key)
+                if not (torch.is_tensor(st_t) and st_t.requires_grad):
+                    continue
+                gs_st = torch.autograd.grad(
+                    st_t, [y_mix_j_t, *p_trainable], retain_graph=True, allow_unused=True
+                )
+                g_st_y = gs_st[0]
+                if g_st_y is not None:
+                    g_st_b, bst = apply_gradient_share_floor(
+                        g_st_y.detach().float(), ref_y_norm, min_share=min_sh, max_boost=8.0
+                    )
+                    if bst > 1.0 and g_st_b is not None:
+                        g_y_tot = g_y_tot + ((bst - 1.0) * g_st_y.detach()).to(
+                            y_mix_t.device, y_mix_t.dtype
+                        )
+                        boost_log[st_key] = round(bst, 3)
+                if any(g is not None for g in gs_st[1:]):
+                    dir_ref = sum(
+                        float(g.detach().float().pow(2).sum().item())
+                        for gl in g_p_dir.values()
+                        for g in gl
+                        if g is not None
+                    )
+                    dir_ref_norm = math.sqrt(max(dir_ref, 0.0))
+                    if dir_ref_norm > 1e-12:
+                        st_flat = _flat_cat(gs_st[1:], p_shapes, dev)
+                        _, bst_d = apply_gradient_share_floor(
+                            st_flat, dir_ref_norm, min_share=min_sh, max_boost=8.0
+                        )
+                        if bst_d > 1.0:
+                            for idx_p, g_p in enumerate(gs_st[1:]):
+                                if g_p is not None:
+                                    add_p = (bst_d - 1.0) * g_p.detach()
+                                    extra_p_dir[idx_p] = (
+                                        (extra_p_dir[idx_p] + add_p)
+                                        if extra_p_dir[idx_p] is not None
+                                        else add_p
+                                    )
+                            boost_log[f"{st_key}_dir"] = round(bst_d, 3)
+            if boost_log:
+                cfg_i["grad_share_boosts"] = boost_log
         if g_y_fl is not None:
             g_y_tot = (
                 (g_y_tot + g_y_fl.to(y_mix_t.device, y_mix_t.dtype))
@@ -186,13 +253,18 @@ def _backward_config_chunk(
             else (_flat_cat(next(iter(g_p_dir.values())), p_shapes, dev) if g_p_dir else None)
         )
         pos = 0
-        for prm, sh, gy, gf in zip(p_trainable, p_shapes, gs_y_p, gs_fl_dir, strict=False):
+        for prm, sh, gy, gf, gex in zip(
+            p_trainable, p_shapes, gs_y_p, gs_fl_dir, extra_p_dir, strict=False
+        ):
             n_el = int(sh.numel())
             gp = gy.detach().to(prm.device, prm.dtype) if gy is not None else None
             if dir_flat is not None:
                 gd = dir_flat[pos : pos + n_el].reshape(sh).to(prm.device, prm.dtype)
                 gp = (gp + gd) if gp is not None else gd
             pos += n_el
+            if gex is not None:
+                gx = gex.to(prm.device, prm.dtype)
+                gp = (gp + gx) if gp is not None else gx
             if gf is not None:
                 gp = (
                     (gp + gf.to(prm.device, prm.dtype))
@@ -232,6 +304,25 @@ def _backward_config_chunk(
         DEFAULT_BUCKET_PRIORITY,
         return_info=True,
     )
+    share_terms_d = b_out.get("floor_share_terms") or {}
+    if share_terms_d:
+        ref_d_norm = float(torch.linalg.norm(g_comb.detach().float()).item())
+        boost_log_d: dict[str, float] = {}
+        for st_key, min_sh in (("critique_all", 0.04), ("guard_clip", 0.025)):
+            st_t = share_terms_d.get(st_key)
+            if not (torch.is_tensor(st_t) and st_t.requires_grad):
+                continue
+            gs_st = torch.autograd.grad(st_t, p_trainable, retain_graph=True, allow_unused=True)
+            if any(g is not None for g in gs_st):
+                st_flat = _flat_cat(gs_st, p_shapes, dev)
+                _, bst_d = apply_gradient_share_floor(
+                    st_flat, ref_d_norm, min_share=min_sh, max_boost=8.0
+                )
+                if bst_d > 1.0:
+                    g_comb = g_comb + (bst_d - 1.0) * st_flat
+                    boost_log_d[st_key] = round(bst_d, 3)
+        if boost_log_d:
+            cfg_i["grad_share_boosts"] = boost_log_d
     pos = 0
     for prm, sh, gf in zip(p_trainable, p_shapes, gs_fl, strict=False):
         n_el = int(sh.numel())
@@ -676,7 +767,7 @@ def optimize_mix_graph(
     steps_b: int = 24,
     steps_c: int | None = None,
     lr: float = 0.075,
-    post_prune_lr_scale: float = 0.65,
+    post_prune_lr_scale: float = 0.25,
     lam_eq: float = 0.22,
     max_eq: int | None = None,
     crop_lufs_0: Sequence[float] | np.ndarray | torch.Tensor | None = None,
@@ -848,7 +939,21 @@ def optimize_mix_graph(
     lb_pre = lb_post = ema_sc = best_sc = None
     max_act, dual_m = (
         (int(max_eq) if max_eq is not None else default_max_eq_for_nodes(graph.K)),
-        dict.fromkeys(("kp3", "dgtr", "ovg", "dms", "msw", "tp", "lufs"), 1.0),
+        dict.fromkeys(
+            (
+                "kp3",
+                "dgtr",
+                "ovg",
+                "dms",
+                "msw",
+                "tp",
+                "lufs",
+                "sub_mono",
+                "clip_burst",
+                "phase_vdip",
+            ),
+            1.0,
+        ),
     )
     masks, trace, lr_history, cur_lam, best_loss, best_sd, reg_cache = (
         None,
@@ -1083,6 +1188,19 @@ def optimize_mix_graph(
                     ):
                         fr = fr + jd
                     bucket_out["buckets"], bucket_out["floor_reg"] = b_sums, fr
+                    share_t: dict[str, torch.Tensor] = {}
+                    crit_t = ji["_loss_terms"].get("critique_all")
+                    if torch.is_tensor(crit_t) and crit_t.requires_grad:
+                        share_t["critique_all"] = crit_t.mean() if crit_t.ndim > 0 else crit_t
+                    gc_parts = [
+                        (tv_g.mean() if tv_g.ndim > 0 else tv_g)
+                        for gk in ("diff_int6_guard", "diff_clip_dist")
+                        if torch.is_tensor(tv_g := ji["_loss_terms"].get(gk)) and tv_g.requires_grad
+                    ]
+                    if gc_parts:
+                        share_t["guard_clip"] = torch.stack(gc_parts).sum()
+                    if share_t:
+                        bucket_out["floor_share_terms"] = share_t
                     if use_yj:
                         bucket_out["y_mix"], bucket_out["y_mix_j"] = y_mix, ym_j
         else:
@@ -1297,24 +1415,20 @@ def optimize_mix_graph(
                 masks = graph.lock_and_prune(max_eq=max_act, energy_weights=stem_ew)["masks"]
                 zero_pruned_adam_state(graph, opt, masks, zero_hpf=True)
                 for gi, g in enumerate(opt.param_groups):
+                    cf_scale = max(
+                        float(post_prune_lr_scale), min(1.0, float(post_prune_lr_scale) * 4.0)
+                    )
                     g["lr"] = g["initial_lr"] = grp_base_lrs[gi] * (
-                        2.5
+                        cf_scale
                         if (curriculum.enabled and g.get("name") == "control_field")
                         else float(post_prune_lr_scale)
                     )
                 t_pol = max(1, sb + sc)
-                if use_param_groups:
 
-                    def _pol_lr_lambda(s: int, _t: int = t_pol) -> float:
-                        return 0.18 + 0.82 * 0.5 * (1.0 + math.cos(math.pi * min(s, _t) / _t))
+                def _pol_lr_lambda(s: int, _t: int = t_pol) -> float:
+                    return post_prune_lr_lambda(s, _t, warmup_steps=3)
 
-                    sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda=_pol_lr_lambda)
-                else:
-                    sched = torch.optim.lr_scheduler.CosineAnnealingLR(
-                        opt,
-                        T_max=t_pol,
-                        eta_min=float(lr) * float(post_prune_lr_scale) * 0.18,
-                    )
+                sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda=_pol_lr_lambda)
                 if isinstance(graph.master_rack, CleanMasterRackV2):
                     normalize_premaster_headroom(
                         graph,
@@ -1374,6 +1488,11 @@ def optimize_mix_graph(
                         )
                     )
 
+                sub_min_tgt = (
+                    float(getattr(getattr(judge, "floors", None), "sub_mono_min", 0.85))
+                    if judge is not None
+                    else 0.85
+                )
                 for dk, cap, stp, viol in (
                     ("kp3", 5.5, 1.4, _ji("max_kp5", 0.0) - 2.20),
                     ("dgtr", 6.0, 1.8, _ji("max_dgtr", 0.0) - dgtr_cap),
@@ -1382,6 +1501,9 @@ def optimize_mix_graph(
                     ("msw", 5.5, 1.5, -4.90 - _ji("min_msw", 0.0)),
                     ("tp", 4.0, 2.0, _ji("max_tp", -2.0) + 1.10),
                     ("lufs", 3.5, 1.0, abs(_ji("lufs", tgt_lu_m) - tgt_lu_m) - 0.35),
+                    ("sub_mono", 6.0, 4.0, (sub_min_tgt + 0.03) - _ji("min_sub", 1.0)),
+                    ("clip_burst", 5.5, 2.5, _ji("max_clip_burst", 0.0) - 0.02),
+                    ("phase_vdip", 5.5, 2.0, _ji("max_phase_vdip", 0.0) - 0.05),
                 ):
                     dual_m[dk] = (
                         min(cap, max(0.35, dual_m[dk] + stp * viol))

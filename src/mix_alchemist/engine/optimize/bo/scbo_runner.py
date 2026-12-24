@@ -153,15 +153,68 @@ def _render_scbo_candidates(
     return auds
 
 
-def _rank_key(rec: Mapping[str, Any]) -> tuple[bool, bool, bool, float]:
+def compute_min_constraint_slack(
+    rec: Mapping[str, Any],
+    *,
+    target_lufs: float = -11.5,
+    ms_floor: float = -5.5,
+    ms_ceil: float = -2.5,
+    plr_min: float = 8.0,
+    sub_min: float = 0.85,
+    sub_808_heavy: bool = False,
+    kp3_lim: float = 2.55,
+    lufs_offset: float = 0.0,
+) -> tuple[float, float]:
+    """Return `(min_slack, sum_violation)` from constraint margins (`min_slack >= 0` iff feasible)."""
+    c = extract_constraint_margins(
+        rec,
+        target_lufs=float(target_lufs),
+        ms_floor=float(ms_floor),
+        ms_ceil=float(ms_ceil),
+        plr_min=float(plr_min),
+        sub_min=float(sub_min),
+        sub_808_heavy=bool(sub_808_heavy),
+        kp3_lim=float(kp3_lim),
+        lufs_offset=float(lufs_offset),
+    )
+    return float(-np.max(c)), float(np.sum(np.maximum(0.0, c)))
+
+
+def _rank_key(
+    rec: Mapping[str, Any],
+    *,
+    ckw: Mapping[str, Any] | None = None,
+    phase1_active: bool = False,
+) -> tuple[bool, bool, bool, float, float, float]:
     audited = bool(rec.get("int6_audited", False))
     feas = bool(rec.get("feasible", False))
+    crit_ok = int(rec.get("int6_crit", 0)) == 0
+    score = float(rec.get("sel_score", -1e9))
+    if feas or not phase1_active:
+        return (audited and feas, feas, crit_ok, 0.0, 0.0, score)
+    # Phase-I Feasibility Restoration: maximize min constraint slack (minimize total violation) before objective.
+    if ckw is not None:
+        min_slack, sum_viol = compute_min_constraint_slack(rec, **ckw)
+    else:
+        min_slack = -float(rec.get("constraint_viol", 0.0))
+        sum_viol = float(rec.get("constraint_viol", 0.0))
     return (
         audited and feas,
         feas,
-        int(rec.get("int6_crit", 0)) == 0,
-        float(rec.get("sel_score", -1e9)),
+        crit_ok,
+        round(float(min_slack), 5),
+        -round(float(sum_viol), 5),
+        score,
     )
+
+
+def phase1_rank_key(
+    rec: Mapping[str, Any],
+    *,
+    ckw: Mapping[str, Any] | None = None,
+) -> tuple[bool, bool, bool, float, float, float]:
+    """Public Phase-I feasibility-restoration ranking key (maximizes min slack when infeasible)."""
+    return _rank_key(rec, ckw=ckw, phase1_active=True)
 
 
 def run_scbo_polish(
@@ -319,7 +372,14 @@ def run_scbo_polish(
         {w0_names[i]: z0_mat[i] for i in range(len(w0_names))},
         {r["name"]: float(r["sel_score"]) for r in res0},
     )
-    anchor_rec, champ_w0 = res0[0], max(res0, key=_rank_key)
+    anchor_rec = res0[0]
+    anchor_min_slack, _anchor_sum_viol = compute_min_constraint_slack(anchor_rec, **ckw)
+    phase1_active = bool(anchor_min_slack < 0.0 or (not bool(anchor_rec["feasible"])))
+
+    def _rk(r: Mapping[str, Any]) -> tuple[bool, bool, bool, float, float, float]:
+        return _rank_key(r, ckw=ckw, phase1_active=phase1_active)
+
+    champ_w0 = max(res0, key=_rk)
     hot_excess = float(anchor_rec["lufs"]) - float(skw["target_lufs"])
     pretrim_triggered = hot_excess > 0.8
     kp3_excess = max(
@@ -382,6 +442,19 @@ def run_scbo_polish(
                 ),
             )
         )
+    if phase1_active and float(champ_w0.get("sub", 1.0)) < float(skw["sub_min"]):
+        from mix_alchemist.engine.stage3b_polish import apply_master_vec
+
+        t_cands.append(
+            (
+                "scbo_w0_sub_mono_fix",
+                apply_master_vec(
+                    champ_w0["ops"],
+                    {"el_mono_hz": 40.0, "el_mono_pct": 45.0, "el_width": -0.30, "tb_coh": 0.15},
+                    safe_limiter=True,
+                ),
+            )
+        )
     if kp3_relax_triggered:
         kp3_relax_amt = max(0.15, kp3_excess)
         t_cands.append(
@@ -438,7 +511,7 @@ def run_scbo_polish(
             auds_pool[t_cands[ci][0]] = at[ci]
             dsp_by_name[rec["name"]] = float(rec["sel_score"])
         pool_all.extend(res_t)
-        champ_w0 = max(pool_all, key=_rank_key)
+        champ_w0 = max(pool_all, key=_rk)
     rescue_won = champ_w0["name"] not in set(w0_names)
     if rescue_won:
         champ_bus_ops = [copy.deepcopy(dict(o)) for o in champ_w0["ops"]]
@@ -466,7 +539,7 @@ def run_scbo_polish(
     two_tr_active = bool(solver_used == "scbo" and (not bool(anchor_rec["feasible"])))
     tr_radii, prev_best, prev_mv = (
         [1.05, 0.90],
-        _rank_key(champ_w0),
+        _rk(champ_w0),
         float(min(np.sum(np.maximum(0.0, c)) for c in C_obs)),
     )
     cma_opt = (
@@ -617,8 +690,8 @@ def run_scbo_polish(
                 y_tot += len(res_w)
                 y_feas += sum(1 for r in res_w if r["feasible"])
                 waves_ran += 1
-                best_now = max(pool_all, key=_rank_key)
-                cur_best = _rank_key(best_now)
+                best_now = max(pool_all, key=_rk)
+                cur_best = _rk(best_now)
                 cur_mv = float(min(np.sum(np.maximum(0.0, c)) for c in C_obs))
                 tr_radii[0] = (
                     min(1.8, tr_radii[0] * 1.3)
@@ -644,7 +717,7 @@ def run_scbo_polish(
                 if use_neural and n_waves >= 2 and w == 0:
                     k_mid = max(3, min(4, int(finalist_k)))
                     pick_m = sorted(
-                        {c["name"]: c for c in pool_all}.values(), key=_rank_key, reverse=True
+                        {c["name"]: c for c in pool_all}.values(), key=_rk, reverse=True
                     )[:k_mid]
                     if anchor_rec["name"] not in {c["name"] for c in pick_m}:
                         pick_m = [*pick_m[: max(0, k_mid - 1)], anchor_rec]
@@ -654,7 +727,7 @@ def run_scbo_polish(
             ren_m.close()
     # Deferred `_audit_int6`: audit Top-6 finalists + anchor + ALL already neural-scored Wave-1 candidates!
     by_name_pre = {c["name"]: c for c in pool_all}
-    top6_pre = sorted(by_name_pre.values(), key=_rank_key, reverse=True)[:6]
+    top6_pre = sorted(by_name_pre.values(), key=_rk, reverse=True)[:6]
     audit_map = {c["name"]: c for c in top6_pre}
     audit_map.setdefault(anchor_rec["name"], anchor_rec)
     for nm, nrec in neural_by_name.items():
@@ -757,7 +830,7 @@ def run_scbo_polish(
         round(max(0.0, time.perf_counter() - t0 - neural_s), 2),
         max(1, min(6, int(finalist_k))),
     )
-    ranked_aud = sorted(aud_by_name.values(), key=_rank_key, reverse=True)
+    ranked_aud = sorted(aud_by_name.values(), key=_rk, reverse=True)
     if use_neural:
         if not neural_by_name:
             pick_f = ranked_aud[:k_fin]
@@ -770,7 +843,7 @@ def run_scbo_polish(
             _eval_neural(unscored)
         # Strict audited-only eligibility: NO unaudited candidate may ever win
         audited_neural = [r for r in neural_by_name.values() if bool(r.get("int6_audited", False))]
-        fin = sorted(audited_neural or ranked_aud[:k_fin], key=_rank_key, reverse=True)
+        fin = sorted(audited_neural or ranked_aud[:k_fin], key=_rk, reverse=True)
         # Never let nuclear rescue (int6_deep_safe, 0.40x faders / 0.45x EQ) override a clean sub==0 mix
         non_rescue_clean = [
             r
@@ -804,7 +877,8 @@ def run_scbo_polish(
             anchor_eval = anchor_rec
     else:
         fin, anchor_eval = ranked_aud[:k_fin], anchor_rec
-    win = fin[0] if _rank_key(fin[0]) >= _rank_key(anchor_eval) else anchor_eval
+    win = fin[0] if _rk(fin[0]) >= _rk(anchor_eval) else anchor_eval
+    win_min_slack, _win_sum_viol = compute_min_constraint_slack(win, **ckw)
     win_verify_info: dict[str, Any] | None = None
     if verify_winner_all_sections and all_secs and len(all_secs) > len(secs):
         win, win_verify_info = _verify_winner_all_sections(
@@ -879,8 +953,11 @@ def run_scbo_polish(
         "stage_a_wall_s": stage_a_s,
         "stage_b_wall_s": round(neural_s, 2),
         "winner": win["name"],
+        "phase1_restoration_active": bool(phase1_active),
+        "anchor_min_slack": round(anchor_min_slack, 4),
+        "winner_min_slack": round(win_min_slack, 4),
         "anchor_sel_score": float(anchor_eval["sel_score"]),
-        "zero_regression_ok": _rank_key(win) >= _rank_key(anchor_eval),
+        "zero_regression_ok": _rk(win) >= _rk(anchor_eval),
         "ops_added": len(win["ops"]) - len(base_ops),
         "bus_clarity_added": bus_added,
         "wall_s": round(time.perf_counter() - t0, 2),

@@ -45,7 +45,7 @@ from mix_alchemist.engine.mix_score_v3_dsp import (
     erb32_edges_hz,
     get_calibrated_genre_corridor,
     get_stem_balance_corridor,
-    infer_genre_from_audio,
+    infer_genre_posterior,
     measure_lufs_bs1770,
 )
 from mix_alchemist.engine.mix_score_v3_integrity import (
@@ -652,6 +652,42 @@ def _level_matched_dsp_perceptual_anchor(
     )
 
 
+def resolve_genre_with_manifold(
+    audio_stereo: np.ndarray,
+    sr: int = SR_DEFAULT,
+    *,
+    requested_genre: str = "auto",
+    manifold_loader: Any = None,
+) -> tuple[str, dict[str, Any]]:
+    """Resolve genre smoothly, avoiding discontinuous drops to a 0-ref cluster near -12..-14 LUFS."""
+    if requested_genre != "auto":
+        return requested_genre, {"mode": "explicit", "requested": requested_genre}
+    loader = manifold_loader if manifold_loader is not None else load_commercial_manifold
+    posterior = infer_genre_posterior(audio_stereo, sr)
+    raw_top = max(posterior, key=lambda k: posterior[k])
+    ref_counts: dict[str, int] = {}
+    for g in posterior:
+        man = loader(g)
+        ref_counts[g] = int(getattr(man, "n_active_tracks", 0)) if man is not None else 0
+    chosen = raw_top
+    fallback_used = False
+    if ref_counts.get(raw_top, 0) == 0:
+        populated = [(g, p) for g, p in posterior.items() if ref_counts.get(g, 0) > 0]
+        if populated:
+            best_pop_g, best_pop_p = max(populated, key=lambda kv: kv[1])
+            if best_pop_p >= 0.15:
+                chosen = best_pop_g
+                fallback_used = True
+    return chosen, {
+        "mode": "soft_posterior_populated" if fallback_used else "soft_posterior",
+        "raw_top": raw_top,
+        "chosen": chosen,
+        "fallback_to_populated": fallback_used,
+        "posterior": {k: round(float(v), 4) for k, v in posterior.items()},
+        "manifold_refs": ref_counts,
+    }
+
+
 def score_mix_v3(
     audio_stereo: np.ndarray,
     sr: int = SR_DEFAULT,
@@ -676,7 +712,7 @@ def score_mix_v3(
 
     wins = stratify_song_windows(x, sr=sr_use, max_windows=cfg.max_windows)
     overall_lufs = measure_lufs_bs1770(x, sr_use)
-    genre_used = infer_genre_from_audio(x, sr_use) if cfg.genre == "auto" else cfg.genre
+    genre_used, genre_routing = resolve_genre_with_manifold(x, sr_use, requested_genre=cfg.genre)
     # Quiet-passage shortcut applies ONLY to genuine ambient/quiet passages (genre='auto'/'universal' or <-34 LUFS),
     # NEVER bypassing explicit genre corridors (e.g. unmastered -26 LUFS rock_metal OR naturally quiet acoustic_jazz)!
     explicit_genre = cfg.genre in (
@@ -735,7 +771,11 @@ def score_mix_v3(
                 "bass_minus_guitars_db": None,
                 "corridor": get_stem_balance_corridor(genre_used),
             },
-            diagnostics={"perceptual": mert_diag, "quiet_cleanliness": round(q_clean, 2)},
+            diagnostics={
+                "perceptual": mert_diag,
+                "quiet_cleanliness": round(q_clean, 2),
+                "genre_routing": genre_routing,
+            },
         )
 
     # Select representative active window (highest-energy non-quiet window) for expensive neural/Demucs ops
@@ -879,6 +919,7 @@ def score_mix_v3(
         ),
         diagnostics={
             "version": MIX_SCORE_VERSION,
+            "genre_routing": genre_routing,
             "perceptual": {
                 **mert_diag,
                 "neural_raw_score": round(mert_s, 2) if mert_s is not None else None,

@@ -1302,7 +1302,13 @@ def eval_era_psycho_floors(
     l_plr = 12.0 * ((F.relu(fl_plr_min - plr) ** 2) * lm).sum(1) / lm_d
     l_punch = 24.0 * ((F.relu(fl_punch - pf["punch_db"]) ** 2) * lm).sum(1) / lm_d
     l_lr = 150.0 * ((F.relu(torch.abs(lr_bal) - 0.30) ** 2) * lm).sum(1) / lm_d
-    l_sub = 60.0 * ((F.relu(fl_sub - sub_c) ** 2) * lm).sum(1) / lm_d
+    sub_dm = float(dm.get("sub_mono", 1.0))
+    sub_pre_margin = 0.03
+    sub_soft = F.softplus(40.0 * ((fl_sub + sub_pre_margin) - sub_c)) / 40.0
+    l_sub = sub_dm * (
+        18.0 * ((sub_soft**2) * lm).sum(1) / lm_d
+        + 60.0 * ((F.relu(fl_sub - sub_c) ** 2) * lm).sum(1) / lm_d
+    )
     l_cfull = (
         220.0 * ((F.relu(fl_c_lo - c_full) ** 2 + F.relu(c_full - fl_c_hi) ** 2) * lm).sum(1) / lm_d
     )

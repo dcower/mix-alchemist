@@ -427,9 +427,10 @@ def propose_scbo_batch(
     )
     _, d = Z.shape
     viols, feas = np.sum(np.maximum(0.0, C), axis=1), np.all(C <= 0.0, axis=1)
+    min_slacks = -np.max(C, axis=1)
     y_mu, _ = obj_gp.predict(Z)
-    i_minv = int(np.argmin(viols))
-    i_best_f = int(np.where(feas)[0][np.argmax(y_mu[feas])]) if np.any(feas) else 0
+    i_minv = int(max(range(len(Z)), key=lambda i: (float(min_slacks[i]), -float(viols[i]))))
+    i_best_f = int(np.where(feas)[0][np.argmax(y_mu[feas])]) if np.any(feas) else i_minv
     c_gps = [Matern52ARDGP().fit(Z, C[:, k]) for k in range(C.shape[1])]
     use_2tr = (
         bool(two_tr)
