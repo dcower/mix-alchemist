@@ -193,11 +193,11 @@ def _backward_config_chunk(
         extra_p_dir: list[torch.Tensor | None] = [None] * len(p_trainable)
         if active_share and g_y_tot is not None:
             ref_y_norm = float(torch.linalg.norm(g_y_tot.detach().float()).item())
-            for si, (st_key, min_sh, st_t) in enumerate(active_share):
+            for st_key, min_sh, st_t in active_share:
                 gs_st = torch.autograd.grad(
                     st_t,
                     [y_mix_j_t, *p_trainable],
-                    retain_graph=(si < len(active_share) - 1),
+                    retain_graph=True,
                     allow_unused=True,
                 )
                 g_st_y = gs_st[0]
