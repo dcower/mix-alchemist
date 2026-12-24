@@ -2086,9 +2086,9 @@ def export_explainer_bundle(
 
         jobs: list[dict[str, Any]] = []
         job_tags: list[tuple[int, str, int]] = []
-        for sec_i, _sm in enumerate(sec_meta):
-            t0 = float(sm["start_s"])
-            d_s = float(sm["dur_s"])
+        for sec_i, sec_item in enumerate(sec_meta):
+            t0 = float(sec_item["start_s"])
+            d_s = float(sec_item["dur_s"])
             for ci, cg in enumerate(traj_graphs):
                 jobs.append({"graph": cg, "t0_s": t0, "dur_s": d_s, "return_premaster": False})
                 job_tags.append((sec_i, "traj", ci))

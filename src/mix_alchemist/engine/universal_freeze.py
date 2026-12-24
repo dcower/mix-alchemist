@@ -1024,7 +1024,7 @@ def _analyze_day0_hygiene(
             ),
             2,
         )
-        for cr, _ba, pk_db, cur_db in active_pks:
+        for cr, ba, pk_db, cur_db in active_pks:
             headroom_trims.append(
                 {
                     "role": cr,
@@ -1047,7 +1047,7 @@ def _analyze_day0_hygiene(
     elif active_pks and ((rpp_path is None) or (not dyn_bus_jobs)):
         if (max_pk := max(pk_db for _, _, pk_db, _ in active_pks)) > -1.0:
             u_trim = round(max(-24.0, min(0.0, -4.5 - max_pk)), 2)
-            for cr, _ba, pk_db, cur_db in active_pks:
+            for cr, ba, pk_db, cur_db in active_pks:
                 headroom_trims.append(
                     {
                         "role": cr,
@@ -1067,7 +1067,7 @@ def _analyze_day0_hygiene(
                     }
                 )
     elif active_pks:
-        for cr, _ba, pk_db, cur_db in active_pks:
+        for cr, ba, pk_db, cur_db in active_pks:
             if pk_db > 0.5:
                 trim_db = round(max(-24.0, -4.5 - pk_db), 2)
                 headroom_trims.append(

@@ -105,6 +105,49 @@ def test_dedup_shims_and_dead_module_removed() -> None:
         assert n_lines <= 100, f"Compat shim {shim} grew too large ({n_lines} LOC)"
 
 
+def _iter_target_names(node: ast.AST) -> list[str]:
+    if isinstance(node, ast.Name):
+        return [node.id]
+    if isinstance(node, (ast.Tuple, ast.List)):
+        out: list[str] = []
+        for elt in node.elts:
+            out.extend(_iter_target_names(elt))
+        return out
+    if isinstance(node, ast.Starred):
+        return _iter_target_names(node.value)
+    return []
+
+
+def test_no_stale_loop_target_shadowing() -> None:
+    """Catch B007-style bugs where ``for _x in ...`` still reads stale ``x``."""
+    violations: list[str] = []
+    for path in _iter_py(SRC_ROOT) + _iter_py(REPO_ROOT / "tests"):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.For, ast.AsyncFor)):
+                continue
+            prefixed = [
+                name
+                for name in _iter_target_names(node.target)
+                if name.startswith("_") and len(name) > 1 and not name.startswith("__")
+            ]
+            if not prefixed:
+                continue
+            loaded: dict[str, list[int]] = {}
+            for stmt in [*node.body, *node.orelse]:
+                for sub in ast.walk(stmt):
+                    if isinstance(sub, ast.Name) and isinstance(sub.ctx, ast.Load):
+                        loaded.setdefault(sub.id, []).append(sub.lineno)
+            for name in prefixed:
+                bare = name[1:]
+                if bare in loaded:
+                    lines = sorted(set(loaded[bare]))
+                    violations.append(
+                        f"{path.relative_to(REPO_ROOT)}:{node.lineno}: {name} shadows loaded {bare} at lines {lines}"
+                    )
+    assert violations == [], f"Stale loop target shadowing found: {violations}"
+
+
 def test_repo_hygiene_no_forbidden_binaries_or_large_blobs() -> None:
     hits: list[str] = []
     for p in REPO_ROOT.rglob("*"):
