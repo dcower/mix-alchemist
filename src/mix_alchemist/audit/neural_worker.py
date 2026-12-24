@@ -308,9 +308,14 @@ class NeuralWorkerHub:
                     s0 = (x.shape[0] - win_n) // 2
                     x = x[s0 : s0 + win_n]
                 batch.append(
-                    {"wav": torch.from_numpy(np.ascontiguousarray(x.T)), "sample_rate": sr}
+                    {"path": torch.from_numpy(np.ascontiguousarray(x.T)), "sample_rate": sr}
                 )
-            for (wid, key, _arr), raw in zip(miss, pred.forward(batch), strict=True):
+            preds: list[dict[str, Any]] = []
+            for start in range(0, len(batch), 8):
+                preds.extend(pred.forward(batch[start : start + 8]))
+            if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+                torch.mps.empty_cache()
+            for (wid, key, _arr), raw in zip(miss, preds, strict=True):
                 rec = {k: round(float(raw.get(k, 0.0)), 4) for k in ("PQ", "CE", "CU", "PC")}
                 self._ab_cache.set(key, rec)
                 out[wid] = dict(rec)
