@@ -4,6 +4,7 @@ Unit-explicit `@dataclass` contracts (`RefMetaContract`, `Stage1Context`, `Stage
 `Stage3BOutput`, `Stage5Output`) with `__post_init__` invariant validation and
 backwards-compatible `Mapping`/dict serialization (`to_dict()`, `[]`, `.get()`).
 """
+
 from __future__ import annotations
 
 import math
@@ -23,9 +24,13 @@ def _require_finite(name: str, val: float) -> float:
 
 def _validate_stereo_2d(name: str, arr: Any) -> np.ndarray:
     if not isinstance(arr, np.ndarray):
-        raise TypeError(f"Contract invariant violated: {name} must be np.ndarray, got {type(arr).__name__}")
+        raise TypeError(
+            f"Contract invariant violated: {name} must be np.ndarray, got {type(arr).__name__}"
+        )
     if arr.ndim != 2 or 2 not in arr.shape or arr.size == 0:
-        raise ValueError(f"Contract invariant violated: {name} must be non-empty 2-D stereo, got shape={arr.shape}")
+        raise ValueError(
+            f"Contract invariant violated: {name} must be non-empty 2-D stereo, got shape={arr.shape}"
+        )
     if not np.all(np.isfinite(arr)):
         raise ValueError(f"Contract invariant violated: {name} contains NaN/Inf values")
     return arr
@@ -33,10 +38,14 @@ def _validate_stereo_2d(name: str, arr: Any) -> np.ndarray:
 
 def _validate_ops_list(name: str, ops: Any) -> None:
     if not isinstance(ops, list):
-        raise TypeError(f"Contract invariant violated: {name} must be list[dict], got {type(ops).__name__}")
+        raise TypeError(
+            f"Contract invariant violated: {name} must be list[dict], got {type(ops).__name__}"
+        )
     for idx, op in enumerate(ops):
         if not isinstance(op, Mapping) or not str(op.get("op", "")).strip():
-            raise ValueError(f"Contract invariant violated: {name}[{idx}] must be a mapping with non-empty 'op'")
+            raise ValueError(
+                f"Contract invariant violated: {name}[{idx}] must be a mapping with non-empty 'op'"
+            )
 
 
 def validate_required_handoff(
@@ -48,7 +57,9 @@ def validate_required_handoff(
 ) -> None:
     """Validate that a cross-stage handoff payload contains all required fields."""
     if not isinstance(payload, (Mapping, _ContractMappingMixin)):
-        raise TypeError(f"{stage_name} handoff must be a contract or mapping, got {type(payload).__name__}")
+        raise TypeError(
+            f"{stage_name} handoff must be a contract or mapping, got {type(payload).__name__}"
+        )
     allowed = set(allow_none)
     missing: list[str] = []
     null_fields: list[str] = []
@@ -159,7 +170,9 @@ class RefMetaContract(_ContractMappingMixin):
     def __post_init__(self) -> None:
         self.ref_lufs_target = _require_finite("ref_lufs_target", self.ref_lufs_target)
         if not (-45.0 <= self.ref_lufs_target <= -1.0):
-            raise ValueError(f"ref_lufs_target out of physical bounds [-45, -1] LUFS: {self.ref_lufs_target}")
+            raise ValueError(
+                f"ref_lufs_target out of physical bounds [-45, -1] LUFS: {self.ref_lufs_target}"
+            )
         self.ref_ms_floor_db = _require_finite("ref_ms_floor_db", self.ref_ms_floor_db)
         self.ref_ms_ceil_db = _require_finite("ref_ms_ceil_db", self.ref_ms_ceil_db)
         self.ref_plr_min_db = _require_finite("ref_plr_min_db", self.ref_plr_min_db)
@@ -255,7 +268,9 @@ class Stage1Context(_ContractMappingMixin):
                 raise TypeError(f"Stage1Context invariant violated: items[{idx}] must be a mapping")
             for req_k in ("orig", "name", "role"):
                 if req_k not in it or it[req_k] is None:
-                    raise ValueError(f"Stage1Context invariant violated: items[{idx}] missing required field {req_k!r}")
+                    raise ValueError(
+                        f"Stage1Context invariant violated: items[{idx}] missing required field {req_k!r}"
+                    )
         arr = self.stems_4d_stereo
         if not isinstance(arr, np.ndarray) or arr.ndim != 4:
             raise ValueError(
@@ -264,13 +279,21 @@ class Stage1Context(_ContractMappingMixin):
             )
         k_stems, n_win, n_ch, n_samp = arr.shape
         if k_stems != len(self.items):
-            raise ValueError(f"Stage1Context invariant violated: stems_4d K={k_stems} != len(items)={len(self.items)}")
+            raise ValueError(
+                f"Stage1Context invariant violated: stems_4d K={k_stems} != len(items)={len(self.items)}"
+            )
         if n_ch != 2:
-            raise ValueError(f"Stage1Context invariant violated: stems_4d_stereo must be stereo (C=2), got C={n_ch}")
+            raise ValueError(
+                f"Stage1Context invariant violated: stems_4d_stereo must be stereo (C=2), got C={n_ch}"
+            )
         if n_win < 1 or n_samp < 1:
-            raise ValueError(f"Stage1Context invariant violated: empty window/sample axis in stems_4d {arr.shape}")
+            raise ValueError(
+                f"Stage1Context invariant violated: empty window/sample axis in stems_4d {arr.shape}"
+            )
         if not np.all(np.isfinite(arr)):
-            raise ValueError("Stage1Context invariant violated: stems_4d_stereo contains NaN/Inf values")
+            raise ValueError(
+                "Stage1Context invariant violated: stems_4d_stereo contains NaN/Inf values"
+            )
         if self.res_other_stereo is not None:
             r = self.res_other_stereo
             if not isinstance(r, np.ndarray) or r.ndim != 3 or r.shape != (n_win, 2, n_samp):
@@ -279,29 +302,48 @@ class Stage1Context(_ContractMappingMixin):
                     f"!= expected {(n_win, 2, n_samp)}"
                 )
             if not np.all(np.isfinite(r)):
-                raise ValueError("Stage1Context invariant violated: res_other_stereo contains NaN/Inf values")
+                raise ValueError(
+                    "Stage1Context invariant violated: res_other_stereo contains NaN/Inf values"
+                )
         if len(self.crop_lufs_0_lufs) != n_win or len(self.section_lufs_0_lufs) != n_win:
             raise ValueError(
                 f"Stage1Context invariant violated: crop_lufs_0 ({len(self.crop_lufs_0_lufs)}) / "
                 f"section_lufs_0 ({len(self.section_lufs_0_lufs)}) length != n_win ({n_win})"
             )
-        for v_name, seq in (("crop_lufs_0_lufs", self.crop_lufs_0_lufs), ("section_lufs_0_lufs", self.section_lufs_0_lufs)):
+        for v_name, seq in (
+            ("crop_lufs_0_lufs", self.crop_lufs_0_lufs),
+            ("section_lufs_0_lufs", self.section_lufs_0_lufs),
+        ):
             for i_w, val in enumerate(seq):
                 _require_finite(f"{v_name}[{i_w}]", val)
         if len(self.train_sec_ids) != n_win:
-            raise ValueError(f"Stage1Context invariant violated: len(train_sec_ids)={len(self.train_sec_ids)} != {n_win}")
+            raise ValueError(
+                f"Stage1Context invariant violated: len(train_sec_ids)={len(self.train_sec_ids)} != {n_win}"
+            )
         if len(self.strata) != n_win:
-            raise ValueError(f"Stage1Context invariant violated: len(strata)={len(self.strata)} != {n_win}")
-        for opt_nm in ("orig_ms_db", "orig_gtr_rel_db", "orig_other_vs_gtr_db", "orig_drums_rel_db", "orig_bass_rel_db"):
+            raise ValueError(
+                f"Stage1Context invariant violated: len(strata)={len(self.strata)} != {n_win}"
+            )
+        for opt_nm in (
+            "orig_ms_db",
+            "orig_gtr_rel_db",
+            "orig_other_vs_gtr_db",
+            "orig_drums_rel_db",
+            "orig_bass_rel_db",
+        ):
             opt_v = getattr(self, opt_nm)
             if opt_v is not None and len(opt_v) != n_win:
-                raise ValueError(f"Stage1Context invariant violated: len({opt_nm})={len(opt_v)} != {n_win}")
+                raise ValueError(
+                    f"Stage1Context invariant violated: len({opt_nm})={len(opt_v)} != {n_win}"
+                )
         for tid, vdb in self.base_vols_db.items():
             _require_finite(f"base_vols_db[{tid}]", vdb)
         _validate_ops_list("Stage1Context.director_ops", self.director_ops)
         self.pre_gain_linear = _require_finite("pre_gain_linear", self.pre_gain_linear)
         if self.pre_gain_linear <= 0.0:
-            raise ValueError(f"Stage1Context invariant violated: pre_gain_linear must be > 0, got {self.pre_gain_linear}")
+            raise ValueError(
+                f"Stage1Context invariant violated: pre_gain_linear must be > 0, got {self.pre_gain_linear}"
+            )
         if not isinstance(self.ref_meta, RefMetaContract):
             self.ref_meta = RefMetaContract.from_mapping(self.ref_meta)
 
@@ -332,10 +374,14 @@ class Stage3Output(_ContractMappingMixin):
         _validate_stereo_2d("base_mix_stereo", self.base_mix_stereo)
         self.target_full_lufs = _require_finite("target_full_lufs", self.target_full_lufs)
         if not (-45.0 <= self.target_full_lufs <= -1.0):
-            raise ValueError(f"Stage3Output invariant violated: target_full_lufs={self.target_full_lufs}")
+            raise ValueError(
+                f"Stage3Output invariant violated: target_full_lufs={self.target_full_lufs}"
+            )
         self.diff_judge_loss = _require_finite("diff_judge_loss", self.diff_judge_loss)
         if not isinstance(self.diagnostics, Mapping):
-            raise TypeError(f"Stage3Output invariant violated: diagnostics must be a mapping, got {type(self.diagnostics).__name__}")
+            raise TypeError(
+                f"Stage3Output invariant violated: diagnostics must be a mapping, got {type(self.diagnostics).__name__}"
+            )
         if self.control_field_state is not None:
             validate_required_handoff(
                 self.control_field_state,
@@ -389,10 +435,14 @@ class Stage3BOutput(_ContractMappingMixin):
 
     @classmethod
     def disabled(cls, ops: list[dict[str, Any]]) -> Stage3BOutput:
-        return cls(enabled=False, winner_ops=list(ops), solver="disabled", raw_report={"enabled": False})
+        return cls(
+            enabled=False, winner_ops=list(ops), solver="disabled", raw_report={"enabled": False}
+        )
 
     @classmethod
-    def from_polish_result(cls, ops: list[dict[str, Any]], info: Mapping[str, Any]) -> Stage3BOutput:
+    def from_polish_result(
+        cls, ops: list[dict[str, Any]], info: Mapping[str, Any]
+    ) -> Stage3BOutput:
         rep = dict(info)
         yn = int(rep.get("yield_n") or 0)
         yf = int(rep.get("yield_feas") or 0)
@@ -415,7 +465,11 @@ class Stage3BOutput(_ContractMappingMixin):
         )
 
     def to_report_dict(self) -> dict[str, Any]:
-        return dict(self.raw_report) if self.raw_report else {"enabled": self.enabled, "solver": self.solver}
+        return (
+            dict(self.raw_report)
+            if self.raw_report
+            else {"enabled": self.enabled, "solver": self.solver}
+        )
 
 
 @dataclass
@@ -431,11 +485,17 @@ class Stage4Output(_ContractMappingMixin):
     def __post_init__(self) -> None:
         _validate_ops_list("Stage4Output.ops", self.ops)
         if not isinstance(self.parmenv_ops, list):
-            raise TypeError(f"Stage4Output invariant violated: parmenv_ops must be list, got {type(self.parmenv_ops).__name__}")
+            raise TypeError(
+                f"Stage4Output invariant violated: parmenv_ops must be list, got {type(self.parmenv_ops).__name__}"
+            )
         if not isinstance(self.vol_envelopes, list):
-            raise TypeError(f"Stage4Output invariant violated: vol_envelopes must be list, got {type(self.vol_envelopes).__name__}")
+            raise TypeError(
+                f"Stage4Output invariant violated: vol_envelopes must be list, got {type(self.vol_envelopes).__name__}"
+            )
         if not isinstance(self.telemetry, Mapping):
-            raise TypeError(f"Stage4Output invariant violated: telemetry must be a mapping, got {type(self.telemetry).__name__}")
+            raise TypeError(
+                f"Stage4Output invariant violated: telemetry must be a mapping, got {type(self.telemetry).__name__}"
+            )
 
 
 @dataclass
@@ -475,12 +535,18 @@ class Stage5Output(_ContractMappingMixin):
         for st_k, st_v in self.stage_timings_s.items():
             fv = _require_finite(f"stage_timings_s[{st_k}]", st_v)
             if fv < 0.0:
-                raise ValueError(f"Stage5Output invariant violated: stage_timings_s[{st_k}]={fv} < 0")
+                raise ValueError(
+                    f"Stage5Output invariant violated: stage_timings_s[{st_k}]={fv} < 0"
+                )
         self.mix_score_v2 = _require_finite("mix_score_v2", self.mix_score_v2)
-        self.baseline_mix_score_v2 = _require_finite("baseline_mix_score_v2", self.baseline_mix_score_v2)
+        self.baseline_mix_score_v2 = _require_finite(
+            "baseline_mix_score_v2", self.baseline_mix_score_v2
+        )
         self.score_lift = _require_finite("score_lift", self.score_lift)
         if not (0.0 <= self.mix_score_v2 <= 100.0):
-            raise ValueError(f"Stage5Output invariant violated: mix_score_v2={self.mix_score_v2} outside [0, 100]")
+            raise ValueError(
+                f"Stage5Output invariant violated: mix_score_v2={self.mix_score_v2} outside [0, 100]"
+            )
         if not (0.0 <= self.baseline_mix_score_v2 <= 100.0):
             raise ValueError(
                 f"Stage5Output invariant violated: baseline_mix_score_v2={self.baseline_mix_score_v2} outside [0, 100]"
@@ -492,7 +558,9 @@ class Stage5Output(_ContractMappingMixin):
         self.ms_ratio_db = _require_finite("ms_ratio_db", self.ms_ratio_db)
         self.kp3_db = _require_finite("kp3_db", self.kp3_db)
         if not (-1.01 <= self.sub_mono <= 1.01):
-            raise ValueError(f"Stage5Output invariant violated: sub_mono={self.sub_mono} outside [-1, 1]")
+            raise ValueError(
+                f"Stage5Output invariant violated: sub_mono={self.sub_mono} outside [-1, 1]"
+            )
         if self.clips < 0:
             raise ValueError(f"Stage5Output invariant violated: clips={self.clips} < 0")
         if self.feasible != (len(self.hard_failures) == 0):

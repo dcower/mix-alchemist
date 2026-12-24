@@ -24,20 +24,19 @@ Usage (always via uv + project venv):
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import math
 import os
-import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
 import numpy as np
-from numpy.lib.stride_tricks import sliding_window_view
 import soundfile as sf
+from numpy.lib.stride_tricks import sliding_window_view
 from scipy import ndimage, signal
 
 from mix_alchemist.audit.integrity_core import (
@@ -113,7 +112,11 @@ def _frame_stats(x: np.ndarray, sr: int, hop_s: float) -> tuple[np.ndarray, np.n
 
 def _frame_stats_all(
     x: np.ndarray, sr: int
-) -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray, np.ndarray]]:
+) -> tuple[
+    tuple[np.ndarray, np.ndarray, np.ndarray],
+    tuple[np.ndarray, np.ndarray, np.ndarray],
+    tuple[np.ndarray, np.ndarray, np.ndarray],
+]:
     """Compute (0.25s, 0.05s, 1.0s) frame stats in ONE single pass over `x`."""
     h05 = max(1, int(round(0.05 * sr)))
     h25 = max(1, int(round(0.25 * sr)))
@@ -128,7 +131,11 @@ def _frame_stats_all(
     n1 = len(x) // h1s
     if n05 == 0:
         empty = np.empty(0, dtype=np.float64)
-        return (empty, empty.copy(), empty.copy()), (empty.copy(), empty.copy(), empty.copy()), (empty.copy(), empty.copy(), empty.copy())
+        return (
+            (empty, empty.copy(), empty.copy()),
+            (empty.copy(), empty.copy(), empty.copy()),
+            (empty.copy(), empty.copy(), empty.copy()),
+        )
 
     blk = x[: n05 * h05].reshape(n05, h05, 2)
     p05 = np.empty(n05, dtype=np.float64)
@@ -399,7 +406,9 @@ def _band_power_1s(arr_flat: np.ndarray, n1: int, sr: int) -> np.ndarray:
     return out
 
 
-def _stream_band_power_1s(sos: np.ndarray, x: np.ndarray, n1: int, sr: int, block_s: int = 60) -> np.ndarray:
+def _stream_band_power_1s(
+    sos: np.ndarray, x: np.ndarray, n1: int, sr: int, block_s: int = 60
+) -> np.ndarray:
     """Bit-exact streaming sosfilt -> 1s mean-square power (~40 MB vs 1.03 GiB peak RAM)."""
     out = np.empty(n1, dtype=np.float64)
     if n1 == 0:
@@ -707,11 +716,18 @@ def audit_audio_integrity(
     # Exact identity short-circuit: self-comparison MUST always produce 0 flags
     if mix_wav_path is not None and orig_wav_path is not None:
         try:
-            if Path(mix_wav_path).expanduser().resolve() == Path(orig_wav_path).expanduser().resolve():
+            if (
+                Path(mix_wav_path).expanduser().resolve()
+                == Path(orig_wav_path).expanduser().resolve()
+            ):
                 return _zero_flag_result()
         except Exception:
             pass
-    if x0 is not None and x.shape == x0[:n_samp].shape and np.max(np.abs(x[: min(sr, n_samp)] - x0[: min(sr, n_samp)])) == 0.0:
+    if (
+        x0 is not None
+        and x.shape == x0[:n_samp].shape
+        and np.max(np.abs(x[: min(sr, n_samp)] - x0[: min(sr, n_samp)])) == 0.0
+    ):
         if np.array_equal(x, x0[:n_samp]):
             return _zero_flag_result()
 
@@ -801,22 +817,24 @@ def audit_audio_integrity(
             t_end = min(dur_s, float(grp[-1].time_s) + 0.05)
             is_click = best.kind == "micro_click_standalone"
             is_crit = (best.metric_val >= 1.0) if not is_click else (best.metric_val >= 11.0)
-            flags.append({
-                "detector": "seam_discontinuity",
-                "severity": "critical" if is_crit else "high",
-                "score": round(float(best.severity), 2),
-                "peak_s": round(t_pk, 2),
-                "start_s": round(t_start, 2),
-                "end_s": round(t_end, 2),
-                "time_mmss": fmt_mmss(t_pk),
-                "metrics": {
-                    "submode": best.kind,
-                    "step_or_impulse": round(float(best.metric_val), 3),
-                    "crossband_40ms_unified": True,
-                    "cluster_events": len(grp),
-                },
-                "reason": best.detail,
-            })
+            flags.append(
+                {
+                    "detector": "seam_discontinuity",
+                    "severity": "critical" if is_crit else "high",
+                    "score": round(float(best.severity), 2),
+                    "peak_s": round(t_pk, 2),
+                    "start_s": round(t_start, 2),
+                    "end_s": round(t_end, 2),
+                    "time_mmss": fmt_mmss(t_pk),
+                    "metrics": {
+                        "submode": best.kind,
+                        "step_or_impulse": round(float(best.metric_val), 3),
+                        "crossband_40ms_unified": True,
+                        "cluster_events": len(grp),
+                    },
+                    "reason": best.detail,
+                }
+            )
 
         # =====================================================================
         # DETECTOR 2: Phase-Cancellation / V-Dip Hole (`phase_vdip_hole`)
@@ -904,7 +922,9 @@ def audit_audio_integrity(
             vdip_4b_med[ks:ke] = g4_sym_med
             vdip_dms_shift[ks:ke] = dms_shift
 
-        for i0, i1, pi, ps in _merge_mask_events(vdip_score >= 1.65, vdip_score, 0.25, merge_gap_s=1.5):
+        for i0, i1, pi, ps in _merge_mask_events(
+            vdip_score >= 1.65, vdip_score, 0.25, merge_gap_s=1.5
+        ):
             t_pk = pi * 0.25
             m_info = {
                 "sym_gain_dip_db": round(float(vdip_gsym[pi]), 2),
@@ -916,20 +936,22 @@ def audit_audio_integrity(
                 "orig_rms_db": round(float(vdip_r0c[pi]), 1),
             }
             is_vdip_crit = (ps >= 2.2) and ((vdip_4b_med[pi] >= 2.0) or (vdip_dms_shift[pi] >= 3.2))
-            flags.append({
-                "detector": "phase_vdip_hole",
-                "severity": "critical" if is_vdip_crit else "high",
-                "score": round(ps, 2),
-                "peak_s": round(t_pk, 2),
-                "start_s": round(i0 * 0.25, 2),
-                "end_s": round(i1 * 0.25, 2),
-                "time_mmss": fmt_mmss(t_pk),
-                "metrics": m_info,
-                "reason": (
-                    f"V-shaped phase/comb hole: gain dipped -{m_info['sym_gain_dip_db']:.2f} dB (4-band -{m_info['crossband_4b_dip_med_db']:.2f} dB, "
-                    f"M/S shift {m_info['stereo_ms_shift_db']:.2f} dB) while orig stayed steady ({m_info['orig_spike_db']:+.2f} dB)."
-                ),
-            })
+            flags.append(
+                {
+                    "detector": "phase_vdip_hole",
+                    "severity": "critical" if is_vdip_crit else "high",
+                    "score": round(ps, 2),
+                    "peak_s": round(t_pk, 2),
+                    "start_s": round(i0 * 0.25, 2),
+                    "end_s": round(i1 * 0.25, 2),
+                    "time_mmss": fmt_mmss(t_pk),
+                    "metrics": m_info,
+                    "reason": (
+                        f"V-shaped phase/comb hole: gain dipped -{m_info['sym_gain_dip_db']:.2f} dB (4-band -{m_info['crossband_4b_dip_med_db']:.2f} dB, "
+                        f"M/S shift {m_info['stereo_ms_shift_db']:.2f} dB) while orig stayed steady ({m_info['orig_spike_db']:+.2f} dB)."
+                    ),
+                }
+            )
 
         # Compute chunked 1s stats & L/R 0.25s stats while sosfilt workers finish
         st1 = _compute_1s_and_d2k_stats(x, n1, sr)
@@ -966,38 +988,50 @@ def audit_audio_integrity(
         | ((ex_nr95 >= 120) & (nr97 >= 34) & (dcf_1s <= -4.5) & clip_evidence)
         | wall_sustained
     )
-    clip_score = np.where(audible1 & c_wall, np.maximum(clip_score, ex_nr95.astype(np.float64) / 75.0), clip_score)
+    clip_score = np.where(
+        audible1 & c_wall, np.maximum(clip_score, ex_nr95.astype(np.float64) / 75.0), clip_score
+    )
     c_flat = (ex_fl2 >= 18) & (dcf_1s <= -6.0)
     clip_score = np.where(
         audible1 & c_flat,
-        np.maximum(clip_score, ex_fl2.astype(np.float64) / 18.0 + np.maximum(0.0, -dcf_1s - 6.0) * 0.3),
+        np.maximum(
+            clip_score, ex_fl2.astype(np.float64) / 18.0 + np.maximum(0.0, -dcf_1s - 6.0) * 0.3
+        ),
         clip_score,
     )
-    c_crush = (dcf_1s <= -8.5) & ((ex_fl2 >= 10) | (hi_cf_d >= 2.5) | ((ex_nr95 >= 60) & (pk_lin >= 0.99)))
-    clip_score = np.where(audible1 & c_crush, np.maximum(clip_score, (-dcf_1s - 7.0) * 0.75), clip_score)
+    c_crush = (dcf_1s <= -8.5) & (
+        (ex_fl2 >= 10) | (hi_cf_d >= 2.5) | ((ex_nr95 >= 60) & (pk_lin >= 0.99))
+    )
+    clip_score = np.where(
+        audible1 & c_crush, np.maximum(clip_score, (-dcf_1s - 7.0) * 0.75), clip_score
+    )
 
     for i0, i1, pi, ps in _merge_mask_events(clip_score >= 1.15, clip_score, 1.0, merge_gap_s=5.0):
-        flags.append({
-            "detector": "sub_ceiling_clipping",
-            "severity": "critical" if (ps >= 2.5 or int(nr95[pi]) >= 220 or int(ex_fl2[pi]) >= 35) else "high",
-            "score": round(ps, 2),
-            "peak_s": float(pi),
-            "start_s": float(i0),
-            "end_s": float(i1 + 1),
-            "time_mmss": fmt_mmss(float(pi)),
-            "metrics": {
-                "peak_dbfs": round(float(pk_1s[pi]), 2),
-                "near_peak_95_cnt": int(nr95[pi]),
-                "near_peak_97_cnt": int(nr97[pi]),
-                "excess_flat_plateaus": int(ex_fl2[pi]),
-                "delta_cf_db": round(float(dcf_1s[pi]), 2),
-                "hf_crackle_cf_delta_db": round(float(hi_cf_d[pi]), 2),
-            },
-            "reason": (
-                f"Sub-ceiling/upstream clipping wall at {pk_1s[pi]:.2f} dBFS: {int(nr95[pi])} near-peak samples, "
-                f"{int(ex_fl2[pi])} excess flat plateaus, crest crushed {dcf_1s[pi]:+.2f} dB."
-            ),
-        })
+        flags.append(
+            {
+                "detector": "sub_ceiling_clipping",
+                "severity": "critical"
+                if (ps >= 2.5 or int(nr95[pi]) >= 220 or int(ex_fl2[pi]) >= 35)
+                else "high",
+                "score": round(ps, 2),
+                "peak_s": float(pi),
+                "start_s": float(i0),
+                "end_s": float(i1 + 1),
+                "time_mmss": fmt_mmss(float(pi)),
+                "metrics": {
+                    "peak_dbfs": round(float(pk_1s[pi]), 2),
+                    "near_peak_95_cnt": int(nr95[pi]),
+                    "near_peak_97_cnt": int(nr97[pi]),
+                    "excess_flat_plateaus": int(ex_fl2[pi]),
+                    "delta_cf_db": round(float(dcf_1s[pi]), 2),
+                    "hf_crackle_cf_delta_db": round(float(hi_cf_d[pi]), 2),
+                },
+                "reason": (
+                    f"Sub-ceiling/upstream clipping wall at {pk_1s[pi]:.2f} dBFS: {int(nr95[pi])} near-peak samples, "
+                    f"{int(ex_fl2[pi])} excess flat plateaus, crest crushed {dcf_1s[pi]:+.2f} dB."
+                ),
+            }
+        )
 
     # =========================================================================
     # DETECTOR 4: Bass / Low-Mid Over-Saturation & Blowout (`bass_saturation`)
@@ -1005,12 +1039,15 @@ def audit_audio_integrity(
     p_tot_x = st1["p_tot"]
 
     g_tot1 = 10.0 * np.log10(np.maximum(p_tot_x, 1e-12) / np.maximum(ctx["p_tot0"][:n1], 1e-12))
-    lo_ex = 10.0 * np.log10(np.maximum(p_lo_x, 1e-12) / np.maximum(ctx["p_lo0"][:n1], 1e-12)) - g_tot1
-    bm_ex = 10.0 * np.log10(np.maximum(p_bm_x, 1e-12) / np.maximum(ctx["p_bm0"][:n1], 1e-12)) - g_tot1
-    um_srg = (
-        10.0 * np.log10(np.maximum(p_um_x, 1e-12) / np.maximum(p_lo_x, 1e-12))
-        - 10.0 * np.log10(np.maximum(ctx["p_um0"][:n1], 1e-12) / np.maximum(ctx["p_lo0"][:n1], 1e-12))
+    lo_ex = (
+        10.0 * np.log10(np.maximum(p_lo_x, 1e-12) / np.maximum(ctx["p_lo0"][:n1], 1e-12)) - g_tot1
     )
+    bm_ex = (
+        10.0 * np.log10(np.maximum(p_bm_x, 1e-12) / np.maximum(ctx["p_bm0"][:n1], 1e-12)) - g_tot1
+    )
+    um_srg = 10.0 * np.log10(
+        np.maximum(p_um_x, 1e-12) / np.maximum(p_lo_x, 1e-12)
+    ) - 10.0 * np.log10(np.maximum(ctx["p_um0"][:n1], 1e-12) / np.maximum(ctx["p_lo0"][:n1], 1e-12))
 
     k_d2_x = st1["k_d2"]
     d2k_ratio = k_d2_x / np.maximum(ctx["k_d2_0"][:n1], 1e-6)
@@ -1026,37 +1063,47 @@ def audit_audio_integrity(
     aud_bass = r0_1s_sl >= -42.0
     m_sat = aud_bass & (bsh_3s >= 0.58) & (ums_3s >= 1.80) & (d2k_5s >= 1.85)
     sc_sat = np.where(m_sat, (ums_3s - 1.0) * 0.75 + (d2k_5s - 1.3) * 0.70, 0.0)
-    m_blow = aud_bass & (r0_1s_sl > -36.0) & (dms_3s <= -7.5) & (lo_ex_3s >= 2.5) & (bm_ex_3s >= 3.5)
+    m_blow = (
+        aud_bass & (r0_1s_sl > -36.0) & (dms_3s <= -7.5) & (lo_ex_3s >= 2.5) & (bm_ex_3s >= 3.5)
+    )
     sc_blow = np.where(m_blow, (-dms_3s - 5.0) * 0.35 + bm_ex_3s * 0.45, 0.0)
     use_blow = (sc_blow >= sc_sat) & (sc_blow > 0.0)
     use_sat = (~use_blow) & (sc_sat > 0.0)
     bass_score = np.where(use_blow, sc_blow, np.where(use_sat, sc_sat, 0.0))
 
     for i0, i1, pi, ps in _merge_mask_events(bass_score >= 1.35, bass_score, 1.0, merge_gap_s=6.0):
-        mode = "bass_blowout_ms_collapse" if use_blow[pi] else ("bass_mid_oversaturation" if use_sat[pi] else "bass_saturation")
-        flags.append({
-            "detector": "bass_saturation",
-            "severity": "critical" if (mode == "bass_blowout_ms_collapse" or ps >= 2.6) else "high",
-            "score": round(ps, 2),
-            "peak_s": float(pi),
-            "start_s": float(i0),
-            "end_s": float(i1 + 1),
-            "time_mmss": fmt_mmss(float(pi)),
-            "metrics": {
-                "submode": mode,
-                "orig_bass_share": round(float(bsh_3s[pi]), 3),
-                "upper_mid_surge_db": round(float(ums_3s[pi]), 2),
-                "d2_kurt_ratio_5s": round(float(d2k_5s[pi]), 2),
-                "low_excess_db": round(float(lo_ex_3s[pi]), 2),
-                "bass_mid_excess_db": round(float(bm_ex_3s[pi]), 2),
-                "delta_ms_3s_db": round(float(dms_3s[pi]), 2),
-            },
-            "reason": (
-                f"Severe bass blowout & stereo collapse (dMS={dms_3s[pi]:+.1f} dB, low+{lo_ex_3s[pi]:.1f} / bass-mid+{bm_ex_3s[pi]:.1f} dB)."
-                if mode == "bass_blowout_ms_collapse"
-                else f"Bass-dominant mid over-saturation (bass share {bsh_3s[pi]*100:.0f}%, upper-mid harmonic surge {ums_3s[pi]:+.2f} dB, d2k={d2k_5s[pi]:.2f}x)."
-            ),
-        })
+        mode = (
+            "bass_blowout_ms_collapse"
+            if use_blow[pi]
+            else ("bass_mid_oversaturation" if use_sat[pi] else "bass_saturation")
+        )
+        flags.append(
+            {
+                "detector": "bass_saturation",
+                "severity": "critical"
+                if (mode == "bass_blowout_ms_collapse" or ps >= 2.6)
+                else "high",
+                "score": round(ps, 2),
+                "peak_s": float(pi),
+                "start_s": float(i0),
+                "end_s": float(i1 + 1),
+                "time_mmss": fmt_mmss(float(pi)),
+                "metrics": {
+                    "submode": mode,
+                    "orig_bass_share": round(float(bsh_3s[pi]), 3),
+                    "upper_mid_surge_db": round(float(ums_3s[pi]), 2),
+                    "d2_kurt_ratio_5s": round(float(d2k_5s[pi]), 2),
+                    "low_excess_db": round(float(lo_ex_3s[pi]), 2),
+                    "bass_mid_excess_db": round(float(bm_ex_3s[pi]), 2),
+                    "delta_ms_3s_db": round(float(dms_3s[pi]), 2),
+                },
+                "reason": (
+                    f"Severe bass blowout & stereo collapse (dMS={dms_3s[pi]:+.1f} dB, low+{lo_ex_3s[pi]:.1f} / bass-mid+{bm_ex_3s[pi]:.1f} dB)."
+                    if mode == "bass_blowout_ms_collapse"
+                    else f"Bass-dominant mid over-saturation (bass share {bsh_3s[pi] * 100:.0f}%, upper-mid harmonic surge {ums_3s[pi]:+.2f} dB, d2k={d2k_5s[pi]:.2f}x)."
+                ),
+            }
+        )
 
     # =========================================================================
     # DETECTOR 5: Quiet-Passage Dynamic Stability / Weird Ducking (`quiet_instability`)
@@ -1086,26 +1133,33 @@ def audit_audio_integrity(
                 quiet_score[k] = max(sw50, 0.9 * ms_sw) + 0.15 * max(0.0, ms_sw - 8.0)
 
     for i0, i1, pi, ps in _merge_mask_events(
-        quiet_score >= 13.8, quiet_score, 1.0, merge_gap_s=4.0, split_long_s=13.0, min_peak_sep_s=8.0
+        quiet_score >= 13.8,
+        quiet_score,
+        1.0,
+        merge_gap_s=4.0,
+        split_long_s=13.0,
+        min_peak_sep_s=8.0,
     ):
-        flags.append({
-            "detector": "quiet_instability",
-            "severity": "critical" if quiet_sw50[pi] >= 16.0 else "high",
-            "score": round(ps, 2),
-            "peak_s": float(pi),
-            "start_s": float(i0),
-            "end_s": float(i1 + 1),
-            "time_mmss": fmt_mmss(float(pi)),
-            "metrics": {
-                "quiet_50ms_swing_p99_p1_db": round(float(quiet_sw50[pi]), 2),
-                "quiet_ms_swing_db": round(float(quiet_ms_sw[pi]), 2),
-                "orig_rms_db": round(float(r0_1s[pi]), 1),
-            },
-            "reason": (
-                f"Quiet-passage dynamic instability / weird ducking: 50ms gain swing {quiet_sw50[pi]:.1f} dB "
-                f"(M/S swing {quiet_ms_sw[pi]:.1f} dB) at orig={r0_1s[pi]:.1f} dBFS."
-            ),
-        })
+        flags.append(
+            {
+                "detector": "quiet_instability",
+                "severity": "critical" if quiet_sw50[pi] >= 16.0 else "high",
+                "score": round(ps, 2),
+                "peak_s": float(pi),
+                "start_s": float(i0),
+                "end_s": float(i1 + 1),
+                "time_mmss": fmt_mmss(float(pi)),
+                "metrics": {
+                    "quiet_50ms_swing_p99_p1_db": round(float(quiet_sw50[pi]), 2),
+                    "quiet_ms_swing_db": round(float(quiet_ms_sw[pi]), 2),
+                    "orig_rms_db": round(float(r0_1s[pi]), 1),
+                },
+                "reason": (
+                    f"Quiet-passage dynamic instability / weird ducking: 50ms gain swing {quiet_sw50[pi]:.1f} dB "
+                    f"(M/S swing {quiet_ms_sw[pi]:.1f} dB) at orig={r0_1s[pi]:.1f} dBFS."
+                ),
+            }
+        )
 
     # =========================================================================
     # DETECTOR 6: Per-Channel Asymmetric L/R Crackle & Peak Pinning (`asymmetric_lr_crackle`)
@@ -1114,8 +1168,12 @@ def audit_audio_integrity(
     rms0_25_ch = ctx["rms0_25_ch"][:m25]
     hd2_max0_25 = ctx["hd2_max0_25"][:m25]
     hd2_rms0_25 = ctx["hd2_rms0_25"][:m25]
-    r_hd2 = (hd2_max / np.maximum(rms25_ch, 1e-9)) / np.maximum(hd2_max0_25 / np.maximum(rms0_25_ch, 1e-9), 1e-9)
-    cf_hd2_r = (hd2_max / np.maximum(hd2_rms, 1e-12)) / np.maximum(hd2_max0_25 / np.maximum(hd2_rms0_25, 1e-12), 1e-9)
+    r_hd2 = (hd2_max / np.maximum(rms25_ch, 1e-9)) / np.maximum(
+        hd2_max0_25 / np.maximum(rms0_25_ch, 1e-9), 1e-9
+    )
+    cf_hd2_r = (hd2_max / np.maximum(hd2_rms, 1e-12)) / np.maximum(
+        hd2_max0_25 / np.maximum(hd2_rms0_25, 1e-12), 1e-9
+    )
 
     rms1_ch = st1["rms1_ch_db"]
     pk1_ch = st1["pk1_ch_lin"]
@@ -1211,26 +1269,32 @@ def audit_audio_integrity(
     for i0, i1, pi, ps in _merge_mask_events(asym_score >= 3.2, asym_score, 0.25, merge_gap_s=6.0):
         m_info = asym_meta[pi]
         t_pk = pi * 0.25
-        is_crit = (ps >= 12.0) or (m_info["hf8k_d2_ratio_ch"] >= 5.0) or (max(m_info["ex_nr92_3s_lr"]) >= 240)
+        is_crit = (
+            (ps >= 12.0)
+            or (m_info["hf8k_d2_ratio_ch"] >= 5.0)
+            or (max(m_info["ex_nr92_3s_lr"]) >= 240)
+        )
         ch = m_info["channel"]
-        flags.append({
-            "detector": "asymmetric_lr_crackle",
-            "severity": "critical" if is_crit else "high",
-            "score": round(ps, 2),
-            "peak_s": round(t_pk, 2),
-            "start_s": round(i0 * 0.25, 2),
-            "end_s": round((i1 + 1) * 0.25, 2),
-            "time_mmss": fmt_mmss(t_pk),
-            "metrics": m_info,
-            "reason": (
-                f"{ch}-channel asymmetric >8 kHz impulsive crackle ({m_info['hf8k_d2_ratio_ch']:.2f}x vs "
-                f"other {m_info['hf8k_d2_ratio_other']:.2f}x, impulse CF {m_info['hf8k_impulse_cf_ratio']:.2f}x, "
-                f"pk={m_info['channel_peak_dbfs']:.1f} dBFS, 3s ex92 L/R={m_info['ex_nr92_3s_lr']})."
-                if m_info["submode"] == "hf_d2_crackle"
-                else f"{ch}-channel asymmetric peak pinning (3s ex92 L/R={m_info['ex_nr92_3s_lr']}, "
-                f"L/R skew {m_info['lr_gain_skew_db']:+.2f} dB, pk={m_info['channel_peak_dbfs']:.1f} dBFS)."
-            ),
-        })
+        flags.append(
+            {
+                "detector": "asymmetric_lr_crackle",
+                "severity": "critical" if is_crit else "high",
+                "score": round(ps, 2),
+                "peak_s": round(t_pk, 2),
+                "start_s": round(i0 * 0.25, 2),
+                "end_s": round((i1 + 1) * 0.25, 2),
+                "time_mmss": fmt_mmss(t_pk),
+                "metrics": m_info,
+                "reason": (
+                    f"{ch}-channel asymmetric >8 kHz impulsive crackle ({m_info['hf8k_d2_ratio_ch']:.2f}x vs "
+                    f"other {m_info['hf8k_d2_ratio_other']:.2f}x, impulse CF {m_info['hf8k_impulse_cf_ratio']:.2f}x, "
+                    f"pk={m_info['channel_peak_dbfs']:.1f} dBFS, 3s ex92 L/R={m_info['ex_nr92_3s_lr']})."
+                    if m_info["submode"] == "hf_d2_crackle"
+                    else f"{ch}-channel asymmetric peak pinning (3s ex92 L/R={m_info['ex_nr92_3s_lr']}, "
+                    f"L/R skew {m_info['lr_gain_skew_db']:+.2f} dB, pk={m_info['channel_peak_dbfs']:.1f} dBFS)."
+                ),
+            }
+        )
 
     flags.sort(key=lambda f: (f["peak_s"], f["detector"]))
     counts = {d: 0 for d in DETECTOR_NAMES}
@@ -1261,20 +1325,21 @@ def evaluate_recall_vs_user_15(
     missed = []
     for name, a, b, dets in benchmark:
         hits = [
-            f for f in flags
-            if f["detector"] in dets and not (f["end_s"] < a or f["start_s"] > b)
+            f for f in flags if f["detector"] in dets and not (f["end_s"] < a or f["start_s"] > b)
         ]
         if hits:
             best = max(hits, key=lambda h: h["score"])
-            matched_rows.append({
-                "moment": name,
-                "matched_detector": best["detector"],
-                "peak_mmss": best["time_mmss"],
-                "span_s": [best["start_s"], best["end_s"]],
-                "score": best["score"],
-                "severity": best["severity"],
-                "metrics": best["metrics"],
-            })
+            matched_rows.append(
+                {
+                    "moment": name,
+                    "matched_detector": best["detector"],
+                    "peak_mmss": best["time_mmss"],
+                    "span_s": [best["start_s"], best["end_s"]],
+                    "score": best["score"],
+                    "severity": best["severity"],
+                    "metrics": best["metrics"],
+                }
+            )
         else:
             missed.append(name)
     total = len(benchmark)
@@ -1310,19 +1375,21 @@ def validate_six_masters(
         res["wav_path"] = str(wav_p)
         res["validation_recall"] = rec_eval
         per_iter[it] = res
-        summary_table.append({
-            "iteration": it,
-            "total_flags": res["total_flags"],
-            "critical_flags": res["critical_flags"],
-            "high_flags": res["high_flags"],
-            "seam_discontinuity": res["counts_by_detector"]["seam_discontinuity"],
-            "phase_vdip_hole": res["counts_by_detector"]["phase_vdip_hole"],
-            "sub_ceiling_clipping": res["counts_by_detector"]["sub_ceiling_clipping"],
-            "bass_saturation": res["counts_by_detector"]["bass_saturation"],
-            "quiet_instability": res["counts_by_detector"]["quiet_instability"],
-            "asymmetric_lr_crackle": res["counts_by_detector"]["asymmetric_lr_crackle"],
-            "benchmark_hits": f"{rec_eval['recalled_count']}/{rec_eval['total_moments']}",
-        })
+        summary_table.append(
+            {
+                "iteration": it,
+                "total_flags": res["total_flags"],
+                "critical_flags": res["critical_flags"],
+                "high_flags": res["high_flags"],
+                "seam_discontinuity": res["counts_by_detector"]["seam_discontinuity"],
+                "phase_vdip_hole": res["counts_by_detector"]["phase_vdip_hole"],
+                "sub_ceiling_clipping": res["counts_by_detector"]["sub_ceiling_clipping"],
+                "bass_saturation": res["counts_by_detector"]["bass_saturation"],
+                "quiet_instability": res["counts_by_detector"]["quiet_instability"],
+                "asymmetric_lr_crackle": res["counts_by_detector"]["asymmetric_lr_crackle"],
+                "benchmark_hits": f"{rec_eval['recalled_count']}/{rec_eval['total_moments']}",
+            }
+        )
 
     payload = {
         "version": 1,
@@ -1333,7 +1400,9 @@ def validate_six_masters(
         "coverage": "100% (full duration, zero hardcoded timestamps)",
         "detectors": list(DETECTOR_NAMES),
         "summary_table": summary_table,
-        "iter_ref_recall_audit": per_iter["iter_ref"]["validation_recall"] if "iter_ref" in per_iter else None,
+        "iter_ref_recall_audit": per_iter["iter_ref"]["validation_recall"]
+        if "iter_ref" in per_iter
+        else None,
         "iterations": per_iter,
     }
     out_json.parent.mkdir(parents=True, exist_ok=True)
@@ -1342,10 +1411,16 @@ def validate_six_masters(
 
 
 def print_validation_summary(payload: dict[str, Any]) -> None:
-    print("======================================================================================================")
+    print(
+        "======================================================================================================"
+    )
     print("  100%-COVERAGE FULL-SONG INTEGRITY AUDIT (FULL DURATION, ZERO HARDCODED TIMESTAMPS)")
-    print("======================================================================================================")
-    print(f"{'Iter':7s} | {'Total':>5s} {'Crit':>4s} {'High':>4s} | {'Seam':>4s} {'VDip':>4s} {'Clip':>4s} {'Bass':>4s} {'Quiet':>5s} {'AsymLR':>6s} | {'Benchmark':>10s}")
+    print(
+        "======================================================================================================"
+    )
+    print(
+        f"{'Iter':7s} | {'Total':>5s} {'Crit':>4s} {'High':>4s} | {'Seam':>4s} {'VDip':>4s} {'Clip':>4s} {'Bass':>4s} {'Quiet':>5s} {'AsymLR':>6s} | {'Benchmark':>10s}"
+    )
     print("-" * 98)
     for r in payload["summary_table"]:
         print(
@@ -1357,22 +1432,34 @@ def print_validation_summary(payload: dict[str, Any]) -> None:
 
     rec = payload.get("iter_ref_recall_audit")
     if rec and rec.get("total_moments"):
-        print(f"\nBenchmark Recall: {rec['recalled_count']}/{rec['total_moments']} ({rec['recall_pct']}%) | Missed: {rec['missed']}")
+        print(
+            f"\nBenchmark Recall: {rec['recalled_count']}/{rec['total_moments']} ({rec['recall_pct']}%) | Missed: {rec['missed']}"
+        )
         for m in rec["matched_details"]:
-            print(f"  [HIT] {m['moment']:17s} -> {m['matched_detector']:20s} @ {m['peak_mmss']} (span {m['span_s'][0]:.1f}..{m['span_s'][1]:.1f}s, sc={m['score']:.2f}, {m['severity']})")
+            print(
+                f"  [HIT] {m['moment']:17s} -> {m['matched_detector']:20s} @ {m['peak_mmss']} (span {m['span_s'][0]:.1f}..{m['span_s'][1]:.1f}s, sc={m['score']:.2f}, {m['severity']})"
+            )
 
     iter_ref = payload["iterations"].get("iter_ref")
     if iter_ref:
         print(f"\n--- All {iter_ref['total_flags']} Flags on iter_ref (full duration) ---")
         for f in iter_ref["flags"]:
-            print(f"  [{f['severity'][:4].upper()}] {f['time_mmss']} ({f['start_s']:6.1f}..{f['end_s']:6.1f}s) | {f['detector']:20s} | sc={f['score']:5.2f} | {f['reason']}")
+            print(
+                f"  [{f['severity'][:4].upper()}] {f['time_mmss']} ({f['start_s']:6.1f}..{f['end_s']:6.1f}s) | {f['detector']:20s} | sc={f['score']:5.2f} | {f['reason']}"
+            )
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="100%-Coverage Full-Song Audio Integrity Auditor")
-    ap.add_argument("--validate-all6", action="store_true", help="Audit configured candidate WAVs and save JSON report")
+    ap.add_argument(
+        "--validate-all6",
+        action="store_true",
+        help="Audit configured candidate WAVs and save JSON report",
+    )
     ap.add_argument("--wav", type=Path, help="Single full-song WAV to audit against --ref")
-    ap.add_argument("--ref", type=Path, default=DEFAULT_REF_WAV, help="Reference unprocessed WAV (baseline)")
+    ap.add_argument(
+        "--ref", type=Path, default=DEFAULT_REF_WAV, help="Reference unprocessed WAV (baseline)"
+    )
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT_JSON, help="Output JSON report path")
     args = ap.parse_args()
 

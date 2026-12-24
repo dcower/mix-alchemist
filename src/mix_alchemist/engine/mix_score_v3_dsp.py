@@ -11,6 +11,7 @@ modules or legacy Rating_v2/MixScore_v1/v2). Implements:
   - Standalone + transition-aware Int-v3 (5 ms micro-clicks, compression-aware seams,
     flat-top & saturation clipping walls, phase-hole comb detection)
 """
+
 from __future__ import annotations
 
 import logging
@@ -78,123 +79,223 @@ class GenreCorridor:
 GENRE_CORRIDORS: dict[str, GenreCorridor] = {
     "rock_metal": GenreCorridor(
         name="rock_metal",
-        lufs_lo=-13.2, lufs_hi=-8.8,
-        plr_lo_db=8.0, plr_hi_db=14.0,
-        sharpness_max_acum=1.85, roughness_max_asper=0.95,
-        side_to_mid_lo_db=-14.0, side_to_mid_hi_db=-2.5,
+        lufs_lo=-13.2,
+        lufs_hi=-8.8,
+        plr_lo_db=8.0,
+        plr_hi_db=14.0,
+        sharpness_max_acum=1.85,
+        roughness_max_asper=0.95,
+        side_to_mid_lo_db=-14.0,
+        side_to_mid_hi_db=-2.5,
         allow_mono=False,
-        car_boom_max_db=14.0, earbuds_sharp_max_acum=2.35, earbuds_3k6k_max_db=4.5,
-        pumping_max_db=4.0, sub_mono_min_corr=0.80,
-        lra_lo_lu=2.0, lra_hi_lu=12.0,
-        erb_slope_lo_db_per_oct=-5.5, erb_slope_hi_db_per_oct=-1.2,
-        sharpness_core_hi_acum=1.68, roughness_core_hi_asper=0.42,
-        side_to_mid_core_lo_db=-9.6, side_to_mid_core_hi_db=-5.8,
-        mud_to_pres_lo_db=-7.8, mud_to_pres_hi_db=14.0,
-        mud_to_pres_core_lo_db=-3.0, mud_to_pres_core_hi_db=7.1,
-        lm_decay_mtf_lo_db=-3.0, lm_decay_mtf_hi_db=7.5,
-        lm_decay_mtf_core_lo_db=1.2, lm_decay_mtf_core_hi_db=4.7,
-        lm_mod_depth_lo_db=2.7, lm_mod_depth_hi_db=8.8,
-        drums_minus_guitars_lo_db=-5.5, drums_minus_guitars_hi_db=2.8,
+        car_boom_max_db=14.0,
+        earbuds_sharp_max_acum=2.35,
+        earbuds_3k6k_max_db=4.5,
+        pumping_max_db=4.0,
+        sub_mono_min_corr=0.80,
+        lra_lo_lu=2.0,
+        lra_hi_lu=12.0,
+        erb_slope_lo_db_per_oct=-5.5,
+        erb_slope_hi_db_per_oct=-1.2,
+        sharpness_core_hi_acum=1.68,
+        roughness_core_hi_asper=0.42,
+        side_to_mid_core_lo_db=-9.6,
+        side_to_mid_core_hi_db=-5.8,
+        mud_to_pres_lo_db=-7.8,
+        mud_to_pres_hi_db=14.0,
+        mud_to_pres_core_lo_db=-3.0,
+        mud_to_pres_core_hi_db=7.1,
+        lm_decay_mtf_lo_db=-3.0,
+        lm_decay_mtf_hi_db=7.5,
+        lm_decay_mtf_core_lo_db=1.2,
+        lm_decay_mtf_core_hi_db=4.7,
+        lm_mod_depth_lo_db=2.7,
+        lm_mod_depth_hi_db=8.8,
+        drums_minus_guitars_lo_db=-5.5,
+        drums_minus_guitars_hi_db=2.8,
         drums_minus_guitars_core_hi_db=1.8,
-        bass_minus_guitars_lo_db=-4.5, bass_minus_guitars_hi_db=3.0,
+        bass_minus_guitars_lo_db=-4.5,
+        bass_minus_guitars_hi_db=3.0,
     ),
     "pop_vocal": GenreCorridor(
         name="pop_vocal",
-        lufs_lo=-14.2, lufs_hi=-8.0,
-        plr_lo_db=7.5, plr_hi_db=15.0,
-        sharpness_max_acum=1.95, roughness_max_asper=1.50,
-        side_to_mid_lo_db=-19.0, side_to_mid_hi_db=-3.0,
+        lufs_lo=-14.2,
+        lufs_hi=-8.0,
+        plr_lo_db=7.5,
+        plr_hi_db=15.0,
+        sharpness_max_acum=1.95,
+        roughness_max_asper=1.50,
+        side_to_mid_lo_db=-19.0,
+        side_to_mid_hi_db=-3.0,
         allow_mono=False,
-        car_boom_max_db=11.5, earbuds_sharp_max_acum=2.45, earbuds_3k6k_max_db=4.8,
-        pumping_max_db=3.8, sub_mono_min_corr=0.80,
-        lra_lo_lu=2.5, lra_hi_lu=13.0,
-        erb_slope_lo_db_per_oct=-5.8, erb_slope_hi_db_per_oct=-1.0,
-        sharpness_core_hi_acum=1.78, roughness_core_hi_asper=0.85,
-        side_to_mid_core_lo_db=-14.0, side_to_mid_core_hi_db=-5.0,
-        mud_to_pres_lo_db=-6.5, mud_to_pres_hi_db=16.5,
-        mud_to_pres_core_lo_db=-2.0, mud_to_pres_core_hi_db=10.5,
-        lm_decay_mtf_lo_db=-4.0, lm_decay_mtf_hi_db=8.5,
-        lm_decay_mtf_core_lo_db=-1.5, lm_decay_mtf_core_hi_db=5.5,
-        lm_mod_depth_lo_db=2.8, lm_mod_depth_hi_db=22.0,
+        car_boom_max_db=11.5,
+        earbuds_sharp_max_acum=2.45,
+        earbuds_3k6k_max_db=4.8,
+        pumping_max_db=3.8,
+        sub_mono_min_corr=0.80,
+        lra_lo_lu=2.5,
+        lra_hi_lu=13.0,
+        erb_slope_lo_db_per_oct=-5.8,
+        erb_slope_hi_db_per_oct=-1.0,
+        sharpness_core_hi_acum=1.78,
+        roughness_core_hi_asper=0.85,
+        side_to_mid_core_lo_db=-14.0,
+        side_to_mid_core_hi_db=-5.0,
+        mud_to_pres_lo_db=-6.5,
+        mud_to_pres_hi_db=16.5,
+        mud_to_pres_core_lo_db=-2.0,
+        mud_to_pres_core_hi_db=10.5,
+        lm_decay_mtf_lo_db=-4.0,
+        lm_decay_mtf_hi_db=8.5,
+        lm_decay_mtf_core_lo_db=-1.5,
+        lm_decay_mtf_core_hi_db=5.5,
+        lm_mod_depth_lo_db=2.8,
+        lm_mod_depth_hi_db=22.0,
     ),
     "hiphop_808": GenreCorridor(
         name="hiphop_808",
-        lufs_lo=-13.8, lufs_hi=-8.0,
-        plr_lo_db=7.5, plr_hi_db=16.0,
-        sharpness_max_acum=2.25, roughness_max_asper=0.60,
-        side_to_mid_lo_db=-16.0, side_to_mid_hi_db=-3.0,
+        lufs_lo=-13.8,
+        lufs_hi=-8.0,
+        plr_lo_db=7.5,
+        plr_hi_db=16.0,
+        sharpness_max_acum=2.25,
+        roughness_max_asper=0.60,
+        side_to_mid_lo_db=-16.0,
+        side_to_mid_hi_db=-3.0,
         allow_mono=False,
-        car_boom_max_db=14.0, earbuds_sharp_max_acum=2.70, earbuds_3k6k_max_db=5.5,
-        pumping_max_db=7.5, sub_mono_min_corr=0.82,
-        lra_lo_lu=2.0, lra_hi_lu=14.0,
-        erb_slope_lo_db_per_oct=-6.8, erb_slope_hi_db_per_oct=-1.2,
-        sharpness_core_hi_acum=2.05, roughness_core_hi_asper=0.48,
-        side_to_mid_core_lo_db=-13.0, side_to_mid_core_hi_db=-5.0,
-        mud_to_pres_lo_db=-7.5, mud_to_pres_hi_db=11.0,
-        mud_to_pres_core_lo_db=-3.8, mud_to_pres_core_hi_db=5.5,
-        lm_decay_mtf_lo_db=-3.0, lm_decay_mtf_hi_db=10.0,
-        lm_decay_mtf_core_lo_db=0.5, lm_decay_mtf_core_hi_db=7.5,
-        lm_mod_depth_lo_db=3.5, lm_mod_depth_hi_db=18.5,
+        car_boom_max_db=14.0,
+        earbuds_sharp_max_acum=2.70,
+        earbuds_3k6k_max_db=5.5,
+        pumping_max_db=7.5,
+        sub_mono_min_corr=0.82,
+        lra_lo_lu=2.0,
+        lra_hi_lu=14.0,
+        erb_slope_lo_db_per_oct=-6.8,
+        erb_slope_hi_db_per_oct=-1.2,
+        sharpness_core_hi_acum=2.05,
+        roughness_core_hi_asper=0.48,
+        side_to_mid_core_lo_db=-13.0,
+        side_to_mid_core_hi_db=-5.0,
+        mud_to_pres_lo_db=-7.5,
+        mud_to_pres_hi_db=11.0,
+        mud_to_pres_core_lo_db=-3.8,
+        mud_to_pres_core_hi_db=5.5,
+        lm_decay_mtf_lo_db=-3.0,
+        lm_decay_mtf_hi_db=10.0,
+        lm_decay_mtf_core_lo_db=0.5,
+        lm_decay_mtf_core_hi_db=7.5,
+        lm_mod_depth_lo_db=3.5,
+        lm_mod_depth_hi_db=18.5,
     ),
     "edm_electronic": GenreCorridor(
         name="edm_electronic",
-        lufs_lo=-12.2, lufs_hi=-6.0,
-        plr_lo_db=6.0, plr_hi_db=12.5,
-        sharpness_max_acum=2.30, roughness_max_asper=1.10,
-        side_to_mid_lo_db=-19.0, side_to_mid_hi_db=-3.0,
+        lufs_lo=-12.2,
+        lufs_hi=-6.0,
+        plr_lo_db=6.0,
+        plr_hi_db=12.5,
+        sharpness_max_acum=2.30,
+        roughness_max_asper=1.10,
+        side_to_mid_lo_db=-19.0,
+        side_to_mid_hi_db=-3.0,
         allow_mono=False,
-        car_boom_max_db=16.5, earbuds_sharp_max_acum=2.80, earbuds_3k6k_max_db=6.0,
-        pumping_max_db=7.5, sub_mono_min_corr=0.85,
-        lra_lo_lu=1.5, lra_hi_lu=12.0,
-        erb_slope_lo_db_per_oct=-6.5, erb_slope_hi_db_per_oct=-0.8,
-        sharpness_core_hi_acum=2.08, roughness_core_hi_asper=0.75,
-        side_to_mid_core_lo_db=-14.0, side_to_mid_core_hi_db=-5.0,
-        mud_to_pres_lo_db=-5.5, mud_to_pres_hi_db=13.5,
-        mud_to_pres_core_lo_db=-1.0, mud_to_pres_core_hi_db=10.0,
-        lm_decay_mtf_lo_db=-2.5, lm_decay_mtf_hi_db=9.5,
-        lm_decay_mtf_core_lo_db=0.8, lm_decay_mtf_core_hi_db=6.0,
-        lm_mod_depth_lo_db=3.5, lm_mod_depth_hi_db=23.0,
+        car_boom_max_db=16.5,
+        earbuds_sharp_max_acum=2.80,
+        earbuds_3k6k_max_db=6.0,
+        pumping_max_db=7.5,
+        sub_mono_min_corr=0.85,
+        lra_lo_lu=1.5,
+        lra_hi_lu=12.0,
+        erb_slope_lo_db_per_oct=-6.5,
+        erb_slope_hi_db_per_oct=-0.8,
+        sharpness_core_hi_acum=2.08,
+        roughness_core_hi_asper=0.75,
+        side_to_mid_core_lo_db=-14.0,
+        side_to_mid_core_hi_db=-5.0,
+        mud_to_pres_lo_db=-5.5,
+        mud_to_pres_hi_db=13.5,
+        mud_to_pres_core_lo_db=-1.0,
+        mud_to_pres_core_hi_db=10.0,
+        lm_decay_mtf_lo_db=-2.5,
+        lm_decay_mtf_hi_db=9.5,
+        lm_decay_mtf_core_lo_db=0.8,
+        lm_decay_mtf_core_hi_db=6.0,
+        lm_mod_depth_lo_db=3.5,
+        lm_mod_depth_hi_db=23.0,
     ),
     "acoustic_jazz": GenreCorridor(
         name="acoustic_jazz",
-        lufs_lo=-23.8, lufs_hi=-13.0,
-        plr_lo_db=12.5, plr_hi_db=23.5,
-        sharpness_max_acum=1.70, roughness_max_asper=0.75,
-        side_to_mid_lo_db=-40.0, side_to_mid_hi_db=-3.0,
+        lufs_lo=-23.8,
+        lufs_hi=-13.0,
+        plr_lo_db=12.5,
+        plr_hi_db=23.5,
+        sharpness_max_acum=1.70,
+        roughness_max_asper=0.75,
+        side_to_mid_lo_db=-40.0,
+        side_to_mid_hi_db=-3.0,
         allow_mono=True,
-        car_boom_max_db=10.5, earbuds_sharp_max_acum=2.20, earbuds_3k6k_max_db=4.0,
-        pumping_max_db=2.6, sub_mono_min_corr=0.50,
-        lra_lo_lu=3.0, lra_hi_lu=20.0,
-        erb_slope_lo_db_per_oct=-6.5, erb_slope_hi_db_per_oct=-1.2,
-        sharpness_core_hi_acum=1.55, roughness_core_hi_asper=0.55,
-        side_to_mid_core_lo_db=-40.0, side_to_mid_core_hi_db=-4.0,
-        mud_to_pres_lo_db=2.0, mud_to_pres_hi_db=20.0,
-        mud_to_pres_core_lo_db=6.0, mud_to_pres_core_hi_db=16.0,
-        lm_decay_mtf_lo_db=-11.5, lm_decay_mtf_hi_db=5.5,
-        lm_decay_mtf_core_lo_db=-9.5, lm_decay_mtf_core_hi_db=2.5,
-        lm_mod_depth_lo_db=2.5, lm_mod_depth_hi_db=14.0,
+        car_boom_max_db=10.5,
+        earbuds_sharp_max_acum=2.20,
+        earbuds_3k6k_max_db=4.0,
+        pumping_max_db=2.6,
+        sub_mono_min_corr=0.50,
+        lra_lo_lu=3.0,
+        lra_hi_lu=20.0,
+        erb_slope_lo_db_per_oct=-6.5,
+        erb_slope_hi_db_per_oct=-1.2,
+        sharpness_core_hi_acum=1.55,
+        roughness_core_hi_asper=0.55,
+        side_to_mid_core_lo_db=-40.0,
+        side_to_mid_core_hi_db=-4.0,
+        mud_to_pres_lo_db=2.0,
+        mud_to_pres_hi_db=20.0,
+        mud_to_pres_core_lo_db=6.0,
+        mud_to_pres_core_hi_db=16.0,
+        lm_decay_mtf_lo_db=-11.5,
+        lm_decay_mtf_hi_db=5.5,
+        lm_decay_mtf_core_lo_db=-9.5,
+        lm_decay_mtf_core_hi_db=2.5,
+        lm_mod_depth_lo_db=2.5,
+        lm_mod_depth_hi_db=14.0,
     ),
     "universal": GenreCorridor(
         name="universal",
-        lufs_lo=-18.0, lufs_hi=-8.0,
-        plr_lo_db=7.0, plr_hi_db=20.0,
-        sharpness_max_acum=2.15, roughness_max_asper=0.95,
-        side_to_mid_lo_db=-20.0, side_to_mid_hi_db=-2.5,
+        lufs_lo=-18.0,
+        lufs_hi=-8.0,
+        plr_lo_db=7.0,
+        plr_hi_db=20.0,
+        sharpness_max_acum=2.15,
+        roughness_max_asper=0.95,
+        side_to_mid_lo_db=-20.0,
+        side_to_mid_hi_db=-2.5,
         allow_mono=False,
-        car_boom_max_db=9.5, earbuds_sharp_max_acum=2.60, earbuds_3k6k_max_db=5.5,
-        pumping_max_db=3.5, sub_mono_min_corr=0.75,
-        lra_lo_lu=2.0, lra_hi_lu=16.0,
-        erb_slope_lo_db_per_oct=-6.5, erb_slope_hi_db_per_oct=-1.0,
-        sharpness_core_hi_acum=1.85, roughness_core_hi_asper=0.60,
-        side_to_mid_core_lo_db=-14.0, side_to_mid_core_hi_db=-4.5,
-        mud_to_pres_lo_db=-7.5, mud_to_pres_hi_db=16.0,
-        mud_to_pres_core_lo_db=-3.0, mud_to_pres_core_hi_db=10.0,
-        lm_decay_mtf_lo_db=-6.0, lm_decay_mtf_hi_db=8.5,
-        lm_decay_mtf_core_lo_db=-1.5, lm_decay_mtf_core_hi_db=5.5,
-        lm_mod_depth_lo_db=2.5, lm_mod_depth_hi_db=16.0,
-        drums_minus_guitars_lo_db=-8.0, drums_minus_guitars_hi_db=6.0,
+        car_boom_max_db=9.5,
+        earbuds_sharp_max_acum=2.60,
+        earbuds_3k6k_max_db=5.5,
+        pumping_max_db=3.5,
+        sub_mono_min_corr=0.75,
+        lra_lo_lu=2.0,
+        lra_hi_lu=16.0,
+        erb_slope_lo_db_per_oct=-6.5,
+        erb_slope_hi_db_per_oct=-1.0,
+        sharpness_core_hi_acum=1.85,
+        roughness_core_hi_asper=0.60,
+        side_to_mid_core_lo_db=-14.0,
+        side_to_mid_core_hi_db=-4.5,
+        mud_to_pres_lo_db=-7.5,
+        mud_to_pres_hi_db=16.0,
+        mud_to_pres_core_lo_db=-3.0,
+        mud_to_pres_core_hi_db=10.0,
+        lm_decay_mtf_lo_db=-6.0,
+        lm_decay_mtf_hi_db=8.5,
+        lm_decay_mtf_core_lo_db=-1.5,
+        lm_decay_mtf_core_hi_db=5.5,
+        lm_mod_depth_lo_db=2.5,
+        lm_mod_depth_hi_db=16.0,
+        drums_minus_guitars_lo_db=-8.0,
+        drums_minus_guitars_hi_db=6.0,
         drums_minus_guitars_core_hi_db=4.5,
-        bass_minus_guitars_lo_db=-8.0, bass_minus_guitars_hi_db=6.5,
+        bass_minus_guitars_lo_db=-8.0,
+        bass_minus_guitars_hi_db=6.5,
     ),
 }
 
@@ -202,7 +303,9 @@ GENRE_CORRIDORS: dict[str, GenreCorridor] = {
 def get_calibrated_genre_corridor(genre: str) -> GenreCorridor:
     """Return commercial GenreCorridor calibrated with any cached local reference manifold."""
     base = GENRE_CORRIDORS.get(genre, GENRE_CORRIDORS["universal"])
-    from mix_alchemist.engine.mix_score_v3_manifold import load_commercial_manifold
+    from mix_alchemist.engine.mix_score_v3_manifold import (  # noqa: F811
+        load_commercial_manifold,
+    )
 
     man = load_commercial_manifold(genre)
     if man is None or not man.corridor_overrides:
@@ -215,7 +318,9 @@ def get_calibrated_genre_corridor(genre: str) -> GenreCorridor:
 def get_stem_balance_corridor(genre: str) -> dict[str, Any]:
     """Return the calibrated stem-balance corridor dict (pro manifold if present, else clean default)."""
     corr = get_calibrated_genre_corridor(genre)
-    from mix_alchemist.engine.mix_score_v3_manifold import load_commercial_manifold
+    from mix_alchemist.engine.mix_score_v3_manifold import (  # noqa: F811
+        load_commercial_manifold,
+    )
 
     man = load_commercial_manifold(genre)
     from_manifold = bool(
@@ -272,6 +377,7 @@ def compute_active_stem_balance_db(
 
         e_mix_act = float(np.mean(e_mix_f[act]))
     else:
+
         def _active_energy(arr: np.ndarray) -> float:
             return float(np.mean(arr[:n] ** 2))
 
@@ -452,7 +558,9 @@ def erb32_edges_hz(f_lo: float = 40.0, f_hi: float = 16000.0, n_bands: int = 32)
     return (10.0 ** (e_lin / 21.4) - 1.0) / 0.00437
 
 
-def compute_erb32_profile(audio_stereo: np.ndarray, sr: int = SR_DEFAULT) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+def compute_erb32_profile(
+    audio_stereo: np.ndarray, sr: int = SR_DEFAULT
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Compute 32-band ERB relative dB profile + (freqs, psd_energy, centers_hz)."""
     x = ensure_stereo_f32(audio_stereo).astype(np.float64)
     nfft = min(8192, max(1024, 1 << int(math.floor(math.log2(max(1024, len(x)))))))
@@ -465,12 +573,18 @@ def compute_erb32_profile(audio_stereo: np.ndarray, sr: int = SR_DEFAULT) -> tup
     erb_db = np.empty(32, dtype=np.float64)
     for i in range(32):
         mask = (freqs >= edges[i]) & (freqs < edges[i + 1])
-        val = float(np.sum(p_tot[mask])) if np.any(mask) else float(p_tot[int(np.argmin(np.abs(freqs - centers[i])))])
+        val = (
+            float(np.sum(p_tot[mask]))
+            if np.any(mask)
+            else float(p_tot[int(np.argmin(np.abs(freqs - centers[i])))])
+        )
         erb_db[i] = 10.0 * math.log10(max(val / tot_sum, 1e-12))
     return erb_db, freqs, p_tot, centers
 
 
-def _local_resonance_spike_db(freqs: np.ndarray, psd: np.ndarray, sr: int) -> tuple[float, float, float]:
+def _local_resonance_spike_db(
+    freqs: np.ndarray, psd: np.ndarray, sr: int
+) -> tuple[float, float, float]:
     """Measure local spectral resonance spike prominence (1/6-oct above 1-oct local baseline, 500 Hz..14 kHz)."""
     f_hi = min(14000.0, 0.45 * sr)
     # 1/6-octave grid (~30 bands from 500 Hz to 14 kHz)
@@ -539,7 +653,7 @@ def measure_mosqito_ecma(audio_stereo: np.ndarray, sr: int = SR_DEFAULT) -> dict
         m48 = sp_sig.resample_poly(sl, 48000 // g, sr // g)
     else:
         m48 = sl.copy()
-    rms = math.sqrt(float(np.mean(m48 ** 2)) + 1e-15)
+    rms = math.sqrt(float(np.mean(m48**2)) + 1e-15)
     if rms < 1e-8:
         return {"sharpness_acum": 0.0, "roughness_ecma_asper": 0.0}
     m48_pa = m48 * (0.20 / rms)
@@ -613,7 +727,9 @@ def _compute_4band_micro_crest_and_pumping(audio_stereo: np.ndarray, sr: int) ->
             pump_bins = np.flatnonzero(m_pump)
             pk_bin = int(pump_bins[pk_idx])
             lo_b, hi_b = max(1, pk_bin - 1), min(len(spec), pk_bin + 2)
-            tonal_share = float(np.sum(spec[lo_b:hi_b] ** 2)) / max(float(np.sum(spec[m_tot] ** 2)), 1e-12)
+            tonal_share = float(np.sum(spec[lo_b:hi_b] ** 2)) / max(
+                float(np.sum(spec[m_tot] ** 2)), 1e-12
+            )
             tonal_w = float(np.clip((tonal_share - 0.18) / 0.30, 0.15, 1.0))
             pumping_db = raw_pump * tonal_w
         else:
@@ -629,8 +745,8 @@ def _compute_iacc_and_stereo(audio_stereo: np.ndarray, sr: int) -> dict[str, flo
     x = ensure_stereo_f32(audio_stereo).astype(np.float64)
     l_ch, r_ch = x[:, 0], x[:, 1]
     mid, side = 0.5 * (l_ch + r_ch), 0.5 * (l_ch - r_ch)
-    e_l, e_r = float(np.mean(l_ch ** 2)), float(np.mean(r_ch ** 2))
-    e_m, e_s = float(np.mean(mid ** 2)), float(np.mean(side ** 2))
+    e_l, e_r = float(np.mean(l_ch**2)), float(np.mean(r_ch**2))
+    e_m, e_s = float(np.mean(mid**2)), float(np.mean(side**2))
     lr_bal_db = 10.0 * math.log10(max(e_l, 1e-18) / max(e_r, 1e-18))
     side_to_mid_db = 10.0 * math.log10(max(e_s, 1e-18) / max(e_m, 1e-18))
 
@@ -665,7 +781,9 @@ def _compute_iacc_and_stereo(audio_stereo: np.ndarray, sr: int) -> dict[str, flo
     for i in range(24):
         bm = (freqs >= bark_edges[i]) & (freqs < bark_edges[i + 1])
         if np.any(bm):
-            c_b = float(np.sum(np.real(p_lr[bm]))) / math.sqrt(max(float(np.sum(p_ll[bm])) * float(np.sum(p_rr[bm])), 1e-24))
+            c_b = float(np.sum(np.real(p_lr[bm]))) / math.sqrt(
+                max(float(np.sum(p_ll[bm])) * float(np.sum(p_rr[bm])), 1e-24)
+            )
             if c_b < -0.15:
                 neg_bands += 1
 
@@ -686,7 +804,9 @@ def compute_mud_to_presence_db(freqs: np.ndarray, psd: np.ndarray) -> float:
     return float(10.0 * math.log10(e_mud / e_pres))
 
 
-def compute_lowmid_decay_cleanliness(audio_stereo: np.ndarray, sr: int = SR_DEFAULT) -> dict[str, float]:
+def compute_lowmid_decay_cleanliness(
+    audio_stereo: np.ndarray, sr: int = SR_DEFAULT
+) -> dict[str, float]:
     """Measure 80-300 Hz inter-transient decay cleanliness via Schroeder MTF & stereo modulation depth.
 
     Uses true stereo power envelope 0.5*(L^2 + R^2) so stereo decorrelated room tails cannot cancel out:
@@ -717,11 +837,18 @@ def compute_lowmid_decay_cleanliness(audio_stereo: np.ndarray, sr: int = SR_DEFA
     edb = 10.0 * np.log10(e20)
     blk = 200  # 1.0 s at 200 Hz
     deps = [
-        float(np.percentile(edb[b : b + blk][act[b : b + blk]], 90) - np.percentile(edb[b : b + blk][act[b : b + blk]], 15))
+        float(
+            np.percentile(edb[b : b + blk][act[b : b + blk]], 90)
+            - np.percentile(edb[b : b + blk][act[b : b + blk]], 15)
+        )
         for b in range(0, len(idx) - blk // 2, blk // 2)
         if int(np.sum(act[b : b + blk])) >= 80
     ]
-    mod_depth = float(np.median(deps)) if deps else float(np.percentile(edb[act], 90) - np.percentile(edb[act], 15))
+    mod_depth = (
+        float(np.median(deps))
+        if deps
+        else float(np.percentile(edb[act], 90) - np.percentile(edb[act], 15))
+    )
 
     ec = edb[act] - float(np.mean(edb[act]))
     spec = np.abs(np.fft.rfft(ec * np.hanning(len(ec)))) ** 2
@@ -796,11 +923,15 @@ def compute_tonal_dyn_pillar(
             c_dev = np.maximum(0.0, np.maximum(c_lo - erb_db, erb_db - c_hi))
             erb_core_mae = float(np.mean(c_dev))
         if ref_is_single:
-            hi_ex = np.where((centers >= 250.0) & (centers <= 7500.0), np.maximum(0.0, erb_db - hi_erb), 0.0)
+            hi_ex = np.where(
+                (centers >= 250.0) & (centers <= 7500.0), np.maximum(0.0, erb_db - hi_erb), 0.0
+            )
             hz_w = np.where((centers >= 2000.0) & (centers <= 7500.0), 1.6, 1.0)
             erb_peak_ex = float(np.max(hi_ex * hz_w))
         erb_core_pen = min(5.5, 1.9 * erb_core_mae)
-        s_erb_bal = float(np.clip(98.5 - erb_core_pen - 12.0 * erb_mae - 9.5 * erb_peak_ex, 5.0, 99.0))
+        s_erb_bal = float(
+            np.clip(98.5 - erb_core_pen - 12.0 * erb_mae - 9.5 * erb_peak_ex, 5.0, 99.0)
+        )
     else:
         m_fit = (centers >= 80.0) & (centers <= 10000.0)
         oct_x = np.log2(centers[m_fit] / 1000.0)
@@ -808,21 +939,35 @@ def compute_tonal_dyn_pillar(
         slope_dev = _corridor_dev(slope, corr.erb_slope_lo_db_per_oct, corr.erb_slope_hi_db_per_oct)
         s_erb_bal = float(np.clip(97.5 - 12.0 * slope_dev, 20.0, 98.5))
 
-    spike_excess = max(0.0, spike_w_db - corr.spike_max_db) + 2.4 * max(0.0, harsh_prom_db - corr.harsh_prom_max_db)
+    spike_excess = max(0.0, spike_w_db - corr.spike_max_db) + 2.4 * max(
+        0.0, harsh_prom_db - corr.harsh_prom_max_db
+    )
     s_erb = float(np.clip(s_erb_bal - 9.0 * spike_excess, 0.0, 99.0))
 
     # 2) Two General Psychoacoustic Physics Axes calibrated on 30-track pro manifold (18%)
     #    (a) Mud-to-Presence / Stuffiness Ratio (200-500 Hz vs 2.5-6 kHz): penalizes BOTH stuffy/muddy AND harsh/radio
-    mud_core_dev = _corridor_dev(mud_pres_db, corr.mud_to_pres_core_lo_db, corr.mud_to_pres_core_hi_db)
+    mud_core_dev = _corridor_dev(
+        mud_pres_db, corr.mud_to_pres_core_lo_db, corr.mud_to_pres_core_hi_db
+    )
     mud_outer_dev = _corridor_dev(mud_pres_db, corr.mud_to_pres_lo_db, corr.mud_to_pres_hi_db)
-    s_mud_pres = float(np.clip(98.5 - min(7.0, 1.9 * mud_core_dev) - 4.8 * mud_outer_dev, 5.0, 98.5))
+    s_mud_pres = float(
+        np.clip(98.5 - min(7.0, 1.9 * mud_core_dev) - 4.8 * mud_outer_dev, 5.0, 98.5)
+    )
     #    (b) Low-Mid Decay Cleanliness (80-300 Hz MTF & modulation depth): penalizes BOTH boomy reverb smear AND over-dry decay
     mtf_val = lm_dec["lowmid_decay_mtf_db"]
     mod_val = lm_dec["lowmid_mod_depth_db"]
-    mtf_core_dev = _corridor_dev(mtf_val, corr.lm_decay_mtf_core_lo_db, corr.lm_decay_mtf_core_hi_db)
+    mtf_core_dev = _corridor_dev(
+        mtf_val, corr.lm_decay_mtf_core_lo_db, corr.lm_decay_mtf_core_hi_db
+    )
     mtf_outer_dev = _corridor_dev(mtf_val, corr.lm_decay_mtf_lo_db, corr.lm_decay_mtf_hi_db)
     mod_outer_dev = _corridor_dev(mod_val, corr.lm_mod_depth_lo_db, corr.lm_mod_depth_hi_db)
-    s_lm_decay = float(np.clip(98.5 - min(7.0, 2.0 * mtf_core_dev) - 4.5 * mtf_outer_dev - 4.0 * mod_outer_dev, 5.0, 98.5))
+    s_lm_decay = float(
+        np.clip(
+            98.5 - min(7.0, 2.0 * mtf_core_dev) - 4.5 * mtf_outer_dev - 4.0 * mod_outer_dev,
+            5.0,
+            98.5,
+        )
+    )
     s_phys = 0.55 * s_mud_pres + 0.45 * s_lm_decay
 
     # 3) Authentic MOSQITO DIN Sharpness + ECMA-418-2 Sottek Roughness with bounded pro-core resolution (20%)
@@ -840,17 +985,26 @@ def compute_tonal_dyn_pillar(
     rg_core_ex = max(0.0, mq["roughness_ecma_asper"] - rough_core_hi)
     sh_ex = max(0.0, mq["sharpness_acum"] - sharp_lim)
     rg_ex = max(0.0, mq["roughness_ecma_asper"] - rough_lim)
-    s_psycho = float(np.clip(
-        98.5 - min(5.5, 11.0 * sh_core_ex) - min(5.5, 10.0 * rg_core_ex) - 42.0 * sh_ex - 38.0 * rg_ex,
-        10.0, 98.5,
-    ))
+    s_psycho = float(
+        np.clip(
+            98.5
+            - min(5.5, 11.0 * sh_core_ex)
+            - min(5.5, 10.0 * rg_core_ex)
+            - 42.0 * sh_ex
+            - 38.0 * rg_ex,
+            10.0,
+            98.5,
+        )
+    )
 
     # 4) Loudness & Micro-Dynamic Health (20%; bounded loudness swing so gain-only fails T2!)
     lufs_dev = _corridor_dev(lufs, corr.lufs_lo, corr.lufs_hi)
     plr_dev = _corridor_dev(plr, corr.plr_lo_db, corr.plr_hi_db)
     s_loud = float(np.clip(96.5 - 5.8 * lufs_dev, 18.0, 96.5))
     crest_pen = 18.0 * max(0.0, corr.micro_crest_min_db - mdyn["micro_crest_db"])
-    crest_core_pen = min(4.5, 4.0 * max(0.0, (corr.micro_crest_min_db + 1.0) - mdyn["micro_crest_db"]))
+    crest_core_pen = min(
+        4.5, 4.0 * max(0.0, (corr.micro_crest_min_db + 1.0) - mdyn["micro_crest_db"])
+    )
     pump_pen = 22.0 * max(0.0, mdyn["pumping_2hz_db"] - (0.75 * corr.pumping_max_db))
     plr_pen = 10.5 * plr_dev
     s_dyn = float(np.clip(98.5 - plr_pen - crest_pen - crest_core_pen - pump_pen, 0.0, 98.5))
@@ -870,16 +1024,30 @@ def compute_tonal_dyn_pillar(
     else:
         w_dev = _corridor_dev(st["side_to_mid_db"], width_lo, corr.side_to_mid_hi_db)
         width_pen = min(75.0, 3.2 * w_dev)
-        w_cdev = _corridor_dev(st["side_to_mid_db"], corr.side_to_mid_core_lo_db, corr.side_to_mid_core_hi_db) if orig_stereo is None else 0.0
+        w_cdev = (
+            _corridor_dev(
+                st["side_to_mid_db"], corr.side_to_mid_core_lo_db, corr.side_to_mid_core_hi_db
+            )
+            if orig_stereo is None
+            else 0.0
+        )
         width_core_pen = min(5.0, 1.3 * w_cdev)
     sub_w = min(1.0, max(0.0, st["sub_energy_share"] - 0.08) / 0.18)
     sub_pen = 58.0 * max(0.0, corr.sub_mono_min_corr - st["sub_corr_120hz"]) * sub_w
     sub_core_pen = min(4.5, 16.0 * max(0.0, 0.95 - st["sub_corr_120hz"])) * sub_w
     bal_pen = 12.0 * max(0.0, abs(st["lr_balance_db"]) - 0.8)
     neg_pen = 60.0 * st["neg_phase_bark_frac"]
-    s_stereo = float(np.clip(98.5 - width_pen - width_core_pen - sub_pen - sub_core_pen - bal_pen - neg_pen, 0.0, 98.5))
+    s_stereo = float(
+        np.clip(
+            98.5 - width_pen - width_core_pen - sub_pen - sub_core_pen - bal_pen - neg_pen,
+            0.0,
+            98.5,
+        )
+    )
 
-    p_tonal_dyn = 0.28 * s_erb + 0.18 * s_phys + 0.20 * s_psycho + 0.20 * s_loud_dyn + 0.14 * s_stereo
+    p_tonal_dyn = (
+        0.28 * s_erb + 0.18 * s_phys + 0.20 * s_psycho + 0.20 * s_loud_dyn + 0.14 * s_stereo
+    )
     return float(np.clip(p_tonal_dyn, 0.0, 100.0)), {
         "lufs": round(lufs, 3),
         "true_peak_dbtp": round(tp, 3),
@@ -911,28 +1079,36 @@ def compute_tonal_dyn_pillar(
 
 def _fletcher_munson_quiet_sos(sr: int) -> np.ndarray:
     """Lightweight ISO-226 quiet-listening (~55-60 phon vs 85 phon) perceptual tilt filter."""
-    return np.vstack([
-        _rbj_low_shelf_sos(140.0, -8.0, 0.65, sr),
-        _rbj_peaking_sos(2800.0, 2.5, 0.90, sr),
-        _rbj_high_shelf_sos(9000.0, -4.0, 0.707, sr),
-    ])
+    return np.vstack(
+        [
+            _rbj_low_shelf_sos(140.0, -8.0, 0.65, sr),
+            _rbj_peaking_sos(2800.0, 2.5, 0.90, sr),
+            _rbj_high_shelf_sos(9000.0, -4.0, 0.707, sr),
+        ]
+    )
 
 
 def _time_domain_playback_filters(sr: int) -> dict[str, np.ndarray]:
     """Exact time-domain SOS cascades for phone_mono (300-4k), car_cabin, earbuds_harman, quiet_fm."""
-    phone = np.vstack([
-        sp_sig.butter(4, 300.0, btype="high", fs=sr, output="sos"),
-        sp_sig.butter(2, 4000.0, btype="low", fs=sr, output="sos"),
-        _rbj_peaking_sos(2200.0, 2.5, 1.4, sr),
-    ])
-    car = np.vstack([
-        _rbj_peaking_sos(65.0, 5.5, 1.1, sr),
-        _rbj_high_shelf_sos(7000.0, -2.0, 0.707, sr),
-    ])
-    earbuds = np.vstack([
-        _rbj_low_shelf_sos(60.0, 2.5, 0.707, sr),
-        _rbj_peaking_sos(4200.0, 3.0, 1.2, sr),
-    ])
+    phone = np.vstack(
+        [
+            sp_sig.butter(4, 300.0, btype="high", fs=sr, output="sos"),
+            sp_sig.butter(2, 4000.0, btype="low", fs=sr, output="sos"),
+            _rbj_peaking_sos(2200.0, 2.5, 1.4, sr),
+        ]
+    )
+    car = np.vstack(
+        [
+            _rbj_peaking_sos(65.0, 5.5, 1.1, sr),
+            _rbj_high_shelf_sos(7000.0, -2.0, 0.707, sr),
+        ]
+    )
+    earbuds = np.vstack(
+        [
+            _rbj_low_shelf_sos(60.0, 2.5, 0.707, sr),
+            _rbj_peaking_sos(4200.0, 3.0, 1.2, sr),
+        ]
+    )
     quiet_fm = _fletcher_munson_quiet_sos(sr)
     return {
         "phone_mono": phone,
@@ -955,8 +1131,8 @@ def compute_translation_pillar(
     mono = 0.5 * (l_ch + r_ch)
 
     # 1) True time-domain Stereo-to-Mono Integrity (25%)
-    e_stereo = max(0.5 * float(np.mean(l_ch ** 2 + r_ch ** 2)), 1e-18)
-    e_mono = max(float(np.mean(mono ** 2)), 1e-18)
+    e_stereo = max(0.5 * float(np.mean(l_ch**2 + r_ch**2)), 1e-18)
+    e_mono = max(float(np.mean(mono**2)), 1e-18)
     mono_drop_db = 10.0 * math.log10(e_mono / e_stereo)
 
     nfft = min(4096, max(1024, 1 << int(math.floor(math.log2(max(1024, len(x)))))))
@@ -975,21 +1151,24 @@ def compute_translation_pillar(
             comb_diffs.append(max(0.0, 10.0 * math.log10(max(e_s_b, 1e-24) / max(e_m_b, 1e-24))))
     comb_rmse_db = float(np.sqrt(np.mean(np.square(comb_diffs)))) if comb_diffs else 0.0
     # Detect stereo collapse on stereo genres smoothly across [-20, -36] dB side/mid
-    side_ratio_db = 10.0 * math.log10(max(float(np.mean((0.5 * (l_ch - r_ch)) ** 2)), 1e-18) / e_mono)
-    mono_collapse_pen = (
-        0.0
-        if corr.allow_mono
-        else min(42.0, max(0.0, (-20.0 - side_ratio_db) * 2.6))
+    side_ratio_db = 10.0 * math.log10(
+        max(float(np.mean((0.5 * (l_ch - r_ch)) ** 2)), 1e-18) / e_mono
     )
-    s_mono = float(np.clip(
-        98.0
-        - min(4.5, 2.8 * max(0.0, comb_rmse_db - 0.4))
-        - min(4.0, 3.0 * max(0.0, abs(mono_drop_db) - 1.0))
-        - 12.0 * max(0.0, abs(mono_drop_db) - 2.2)
-        - 14.0 * max(0.0, comb_rmse_db - 2.0)
-        - mono_collapse_pen,
-        0.0, 98.5,
-    ))
+    mono_collapse_pen = (
+        0.0 if corr.allow_mono else min(42.0, max(0.0, (-20.0 - side_ratio_db) * 2.6))
+    )
+    s_mono = float(
+        np.clip(
+            98.0
+            - min(4.5, 2.8 * max(0.0, comb_rmse_db - 0.4))
+            - min(4.0, 3.0 * max(0.0, abs(mono_drop_db) - 1.0))
+            - 12.0 * max(0.0, abs(mono_drop_db) - 2.2)
+            - 14.0 * max(0.0, comb_rmse_db - 2.0)
+            - mono_collapse_pen,
+            0.0,
+            98.5,
+        )
+    )
 
     # Time-domain playback filtering across all consumer profiles
     sos_map = _time_domain_playback_filters(sr)
@@ -999,12 +1178,16 @@ def compute_translation_pillar(
     y_fm = sp_sig.sosfilt(sos_map["quiet_fm"], mono)
 
     # 2) Profile A: Phone Speaker (300 Hz - 4 kHz, mono-summed) + Bass-Harmonic Survival (22%)
-    phone_surv_db = 10.0 * math.log10(max(float(np.mean(y_phone ** 2)), 1e-18) / e_stereo)
+    phone_surv_db = 10.0 * math.log10(max(float(np.mean(y_phone**2)), 1e-18) / e_stereo)
     e_sub_m = float(np.sum(pm_c[(freqs >= 35.0) & (freqs <= 110.0)]))
     e_bharm_m = float(np.sum(pm_c[(freqs >= 180.0) & (freqs <= 600.0)]))
     e_tot_m = max(float(np.sum(pm_c)), 1e-24)
     sub_share_m = e_sub_m / e_tot_m
-    bass_harm_mix_db = 10.0 * math.log10(max(e_bharm_m, 1e-24) / max(e_sub_m, 1e-24)) if sub_share_m > 0.02 else 0.0
+    bass_harm_mix_db = (
+        10.0 * math.log10(max(e_bharm_m, 1e-24) / max(e_sub_m, 1e-24))
+        if sub_share_m > 0.02
+        else 0.0
+    )
     bharm_floor_db = -12.5 if genre in ("hiphop_808", "edm_electronic") else -9.5
     bharm_mix_pen = (
         4.2 * max(0.0, bharm_floor_db - bass_harm_mix_db) * min(1.0, sub_share_m / 0.12)
@@ -1012,14 +1195,28 @@ def compute_translation_pillar(
         else 0.0
     )
     if stems is not None and "bass" in stems:
-        bass_m = 0.5 * (ensure_stereo_f32(stems["bass"])[:, 0] + ensure_stereo_f32(stems["bass"])[:, 1]).astype(np.float64)
+        bass_m = 0.5 * (
+            ensure_stereo_f32(stems["bass"])[:, 0] + ensure_stereo_f32(stems["bass"])[:, 1]
+        ).astype(np.float64)
         bass_ph = sp_sig.sosfilt(sos_map["phone_mono"], bass_m)
-        bass_surv_db = 10.0 * math.log10(max(float(np.mean(bass_ph ** 2)), 1e-18) / max(float(np.mean(bass_m ** 2)), 1e-18))
+        bass_surv_db = 10.0 * math.log10(
+            max(float(np.mean(bass_ph**2)), 1e-18) / max(float(np.mean(bass_m**2)), 1e-18)
+        )
         bass_pen = 5.0 * max(0.0, -14.0 - bass_surv_db)
     else:
         bass_surv_db, bass_pen = bass_harm_mix_db, 0.0
     phone_core_pen = min(4.5, 1.4 * max(0.0, -6.2 - phone_surv_db))
-    s_phone = float(np.clip(98.0 - phone_core_pen - 6.0 * max(0.0, -10.5 - phone_surv_db) - bass_pen - bharm_mix_pen, 15.0, 98.5))
+    s_phone = float(
+        np.clip(
+            98.0
+            - phone_core_pen
+            - 6.0 * max(0.0, -10.5 - phone_surv_db)
+            - bass_pen
+            - bharm_mix_pen,
+            15.0,
+            98.5,
+        )
+    )
 
     # 3) Profile B: Car / Sub (30 - 100 Hz) Boom Control & Sub Phase Lock (18%)
     _, p_car = sp_sig.welch(y_car, fs=sr, nperseg=nfft, noverlap=nfft // 2, scaling="spectrum")
@@ -1031,19 +1228,28 @@ def compute_translation_pillar(
     sos_sub30 = sp_sig.butter(2, [30.0, 100.0], btype="bandpass", fs=sr, output="sos")
     sub_l = sp_sig.sosfilt(sos_sub30, l_ch)
     sub_r = sp_sig.sosfilt(sos_sub30, r_ch)
-    e_sub_lr = 0.5 * float(np.mean(sub_l ** 2 + sub_r ** 2))
+    e_sub_lr = 0.5 * float(np.mean(sub_l**2 + sub_r**2))
     car_sub_share = e_sub_lr / e_stereo
     if car_sub_share > 0.015:
         car_sub_corr = float(
-            np.dot(sub_l, sub_r) / math.sqrt(max(float(np.dot(sub_l, sub_l) * np.dot(sub_r, sub_r)), 1e-24))
+            np.dot(sub_l, sub_r)
+            / math.sqrt(max(float(np.dot(sub_l, sub_l) * np.dot(sub_r, sub_r)), 1e-24))
         )
     else:
         car_sub_corr = 1.0
     car_boom_ex = max(0.0, max(car_boom_db, car_sub_30_100_db) - corr.car_boom_max_db)
     car_boom_core_pen = min(4.5, 0.9 * max(0.0, car_boom_db - (corr.car_boom_max_db - 6.0)))
     car_sub_phase_pen = 42.0 * max(0.0, 0.70 - car_sub_corr) * min(1.0, car_sub_share / 0.08)
-    car_sub_core_pen = min(4.0, 10.0 * max(0.0, 0.92 - car_sub_corr)) * min(1.0, car_sub_share / 0.08)
-    s_car = float(np.clip(98.0 - car_boom_core_pen - car_sub_core_pen - 9.0 * car_boom_ex - car_sub_phase_pen, 15.0, 98.5))
+    car_sub_core_pen = min(4.0, 10.0 * max(0.0, 0.92 - car_sub_corr)) * min(
+        1.0, car_sub_share / 0.08
+    )
+    s_car = float(
+        np.clip(
+            98.0 - car_boom_core_pen - car_sub_core_pen - 9.0 * car_boom_ex - car_sub_phase_pen,
+            15.0,
+            98.5,
+        )
+    )
 
     # 4) Profile C: Quiet Fletcher-Munson (ISO-226 ~55-60 phon) Translation (18%)
     _, p_fm = sp_sig.welch(y_fm, fs=sr, nperseg=nfft, noverlap=nfft // 2, scaling="spectrum")
@@ -1065,7 +1271,9 @@ def compute_translation_pillar(
         else 0.0
     )
     fm_core_pen = min(4.5, 1.5 * max(0.0, -3.0 - fm_mid_body_db))
-    s_quiet_fm = float(np.clip(98.0 - fm_core_pen - fm_scoop_pen - fm_harsh_pen - fm_bharm_pen, 15.0, 98.5))
+    s_quiet_fm = float(
+        np.clip(98.0 - fm_core_pen - fm_scoop_pen - fm_harsh_pen - fm_bharm_pen, 15.0, 98.5)
+    )
 
     # 5) Earbuds Harshness / Listener Fatigue (17%)
     _, p_ear = sp_sig.welch(y_ear, fs=sr, nperseg=nfft, noverlap=nfft // 2, scaling="spectrum")
@@ -1076,15 +1284,18 @@ def compute_translation_pillar(
     ear_sharp = ear_mq["sharpness_acum"]
     _, _, ear_harsh_prom = _local_resonance_spike_db(freqs, p_ear, sr)
     ear_harsh_lim = max(3.4, corr.harsh_prom_max_db - 0.2)
-    s_ear = float(np.clip(
-        98.0
-        - min(4.5, 10.0 * max(0.0, ear_sharp - (corr.earbuds_sharp_max_acum - 0.45)))
-        - 30.0 * max(0.0, ear_sharp - corr.earbuds_sharp_max_acum)
-        - 9.0 * max(0.0, ear_3k6k_db - corr.earbuds_3k6k_max_db)
-        - min(4.0, 2.5 * max(0.0, ear_harsh_prom - max(2.4, ear_harsh_lim - 1.8)))
-        - 10.5 * max(0.0, ear_harsh_prom - ear_harsh_lim),
-        5.0, 98.5,
-    ))
+    s_ear = float(
+        np.clip(
+            98.0
+            - min(4.5, 10.0 * max(0.0, ear_sharp - (corr.earbuds_sharp_max_acum - 0.45)))
+            - 30.0 * max(0.0, ear_sharp - corr.earbuds_sharp_max_acum)
+            - 9.0 * max(0.0, ear_3k6k_db - corr.earbuds_3k6k_max_db)
+            - min(4.0, 2.5 * max(0.0, ear_harsh_prom - max(2.4, ear_harsh_lim - 1.8)))
+            - 10.5 * max(0.0, ear_harsh_prom - ear_harsh_lim),
+            5.0,
+            98.5,
+        )
+    )
 
     p_trans = 0.25 * s_mono + 0.22 * s_phone + 0.18 * s_car + 0.18 * s_quiet_fm + 0.17 * s_ear
     return float(np.clip(p_trans, 0.0, 100.0)), {
@@ -1110,13 +1321,3 @@ def compute_translation_pillar(
         "p_trans_car_sub": round(s_car, 2),
         "p_trans_quiet_fm": round(s_quiet_fm, 2),
     }
-
-
-from mix_alchemist.engine.mix_score_v3_manifold import (  # noqa: E402
-    DEFAULT_ROCK_METAL_MANIFOLD_PATH,
-    CommercialManifold,
-    build_commercial_manifold,
-    load_commercial_manifold,
-)
-
-

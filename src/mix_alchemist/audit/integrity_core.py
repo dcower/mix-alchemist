@@ -65,7 +65,9 @@ def compute_crossband_5ms_envelopes(
     hop5 = max(16, int(round(0.005 * sr)))
     nf = len(x) // hop5
     if nf == 0:
-        return np.empty((len(CROSSBAND_OCTAVE_EDGES), 0), dtype=np.float32), np.empty(0, dtype=np.float32)
+        return np.empty((len(CROSSBAND_OCTAVE_EDGES), 0), dtype=np.float32), np.empty(
+            0, dtype=np.float32
+        )
 
     sos_list = [
         sp_sig.butter(2, [lo, hi], btype="bandpass", fs=sr, output="sos")
@@ -80,7 +82,9 @@ def compute_crossband_5ms_envelopes(
         f1 = min(nf, f0 + frames_per_blk)
         seg = x[f0 * hop5 : f1 * hop5]
         m = 0.5 * (seg[:, 0].astype(np.float64) + seg[:, 1].astype(np.float64))
-        mono_rms[f0:f1] = np.sqrt(np.mean(m.reshape(f1 - f0, hop5) ** 2, axis=1) + 1e-12).astype(np.float32)
+        mono_rms[f0:f1] = np.sqrt(np.mean(m.reshape(f1 - f0, hop5) ** 2, axis=1) + 1e-12).astype(
+            np.float32
+        )
         for bi, sos in enumerate(sos_list):
             y, zi_list[bi] = sp_sig.sosfilt(sos, m, zi=zi_list[bi])
             rm_b = np.sqrt(np.mean(y.reshape(f1 - f0, hop5) ** 2, axis=1) + 1e-12)
@@ -137,7 +141,9 @@ def detect_crossband_delta_seams_from_envelopes(
         l_mad = np.median(np.abs(gm_w[:, :win] - l_gm[:, None]), axis=1)
         r_mad = np.median(np.abs(gm_w[:, win:] - r_gm[:, None]), axis=1)
         mad_cap = np.minimum(0.30 * step_m, 0.22)
-        hit = np.flatnonzero(act_ok & (step_m >= min_step_db) & (np.maximum(l_mad, r_mad) < mad_cap))
+        hit = np.flatnonzero(
+            act_ok & (step_m >= min_step_db) & (np.maximum(l_mad, r_mad) < mad_cap)
+        )
         if hit.size:
             cand_list.append(hit + p0 + win)
 
@@ -161,7 +167,10 @@ def detect_crossband_delta_seams_from_envelopes(
         d_bands = post_b - pre_b
         if not (bool(np.all(d_bands > 0.16)) or bool(np.all(d_bands < -0.16))):
             continue
-        if float(np.std(d_bands)) > max(0.14, 0.22 * step) or float(np.min(np.abs(d_bands))) < 0.55 * step:
+        if (
+            float(np.std(d_bands)) > max(0.14, 0.22 * step)
+            or float(np.min(np.abs(d_bands))) < 0.55 * step
+        ):
             continue
         b_lmad = np.median(np.abs(g_bands[:, i - win : i] - pre_b[:, None]), axis=1)
         b_rmad = np.median(np.abs(g_bands[:, i : i + win] - post_b[:, None]), axis=1)
@@ -225,7 +234,11 @@ def detect_standalone_micro_clicks(
     last_t = -1.0
     for bi in range(2, n_blk - 2):
         nbr = max(float(b_max[bi - 1]), float(b_max[bi + 1]), 1e-9)
-        if impulsiveness[bi] >= min_impulsiveness and b_max[bi] > 3.0 * nbr and b_max[bi] > 3.0 * med_max:
+        if (
+            impulsiveness[bi] >= min_impulsiveness
+            and b_max[bi] > 3.0 * nbr
+            and b_max[bi] > 3.0 * med_max
+        ):
             jump_ratio = float(impulsiveness[bi])
             t_s = bi * blk / float(sr)
             if t_s - last_t >= min_sep_s:

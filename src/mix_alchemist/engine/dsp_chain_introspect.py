@@ -5,6 +5,7 @@ Parses the live Python source modules (`mix_graph.py`, `track_topology.py`, `dif
 into typed `@dataclass(frozen=True)` contracts without importing PyTorch so diagram
 generation stays 100% code-synced and executes in <0.2s.
 """
+
 from __future__ import annotations
 
 import ast
@@ -25,17 +26,41 @@ SOURCE_FILES: tuple[str, ...] = (
     "neural_control_field.py",
 )
 
-_FREQ_TOKENS = frozenset({
-    "rfft", "irfft", "fft_apply_lti", "fft_biquad_freqz", "cytomic_elliptical_lr4_ap2",
-    "cytomic_lp2_freqz", "cytomic_hp2_freqz", "cytomic_ap2_freqz", "cytomic_bp_freqz",
-    "master_svf_10band_response", "_rbj_peak_freqz", "_rbj_band_freqz_batch",
-    "rbj_lowshelf_coeffs", "rbj_highshelf_coeffs", "transfer_matrix", "compute_track_transfers",
-})
+_FREQ_TOKENS = frozenset(
+    {
+        "rfft",
+        "irfft",
+        "fft_apply_lti",
+        "fft_biquad_freqz",
+        "cytomic_elliptical_lr4_ap2",
+        "cytomic_lp2_freqz",
+        "cytomic_hp2_freqz",
+        "cytomic_ap2_freqz",
+        "cytomic_bp_freqz",
+        "master_svf_10band_response",
+        "_rbj_peak_freqz",
+        "_rbj_band_freqz_batch",
+        "rbj_lowshelf_coeffs",
+        "rbj_highshelf_coeffs",
+        "transfer_matrix",
+        "compute_track_transfers",
+    }
+)
 _STFT_TOKENS = frozenset({"stft", "istft", "safe_stft_call"})
-_TIME_TOKENS = frozenset({
-    "ar_env", "frame_ar_env", "fast_tanh", "atan_f0", "even_quad_f0",
-    "soft_knee_clip", "max_pool1d", "blelloch_affine_scan", "apply_adaa1", "apply_os2x",
-})
+_TIME_TOKENS = frozenset(
+    {
+        "ar_env",
+        "frame_ar_env",
+        "fast_tanh",
+        "atan_f0",
+        "even_quad_f0",
+        "soft_knee_clip",
+        "max_pool1d",
+        "blelloch_affine_scan",
+        "apply_adaa1",
+        "apply_os2x",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -139,7 +164,11 @@ def _collect_constants(tree: ast.Module) -> dict[str, object]:
                         val = _literal_or_none(elt)
                         if val is not None:
                             consts[tgt.id] = val
-        elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name) and stmt.value is not None:
+        elif (
+            isinstance(stmt, ast.AnnAssign)
+            and isinstance(stmt.target, ast.Name)
+            and stmt.value is not None
+        ):
             val = _literal_or_none(stmt.value)
             if val is not None:
                 consts[stmt.target.id] = val
@@ -204,7 +233,9 @@ def _extract_jsfx_from_class(cls: ast.ClassDef, consts: dict[str, object]) -> st
     return ""
 
 
-def _extract_rail_keys(node: ast.expr | None, name_env: Mapping[str, list[str]] | None = None) -> list[str] | None:
+def _extract_rail_keys(
+    node: ast.expr | None, name_env: Mapping[str, list[str]] | None = None
+) -> list[str] | None:
     """Extract parameter keys from literal rail tuples or `DSP_PLUGIN_SPECS[...].to_rails(...)` AST nodes."""
     if node is None:
         return None
@@ -221,7 +252,11 @@ def _extract_rail_keys(node: ast.expr | None, name_env: Mapping[str, list[str]] 
             elif isinstance(row, str):
                 keys.append(row)
         return keys
-    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "to_rails":
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "to_rails"
+    ):
         p_arg: ast.expr | None = node.args[0] if node.args else None
         if p_arg is None:
             for kw in node.keywords:
@@ -254,7 +289,11 @@ def _extract_param_count(cls: ast.ClassDef) -> int:
                 keys = _extract_rail_keys(stmt.value)
                 if keys:
                     return len(keys)
-        if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name):
+        if (
+            isinstance(stmt, ast.Assign)
+            and len(stmt.targets) == 1
+            and isinstance(stmt.targets[0], ast.Name)
+        ):
             if stmt.targets[0].id in ("_RAILS", "_DEFAULT_RAILS", "_SPEC"):
                 keys = _extract_rail_keys(stmt.value)
                 if keys:
@@ -269,7 +308,12 @@ def _extract_param_count(cls: ast.ClassDef) -> int:
                     and sub.args
                 ):
                     inner = sub.args[0]
-                    if isinstance(inner, ast.Call) and isinstance(inner.func, ast.Attribute) and inner.func.attr == "tensor" and inner.args:
+                    if (
+                        isinstance(inner, ast.Call)
+                        and isinstance(inner.func, ast.Attribute)
+                        and inner.func.attr == "tensor"
+                        and inner.args
+                    ):
                         val = _literal_or_none(inner.args[0])
                         if isinstance(val, (list, tuple)):
                             return len(val)
@@ -380,7 +424,9 @@ def _extract_unmask_edges(trees: dict[str, ast.Module]) -> tuple[UnmaskEdgeInfo,
                             )
                         )
     if not edges:
-        raise RuntimeError("Failed to introspect default UnmaskEdge entries from infer_unmask_edges")
+        raise RuntimeError(
+            "Failed to introspect default UnmaskEdge entries from infer_unmask_edges"
+        )
     return tuple(edges)
 
 
@@ -392,7 +438,13 @@ def _extract_bus_groups(
     init_fn = _find_func(dmg_cls, "__init__")
 
     class_index: dict[str, tuple[ast.ClassDef, str, dict[str, object]]] = {}
-    for fname in ("diff_bus_stage.py", "diff_dynamics.py", "diff_p1_studio.py", "diff_master_chain.py", "diff_fdn.py"):
+    for fname in (
+        "diff_bus_stage.py",
+        "diff_dynamics.py",
+        "diff_p1_studio.py",
+        "diff_master_chain.py",
+        "diff_fdn.py",
+    ):
         for node in trees[fname].body:
             if isinstance(node, ast.ClassDef):
                 class_index[node.name] = (node, fname, consts[fname])
@@ -438,7 +490,11 @@ def _extract_bus_groups(
                 _walk_stmts(st.orelse, cur_slot, is_ext)
             elif isinstance(st, ast.Assign):
                 targets = st.targets
-                if len(targets) == 1 and isinstance(targets[0], ast.Tuple) and isinstance(st.value, ast.Tuple):
+                if (
+                    len(targets) == 1
+                    and isinstance(targets[0], ast.Tuple)
+                    and isinstance(st.value, ast.Tuple)
+                ):
                     pairs = list(zip(targets[0].elts, st.value.elts))
                 else:
                     pairs = [(targets[0], st.value)]
@@ -452,7 +508,11 @@ def _extract_bus_groups(
                         cname = _call_cls_name(val)
                         if isinstance(mk, str) and cname:
                             discovered.append((mk, cname, cur_slot, is_ext))
-            elif isinstance(st, ast.AnnAssign) and isinstance(st.target, ast.Attribute) and st.value is not None:
+            elif (
+                isinstance(st, ast.AnnAssign)
+                and isinstance(st.target, ast.Attribute)
+                and st.value is not None
+            ):
                 if st.target.attr == "deharsh_node":
                     for sub in ast.walk(st.value):
                         cname = _call_cls_name(sub)
@@ -539,45 +599,109 @@ def _extract_master_chain(
     if isinstance(svf10, (tuple, list)):
         cls_env["_SVF10_NAMES"] = [str(x) for x in svf10]
     for stmt in rack_cls.body:
-        if isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name) and stmt.target.id.endswith("_KEYS") and stmt.value is not None:
+        if (
+            isinstance(stmt, ast.AnnAssign)
+            and isinstance(stmt.target, ast.Name)
+            and stmt.target.id.endswith("_KEYS")
+            and stmt.value is not None
+        ):
             ks = _extract_rail_keys(stmt.value, cls_env)
             if ks:
                 cls_env[stmt.target.id] = ks
     spec_keys: list[str] = []
     for stmt in rack_cls.body:
-        if isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name) and stmt.target.id == "_SPEC":
+        if (
+            isinstance(stmt, ast.AnnAssign)
+            and isinstance(stmt.target, ast.Name)
+            and stmt.target.id == "_SPEC"
+        ):
             spec_keys = _extract_rail_keys(stmt.value, cls_env) or []
 
     stage_anchors: list[tuple[str, str, str, str, str, tuple[str, ...]]] = [
         (
-            "alchemist/elliptical_ms_eq", "self.ellip(", "Elliptical M/S EQ",
-            "LR4/AP2 + RBJ", "Phase-matched sub-mono + M/S EQ",
-            ("mono_below_hz", "ellip_mono_pct", "quiet_ellip_mono_pct", "side_lmid_240_db", "mid_clar_550_db", "mid_pres_2k8_db", "side_air_4k_db", "side_width_db"),
+            "alchemist/elliptical_ms_eq",
+            "self.ellip(",
+            "Elliptical M/S EQ",
+            "LR4/AP2 + RBJ",
+            "Phase-matched sub-mono + M/S EQ",
+            (
+                "mono_below_hz",
+                "ellip_mono_pct",
+                "quiet_ellip_mono_pct",
+                "side_lmid_240_db",
+                "mid_clar_550_db",
+                "mid_pres_2k8_db",
+                "side_air_4k_db",
+                "side_width_db",
+            ),
         ),
         (
-            "alchemist/spectral_tilt_microeq_v2", "_MICROEQ_KEYS", "10-Band MicroEQ v2",
-            "Cytomic SVF", "10-band SVF + M/S tilt + RMS gate",
-            ("b01_", "b02_", "b03_", "b04_", "b05_", "b06_", "b07_", "b08_", "b09_", "b10_", "mid_tilt_db", "side_air_tilt_db"),
+            "alchemist/spectral_tilt_microeq_v2",
+            "_MICROEQ_KEYS",
+            "10-Band MicroEQ v2",
+            "Cytomic SVF",
+            "10-band SVF + M/S tilt + RMS gate",
+            (
+                "b01_",
+                "b02_",
+                "b03_",
+                "b04_",
+                "b05_",
+                "b06_",
+                "b07_",
+                "b08_",
+                "b09_",
+                "b10_",
+                "mid_tilt_db",
+                "side_air_tilt_db",
+            ),
         ),
         (
-            "alchemist/auditory_unmask_eq", "_UNMASK_KEYS", "Auditory Unmask EQ",
-            "_DiffUnmaskEQ", "24-Bark STFT + AR masking balance",
+            "alchemist/auditory_unmask_eq",
+            "_UNMASK_KEYS",
+            "Auditory Unmask EQ",
+            "_DiffUnmaskEQ",
+            "24-Bark STFT + AR masking balance",
             ("unmask_",),
         ),
         (
-            "alchemist/ms_tube_side_sculpt", "_TUBE_KEYS", "M/S Tube & Cohesion",
-            "Triode / Pentode", "Side de-ess + >6k cohesion + tube",
-            ("mid_triode_pct", "side_pentode_pct", "side_deess_", "cohesion_corr", "max_side_tuck_db"),
+            "alchemist/ms_tube_side_sculpt",
+            "_TUBE_KEYS",
+            "M/S Tube & Cohesion",
+            "Triode / Pentode",
+            "Side de-ess + >6k cohesion + tube",
+            (
+                "mid_triode_pct",
+                "side_pentode_pct",
+                "side_deess_",
+                "cohesion_corr",
+                "max_side_tuck_db",
+            ),
         ),
         (
-            "alchemist/sub_contour", "_SUBC_KEYS", "Sub Contour",
-            "_DiffSubContour", "4096-pt STFT + 21-tap Gaussian sub",
+            "alchemist/sub_contour",
+            "_SUBC_KEYS",
+            "Sub Contour",
+            "_DiffSubContour",
+            "4096-pt STFT + 21-tap Gaussian sub",
             ("sub_contrast_pct", "sub_gain_db", "sub_high_hz"),
         ),
         (
-            "alchemist/adaptive_dual_limiter", "_ADL_KEYS", "Adaptive Dual Limiter v3",
-            "Opto + 2x-OS ISP", "Opto + clip-pre-lim + M/S + ISP lim",
-            ("input_drive_db", "opto_gr_cap_db", "sub_shave_db", "trans_rel_ms", "sust_rel_ms", "tp_ceiling_db", "bb_clip_amt", "ms_link_pct"),
+            "alchemist/adaptive_dual_limiter",
+            "_ADL_KEYS",
+            "Adaptive Dual Limiter v3",
+            "Opto + 2x-OS ISP",
+            "Opto + clip-pre-lim + M/S + ISP lim",
+            (
+                "input_drive_db",
+                "opto_gr_cap_db",
+                "sub_shave_db",
+                "trans_rel_ms",
+                "sust_rel_ms",
+                "tp_ceiling_db",
+                "bb_clip_amt",
+                "ms_link_pct",
+            ),
         ),
     ]
 
@@ -597,12 +721,19 @@ def _extract_master_chain(
     plugins: list[MasterPluginInfo] = []
     for order_pos, (stmt_i, _lineno, entry) in enumerate(located):
         jsfx_path, anchor, title, impl_ref, detail, prefixes = entry
-        next_stmt_i = located[order_pos + 1][0] if order_pos + 1 < len(located) else len(fwd_fn.body)
+        next_stmt_i = (
+            located[order_pos + 1][0] if order_pos + 1 < len(located) else len(fwd_fn.body)
+        )
         block_mod = ast.Module(body=list(fwd_fn.body[stmt_i:next_stmt_i]), type_ignores=[])
 
         ctrl_keys: list[str] = []
         for sub in ast.walk(block_mod):
-            if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name) and sub.func.id == "_cm" and sub.args:
+            if (
+                isinstance(sub, ast.Call)
+                and isinstance(sub.func, ast.Name)
+                and sub.func.id == "_cm"
+                and sub.args
+            ):
                 ck = _literal_or_none(sub.args[0])
                 if isinstance(ck, str) and ck not in ctrl_keys:
                     ctrl_keys.append(ck)
@@ -664,7 +795,7 @@ def _extract_control_field(
 
     tau_s = 4.5
     pos_defaults = list(traj_fn.args.defaults)
-    pos_args = traj_fn.args.args[-len(pos_defaults):] if pos_defaults else []
+    pos_args = traj_fn.args.args[-len(pos_defaults) :] if pos_defaults else []
     for arg, dflt in zip(pos_args, pos_defaults):
         if arg.arg == "tau_s":
             val = _literal_or_none(dflt)
@@ -674,7 +805,11 @@ def _extract_control_field(
     volenvs: list[str] = []
     parmenvs: list[str] = []
     for sub in ast.walk(build_fn):
-        if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name) and sub.func.id == "ControlChannelSpec":
+        if (
+            isinstance(sub, ast.Call)
+            and isinstance(sub.func, ast.Name)
+            and sub.func.id == "ControlChannelSpec"
+        ):
             if len(sub.args) >= 2:
                 key = _literal_or_none(sub.args[0])
                 kind = _literal_or_none(sub.args[1])
@@ -707,7 +842,17 @@ def introspect_dsp_chain(hc_dir: Path = HC_DIR) -> DspChainSpec:
         for node in tree.body:
             if isinstance(node, ast.ClassDef) and not node.name.startswith("_Bounded"):
                 bases = {ast.unparse(b) for b in node.bases}
-                if any(b in ("nn.Module", "_BoundedParamModule", "_BoundedDynamicsModule", "_BoundedP1Module", "Module") for b in bases):
+                if any(
+                    b
+                    in (
+                        "nn.Module",
+                        "_BoundedParamModule",
+                        "_BoundedDynamicsModule",
+                        "_BoundedP1Module",
+                        "Module",
+                    )
+                    for b in bases
+                ):
                     dsp_classes.add(f"{fname}:{node.name}")
 
     leaf_ops = _extract_leaf_ops(trees, consts)

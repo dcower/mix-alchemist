@@ -28,7 +28,9 @@ def _peaking_sos(freq_hz: float, gain_db: float, q: float, sr: int = DEFAULT_SR)
     return np.array([[b0 / a0, b1 / a0, b2 / a0, 1.0, a1 / a0, a2 / a0]], dtype=np.float64)
 
 
-def _low_shelf_sos(freq_hz: float, gain_db: float, q: float = 0.707, sr: int = DEFAULT_SR) -> np.ndarray:
+def _low_shelf_sos(
+    freq_hz: float, gain_db: float, q: float = 0.707, sr: int = DEFAULT_SR
+) -> np.ndarray:
     """Exact RBJ low-shelf EQ biquad returned as a (1, 6) SOS array."""
     amp = 10.0 ** (gain_db / 40.0)
     w0 = 2.0 * math.pi * freq_hz / sr
@@ -44,7 +46,9 @@ def _low_shelf_sos(freq_hz: float, gain_db: float, q: float = 0.707, sr: int = D
     return np.array([[b0 / a0, b1 / a0, b2 / a0, 1.0, a1 / a0, a2 / a0]], dtype=np.float64)
 
 
-def _high_shelf_sos(freq_hz: float, gain_db: float, q: float = 0.707, sr: int = DEFAULT_SR) -> np.ndarray:
+def _high_shelf_sos(
+    freq_hz: float, gain_db: float, q: float = 0.707, sr: int = DEFAULT_SR
+) -> np.ndarray:
     """Exact RBJ high-shelf EQ biquad returned as a (1, 6) SOS array."""
     amp = 10.0 ** (gain_db / 40.0)
     w0 = 2.0 * math.pi * freq_hz / sr
@@ -108,7 +112,11 @@ def safe_lufs(meter: pyln.Meter, x: np.ndarray, sr: int = DEFAULT_SR) -> float:
 
 def welch_psd_mono(x: np.ndarray, sr: int = DEFAULT_SR) -> tuple[np.ndarray, np.ndarray]:
     """Compute Welch PSD on mono sum of input audio."""
-    mono = 0.5 * (x[:, 0].astype(np.float64) + x[:, 1].astype(np.float64)) if x.ndim == 2 else x.astype(np.float64)
+    mono = (
+        0.5 * (x[:, 0].astype(np.float64) + x[:, 1].astype(np.float64))
+        if x.ndim == 2
+        else x.astype(np.float64)
+    )
     freqs, psd = signal.welch(mono, fs=sr, nperseg=8192, noverlap=4096)
     return freqs, np.maximum(psd, 1e-24)
 

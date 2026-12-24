@@ -1,4 +1,5 @@
 """Reference-Driven Macro-Dynamic Arc Curve Compiler for Stage 4 (`auto_curves.py`)."""
+
 from __future__ import annotations
 
 from typing import Any, Mapping, Sequence
@@ -38,7 +39,10 @@ def _read_ref_arc_and_tol(ref_profile: Any) -> tuple[dict[str, Any], dict[str, A
 
 
 def build_ref_driven_curve_specs(
-    traj: Mapping[str, Any], ref_profile: Any, opt_ops: Sequence[Mapping[str, Any]], *,
+    traj: Mapping[str, Any],
+    ref_profile: Any,
+    opt_ops: Sequence[Mapping[str, Any]],
+    *,
     role_tracks: Mapping[str, int] | None = None,
 ) -> tuple[list[ParamCurveSpec], list[VolRideSpec], dict[str, Any]]:
     """Build macro-arc-driven, slew-capped (<=0.15 dB/s) Stage-4 ParamCurveSpec / VolRideSpec.
@@ -63,7 +67,11 @@ def build_ref_driven_curve_specs(
     if high_dr or (arc_conf and delta_l_song < dl_lo - 1.0):
         # High-DR or flat song -> macro expansion (NEVER positive quiet compression lift!)
         gap = max(0.0, dl_lo - delta_l_song)
-        w_climax = float(np.clip(0.30 * gap, 0.20, 0.90)) if arc_conf else float(np.clip(0.20 * gap, 0.0, 0.35))
+        w_climax = (
+            float(np.clip(0.30 * gap, 0.20, 0.90))
+            if arc_conf
+            else float(np.clip(0.20 * gap, 0.0, 0.35))
+        )
         theta0 = -min(0.35, 0.50 * w_climax) if w_climax > 0.0 else 0.0
         w_lufs, drv_lo, drv_hi = 0.0, -0.50, max(0.35, w_climax)
         mode = "macro_expand"
@@ -87,19 +95,41 @@ def build_ref_driven_curve_specs(
         w_climax = float(np.clip(w_climax, -0.35, 0.35))
         drv_lo, drv_hi = max(drv_lo, -0.35), min(drv_hi, 0.35)
 
-    has_drv = any(o.get("op") == "insert_jsfx" and "master_auto_drive" in str(o.get("custom_name", "")).lower() for o in opt_ops)
+    has_drv = any(
+        o.get("op") == "insert_jsfx"
+        and "master_auto_drive" in str(o.get("custom_name", "")).lower()
+        for o in opt_ops
+    )
     ps: list[ParamCurveSpec] = []
     if has_drv:
-        ps.append(ParamCurveSpec(
-            0, "Alchemist:master_auto_drive@master", 0, "Adjustment (dB)",
-            -12.0, 6.0, 0.0, round(theta0, 4), (round(w_lufs, 4), 0.0, 0.0, round(w_climax, 4)),
-            round(drv_lo, 4), round(drv_hi, 4), 0.15, 0.02, True,
-        ))
+        ps.append(
+            ParamCurveSpec(
+                0,
+                "Alchemist:master_auto_drive@master",
+                0,
+                "Adjustment (dB)",
+                -12.0,
+                6.0,
+                0.0,
+                round(theta0, 4),
+                (round(w_lufs, 4), 0.0, 0.0, round(w_climax, 4)),
+                round(drv_lo, 4),
+                round(drv_hi, 4),
+                0.15,
+                0.02,
+                True,
+            )
+        )
 
     # 2) High-freq cohesion / width swing on ms_tube slider 5 (cohesion_corr)
     coh_info: dict[str, Any] = {"enabled": False}
     for op in opt_ops:
-        if op.get("op") == "insert_jsfx" and str(op.get("js_path", "")) == "alchemist/ms_tube_side_sculpt" and int(op.get("track", 0)) == 0 and len(op.get("sliders") or ()) >= 6:
+        if (
+            op.get("op") == "insert_jsfx"
+            and str(op.get("js_path", "")) == "alchemist/ms_tube_side_sculpt"
+            and int(op.get("track", 0)) == 0
+            and len(op.get("sliders") or ()) >= 6
+        ):
             opt_c = max(0.45, min(0.80, float(op["sliders"][5])))
             # Negative ms_high_swing -> ref tightens highs in climax (higher cohesion_corr in climax)
             # Positive ms_high_swing -> ref opens highs in climax (lower cohesion_corr in climax)
@@ -116,19 +146,44 @@ def build_ref_driven_curve_specs(
                 q_c = max(0.42, opt_c - 0.12 * scale)
                 w_c_lufs, w_c_clim = opt_c - q_c, 0.0
                 c_lo, c_hi = min(q_c, opt_c), max(q_c, opt_c)
-            ps.append(ParamCurveSpec(
-                0, str(op.get("custom_name") or "Alchemist:ms_tube@master"), 5, "MS Tube >6k Cohesion Corr",
-                0.15, 0.85, 0.50, round(q_c, 4), (round(w_c_lufs, 4), 0.0, 0.0, round(w_c_clim, 4)),
-                round(c_lo, 4), round(c_hi, 4), 0.10, 0.01, False,
-            ))
-            coh_info = {"enabled": True, "quiet_c": round(q_c, 4), "opt_c": round(opt_c, 4), "w_lufs": round(w_c_lufs, 4), "w_climax": round(w_c_clim, 4)}
+            ps.append(
+                ParamCurveSpec(
+                    0,
+                    str(op.get("custom_name") or "Alchemist:ms_tube@master"),
+                    5,
+                    "MS Tube >6k Cohesion Corr",
+                    0.15,
+                    0.85,
+                    0.50,
+                    round(q_c, 4),
+                    (round(w_c_lufs, 4), 0.0, 0.0, round(w_c_clim, 4)),
+                    round(c_lo, 4),
+                    round(c_hi, 4),
+                    0.10,
+                    0.01,
+                    False,
+                )
+            )
+            coh_info = {
+                "enabled": True,
+                "quiet_c": round(q_c, 4),
+                "opt_c": round(opt_c, 4),
+                "w_lufs": round(w_c_lufs, 4),
+                "w_climax": round(w_c_clim, 4),
+            }
             break
 
     diag = {
-        "mode": mode, "arc_confident": arc_conf, "high_dr": high_dr,
-        "delta_l_song": round(delta_l_song, 3), "delta_l_ref": round(dl_ref, 3),
-        "ms_swing_db": round(ms_swing, 3), "ms_high_swing_db": round(ms_hi_swing, 3),
-        "drive_theta0_db": round(theta0, 4), "drive_w_lufs_db": round(w_lufs, 4), "drive_w_climax_db": round(w_climax, 4),
+        "mode": mode,
+        "arc_confident": arc_conf,
+        "high_dr": high_dr,
+        "delta_l_song": round(delta_l_song, 3),
+        "delta_l_ref": round(dl_ref, 3),
+        "ms_swing_db": round(ms_swing, 3),
+        "ms_high_swing_db": round(ms_hi_swing, 3),
+        "drive_theta0_db": round(theta0, 4),
+        "drive_w_lufs_db": round(w_lufs, 4),
+        "drive_w_climax_db": round(w_climax, 4),
         "cohesion": coh_info,
     }
     return ps, [], diag

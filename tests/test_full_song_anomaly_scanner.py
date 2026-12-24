@@ -1,4 +1,5 @@
 """Unit tests for full_song_anomaly_scanner (synthetic 0-FP + 100%-recall + WAV parity)."""
+
 from __future__ import annotations
 
 import tempfile
@@ -25,7 +26,9 @@ def _make_clean_baseline(dur_s: float = 16.0, seed: int = 7) -> np.ndarray:
     bass = 0.14 * np.sin(2.0 * np.pi * 70.0 * t)
     gtr = 0.12 * np.sin(2.0 * np.pi * 250.0 * t)
     pad_l = 0.10 * np.sin(2.0 * np.pi * 520.0 * t) + 0.06 * np.sin(2.0 * np.pi * 1100.0 * t + 0.4)
-    pad_r = 0.10 * np.sin(2.0 * np.pi * 523.5 * t + 1.1) + 0.06 * np.sin(2.0 * np.pi * 1104.0 * t + 2.0)
+    pad_r = 0.10 * np.sin(2.0 * np.pi * 523.5 * t + 1.1) + 0.06 * np.sin(
+        2.0 * np.pi * 1104.0 * t + 2.0
+    )
     tex_l = 0.03 * rng.standard_normal(n)
     tex_r = 0.03 * rng.standard_normal(n)
     x = np.stack([bass + gtr + pad_l + tex_l, bass + gtr + pad_r + tex_r], axis=1)

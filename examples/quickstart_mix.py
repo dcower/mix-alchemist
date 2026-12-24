@@ -26,20 +26,23 @@ if str(_EXAMPLES) not in sys.path:
     sys.path.insert(0, str(_EXAMPLES))
 
 from make_synthetic_stems import SR, generate_stems  # noqa: E402
+
 from mix_alchemist.audit import ensure_stereo_f32  # noqa: E402
 from mix_alchemist.engine.mix_graph import DiffMixGraph  # noqa: E402
 from mix_alchemist.engine.track_topology import stem_specs_from_names  # noqa: E402
 from mix_alchemist.reaper import lint_recipe  # noqa: E402
 
 
-def _erb_profile_db(stereo: np.ndarray, sr: int = SR, n_bands: int = 24, n_fft: int = 8192) -> np.ndarray:
+def _erb_profile_db(
+    stereo: np.ndarray, sr: int = SR, n_bands: int = 24, n_fft: int = 8192
+) -> np.ndarray:
     mono = np.mean(stereo, axis=1).astype(np.float64)
     n_frames = max(1, len(mono) // n_fft)
     if len(mono) < n_fft:
         mono = np.pad(mono, (0, n_fft - len(mono)))
     freqs = np.fft.rfftfreq(n_fft, 1.0 / sr)
     mag = np.abs(np.fft.rfft(mono[: n_frames * n_fft].reshape(n_frames, n_fft), axis=1))
-    power = np.mean(mag ** 2, axis=0) + 1e-18
+    power = np.mean(mag**2, axis=0) + 1e-18
     edges = np.geomspace(50.0, min(16000.0, sr * 0.42), n_bands + 1)
     bands = []
     for i in range(n_bands):
@@ -53,7 +56,7 @@ def _erb_profile_db(stereo: np.ndarray, sr: int = SR, n_bands: int = 24, n_fft: 
 def _target_curve_db(n_bands: int = 24) -> np.ndarray:
     # Smooth ~ -3 dB/oct studio balance tilt across ERB centers
     x = np.linspace(0.0, 1.0, n_bands)
-    curve = -3.8 * x + 1.2 * np.exp(-((x - 0.14) / 0.14) ** 2)
+    curve = -3.8 * x + 1.2 * np.exp(-(((x - 0.14) / 0.14) ** 2))
     return curve - float(np.mean(curve))
 
 
@@ -72,7 +75,9 @@ def _resolve_device(choice: str) -> torch.device:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Run Mix Alchemist synthetic 4-stem quickstart.")
-    ap.add_argument("--input", type=Path, default=Path("/tmp/demo_stems"), help="Directory of 4 synthetic stems")
+    ap.add_argument(
+        "--input", type=Path, default=Path("/tmp/demo_stems"), help="Directory of 4 synthetic stems"
+    )
     ap.add_argument("--out-dir", type=Path, default=Path("/tmp/demo_out"), help="Output directory")
     ap.add_argument("--steps", type=int, default=35, help="Gradient optimization steps")
     ap.add_argument("--device", default="cpu", help="cpu | mps | cuda | auto")
@@ -118,7 +123,11 @@ def main(argv: list[str] | None = None) -> int:
     n_fft = 8192
     freqs = torch.fft.rfftfreq(n_fft, 1.0 / sr, device=dev)
     edges = np.geomspace(50.0, min(16000.0, sr * 0.42), 25)
-    masks = [m for m in (((freqs >= float(edges[i])) & (freqs < float(edges[i + 1]))) for i in range(24)) if bool(m.any())]
+    masks = [
+        m
+        for m in (((freqs >= float(edges[i])) & (freqs < float(edges[i + 1]))) for i in range(24))
+        if bool(m.any())
+    ]
     target_erb = torch.from_numpy(_target_curve_db(len(masks)).astype(np.float32)).to(dev)
 
     opt = torch.optim.Adam(graph.parameters(), lr=0.08)
@@ -134,7 +143,7 @@ def main(argv: list[str] | None = None) -> int:
         band_db = torch.stack([10.0 * torch.log10(pwr[m].mean() + 1e-12) for m in masks])
         band_rel = band_db - band_db.mean()
         loss_erb = torch.mean((band_rel - target_erb) ** 2)
-        rms_db = 20.0 * torch.log10(torch.sqrt(torch.mean(y_st ** 2) + 1e-12))
+        rms_db = 20.0 * torch.log10(torch.sqrt(torch.mean(y_st**2) + 1e-12))
         loss_lufs = 0.08 * (rms_db - (-15.0)) ** 2
         loss_reg = 0.004 * (graph.fader_db.pow(2).mean() + graph.eq_block.pow(2).mean())
         (loss_erb + loss_lufs + loss_reg).backward()
@@ -167,14 +176,28 @@ def main(argv: list[str] | None = None) -> int:
         "device": str(dev),
         "elapsed_s": round(elapsed_s, 2),
         "steps": args.steps,
-        "raw": {"lufs": round(raw_lufs, 2), "peak_dbfs": round(raw_pk, 2), "erb_mae_db": round(raw_erb_mae, 2)},
-        "mixed": {"lufs": round(mix_lufs, 2), "peak_dbfs": round(mix_pk, 2), "erb_mae_db": round(mix_erb_mae, 2)},
+        "raw": {
+            "lufs": round(raw_lufs, 2),
+            "peak_dbfs": round(raw_pk, 2),
+            "erb_mae_db": round(raw_erb_mae, 2),
+        },
+        "mixed": {
+            "lufs": round(mix_lufs, 2),
+            "peak_dbfs": round(mix_pk, 2),
+            "erb_mae_db": round(mix_erb_mae, 2),
+        },
         "delta": {
             "lufs": round(mix_lufs - raw_lufs, 2),
             "erb_mae_db": round(mix_erb_mae - raw_erb_mae, 2),
         },
-        "reaper_kit_lint": {"error_count": len(lint_report.get("errors", [])) if isinstance(lint_report, dict) else 0},
-        "fader_db": {s.name: round(float(graph.fader_db[i].item()), 2) for i, s in enumerate(specs)},
+        "reaper_kit_lint": {
+            "error_count": len(lint_report.get("errors", []))
+            if isinstance(lint_report, dict)
+            else 0
+        },
+        "fader_db": {
+            s.name: round(float(graph.fader_db[i].item()), 2) for i, s in enumerate(specs)
+        },
     }
     (args.out_dir / "mix_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(

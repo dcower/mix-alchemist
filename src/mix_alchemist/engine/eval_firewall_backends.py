@@ -8,6 +8,7 @@ Provides 3 independent held-out perceptual evaluators (zero shared models with D
 All models load strictly from local cache (local_files_only=True) with thread-safe LRU
 embedding caches and explicit status reporting (zero fallback to optimizer critics).
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -20,49 +21,114 @@ from typing import Any, Callable, Sequence
 
 import numpy as np
 import scipy.signal as sp_sig
+import torch
 
 _LOG = logging.getLogger(__name__)
 
 PAM_MIX_PROMPT_PAIRS: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
     (
         "clarity_vs_mud",
-        ("clear transparent studio mix", "crisp articulate audio production", "clean well separated instruments"),
-        ("muddy boxy muffled audio mix", "cloudy congested low mid sound", "boomy indistinct amateur mix"),
+        (
+            "clear transparent studio mix",
+            "crisp articulate audio production",
+            "clean well separated instruments",
+        ),
+        (
+            "muddy boxy muffled audio mix",
+            "cloudy congested low mid sound",
+            "boomy indistinct amateur mix",
+        ),
     ),
     (
         "smooth_vs_harsh",
-        ("smooth silky high frequencies", "natural balanced treble studio master", "warm pleasant upper midrange"),
-        ("harsh piercing sibilant audio", "brittle grating resonant treble", "fatiguing shrill 4khz harshness"),
+        (
+            "smooth silky high frequencies",
+            "natural balanced treble studio master",
+            "warm pleasant upper midrange",
+        ),
+        (
+            "harsh piercing sibilant audio",
+            "brittle grating resonant treble",
+            "fatiguing shrill 4khz harshness",
+        ),
     ),
     (
         "clean_vs_clipped",
-        ("clean undistorted mastering dynamics", "pure transparent digital master", "artifact free pristine audio"),
-        ("clipped distorted crackling audio", "harsh digital clipping distortion", "gritty overloaded waveform clipping"),
+        (
+            "clean undistorted mastering dynamics",
+            "pure transparent digital master",
+            "artifact free pristine audio",
+        ),
+        (
+            "clipped distorted crackling audio",
+            "harsh digital clipping distortion",
+            "gritty overloaded waveform clipping",
+        ),
     ),
     (
         "punchy_vs_squashed",
-        ("punchy dynamic studio master", "impactful lively musical transients", "energetic open drum dynamics"),
-        ("lifeless overcompressed squashed audio", "flat brickwalled fatiguing mix", "crushed pumping over limited audio"),
+        (
+            "punchy dynamic studio master",
+            "impactful lively musical transients",
+            "energetic open drum dynamics",
+        ),
+        (
+            "lifeless overcompressed squashed audio",
+            "flat brickwalled fatiguing mix",
+            "crushed pumping over limited audio",
+        ),
     ),
     (
         "spatial_vs_phasey",
-        ("open wide natural stereo soundstage", "coherent spacious studio stereo image", "immersive balanced stereo field"),
-        ("hollow phasey comb filtered audio", "cramped collapsed narrow mono sound", "out of phase smeared stereo"),
+        (
+            "open wide natural stereo soundstage",
+            "coherent spacious studio stereo image",
+            "immersive balanced stereo field",
+        ),
+        (
+            "hollow phasey comb filtered audio",
+            "cramped collapsed narrow mono sound",
+            "out of phase smeared stereo",
+        ),
     ),
     (
         "balanced_vs_skewed",
-        ("balanced full spectrum commercial master", "well proportioned bass mids and treble", "cohesive professional tonal balance"),
-        ("thin tinny bass deficient recording", "boomy unbalanced bloated low end", "skewed amateur frequency balance"),
+        (
+            "balanced full spectrum commercial master",
+            "well proportioned bass mids and treble",
+            "cohesive professional tonal balance",
+        ),
+        (
+            "thin tinny bass deficient recording",
+            "boomy unbalanced bloated low end",
+            "skewed amateur frequency balance",
+        ),
     ),
     (
         "lead_vs_buried",
-        ("clear intelligible foreground vocal and lead", "present well defined lead instrument", "focused balanced center lead"),
-        ("buried masked drowned out vocal", "recessed unclear muffled lead", "overpowered competing mix elements"),
+        (
+            "clear intelligible foreground vocal and lead",
+            "present well defined lead instrument",
+            "focused balanced center lead",
+        ),
+        (
+            "buried masked drowned out vocal",
+            "recessed unclear muffled lead",
+            "overpowered competing mix elements",
+        ),
     ),
     (
         "mastered_vs_raw",
-        ("polished commercial studio mastered music", "release ready professional record", "finished high fidelity studio master"),
-        ("raw unmixed rough studio demo", "amateur unmastered bedroom recording", "unfinished flat rough track"),
+        (
+            "polished commercial studio mastered music",
+            "release ready professional record",
+            "finished high fidelity studio master",
+        ),
+        (
+            "raw unmixed rough studio demo",
+            "amateur unmastered bedroom recording",
+            "unfinished flat rough track",
+        ),
     ),
 )
 
@@ -72,7 +138,9 @@ CLAP_HF_CANDIDATES: tuple[str, ...] = (
 )
 
 
-def _loudness_match_mono(audio_stereo: np.ndarray, sr: int, target_rms: float = 0.141) -> np.ndarray:
+def _loudness_match_mono(
+    audio_stereo: np.ndarray, sr: int, target_rms: float = 0.141
+) -> np.ndarray:
     """Normalize stereo audio to fixed mono RMS (~-14 LUFS equiv) so volume turnup cannot game neural models."""
     x = np.asarray(audio_stereo, dtype=np.float32)
     mono = x if x.ndim == 1 else 0.5 * (x[:, 0] + x[:, 1])
@@ -104,7 +172,9 @@ def _resample_1d(x: np.ndarray, sr_in: int, sr_out: int) -> np.ndarray:
     if sr_in == sr_out:
         return np.asarray(x, dtype=np.float32)
     g = math.gcd(int(sr_in), int(sr_out))
-    return sp_sig.resample_poly(np.asarray(x, dtype=np.float64), int(sr_out) // g, int(sr_in) // g).astype(np.float32)
+    return sp_sig.resample_poly(
+        np.asarray(x, dtype=np.float64), int(sr_out) // g, int(sr_in) // g
+    ).astype(np.float32)
 
 
 def _hf_cache_has_repo(repo_id: str) -> bool:
@@ -144,11 +214,12 @@ class MERTv1HeldOutBackend:
 
     def _ensure_loaded(self) -> Any:
         if self.availability is not None and not self.availability.available:
-            raise RuntimeError(f"MERT-v1-95M unavailable: {self.availability.status} ({self.availability.detail})")
+            raise RuntimeError(
+                f"MERT-v1-95M unavailable: {self.availability.status} ({self.availability.detail})"
+            )
         with self._lock:
             if self._model is not None:
                 return self._model
-            import torch
             from transformers import AutoModel
 
             model = AutoModel.from_pretrained(
@@ -177,27 +248,41 @@ class MERTv1HeldOutBackend:
                 self._emb_cache.move_to_end(key)
                 return cached.copy()
 
-        import torch
-
         model = self._ensure_loaded()
         captured: list[torch.Tensor] = []
         handles: list[Any] = []
         encoder_layers = getattr(getattr(model, "encoder", None), "layers", None)
         if encoder_layers is not None and len(encoder_layers) >= 11:
             for layer_idx in range(6, 11):
+
                 def _hook(_mod: Any, _inp: Any, out: Any) -> None:
                     t = out[0] if isinstance(out, tuple) else out
                     if isinstance(t, torch.Tensor):
                         captured.append(t.detach().float().mean(dim=1).cpu())
+
                 handles.append(encoder_layers[layer_idx].register_forward_hook(_hook))
         try:
             with self._lock, torch.no_grad():
                 x_t = torch.from_numpy(wav24[None, :]).to(self._device)
                 out = model(x_t)
                 if captured:
-                    vec = torch.stack(captured, dim=0).mean(dim=0).squeeze(0).numpy().astype(np.float32)
+                    vec = (
+                        torch.stack(captured, dim=0)
+                        .mean(dim=0)
+                        .squeeze(0)
+                        .numpy()
+                        .astype(np.float32)
+                    )
                 else:
-                    vec = out.last_hidden_state.detach().float().mean(dim=1).squeeze(0).cpu().numpy().astype(np.float32)
+                    vec = (
+                        out.last_hidden_state.detach()
+                        .float()
+                        .mean(dim=1)
+                        .squeeze(0)
+                        .cpu()
+                        .numpy()
+                        .astype(np.float32)
+                    )
         finally:
             for h in handles:
                 h.remove()
@@ -238,7 +323,9 @@ class MERTv1HeldOutBackend:
         p = np.abs(emb.astype(np.float64)) ** 2
         p = p / max(float(np.sum(p)), 1e-12)
         eff_dim = float(math.exp(-float(np.sum(p * np.log(np.maximum(p, 1e-12))))))
-        score = float(np.clip(62.0 + 32.0 * (1.0 / (1.0 + math.exp(-(eff_dim - 210.0) / 55.0))), 0.0, 96.0))
+        score = float(
+            np.clip(62.0 + 32.0 * (1.0 / (1.0 + math.exp(-(eff_dim - 210.0) / 55.0))), 0.0, 96.0)
+        )
         return score, {"mert_eff_dim": round(eff_dim, 2), "mert_n_refs": 0}
 
 
@@ -261,14 +348,15 @@ class CLAP48kPAMBackend:
 
     def _ensure_loaded(self) -> tuple[Any, Any, np.ndarray, np.ndarray]:
         if self.availability is not None and not self.availability.available:
-            raise RuntimeError(f"CLAP-48k unavailable: {self.availability.status} ({self.availability.detail})")
+            raise RuntimeError(
+                f"CLAP-48k unavailable: {self.availability.status} ({self.availability.detail})"
+            )
         with self._lock:
             if self._model is not None and self._pos_mat is not None and self._neg_mat is not None:
                 return self._model, self._processor, self._pos_mat, self._neg_mat
             repo_id = _resolve_local_clap_repo()
             if repo_id is None:
                 raise RuntimeError("No locally cached CLAP-48k HF checkpoint found")
-            import torch
             from transformers import ClapModel, ClapProcessor
 
             dev = "mps" if torch.backends.mps.is_available() else "cpu"
@@ -281,8 +369,12 @@ class CLAP48kPAMBackend:
                 for _, pos_prompts, neg_prompts in PAM_MIX_PROMPT_PAIRS:
                     tp = proc(text=list(pos_prompts), return_tensors="pt", padding=True)
                     tn = proc(text=list(neg_prompts), return_tensors="pt", padding=True)
-                    ep = _extract_pooled_tensor(model.get_text_features(**{k: v.to(dev) for k, v in tp.items()}))
-                    en = _extract_pooled_tensor(model.get_text_features(**{k: v.to(dev) for k, v in tn.items()}))
+                    ep = _extract_pooled_tensor(
+                        model.get_text_features(**{k: v.to(dev) for k, v in tp.items()})
+                    )
+                    en = _extract_pooled_tensor(
+                        model.get_text_features(**{k: v.to(dev) for k, v in tn.items()})
+                    )
                     ep = ep.detach().float()
                     en = en.detach().float()
                     ep = (ep / torch.clamp(ep.norm(dim=-1, keepdim=True), min=1e-12)).mean(dim=0)
@@ -315,12 +407,12 @@ class CLAP48kPAMBackend:
                 self._emb_cache.move_to_end(key)
                 return cached.copy()
 
-        import torch
-
         model, proc, _, _ = self._ensure_loaded()
         inp = proc(audio=wav48, sampling_rate=48000, return_tensors="pt")
         with self._lock, torch.no_grad():
-            ao = _extract_pooled_tensor(model.get_audio_features(**{k: v.to(self._device) for k, v in inp.items()}))
+            ao = _extract_pooled_tensor(
+                model.get_audio_features(**{k: v.to(self._device) for k, v in inp.items()})
+            )
             vec = ao.detach().float().squeeze(0).cpu().numpy().astype(np.float32)
 
         vec_n = (vec / (float(np.linalg.norm(vec)) + 1e-12)).astype(np.float32)
@@ -348,7 +440,8 @@ class CLAP48kPAMBackend:
         # v3.1 de-saturated logistic calibrated on 30-track pro manifold (p25=0.547, med=0.616, p95=0.690)
         s_pam = float(np.clip(100.0 / (1.0 + math.exp(-8.0 * (pam_prob - 0.30))), 0.0, 99.0))
         rubric_probs = {
-            PAM_MIX_PROMPT_PAIRS[i][0]: round(float(probs[i]), 3) for i in range(len(PAM_MIX_PROMPT_PAIRS))
+            PAM_MIX_PROMPT_PAIRS[i][0]: round(float(probs[i]), 3)
+            for i in range(len(PAM_MIX_PROMPT_PAIRS))
         }
 
         if ref_embeddings is not None and len(ref_embeddings) >= 1:
@@ -396,15 +489,20 @@ class EnCodec48kStereoBackend:
 
     def _ensure_loaded(self) -> tuple[Any, Any]:
         if self.availability is not None and not self.availability.available:
-            raise RuntimeError(f"EnCodec-48k unavailable: {self.availability.status} ({self.availability.detail})")
+            raise RuntimeError(
+                f"EnCodec-48k unavailable: {self.availability.status} ({self.availability.detail})"
+            )
         with self._lock:
             if self._model is not None and self._processor is not None:
                 return self._model, self._processor
-            import torch
             from transformers import AutoProcessor, EncodecModel
 
             dev = "mps" if torch.backends.mps.is_available() else "cpu"
-            model = EncodecModel.from_pretrained("facebook/encodec_48khz", local_files_only=True).to(dev).eval()
+            model = (
+                EncodecModel.from_pretrained("facebook/encodec_48khz", local_files_only=True)
+                .to(dev)
+                .eval()
+            )
             proc = AutoProcessor.from_pretrained("facebook/encodec_48khz", local_files_only=True)
             EnCodec48kStereoBackend._model = model
             EnCodec48kStereoBackend._processor = proc
@@ -429,13 +527,18 @@ class EnCodec48kStereoBackend:
                 self._emb_cache.move_to_end(key)
                 return cached.copy()
 
-        import torch
-
         model, proc = self._ensure_loaded()
         inp = proc(raw_audio=st48, sampling_rate=48000, return_tensors="pt")
         with self._lock, torch.no_grad():
-            lat = model.encoder(inp["input_values"].to(self._device)).squeeze(0).detach().float()  # (128, T)
-            vec = torch.cat([lat.mean(dim=-1), lat.std(dim=-1)], dim=0).cpu().numpy().astype(np.float32)
+            lat = (
+                model.encoder(inp["input_values"].to(self._device)).squeeze(0).detach().float()
+            )  # (128, T)
+            vec = (
+                torch.cat([lat.mean(dim=-1), lat.std(dim=-1)], dim=0)
+                .cpu()
+                .numpy()
+                .astype(np.float32)
+            )
 
         with self._lock:
             self._emb_cache[key] = vec.copy()
@@ -478,7 +581,7 @@ class EnCodec48kStereoBackend:
         # Standalone 48 kHz stereo naturalness check: healthy temporal latent spread & channel participation
         std_part = np.abs(emb[128:])
         mean_std = float(np.mean(std_part))
-        p = (std_part ** 2) / max(float(np.sum(std_part ** 2)), 1e-12)
+        p = (std_part**2) / max(float(np.sum(std_part**2)), 1e-12)
         eff_ch = float(math.exp(-float(np.sum(p * np.log(np.maximum(p, 1e-12))))))
         # Pro stereo masters sit around mean_std ~ 1.4..2.3 and eff_ch ~ 95..124
         std_pen = 18.0 * max(0.0, 1.15 - mean_std) + 12.0 * max(0.0, mean_std - 2.8)
@@ -502,6 +605,7 @@ class HeldOutPerceptualHub:
         self.enable_neural = bool(enable_neural)
         if probe_fn is None:
             from mix_alchemist.engine.eval_firewall import probe_heldout_backends
+
             probe_fn = probe_heldout_backends
         self.availability = probe_fn()
         self.mert = (
@@ -523,7 +627,11 @@ class HeldOutPerceptualHub:
     def availability_report(self) -> dict[str, dict[str, Any]]:
         rep: dict[str, dict[str, Any]] = {}
         for k, av in self.availability.items():
-            if not self.enable_neural and k in ("mert_v1_95m", "clap_48k_pam", "encodec_48k_stereo"):
+            if not self.enable_neural and k in (
+                "mert_v1_95m",
+                "clap_48k_pam",
+                "encodec_48k_stereo",
+            ):
                 d = av.to_dict()
                 d["available"] = False
                 d["status"] = "disabled"
@@ -552,13 +660,17 @@ class HeldOutPerceptualHub:
                 clap_refs = [self.clap.extract_embedding(ra, sr=sr) for ra in ref_audios]
             elif mrefs.get("clap_48k_pam") is not None:
                 clap_refs = mrefs["clap_48k_pam"]
-            c_score, c_diag = self.clap.score_pam_and_manifold(audio_stereo, sr=sr, ref_embeddings=clap_refs)
+            c_score, c_diag = self.clap.score_pam_and_manifold(
+                audio_stereo, sr=sr, ref_embeddings=clap_refs
+            )
             scores.append((0.40, c_score))
             diag["backends_used"].append("clap_48k_pam")
             diag["clap_score"] = round(c_score, 2)
             diag.update(c_diag)
         else:
-            diag["backends_skipped"].append(f"clap_48k_pam:{self.availability['clap_48k_pam'].status}")
+            diag["backends_skipped"].append(
+                f"clap_48k_pam:{self.availability['clap_48k_pam'].status}"
+            )
 
         # 2) MERT-v1-95M (35%)
         if self.mert is not None:
@@ -567,13 +679,17 @@ class HeldOutPerceptualHub:
                 mert_refs = [self.mert.extract_embedding(ra, sr=sr) for ra in ref_audios]
             elif mrefs.get("mert_v1_95m") is not None:
                 mert_refs = mrefs["mert_v1_95m"]
-            m_score, m_diag = self.mert.score_against_manifold(audio_stereo, sr=sr, ref_embeddings=mert_refs)
+            m_score, m_diag = self.mert.score_against_manifold(
+                audio_stereo, sr=sr, ref_embeddings=mert_refs
+            )
             scores.append((0.35, m_score))
             diag["backends_used"].append("mert_v1_95m")
             diag["mert_score"] = round(m_score, 2)
             diag.update(m_diag)
         else:
-            diag["backends_skipped"].append(f"mert_v1_95m:{self.availability['mert_v1_95m'].status}")
+            diag["backends_skipped"].append(
+                f"mert_v1_95m:{self.availability['mert_v1_95m'].status}"
+            )
 
         # 3) EnCodec-48k Stereo (25%)
         if self.encodec is not None:
@@ -592,7 +708,9 @@ class HeldOutPerceptualHub:
             diag["encodec_score"] = round(e_score, 2)
             diag.update(e_diag)
         else:
-            diag["backends_skipped"].append(f"encodec_48k_stereo:{self.availability['encodec_48k_stereo'].status}")
+            diag["backends_skipped"].append(
+                f"encodec_48k_stereo:{self.availability['encodec_48k_stereo'].status}"
+            )
 
         if not scores:
             return None, diag

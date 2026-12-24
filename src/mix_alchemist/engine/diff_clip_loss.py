@@ -12,11 +12,12 @@ Provides two fast (`< 3 ms/step`), pure-PyTorch differentiable regularizers wire
        `room_vs_dry` within realistic studio drum-kit ratios whenever drum leaf stems
        are passed, preventing room-boom or cymbal-sparkle runaways.
 """
+
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Any, Mapping
+from typing import Mapping
 
 import numpy as np
 import torch
@@ -63,9 +64,12 @@ def _smooth_peak(x: torch.Tensor, *, beta: float = 32.0, dim: int = -1) -> torch
         ax_r = ax
         d_eff = dim
     pk_ex = ax_r.amax(dim=d_eff)
-    pk_sm = pk_ex + (1.0 / float(beta)) * torch.logsumexp(
-        float(beta) * (ax_r - pk_ex.unsqueeze(d_eff)), dim=d_eff
-    ) - math.log(max(1, int(ax_r.shape[d_eff]))) / float(beta)
+    pk_sm = (
+        pk_ex
+        + (1.0 / float(beta))
+        * torch.logsumexp(float(beta) * (ax_r - pk_ex.unsqueeze(d_eff)), dim=d_eff)
+        - math.log(max(1, int(ax_r.shape[d_eff]))) / float(beta)
+    )
     return pk_sm + (pk_ex - pk_sm).detach()
 
 
@@ -78,9 +82,12 @@ def _smooth_pos_peak(x: torch.Tensor, *, beta: float = 32.0, dim: int = -1) -> t
         pos_r = F.relu(x)
         d_eff = dim
     pk_ex = pos_r.amax(dim=d_eff)
-    pk_sm = pk_ex + (1.0 / float(beta)) * torch.logsumexp(
-        float(beta) * (pos_r - pk_ex.unsqueeze(d_eff)), dim=d_eff
-    ) - math.log(max(1, int(pos_r.shape[d_eff]))) / float(beta)
+    pk_sm = (
+        pk_ex
+        + (1.0 / float(beta))
+        * torch.logsumexp(float(beta) * (pos_r - pk_ex.unsqueeze(d_eff)), dim=d_eff)
+        - math.log(max(1, int(pos_r.shape[d_eff]))) / float(beta)
+    )
     return pk_sm + (pk_ex - pk_sm).detach()
 
 
@@ -179,12 +186,19 @@ class DiffClipDistortionLoss(nn.Module):
         self.sr = int(sr)
         self.cfg = cfg if cfg is not None else ClipDistortionConfig()
         self.ref_bass_thd_max = (
-            float(ref_bass_thd_max) if ref_bass_thd_max is not None else float(self.cfg.bass_thd_ratio_max_mix)
+            float(ref_bass_thd_max)
+            if ref_bass_thd_max is not None
+            else float(self.cfg.bass_thd_ratio_max_mix)
         )
         self.ref_bass_kurt_max = (
-            float(ref_bass_kurt_max) if ref_bass_kurt_max is not None else float(self.cfg.bass_d2_kurt_max)
+            float(ref_bass_kurt_max)
+            if ref_bass_kurt_max is not None
+            else float(self.cfg.bass_d2_kurt_max)
         )
-        self._fft_cache: dict[tuple[int, int, torch.device, torch.dtype], tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]] = {}
+        self._fft_cache: dict[
+            tuple[int, int, torch.device, torch.dtype],
+            tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor],
+        ] = {}
         # 5-tap anti-aliasing FIR lowpass before 4x decimation (suppresses HF aliasing in <0.1 ms)
         h_aa = np.array([0.0625, 0.25, 0.375, 0.25, 0.0625], dtype=np.float32)
         self.register_buffer("_aa_kern4", torch.from_numpy(h_aa).view(1, 1, -1))
@@ -209,8 +223,12 @@ class DiffClipDistortionLoss(nn.Module):
         if cached is not None:
             return cached
         freqs = torch.fft.rfftfreq(int(ny), d=1.0 / float(sr_eff), device=device, dtype=dtype)
-        m_fund = ((freqs >= self.cfg.bass_fund_lo_hz) & (freqs < self.cfg.bass_fund_hi_hz)).to(dtype)
-        m_harm = ((freqs >= self.cfg.bass_fund_hi_hz) & (freqs < self.cfg.bass_harm_hi_hz)).to(dtype)
+        m_fund = ((freqs >= self.cfg.bass_fund_lo_hz) & (freqs < self.cfg.bass_fund_hi_hz)).to(
+            dtype
+        )
+        m_harm = ((freqs >= self.cfg.bass_fund_hi_hz) & (freqs < self.cfg.bass_harm_hi_hz)).to(
+            dtype
+        )
         m_tot = ((freqs >= 20.0) & (freqs <= min(0.45 * sr_eff, 5000.0))).to(dtype)
         lp_hi = min(float(self.cfg.bass_knee_lp_hz), 0.42 * sr_eff)
         m_lp = torch.clamp(1.0 - (freqs - lp_hi) / 250.0, 0.0, 1.0)
@@ -239,7 +257,9 @@ class DiffClipDistortionLoss(nn.Module):
         if decim > 1 and n >= seg_raw * 2:
             n_segs_tgt = min(3, n // seg_raw)
             step_seg = max(seg_raw, (n - seg_raw) // max(1, n_segs_tgt - 1))
-            unfolded = sig_bsn.unfold(-1, seg_raw, step_seg)  # [B, S, n_segs, seg_raw] zero-copy view
+            unfolded = sig_bsn.unfold(
+                -1, seg_raw, step_seg
+            )  # [B, S, n_segs, seg_raw] zero-copy view
             n_segs = int(unfolded.shape[2])
             x_seg = unfolded.reshape(b * s, n_segs, seg_raw)
             y_fr = (
@@ -251,7 +271,9 @@ class DiffClipDistortionLoss(nn.Module):
             n_fft = int(y_fr.shape[-1])
             spec_fr = torch.fft.rfft(y_fr, dim=-1)
             pwr = (spec_fr.real * spec_fr.real + spec_fr.imag * spec_fr.imag).mean(dim=1)
-            m_fund, m_harm, m_tot, m_lp = self._get_freq_masks(n_fft, sr_eff, y_fr.device, y_fr.dtype)
+            m_fund, m_harm, m_tot, m_lp = self._get_freq_masks(
+                n_fft, sr_eff, y_fr.device, y_fr.dtype
+            )
             y_lp_fr = torch.fft.irfft(spec_fr * m_lp.view(1, 1, -1), n=n_fft, dim=-1)
             edge = min(32, max(0, (n_fft - 16) // 4))
             y_core = y_lp_fr[:, :, edge : n_fft - edge] if edge > 0 else y_lp_fr
@@ -267,7 +289,9 @@ class DiffClipDistortionLoss(nn.Module):
             x_flat = sig_bsn.reshape(b * s, 1, n)
             if decim > 1:
                 kern = self._aa_kern4.to(device=x_flat.device, dtype=x_flat.dtype)
-                y = F.conv1d(x_flat, kern, stride=decim, padding=int(kern.shape[-1]) // 2).squeeze(1)
+                y = F.conv1d(x_flat, kern, stride=decim, padding=int(kern.shape[-1]) // 2).squeeze(
+                    1
+                )
                 sr_eff = float(self.sr) / float(decim)
             else:
                 y = x_flat.squeeze(1)
@@ -340,19 +364,29 @@ class DiffClipDistortionLoss(nn.Module):
         rms_ch = torch.sqrt((x4 * x4).mean(dim=-1) + 1e-12)  # [B, S, C]
         dc_ratio = (torch.abs(x4.mean(dim=-1)) / (rms_ch + 1e-4)).amax(dim=-1)  # [B, S]
 
-        l_hw_bs = float(self.cfg.w_halfwave_asym) * (F.relu(hw_asym - float(self.cfg.max_halfwave_asym_ratio)) ** 2)
-        l_dc_bs = float(self.cfg.w_dc_asym) * (F.relu(dc_ratio - float(self.cfg.max_dc_offset_ratio)) ** 2)
+        l_hw_bs = float(self.cfg.w_halfwave_asym) * (
+            F.relu(hw_asym - float(self.cfg.max_halfwave_asym_ratio)) ** 2
+        )
+        l_dc_bs = float(self.cfg.w_dc_asym) * (
+            F.relu(dc_ratio - float(self.cfg.max_dc_offset_ratio)) ** 2
+        )
 
         # (a2) Stereo L/R peak asymmetry & single-channel HF 2nd-difference crackle asymmetry
         if c >= 2:
             pk_lr = torch.maximum(pk_pos[:, :, :2], pk_neg[:, :, :2])  # [B, S, 2]
             lr_pk_asym_db = torch.abs(
-                20.0 * (torch.log10(pk_lr[:, :, 0].clamp(min=1e-5)) - torch.log10(pk_lr[:, :, 1].clamp(min=1e-5)))
+                20.0
+                * (
+                    torch.log10(pk_lr[:, :, 0].clamp(min=1e-5))
+                    - torch.log10(pk_lr[:, :, 1].clamp(min=1e-5))
+                )
             )
             # Gate L/R peak asymmetry slightly by peak level so quiet ambiences aren't penalized
             hot_gate = torch.sigmoid(18.0 * (pk_lr.amax(dim=-1) - 0.12))
-            l_lr_pk_bs = float(self.cfg.w_lr_peak_asym) * hot_gate * (
-                F.relu(lr_pk_asym_db - float(self.cfg.max_lr_peak_asym_db)) ** 2
+            l_lr_pk_bs = (
+                float(self.cfg.w_lr_peak_asym)
+                * hot_gate
+                * (F.relu(lr_pk_asym_db - float(self.cfg.max_lr_peak_asym_db)) ** 2)
             )
 
             if n >= 8:
@@ -362,10 +396,16 @@ class DiffClipDistortionLoss(nn.Module):
                 # Normalize d2 peak by channel RMS so normal stereo panning isn't flagged as crackle
                 d2_cf_lr = d2_pk_lr / (d2_rms_lr + 1e-5)
                 lr_d2_asym_db = torch.abs(
-                    20.0 * (torch.log10(d2_cf_lr[:, :, 0].clamp(min=1e-4)) - torch.log10(d2_cf_lr[:, :, 1].clamp(min=1e-4)))
+                    20.0
+                    * (
+                        torch.log10(d2_cf_lr[:, :, 0].clamp(min=1e-4))
+                        - torch.log10(d2_cf_lr[:, :, 1].clamp(min=1e-4))
+                    )
                 )
-                l_lr_d2_bs = float(self.cfg.w_lr_d2_asym) * hot_gate * (
-                    F.relu(lr_d2_asym_db - float(self.cfg.max_lr_d2_asym_db)) ** 2
+                l_lr_d2_bs = (
+                    float(self.cfg.w_lr_d2_asym)
+                    * hot_gate
+                    * (F.relu(lr_d2_asym_db - float(self.cfg.max_lr_d2_asym_db)) ** 2)
                 )
             else:
                 lr_d2_asym_db = z_bs
@@ -386,14 +426,20 @@ class DiffClipDistortionLoss(nn.Module):
             kurt_ceiling=self.ref_bass_kurt_max,
             require_bass_share=True,
         )
-        l_bass_bs = float(self.cfg.w_bass_thd) * l_thd_mix_bs + float(self.cfg.w_bass_kurt) * l_kurt_mix_bs
+        l_bass_bs = (
+            float(self.cfg.w_bass_thd) * l_thd_mix_bs + float(self.cfg.w_bass_kurt) * l_kurt_mix_bs
+        )
 
         if bass_bus is not None:
             b4 = _ensure_4d_stereo(bass_bus)
             if int(b4.shape[0]) == 1 and b > 1:
                 b4 = b4.expand(b, -1, -1, -1)
             if int(b4.shape[1]) == s and int(b4.shape[-1]) >= 16:
-                bm = 0.5 * (b4[:, :, 0, :] + b4[:, :, 1, :]) if int(b4.shape[2]) >= 2 else b4[:, :, 0, :]
+                bm = (
+                    0.5 * (b4[:, :, 0, :] + b4[:, :, 1, :])
+                    if int(b4.shape[2]) >= 2
+                    else b4[:, :, 0, :]
+                )
                 l_thd_st_bs, l_kurt_st_bs, thd_st_bs, kurt_st_bs = self._compute_bass_thd_terms(
                     bm,
                     thd_ceiling=max(self.ref_bass_thd_max, float(self.cfg.bass_thd_ratio_max_stem)),
@@ -401,7 +447,8 @@ class DiffClipDistortionLoss(nn.Module):
                     require_bass_share=False,
                 )
                 l_bass_bs = l_bass_bs + 0.75 * (
-                    float(self.cfg.w_bass_thd) * l_thd_st_bs + float(self.cfg.w_bass_kurt) * l_kurt_st_bs
+                    float(self.cfg.w_bass_thd) * l_thd_st_bs
+                    + float(self.cfg.w_bass_kurt) * l_kurt_st_bs
                 )
                 thd_report = torch.maximum(thd_mix_bs, thd_st_bs)
                 kurt_report = torch.maximum(kurt_mix_bs, kurt_st_bs)

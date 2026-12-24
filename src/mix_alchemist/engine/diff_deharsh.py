@@ -4,6 +4,7 @@ Thin `dsp_graph` `CompiledDspModule` wrapper preserving 100% public API
 (`DiffSpectralDeharsh`, `DEHARSH_JSFX_PATH`, `DEHARSH_SLIDER_BOUNDS`, `DEHARSH_DEFAULTS`,
 `DEHARSH_PRESETS`, `params_to_jsfx_sliders`, `compute_erb32_mae_db`).
 """
+
 from __future__ import annotations
 
 import math
@@ -12,9 +13,9 @@ from typing import Any, Mapping
 import numpy as np
 import torch
 import torch.nn as nn
-
 from dsp_graph import compile_torch_module
 from dsp_graph.plugins import build_plugin, load_all_plugins
+
 from mix_alchemist.engine.dsp_plugin_spec import DSP_PLUGIN_SPECS
 
 DEHARSH_JSFX_PATH = "alchemist/spectral_deharsh"
@@ -33,20 +34,44 @@ DEHARSH_DEFAULTS: dict[str, float] = {
 
 DEHARSH_PRESETS: dict[str, dict[str, float]] = {
     "guitar_whistle": {
-        "lo_hz": 1800.0, "hi_hz": 11500.0, "thresh_db": 3.0, "max_cut_db": 12.0,
-        "strength": 1.4, "knee_db": 2.0, "attack_ms": 12.0, "release_ms": 85.0,
+        "lo_hz": 1800.0,
+        "hi_hz": 11500.0,
+        "thresh_db": 3.0,
+        "max_cut_db": 12.0,
+        "strength": 1.4,
+        "knee_db": 2.0,
+        "attack_ms": 12.0,
+        "release_ms": 85.0,
     },
     "cymbal_tamer": {
-        "lo_hz": 2400.0, "hi_hz": 14000.0, "thresh_db": 2.8, "max_cut_db": 9.0,
-        "strength": 1.1, "knee_db": 2.2, "attack_ms": 18.0, "release_ms": 110.0,
+        "lo_hz": 2400.0,
+        "hi_hz": 14000.0,
+        "thresh_db": 2.8,
+        "max_cut_db": 9.0,
+        "strength": 1.1,
+        "knee_db": 2.2,
+        "attack_ms": 18.0,
+        "release_ms": 110.0,
     },
     "gentle_air_safe": {
-        "lo_hz": 1500.0, "hi_hz": 10000.0, "thresh_db": 3.5, "max_cut_db": 6.0,
-        "strength": 0.9, "knee_db": 2.5, "attack_ms": 20.0, "release_ms": 120.0,
+        "lo_hz": 1500.0,
+        "hi_hz": 10000.0,
+        "thresh_db": 3.5,
+        "max_cut_db": 6.0,
+        "strength": 0.9,
+        "knee_db": 2.5,
+        "attack_ms": 20.0,
+        "release_ms": 120.0,
     },
     "transparent": {
-        "lo_hz": 1500.0, "hi_hz": 12000.0, "thresh_db": 4.0, "max_cut_db": 6.0,
-        "strength": 0.0, "knee_db": 2.0, "attack_ms": 15.0, "release_ms": 90.0,
+        "lo_hz": 1500.0,
+        "hi_hz": 12000.0,
+        "thresh_db": 4.0,
+        "max_cut_db": 6.0,
+        "strength": 0.0,
+        "knee_db": 2.0,
+        "attack_ms": 15.0,
+        "release_ms": 90.0,
     },
 }
 
@@ -115,7 +140,10 @@ class DiffSpectralDeharsh(nn.Module):
         """Decode bounded slider parameters (trainable when `learnable=True`)."""
         dev = self._compiled.lo.device
         if not self.learnable:
-            return {k: torch.tensor(v, dtype=torch.float32, device=dev) for k, v in self._init_values.items()}
+            return {
+                k: torch.tensor(v, dtype=torch.float32, device=dev)
+                for k, v in self._init_values.items()
+            }
         return self._compiled.decode()
 
     def forward(
@@ -139,14 +167,24 @@ class DiffSpectralDeharsh(nn.Module):
         dev, dt = x3.device, x3.dtype
         ov: dict[str, torch.Tensor] = {}
         raw_kw = {
-            "lo_hz": lo_hz, "hi_hz": hi_hz, "thresh_db": thresh_db, "max_cut_db": max_cut_db,
-            "strength": strength, "knee_db": knee_db, "attack_ms": attack_ms, "release_ms": release_ms,
+            "lo_hz": lo_hz,
+            "hi_hz": hi_hz,
+            "thresh_db": thresh_db,
+            "max_cut_db": max_cut_db,
+            "strength": strength,
+            "knee_db": knee_db,
+            "attack_ms": attack_ms,
+            "release_ms": release_ms,
         }
         for name, val in raw_kw.items():
             if val is None:
                 continue
             lo, hi = DEHARSH_SLIDER_BOUNDS[name]
-            t = val.to(device=dev, dtype=dt) if isinstance(val, torch.Tensor) else torch.tensor(float(val), device=dev, dtype=dt)
+            t = (
+                val.to(device=dev, dtype=dt)
+                if isinstance(val, torch.Tensor)
+                else torch.tensor(float(val), device=dev, dtype=dt)
+            )
             ov[name] = t.clamp(lo, hi)
         y = self._compiled(x3, param_overrides=ov or None)
         return y.squeeze(0) if squeeze else y
@@ -158,16 +196,25 @@ class DiffSpectralDeharsh(nn.Module):
         return {"params": p, "sliders": params_to_jsfx_sliders(p)}
 
     def to_recipe_ops(
-        self, track: int, *, custom_name: str = "Alchemist Spectral De-Harsh", min_strength: float = 0.02
+        self,
+        track: int,
+        *,
+        custom_name: str = "Alchemist Spectral De-Harsh",
+        min_strength: float = 0.02,
     ) -> list[dict[str, Any]]:
         """Compile active de-harsher into a `patcher.py` `insert_jsfx` op (pruned if bypassed)."""
         exp = self.export_params()
         if exp["params"]["strength"] < min_strength or exp["params"]["max_cut_db"] < 0.05:
             return []
-        return [{
-            "op": "insert_jsfx", "track": int(track), "js_path": DEHARSH_JSFX_PATH,
-            "sliders": exp["sliders"], "custom_name": custom_name,
-        }]
+        return [
+            {
+                "op": "insert_jsfx",
+                "track": int(track),
+                "js_path": DEHARSH_JSFX_PATH,
+                "sliders": exp["sliders"],
+                "custom_name": custom_name,
+            }
+        ]
 
 
 def compute_erb32_mae_db(a: np.ndarray, b: np.ndarray, sr: int = 44100) -> float:
@@ -195,6 +242,8 @@ def compute_erb32_mae_db(a: np.ndarray, b: np.ndarray, sr: int = 44100) -> float
             acc += np.mean(np.abs(np.fft.rfft(seg * win[:, None], axis=0)) ** 2, axis=1)
             cnt += 1
         psd = acc / max(cnt, 1)
-        return np.array([10.0 * math.log10(float(np.sum(psd[m])) + 1e-18) for m in masks], dtype=np.float64)
+        return np.array(
+            [10.0 * math.log10(float(np.sum(psd[m])) + 1e-18) for m in masks], dtype=np.float64
+        )
 
     return float(np.mean(np.abs(_erb_db(a) - _erb_db(b))))

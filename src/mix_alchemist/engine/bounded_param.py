@@ -4,6 +4,7 @@ Prevents zero-gradient dead-clamp / `torch.minimum` boundary traps on learnable
 differentiable DSP parameters while preserving exact neutral-init parity and
 existing `state_dict` layouts (`lo`, `hi`, `raw_u`).
 """
+
 from __future__ import annotations
 
 import math
@@ -51,8 +52,12 @@ def bounded_tanh_asym(
     eps: float = 1e-4,
 ) -> torch.Tensor:
     """Smooth C^1 asymmetric saturation into `(-down_cap, +up_cap)` with slope 1 at 0 and non-zero grad everywhere."""
-    up = torch.as_tensor(up_cap, dtype=raw_delta.dtype, device=raw_delta.device).clamp(min=float(eps))
-    dn = torch.as_tensor(down_cap, dtype=raw_delta.dtype, device=raw_delta.device).clamp(min=float(eps))
+    up = torch.as_tensor(up_cap, dtype=raw_delta.dtype, device=raw_delta.device).clamp(
+        min=float(eps)
+    )
+    dn = torch.as_tensor(down_cap, dtype=raw_delta.dtype, device=raw_delta.device).clamp(
+        min=float(eps)
+    )
     return torch.where(
         raw_delta >= 0.0,
         up * torch.tanh(raw_delta / up),

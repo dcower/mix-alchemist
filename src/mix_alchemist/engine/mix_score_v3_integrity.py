@@ -7,6 +7,7 @@ Part of the strictly firewalled MixScore v3 held-out evaluator domain. Implement
   - Smooth multiplicative S_safety * S_integrity survival factors (rate + peak severity)
   - Automatic quiet/mid/loud energy stratification, softmin aggregation & quiet-passage decoupling
 """
+
 from __future__ import annotations
 
 import math
@@ -78,10 +79,12 @@ def _detect_clips_and_saturation(x: np.ndarray, sr: int) -> tuple[int, float, fl
     p950 = float(np.percentile(ax, 95.0))
     # Exempt clean sustained low-frequency 808/EDM sub drops (>55% energy below 120 Hz with 0 digital clips)
     sos_sub = sp_sig.butter(2, 120.0, btype="low", fs=sr, output="sos")
-    sub_share = float(np.mean(sp_sig.sosfilt(sos_sub, mono) ** 2)) / max(float(np.mean(mono ** 2)), 1e-18)
+    sub_share = float(np.mean(sp_sig.sosfilt(sos_sub, mono) ** 2)) / max(
+        float(np.mean(mono**2)), 1e-18
+    )
     sos_hf = sp_sig.butter(2, 2000.0, btype="high", fs=sr, output="sos")
     y_hf = sp_sig.sosfilt(sos_hf, mono)
-    hf_share = float(np.mean(y_hf ** 2)) / max(float(np.mean(mono ** 2)), 1e-18)
+    hf_share = float(np.mean(y_hf**2)) / max(float(np.mean(mono**2)), 1e-18)
     ratio_top_db = 20.0 * math.log10(max(p999, 1e-6) / max(p990, 1e-6))
     ratio_body_db = 20.0 * math.log10(max(p999, 1e-6) / max(p950, 1e-6))
     sat_idx = 0.0
@@ -112,7 +115,9 @@ def compute_crossband_5ms_envelopes(
     hop5 = max(16, int(round(0.005 * sr)))
     nf = len(x) // hop5
     if nf == 0:
-        return np.empty((len(CROSSBAND_OCTAVE_EDGES), 0), dtype=np.float32), np.empty(0, dtype=np.float32)
+        return np.empty((len(CROSSBAND_OCTAVE_EDGES), 0), dtype=np.float32), np.empty(
+            0, dtype=np.float32
+        )
 
     sos_list = [
         sp_sig.butter(2, [lo, hi], btype="bandpass", fs=sr, output="sos")
@@ -127,7 +132,9 @@ def compute_crossband_5ms_envelopes(
         f1 = min(nf, f0 + frames_per_blk)
         seg = x[f0 * hop5 : f1 * hop5]
         m = 0.5 * (seg[:, 0].astype(np.float64) + seg[:, 1].astype(np.float64))
-        mono_rms[f0:f1] = np.sqrt(np.mean(m.reshape(f1 - f0, hop5) ** 2, axis=1) + 1e-12).astype(np.float32)
+        mono_rms[f0:f1] = np.sqrt(np.mean(m.reshape(f1 - f0, hop5) ** 2, axis=1) + 1e-12).astype(
+            np.float32
+        )
         for bi, sos in enumerate(sos_list):
             y, zi_list[bi] = sp_sig.sosfilt(sos, m, zi=zi_list[bi])
             rm_b = np.sqrt(np.mean(y.reshape(f1 - f0, hop5) ** 2, axis=1) + 1e-12)
@@ -158,7 +165,7 @@ def detect_crossband_delta_seams_from_envelopes(
     if nf < 2 * win + 4:
         return events
 
-    g_bands = (mix_4b_db[:, :nf].astype(np.float64) - orig_4b_db[:, :nf].astype(np.float64))
+    g_bands = mix_4b_db[:, :nf].astype(np.float64) - orig_4b_db[:, :nf].astype(np.float64)
     rms_mix = mix_rms[:nf].astype(np.float64)
     rms_orig = orig_rms[:nf].astype(np.float64)
 
@@ -184,7 +191,9 @@ def detect_crossband_delta_seams_from_envelopes(
         l_mad = np.median(np.abs(gm_w[:, :win] - l_gm[:, None]), axis=1)
         r_mad = np.median(np.abs(gm_w[:, win:] - r_gm[:, None]), axis=1)
         mad_cap = np.minimum(0.30 * step_m, 0.22)
-        hit = np.flatnonzero(act_ok & (step_m >= min_step_db) & (np.maximum(l_mad, r_mad) < mad_cap))
+        hit = np.flatnonzero(
+            act_ok & (step_m >= min_step_db) & (np.maximum(l_mad, r_mad) < mad_cap)
+        )
         if hit.size:
             cand_list.append(hit + p0 + win)
 
@@ -208,7 +217,10 @@ def detect_crossband_delta_seams_from_envelopes(
         d_bands = post_b - pre_b
         if not (bool(np.all(d_bands > 0.16)) or bool(np.all(d_bands < -0.16))):
             continue
-        if float(np.std(d_bands)) > max(0.14, 0.22 * step) or float(np.min(np.abs(d_bands))) < 0.55 * step:
+        if (
+            float(np.std(d_bands)) > max(0.14, 0.22 * step)
+            or float(np.min(np.abs(d_bands))) < 0.55 * step
+        ):
             continue
         b_lmad = np.median(np.abs(g_bands[:, i - win : i] - pre_b[:, None]), axis=1)
         b_rmad = np.median(np.abs(g_bands[:, i : i + win] - post_b[:, None]), axis=1)
@@ -227,13 +239,15 @@ def detect_crossband_delta_seams_from_envelopes(
         t_s = i * hop5 / float(sr)
         if t_s - last_t >= min_sep_s:
             sev = float(np.clip(0.55 + 1.8 * step, 0.5, 6.0))
-            events.append(IntegrityEvent(
-                kind="seam_step_delta",
-                time_s=round(t_s, 3),
-                severity=round(sev, 3),
-                metric_val=round(step, 3),
-                detail=f"Unbacked {step:.2f} dB 4-band coherent gain step at {t_s:.3f}s",
-            ))
+            events.append(
+                IntegrityEvent(
+                    kind="seam_step_delta",
+                    time_s=round(t_s, 3),
+                    severity=round(sev, 3),
+                    metric_val=round(step, 3),
+                    detail=f"Unbacked {step:.2f} dB 4-band coherent gain step at {t_s:.3f}s",
+                )
+            )
             last_t = t_s
     return events
 
@@ -270,18 +284,24 @@ def detect_standalone_micro_clicks(
     last_t = -1.0
     for bi in range(2, n_blk - 2):
         nbr = max(float(b_max[bi - 1]), float(b_max[bi + 1]), 1e-9)
-        if impulsiveness[bi] >= min_impulsiveness and b_max[bi] > 3.0 * nbr and b_max[bi] > 3.0 * med_max:
+        if (
+            impulsiveness[bi] >= min_impulsiveness
+            and b_max[bi] > 3.0 * nbr
+            and b_max[bi] > 3.0 * med_max
+        ):
             jump_ratio = float(impulsiveness[bi])
             t_s = bi * blk / float(sr)
             if t_s - last_t >= min_sep_s:
                 sev = float(np.clip(0.55 + 0.45 * math.log1p(jump_ratio), 0.5, 5.5))
-                events.append(IntegrityEvent(
-                    kind="micro_click_standalone",
-                    time_s=round(t_s, 3),
-                    severity=round(sev, 3),
-                    metric_val=round(jump_ratio, 2),
-                    detail=f"Standalone 1-sample click (impulsiveness={jump_ratio:.1f}x) at {t_s:.3f}s",
-                ))
+                events.append(
+                    IntegrityEvent(
+                        kind="micro_click_standalone",
+                        time_s=round(t_s, 3),
+                        severity=round(sev, 3),
+                        metric_val=round(jump_ratio, 2),
+                        detail=f"Standalone 1-sample click (impulsiveness={jump_ratio:.1f}x) at {t_s:.3f}s",
+                    )
+                )
                 last_t = t_s
     return events
 
@@ -304,7 +324,9 @@ def _detect_micro_clicks_and_seams(
         n_m = min(len(x), len(xo))
         mix_4b, mix_rms = compute_crossband_5ms_envelopes(x[:n_m], sr=sr)
         orig_4b, orig_rms = compute_crossband_5ms_envelopes(xo[:n_m], sr=sr)
-        return detect_crossband_delta_seams_from_envelopes(mix_4b, orig_4b, mix_rms, orig_rms, sr=sr)
+        return detect_crossband_delta_seams_from_envelopes(
+            mix_4b, orig_4b, mix_rms, orig_rms, sr=sr
+        )
 
     # B) Standalone mode (zero orig required):
     # B1. Zero-ringing 3rd-order FIR difference (1 - z^-1)^3 directly on mono (exact 4-sample support).
@@ -318,7 +340,9 @@ def _detect_micro_clicks_and_seams(
         for bi, (lo, hi) in enumerate(CROSSBAND_OCTAVE_EDGES):
             sos = sp_sig.butter(2, [lo, hi], btype="bandpass", fs=sr, output="sos")
             yb = sp_sig.sosfilt(sos, mono)
-            b_env[bi] = 10.0 * np.log10(np.mean(yb[: nf * hop5].reshape(nf, hop5) ** 2, axis=1) + 1e-12)
+            b_env[bi] = 10.0 * np.log10(
+                np.mean(yb[: nf * hop5].reshape(nf, hop5) ** 2, axis=1) + 1e-12
+            )
         m_env = np.mean(b_env, axis=0)
         win = 8
         last_t = -1.0
@@ -337,20 +361,26 @@ def _detect_micro_clicks_and_seams(
             b_jump = float(m_env[min(nf - 1, i + 1)] - m_env[max(0, i - 1)])
             pre_drift = float(np.max(np.abs(np.diff(m_env[i - win : i]))))
             post_drift = float(np.max(np.abs(np.diff(m_env[i + 1 : i + win])))) if win > 2 else 0.0
-            if (b_jump * mean_d > 0.0) and (abs(b_jump) >= 0.65 * abs_d) and (max(pre_drift, post_drift) < 0.45 * abs_d):
+            if (
+                (b_jump * mean_d > 0.0)
+                and (abs(b_jump) >= 0.65 * abs_d)
+                and (max(pre_drift, post_drift) < 0.45 * abs_d)
+            ):
                 pre_std = float(np.std(m_env[i - win : i]))
                 post_std = float(np.std(m_env[i + 1 : i + win])) if win > 2 else 0.0
                 if max(pre_std, post_std) < 0.35:
                     t_s = i * hop5 / float(sr)
                     if t_s - last_t >= 0.20:
                         sev = float(np.clip(0.55 + 1.7 * abs_d, 0.5, 6.0))
-                        events.append(IntegrityEvent(
-                            kind="seam_step_standalone",
-                            time_s=round(t_s, 3),
-                            severity=round(sev, 3),
-                            metric_val=round(abs_d, 3),
-                            detail=f"Standalone coherent {abs_d:.2f} dB cross-band gain step at {t_s:.3f}s",
-                        ))
+                        events.append(
+                            IntegrityEvent(
+                                kind="seam_step_standalone",
+                                time_s=round(t_s, 3),
+                                severity=round(sev, 3),
+                                metric_val=round(abs_d, 3),
+                                detail=f"Standalone coherent {abs_d:.2f} dB cross-band gain step at {t_s:.3f}s",
+                            )
+                        )
                         last_t = t_s
     return events
 
@@ -381,22 +411,26 @@ def compute_integrity_v3(
     events = _detect_micro_clicks_and_seams(x, sr, orig=orig_stereo)
     if clip_runs >= 10 or flat_top_pct >= 0.05:
         c_sev = float(np.clip(0.8 + 0.65 * math.log1p(clip_runs) + 2.0 * flat_top_pct, 0.8, 7.0))
-        events.append(IntegrityEvent(
-            kind="clipping_wall",
-            time_s=0.0,
-            severity=round(c_sev, 3),
-            metric_val=round(flat_top_pct, 4),
-            detail=f"Digital clip runs={clip_runs}, flat_top={flat_top_pct:.3f}%",
-        ))
+        events.append(
+            IntegrityEvent(
+                kind="clipping_wall",
+                time_s=0.0,
+                severity=round(c_sev, 3),
+                metric_val=round(flat_top_pct, 4),
+                detail=f"Digital clip runs={clip_runs}, flat_top={flat_top_pct:.3f}%",
+            )
+        )
     elif sat_idx >= 0.75:
         s_sev = float(np.clip(0.7 + 1.2 * sat_idx, 0.7, 5.5))
-        events.append(IntegrityEvent(
-            kind="ceiling_saturation",
-            time_s=0.0,
-            severity=round(s_sev, 3),
-            metric_val=round(sat_idx, 3),
-            detail=f"Hard/soft-clip ceiling saturation index={sat_idx:.2f}",
-        ))
+        events.append(
+            IntegrityEvent(
+                kind="ceiling_saturation",
+                time_s=0.0,
+                severity=round(s_sev, 3),
+                metric_val=round(sat_idx, 3),
+                detail=f"Hard/soft-clip ceiling saturation index={sat_idx:.2f}",
+            )
+        )
 
     if not is_quiet:
         l_ch, r_ch = x[:, 0].astype(np.float64), x[:, 1].astype(np.float64)
@@ -406,25 +440,54 @@ def compute_integrity_v3(
         _, pr = sp_sig.welch(r_ch, fs=sr, nperseg=nfft, noverlap=nfft // 2, scaling="spectrum")
         _, pm = sp_sig.welch(mono, fs=sr, nperseg=nfft, noverlap=nfft // 2, scaling="spectrum")
         m_c = (freqs >= 150.0) & (freqs <= 8000.0)
-        comb_dip_db = float(np.percentile(10.0 * np.log10(np.maximum(0.5 * (pl[m_c] + pr[m_c]), 1e-24) / np.maximum(pm[m_c], 1e-24)), 90)) if np.any(m_c) else 0.0
+        comb_dip_db = (
+            float(
+                np.percentile(
+                    10.0
+                    * np.log10(
+                        np.maximum(0.5 * (pl[m_c] + pr[m_c]), 1e-24) / np.maximum(pm[m_c], 1e-24)
+                    ),
+                    90,
+                )
+            )
+            if np.any(m_c)
+            else 0.0
+        )
         orig_comb_db = 0.0
         if orig_stereo is not None:
             xo = ensure_stereo_f32(orig_stereo)
             lo_c, ro_c = xo[:, 0].astype(np.float64), xo[:, 1].astype(np.float64)
             _, plo = sp_sig.welch(lo_c, fs=sr, nperseg=nfft, noverlap=nfft // 2, scaling="spectrum")
             _, pro = sp_sig.welch(ro_c, fs=sr, nperseg=nfft, noverlap=nfft // 2, scaling="spectrum")
-            _, pmo = sp_sig.welch(0.5 * (lo_c + ro_c), fs=sr, nperseg=nfft, noverlap=nfft // 2, scaling="spectrum")
-            orig_comb_db = float(np.percentile(10.0 * np.log10(np.maximum(0.5 * (plo[m_c] + pro[m_c]), 1e-24) / np.maximum(pmo[m_c], 1e-24)), 90)) if np.any(m_c) else 0.0
+            _, pmo = sp_sig.welch(
+                0.5 * (lo_c + ro_c), fs=sr, nperseg=nfft, noverlap=nfft // 2, scaling="spectrum"
+            )
+            orig_comb_db = (
+                float(
+                    np.percentile(
+                        10.0
+                        * np.log10(
+                            np.maximum(0.5 * (plo[m_c] + pro[m_c]), 1e-24)
+                            / np.maximum(pmo[m_c], 1e-24)
+                        ),
+                        90,
+                    )
+                )
+                if np.any(m_c)
+                else 0.0
+            )
         comb_excess = comb_dip_db - max(5.5, orig_comb_db + 1.5)
         if comb_excess > 0.0:
             p_sev = float(np.clip(0.9 + 0.65 * comb_excess, 0.9, 6.5))
-            events.append(IntegrityEvent(
-                kind="phase_comb_hole",
-                time_s=0.0,
-                severity=round(p_sev, 3),
-                metric_val=round(comb_dip_db, 3),
-                detail=f"Severe L+R mono comb cancellation p90={comb_dip_db:.2f} dB",
-            ))
+            events.append(
+                IntegrityEvent(
+                    kind="phase_comb_hole",
+                    time_s=0.0,
+                    severity=round(p_sev, 3),
+                    metric_val=round(comb_dip_db, 3),
+                    detail=f"Severe L+R mono comb cancellation p90={comb_dip_db:.2f} dB",
+                )
+            )
 
     if events:
         sum_s = sum(e.severity for e in events)
@@ -468,7 +531,14 @@ def stratify_song_windows(
     for i0 in range(0, n - win_n + 1, step):
         seg = x[i0 : i0 + win_n]
         lu = measure_lufs_bs1770(seg, sr)
-        raw_wins.append({"start": i0, "end": i0 + win_n, "time_s": round(i0 / float(sr), 2), "lufs": round(lu, 2)})
+        raw_wins.append(
+            {
+                "start": i0,
+                "end": i0 + win_n,
+                "time_s": round(i0 / float(sr), 2),
+                "lufs": round(lu, 2),
+            }
+        )
         if len(raw_wins) >= max_windows:
             break
 
@@ -507,22 +577,34 @@ def compute_macro_arc_pillar(
     x = ensure_stereo_f32(audio_stereo)
     wins = stratify_song_windows(x, sr=sr)
     lufs_arr = np.array([w["lufs"] for w in wins if w["lufs"] > -65.0], dtype=np.float64)
-    lra = float(np.percentile(lufs_arr, 95) - np.percentile(lufs_arr, 10)) if lufs_arr.size >= 3 else 4.5
+    lra = (
+        float(np.percentile(lufs_arr, 95) - np.percentile(lufs_arr, 10))
+        if lufs_arr.size >= 3
+        else 4.5
+    )
 
     if orig_stereo is not None:
         o_wins = stratify_song_windows(orig_stereo, sr=sr)
         o_arr = np.array([w["lufs"] for w in o_wins if w["lufs"] > -65.0], dtype=np.float64)
-        o_lra = float(np.percentile(o_arr, 95) - np.percentile(o_arr, 10)) if o_arr.size >= 3 else lra
+        o_lra = (
+            float(np.percentile(o_arr, 95) - np.percentile(o_arr, 10)) if o_arr.size >= 3 else lra
+        )
         arc_dev = max(0.0, abs(lra - o_lra) - 2.5)
     else:
-        arc_dev = 0.0 if (len(x) < int(10.0 * sr)) else _corridor_dev(lra, corr.lra_lo_lu, corr.lra_hi_lu)
+        arc_dev = (
+            0.0 if (len(x) < int(10.0 * sr)) else _corridor_dev(lra, corr.lra_lo_lu, corr.lra_hi_lu)
+        )
     s_arc = float(np.clip(97.5 - 6.0 * arc_dev, 40.0, 98.5))
 
     if window_scores:
         act = [s for st, s in window_scores if st != "quiet"]
         qui = [s for st, s in window_scores if st == "quiet"]
         if act and qui:
-            p_cont = 0.65 * float(np.mean(act)) + 0.25 * softmin_aggregate(act, tau=8.0) + 0.10 * float(np.mean(qui))
+            p_cont = (
+                0.65 * float(np.mean(act))
+                + 0.25 * softmin_aggregate(act, tau=8.0)
+                + 0.10 * float(np.mean(qui))
+            )
         elif act:
             p_cont = 0.72 * float(np.mean(act)) + 0.28 * softmin_aggregate(act, tau=8.0)
         else:

@@ -7,16 +7,29 @@ Provides exact 1:1 NumPy (offline BT training) and differentiable PyTorch
   - `drum_snap_2k_5k`, `drum_sub_40_120`
   - `vocal_presence_2k_5k`, `bass_vs_gtr_db`
 """
+
 from __future__ import annotations
 
 import math
 from typing import Any, Mapping
 
 import numpy as np
+import torch
 
 PERCEPTUAL_FEATURE_NAMES: tuple[str, ...] = (
-    "f_pq", "f_ref", "f_v2", "f_bt6", "f_lufs", "f_plr", "f_punch",
-    "f_sub", "f_ms", "f_kp3", "f_dgtr", "f_int6", "f_tr4",
+    "f_pq",
+    "f_ref",
+    "f_v2",
+    "f_bt6",
+    "f_lufs",
+    "f_plr",
+    "f_punch",
+    "f_sub",
+    "f_ms",
+    "f_kp3",
+    "f_dgtr",
+    "f_int6",
+    "f_tr4",
 )
 
 STEM_FEATURE_NAMES: tuple[str, ...] = (
@@ -102,7 +115,9 @@ def _np_band_rel_db(freqs: np.ndarray, psd: np.ndarray, f_lo: float, f_hi: float
     return max(-45.0, min(0.0, 10.0 * math.log10((p_band + 1e-12) / (p_broad + 1e-12))))
 
 
-def _np_band_ratio_db(freqs: np.ndarray, psd: np.ndarray, f1_lo: float, f1_hi: float, f2_lo: float, f2_hi: float) -> float:
+def _np_band_ratio_db(
+    freqs: np.ndarray, psd: np.ndarray, f1_lo: float, f1_hi: float, f2_lo: float, f2_hi: float
+) -> float:
     p1 = float(np.sum(psd[(freqs >= f1_lo) & (freqs < f1_hi)]))
     p2 = float(np.sum(psd[(freqs >= f2_lo) & (freqs < f2_hi)]))
     return 10.0 * math.log10((p1 + 1e-12) / (p2 + 1e-12))
@@ -127,7 +142,9 @@ def extract_stem_features_np(
                 c0, s0 = _STEM_FEAT_CALIB["bass_mids_250_1200"]
                 c1, s1 = _STEM_FEAT_CALIB["bass_sub_vs_growl"]
                 vals[0] = _sigmoid_scalar((_np_band_rel_db(fb, pb, 250.0, 1200.0) - c0) / s0)
-                vals[1] = _sigmoid_scalar((_np_band_ratio_db(fb, pb, 30.0, 100.0, 180.0, 1200.0) - c1) / s1)
+                vals[1] = _sigmoid_scalar(
+                    (_np_band_ratio_db(fb, pb, 30.0, 100.0, 180.0, 1200.0) - c1) / s1
+                )
 
         g_arr = _lookup_stem(stem_audio, "guitars")
         if g_arr is not None:
@@ -156,7 +173,9 @@ def extract_stem_features_np(
                 vals[6] = _sigmoid_scalar((_np_band_rel_db(fv, pv, 2000.0, 5000.0) - c6) / s6)
 
         if "bass" in rms_by_role and "guitars" in rms_by_role:
-            diff_db = 10.0 * math.log10((rms_by_role["bass"] + 1e-12) / (rms_by_role["guitars"] + 1e-12))
+            diff_db = 10.0 * math.log10(
+                (rms_by_role["bass"] + 1e-12) / (rms_by_role["guitars"] + 1e-12)
+            )
             c7, s7 = _STEM_FEAT_CALIB["bass_vs_gtr_db"]
             vals[7] = _sigmoid_scalar((diff_db - c7) / s7)
 
@@ -203,7 +222,11 @@ def maybe_append_stem_features(
             merged_sm[f"{nm}_db"] = float(rec[f"{nm}_db"])
     if stem_metrics:
         merged_sm.update(stem_metrics)
-    eff_sa = stem_audio if stem_audio is not None else (rec.get("stem_audio") if isinstance(rec.get("stem_audio"), Mapping) else None)
+    eff_sa = (
+        stem_audio
+        if stem_audio is not None
+        else (rec.get("stem_audio") if isinstance(rec.get("stem_audio"), Mapping) else None)
+    )
     want_stems = bool(include_stems) if include_stems is not None else bool(eff_sa or merged_sm)
     if not want_stems:
         return feat_13
@@ -223,14 +246,20 @@ def _coerce_4d_torch(x: Any) -> Any:
 
 
 def _torch_stem_psd(x4: Any, sr: int) -> tuple[Any, Any, Any]:
-    import torch
-
     B, S, C, N = x4.shape
     n_fft = 4096 if N >= 4096 else max(256, 1 << (N - 1).bit_length())
     xf = x4.reshape(B * S * C, N)
     if N > n_fft:
         win = torch.hann_window(n_fft, periodic=True, dtype=xf.dtype, device=xf.device)
-        Z = torch.stft(xf, n_fft=n_fft, hop_length=n_fft // 2, win_length=n_fft, window=win, center=False, return_complex=True)
+        Z = torch.stft(
+            xf,
+            n_fft=n_fft,
+            hop_length=n_fft // 2,
+            win_length=n_fft,
+            window=win,
+            center=False,
+            return_complex=True,
+        )
         P = (Z.real * Z.real + Z.imag * Z.imag).mean(dim=-1).reshape(B, S, C, -1).mean(dim=(1, 2))
     else:
         X = torch.fft.rfft(xf, n=n_fft, dim=-1)
@@ -240,18 +269,18 @@ def _torch_stem_psd(x4: Any, sr: int) -> tuple[Any, Any, Any]:
 
 
 def _torch_band_rel_db(freqs: Any, P: Any, f_lo: float, f_hi: float) -> Any:
-    import torch
-
     p_band = (P * ((freqs >= f_lo) & (freqs < f_hi)).to(P.dtype)).sum(dim=-1)
     p_broad = (P * ((freqs >= 20.0) & (freqs <= 16000.0)).to(P.dtype)).sum(dim=-1)
     p_out = torch.clamp(p_broad - p_band, min=0.0)
     p_denom = torch.where(p_out > (1e-4 * p_band + 1e-12), p_broad, p_broad.detach())
-    return (10.0 * (torch.log10(p_band.clamp(min=1e-20)) - torch.log10(p_denom.clamp(min=1e-20)))).clamp(-45.0, 0.0)
+    return (
+        10.0 * (torch.log10(p_band.clamp(min=1e-20)) - torch.log10(p_denom.clamp(min=1e-20)))
+    ).clamp(-45.0, 0.0)
 
 
-def _torch_band_ratio_db(freqs: Any, P: Any, f1_lo: float, f1_hi: float, f2_lo: float, f2_hi: float) -> Any:
-    import torch
-
+def _torch_band_ratio_db(
+    freqs: Any, P: Any, f1_lo: float, f1_hi: float, f2_lo: float, f2_hi: float
+) -> Any:
     p1 = (P * ((freqs >= f1_lo) & (freqs < f1_hi)).to(P.dtype)).sum(dim=-1)
     p2 = (P * ((freqs >= f2_lo) & (freqs < f2_hi)).to(P.dtype)).sum(dim=-1)
     return 10.0 * (torch.log10(p1.clamp(min=1e-20)) - torch.log10(p2.clamp(min=1e-20)))
@@ -263,8 +292,6 @@ def extract_diff_stem_features(
     sr: int = 44100,
 ) -> Any:
     """Differentiably extract the 8-d bounded `(0, 1)` stem features `[B, 8]` for `DiffJudge`."""
-    import torch
-
     ref = None
     if stem_tensors:
         for role in ("bass", "guitars", "drums", "vocals"):
@@ -287,7 +314,9 @@ def extract_diff_stem_features(
         c0, s0 = _STEM_FEAT_CALIB["bass_mids_250_1200"]
         c1, s1 = _STEM_FEAT_CALIB["bass_sub_vs_growl"]
         feats[0] = torch.sigmoid((_torch_band_rel_db(fb, pb, 250.0, 1200.0) - c0) / s0)
-        feats[1] = torch.sigmoid((_torch_band_ratio_db(fb, pb, 30.0, 100.0, 180.0, 1200.0) - c1) / s1)
+        feats[1] = torch.sigmoid(
+            (_torch_band_ratio_db(fb, pb, 30.0, 100.0, 180.0, 1200.0) - c1) / s1
+        )
 
     g_t = _lookup_stem(stem_tensors, "guitars")
     if g_t is not None and float(g_t.detach().pow(2).mean().item()) >= 1e-11:
@@ -313,7 +342,10 @@ def extract_diff_stem_features(
         feats[6] = torch.sigmoid((_torch_band_rel_db(fv, pv, 2000.0, 5000.0) - c6) / s6)
 
     if "bass" in rms_map and "guitars" in rms_map:
-        diff_db = 10.0 * (torch.log10(rms_map["bass"].clamp(min=1e-20)) - torch.log10(rms_map["guitars"].clamp(min=1e-20)))
+        diff_db = 10.0 * (
+            torch.log10(rms_map["bass"].clamp(min=1e-20))
+            - torch.log10(rms_map["guitars"].clamp(min=1e-20))
+        )
         c7, s7 = _STEM_FEAT_CALIB["bass_vs_gtr_db"]
         feats[7] = torch.sigmoid((diff_db - c7) / s7)
 
@@ -332,12 +364,12 @@ def compute_diff_stem_pref_loss(
     Accepts 8-d stem weights, 21-d combined global+stem weights (uses trailing 8),
     or a mapping keyed by `STEM_FEATURE_NAMES`.
     """
-    import torch
-
     phi_stem = extract_diff_stem_features(stem_tensors, sr=sr)
     dev, dt = phi_stem.device, phi_stem.dtype
     if isinstance(w_user, Mapping):
-        w_stem = torch.tensor([float(w_user.get(nm, 0.0)) for nm in STEM_FEATURE_NAMES], dtype=dt, device=dev)
+        w_stem = torch.tensor(
+            [float(w_user.get(nm, 0.0)) for nm in STEM_FEATURE_NAMES], dtype=dt, device=dev
+        )
     else:
         w_t = torch.as_tensor(w_user, dtype=dt, device=dev).reshape(-1)
         if w_t.numel() == len(STEM_FEATURE_NAMES):

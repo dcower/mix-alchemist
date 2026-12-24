@@ -12,34 +12,38 @@ from mix_alchemist.engine.dsp_plugin_spec import DSP_PLUGIN_SPECS
 
 _DEFAULT_JSFX_ROOT = Path(__file__).resolve().parents[1] / "jsfx"
 
-_PHASE_OR_IIR_SPECS: frozenset[str] = frozenset({
-    "alchemist/auditory_unmask_eq",
-    "alchemist/band_loudness_shaper",
-    "alchemist/bark_unmask_eq",
-    "alchemist/djent_lowend_lock",
-    "alchemist/dyn_lowmid_clarity",
-    "alchemist/elliptical_ms_eq",
-    "alchemist/kick_bass_apf_pultec",
-    "alchemist/mb4_lr4_dyn",
-    "alchemist/ms_tube_side_sculpt",
-    "alchemist/split_band_bass",
-    "alchemist/spectral_tilt_microeq_v2",
-    "alchemist/sub_contour",
-    "alchemist/sub_pocket_sc",
-    "alchemist/tonal_fizz_suppressor",
-    "alchemist/velvet_detune_stage",
-    "alchemist/dyn_punch_deharsh",
-})
+_PHASE_OR_IIR_SPECS: frozenset[str] = frozenset(
+    {
+        "alchemist/auditory_unmask_eq",
+        "alchemist/band_loudness_shaper",
+        "alchemist/bark_unmask_eq",
+        "alchemist/djent_lowend_lock",
+        "alchemist/dyn_lowmid_clarity",
+        "alchemist/elliptical_ms_eq",
+        "alchemist/kick_bass_apf_pultec",
+        "alchemist/mb4_lr4_dyn",
+        "alchemist/ms_tube_side_sculpt",
+        "alchemist/split_band_bass",
+        "alchemist/spectral_tilt_microeq_v2",
+        "alchemist/sub_contour",
+        "alchemist/sub_pocket_sc",
+        "alchemist/tonal_fizz_suppressor",
+        "alchemist/velvet_detune_stage",
+        "alchemist/dyn_punch_deharsh",
+    }
+)
 
-_NONLINEAR_SPECS: frozenset[str] = frozenset({
-    "alchemist/band_loudness_shaper",
-    "alchemist/console_bus_sat",
-    "alchemist/hf_air_exciter",
-    "alchemist/adaptive_dual_limiter",
-    "alchemist/ms_tube_side_sculpt",
-    "alchemist/rear_parallel_bus",
-    "alchemist/vca_glue_clip",
-})
+_NONLINEAR_SPECS: frozenset[str] = frozenset(
+    {
+        "alchemist/band_loudness_shaper",
+        "alchemist/console_bus_sat",
+        "alchemist/hf_air_exciter",
+        "alchemist/adaptive_dual_limiter",
+        "alchemist/ms_tube_side_sculpt",
+        "alchemist/rear_parallel_bus",
+        "alchemist/vca_glue_clip",
+    }
+)
 
 _DEFAULT_CEILING_SLIDER_TOKENS: tuple[str, ...] = ("ceiling", "ceil", "out_ceil", "limit_db")
 
@@ -74,7 +78,9 @@ def register_alchemist_plugins(
                 js_path=key,
                 is_phase_or_iir=(key in _PHASE_OR_IIR_SPECS) or bool(prev and prev.is_phase_or_iir),
                 is_nonlinear=(key in _NONLINEAR_SPECS) or bool(prev and prev.is_nonlinear),
-                ceiling_slider_idx=_find_ceiling_slider_idx0(spec) if key in _NONLINEAR_SPECS else None,
+                ceiling_slider_idx=_find_ceiling_slider_idx0(spec)
+                if key in _NONLINEAR_SPECS
+                else None,
             )
         )
     return registry
@@ -99,7 +105,11 @@ def build_protection_policy(
     protect_automated_fx: bool = True,
     core_bus_tracks: Iterable[int] | None = None,
     utility_fx_tokens: tuple[str, ...] = (
-        "reaeq", "reacomp", "reaxcomp", "utility/volume", "alchemist/",
+        "reaeq",
+        "reacomp",
+        "reaxcomp",
+        "utility/volume",
+        "alchemist/",
     ),
 ) -> ProtectionPolicy:
     """Build a configurable `ProtectionPolicy` for `mix-alchemist` workflows."""
@@ -110,7 +120,9 @@ def build_protection_policy(
         protected_fx_slots=frozenset((int(t), int(s)) for t, s in protected_fx_slots),
         protect_automated_fx=protect_automated_fx,
         utility_fx_tokens=utility_fx_tokens,
-        core_bus_tracks=frozenset(int(t) for t in core_bus_tracks) if core_bus_tracks is not None else None,
+        core_bus_tracks=frozenset(int(t) for t in core_bus_tracks)
+        if core_bus_tracks is not None
+        else None,
     )
 
 

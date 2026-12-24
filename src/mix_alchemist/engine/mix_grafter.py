@@ -7,6 +7,7 @@ parameters per role family (``--drums``, ``--bass``, ``--guitars``, ``--vocals``
 unmasking, ``+-1.5 dB`` fader balance, and master ceiling/glue re-lock cleanly, and
 optionally logs per-stem pairwise preferences into ``user_pref_bt.py``.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -88,7 +89,12 @@ _BUS_FX_ROLE_PREFIXES: dict[str, tuple[str, ...]] = {
 
 _SPACE_STATE_EXACT: frozenset[str] = frozenset({"room_send", "fdn_raw"})
 _SPACE_STATE_PREFIXES: tuple[str, ...] = ("fdn_aux.",)
-_MASTER_STATE_PREFIXES: tuple[str, ...] = ("master_rack.", "master_glue.", "master_mb.", "control_field.")
+_MASTER_STATE_PREFIXES: tuple[str, ...] = (
+    "master_rack.",
+    "master_glue.",
+    "master_mb.",
+    "control_field.",
+)
 
 _ROLE_BT_FEATURE_SUBSETS: dict[str, tuple[str, ...]] = {
     "bass": ("bass_mids_250_1200", "bass_sub_vs_growl", "bass_vs_gtr_db", "sub_mono"),
@@ -170,14 +176,20 @@ def resolve_donor_snapshot_path(spec: str | Path, explore_dir: Path | None = Non
         cand_file = ed / str(spec)
         if cand_file.is_file():
             return cand_file.resolve()
-    raise FileNotFoundError(f"Could not resolve donor graph_state.pt for {spec!r} (explore_dir={explore_dir})")
+    raise FileNotFoundError(
+        f"Could not resolve donor graph_state.pt for {spec!r} (explore_dir={explore_dir})"
+    )
 
 
-def _validate_donor_topology(base_snap: Mapping[str, Any], donor_snap: Mapping[str, Any], donor_label: str) -> None:
+def _validate_donor_topology(
+    base_snap: Mapping[str, Any], donor_snap: Mapping[str, Any], donor_label: str
+) -> None:
     b_specs = base_snap["graph_init"]["specs"]
     d_specs = donor_snap["graph_init"]["specs"]
     if len(b_specs) != len(d_specs):
-        raise ValueError(f"Donor {donor_label!r} stem count {len(d_specs)} != base stem count {len(b_specs)}")
+        raise ValueError(
+            f"Donor {donor_label!r} stem count {len(d_specs)} != base stem count {len(b_specs)}"
+        )
     b_tids = [int(s["track_idx"]) for s in b_specs]
     d_tids = [int(s["track_idx"]) for s in d_specs]
     if b_tids != d_tids:
@@ -187,7 +199,11 @@ def _validate_donor_topology(base_snap: Mapping[str, Any], donor_snap: Mapping[s
 def _deharsh_owner_family(g: dmg.DiffMixGraph) -> str | None:
     if not g.deharsh_tracks:
         return None
-    fams = [me.stem_role_family(g.specs[g.idx_by_tid[t]].role) for t in g.deharsh_tracks if t in g.idx_by_tid]
+    fams = [
+        me.stem_role_family(g.specs[g.idx_by_tid[t]].role)
+        for t in g.deharsh_tracks
+        if t in g.idx_by_tid
+    ]
     if not fams:
         return None
     return "guitars" if "guitars" in fams else fams[0]
@@ -258,15 +274,22 @@ def transplant_role_parameters(
             for k in list(new_sd.keys()):
                 if any(k.startswith(pfx) for pfx in prefixes) and k in d_sd:
                     new_sd[k].copy_(d_sd[k])
-                    max_verify_err = max(max_verify_err, float((new_sd[k] - d_sd[k]).abs().max().item()))
+                    max_verify_err = max(
+                        max_verify_err, float((new_sd[k] - d_sd[k]).abs().max().item())
+                    )
                     copied_keys.append(k)
                     grafted_param_keys.add(k)
 
         elif r_key == "space":
             for k in list(new_sd.keys()):
-                if (k in _SPACE_STATE_EXACT or any(k.startswith(pfx) for pfx in _SPACE_STATE_PREFIXES)) and k in d_sd:
+                if (
+                    k in _SPACE_STATE_EXACT
+                    or any(k.startswith(pfx) for pfx in _SPACE_STATE_PREFIXES)
+                ) and k in d_sd:
                     new_sd[k].copy_(d_sd[k])
-                    max_verify_err = max(max_verify_err, float((new_sd[k] - d_sd[k]).abs().max().item()))
+                    max_verify_err = max(
+                        max_verify_err, float((new_sd[k] - d_sd[k]).abs().max().item())
+                    )
                     copied_keys.append(k)
                     grafted_param_keys.add(k)
 
@@ -274,7 +297,9 @@ def transplant_role_parameters(
             for k in list(new_sd.keys()):
                 if any(k.startswith(pfx) for pfx in _MASTER_STATE_PREFIXES) and k in d_sd:
                     new_sd[k].copy_(d_sd[k])
-                    max_verify_err = max(max_verify_err, float((new_sd[k] - d_sd[k]).abs().max().item()))
+                    max_verify_err = max(
+                        max_verify_err, float((new_sd[k] - d_sd[k]).abs().max().item())
+                    )
                     copied_keys.append(k)
                     grafted_param_keys.add(k)
 
@@ -363,10 +388,14 @@ def harmonize_grafted_graph(
 
     for step in range(n_steps):
         opt.zero_grad(set_to_none=True)
-        y_mix, aux = g.forward(x, pre_gain=pre_gain, skip_master=False, loud_mask=lm, residual_mix=res_t)
+        y_mix, aux = g.forward(
+            x, pre_gain=pre_gain, skip_master=False, loud_mask=lm, residual_mix=res_t
+        )
         lufs_w = dmg.differentiable_k_lufs(y_mix[0], sr=g.sr)
         tgt_t = torch.full_like(lufs_w, tgt_lu)
-        l_lufs = dmg.compute_calibrated_lufs_loss(lufs_w, tgt_t, active_mask=lm, weight=10.0, delta=0.35)
+        l_lufs = dmg.compute_calibrated_lufs_loss(
+            lufs_w, tgt_t, active_mask=lm, weight=10.0, delta=0.35
+        )
         tp_approx_db = 20.0 * torch.log10(y_mix.abs().amax().clamp(min=1e-6))
         l_ceil = 40.0 * (F.relu(tp_approx_db - float(g.safe_ceiling_dbtp)) ** 2)
 
@@ -391,12 +420,24 @@ def harmonize_grafted_graph(
                 l_anchor = l_anchor + float(lam_anchor) * ((diff * diff) * stem_mask).sum()
                 continue
             if name in ("room_send", "fdn_raw") or name.startswith("fdn_aux."):
-                w_sp = float(lam_anchor) if ("space" in grafted_role_set or not grafted_role_set) else 0.25 * float(lam_anchor)
+                w_sp = (
+                    float(lam_anchor)
+                    if ("space" in grafted_role_set or not grafted_role_set)
+                    else 0.25 * float(lam_anchor)
+                )
                 l_anchor = l_anchor + w_sp * (diff * diff).sum()
                 continue
-            if name.startswith("master_rack.raw_u") and master_free_mask is not None and master_free_mask.shape == diff.shape:
+            if (
+                name.startswith("master_rack.raw_u")
+                and master_free_mask is not None
+                and master_free_mask.shape == diff.shape
+            ):
                 # Ceiling/drive/glue free to re-lock; light anchor on grafted master tone only
-                w_mt = 0.25 * float(lam_anchor) if "master" in grafted_role_set else 0.05 * float(lam_anchor)
+                w_mt = (
+                    0.25 * float(lam_anchor)
+                    if "master" in grafted_role_set
+                    else 0.05 * float(lam_anchor)
+                )
                 tone_m = (~master_free_mask).to(diff.dtype)
                 l_anchor = l_anchor + w_mt * ((diff * diff) * tone_m).sum()
                 continue
@@ -417,7 +458,12 @@ def harmonize_grafted_graph(
             jk.setdefault("vocals_bus", aux["y_vocals"])
             jk.setdefault("harm_bus", aux["y_harm"])
             j_loss, _ = judge(y_mix, step=step, **jk)
-            loss = j_loss.mean() + (0.0 if getattr(judge, "_has_ref_bundle", False) else l_lufs) + l_ceil + l_anchor
+            loss = (
+                j_loss.mean()
+                + (0.0 if getattr(judge, "_has_ref_bundle", False) else l_lufs)
+                + l_ceil
+                + l_anchor
+            )
         else:
             loss = l_lufs + l_ceil + l_anchor
 
@@ -455,7 +501,11 @@ def harmonize_grafted_graph(
             if name.startswith("bus_fx.") and name in theta_graft:
                 tone_drifts.append(float((p.detach() - theta_graft[name]).abs().mean().item()))
         mean_tone_drift = float(np.mean(tone_drifts)) if tone_drifts else 0.0
-        edge_delta = float(torch.linalg.norm(g.edge_raw.detach() - theta_graft["edge_raw"]).item()) if "edge_raw" in theta_graft else 0.0
+        edge_delta = (
+            float(torch.linalg.norm(g.edge_raw.detach() - theta_graft["edge_raw"]).item())
+            if "edge_raw" in theta_graft
+            else 0.0
+        )
         m_deltas = [
             float(torch.linalg.norm(p.detach() - theta_graft[nm]).item())
             for nm, p in g.named_parameters()
@@ -512,7 +562,9 @@ def log_graft_preferences(
 
     cand_names = sorted(candidate_snapshots.keys())
     if len(cand_names) < 2:
-        raise ValueError(f"log_graft_preferences requires >= 2 candidate snapshots, got {len(cand_names)}")
+        raise ValueError(
+            f"log_graft_preferences requires >= 2 candidate snapshots, got {len(cand_names)}"
+        )
     feat_by_cand = {nm: _snapshot_to_21d_features(candidate_snapshots[nm]) for nm in cand_names}
 
     prior_comps: list[dict[str, Any]] = []
@@ -540,19 +592,29 @@ def log_graft_preferences(
             delta = mask * (phi_w - feat_by_cand[loser])
             if float(np.linalg.norm(delta)) < 1e-8:
                 continue
-            new_comps.append({
-                "role": r_key,
-                "winner": str(winner),
-                "loser": str(loser),
-                "y": 1.0,
-                "delta_21d": [round(float(v), 6) for v in delta.tolist()],
-                "delta_l2": round(float(np.linalg.norm(delta)), 6),
-                "timestamp": ts,
-            })
+            new_comps.append(
+                {
+                    "role": r_key,
+                    "winner": str(winner),
+                    "loser": str(loser),
+                    "y": 1.0,
+                    "delta_21d": [round(float(v), 6) for v in delta.tolist()],
+                    "delta_l2": round(float(np.linalg.norm(delta)), 6),
+                    "timestamp": ts,
+                }
+            )
 
     all_comps = prior_comps + new_comps
-    deltas = [np.asarray(c["delta_21d"], dtype=np.float64) for c in all_comps if isinstance(c.get("delta_21d"), list) and len(c["delta_21d"]) == len(feat_names)]
-    ys = [float(c.get("y", 1.0)) for c in all_comps if isinstance(c.get("delta_21d"), list) and len(c["delta_21d"]) == len(feat_names)]
+    deltas = [
+        np.asarray(c["delta_21d"], dtype=np.float64)
+        for c in all_comps
+        if isinstance(c.get("delta_21d"), list) and len(c["delta_21d"]) == len(feat_names)
+    ]
+    ys = [
+        float(c.get("y", 1.0))
+        for c in all_comps
+        if isinstance(c.get("delta_21d"), list) and len(c["delta_21d"]) == len(feat_names)
+    ]
 
     # Fit direct 21-d Ridge Bradley-Terry MAP via user_pref_bt.fit_bt_preference
     w_prior_21 = np.zeros(len(feat_names), dtype=np.float64)
@@ -579,7 +641,9 @@ def log_graft_preferences(
         "feature_names": feat_names,
         "w_phys_resid": [round(float(v), 6) for v in w_map_21.tolist()],
         "w_phys_by_name": by_name,
-        "w_global_13d": [round(float(v), 6) for v in w_map_21[: len(spf.PERCEPTUAL_FEATURE_NAMES)].tolist()],
+        "w_global_13d": [
+            round(float(v), 6) for v in w_map_21[: len(spf.PERCEPTUAL_FEATURE_NAMES)].tolist()
+        ],
         "w_stem_8d": [by_name[nm] for nm in spf.STEM_FEATURE_NAMES],
         "w_stem_by_name": {nm: by_name[nm] for nm in spf.STEM_FEATURE_NAMES},
         "phys_l2_norm": round(float(np.linalg.norm(w_map_21)), 6),
@@ -617,12 +681,20 @@ def run_graft(cfg: GraftConfig) -> GraftResult:
     torch.manual_seed(int(cfg.seed))
     out_dir = Path(cfg.out_dir).expanduser().resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    dev = torch.device("cpu") if (cfg.dry_run or cfg.device == "cpu") else torch.device(
-        "mps" if (cfg.device in ("auto", "mps") and torch.backends.mps.is_available()) else "cpu"
+    dev = (
+        torch.device("cpu")
+        if (cfg.dry_run or cfg.device == "cpu")
+        else torch.device(
+            "mps"
+            if (cfg.device in ("auto", "mps") and torch.backends.mps.is_available())
+            else "cpu"
+        )
     )
 
     if not cfg.role_donors and cfg.base_donor is None:
-        raise ValueError("run_graft requires at least one role donor (--drums/--bass/--guitars/--vocals/--space/--master) or --base")
+        raise ValueError(
+            "run_graft requires at least one role donor (--drums/--bass/--guitars/--vocals/--space/--master) or --base"
+        )
 
     # Resolve and load base + role donor snapshots
     loaded_by_path: dict[Path, dict[str, Any]] = {}
@@ -640,7 +712,10 @@ def run_graft(cfg: GraftConfig) -> GraftResult:
 
     if cfg.base_donor is not None:
         base_label, base_snap = _get_snap(cfg.base_donor)
-    elif cfg.explore_dir is not None and (Path(cfg.explore_dir) / "ref_balanced" / "graph_state.pt").is_file():
+    elif (
+        cfg.explore_dir is not None
+        and (Path(cfg.explore_dir) / "ref_balanced" / "graph_state.pt").is_file()
+    ):
         base_label, base_snap = _get_snap("ref_balanced")
     else:
         first_spec = next(iter(cfg.role_donors.values()))
@@ -665,30 +740,57 @@ def run_graft(cfg: GraftConfig) -> GraftResult:
 
     if cfg.input_path is not None and int(cfg.harmonize_steps) > 0:
         a2_cfg = a2.Alchemist2Config(
-            input_path=cfg.input_path, out_dir=out_dir, ref_paths=tuple(cfg.ref_paths),
-            mode=cfg.mode, device=cfg.device, target_lufs=cfg.target_lufs,
-            dry_run=cfg.dry_run, seed=cfg.seed, song_name=song_name,
+            input_path=cfg.input_path,
+            out_dir=out_dir,
+            ref_paths=tuple(cfg.ref_paths),
+            mode=cfg.mode,
+            device=cfg.device,
+            target_lufs=cfg.target_lufs,
+            dry_run=cfg.dry_run,
+            seed=cfg.seed,
+            song_name=song_name,
         )
         s1 = a2._stage1_ingest_and_director(a2_cfg)
         protected_fx = list(s1.protected_fx)
         src_rpp = s1.session.src_rpp
         opt_sr = int(g.sr)
-        stems_opt = a2._resample_opt_tensor(torch.from_numpy(np.ascontiguousarray(s1.stems_4d_stereo)), int(s1.session.sr), opt_sr)
-        res_opt = a2._resample_opt_tensor(torch.from_numpy(np.ascontiguousarray(s1.res_other_stereo)), int(s1.session.sr), opt_sr) if s1.res_other_stereo is not None else None
+        stems_opt = a2._resample_opt_tensor(
+            torch.from_numpy(np.ascontiguousarray(s1.stems_4d_stereo)), int(s1.session.sr), opt_sr
+        )
+        res_opt = (
+            a2._resample_opt_tensor(
+                torch.from_numpy(np.ascontiguousarray(s1.res_other_stereo)),
+                int(s1.session.sr),
+                opt_sr,
+            )
+            if s1.res_other_stereo is not None
+            else None
+        )
         strata = list(s1.strata or ["peak"] * int(stems_opt.shape[1]))
-        loud_mask = torch.tensor([0.0 if st == "quiet" else 1.0 for st in strata], dtype=torch.float32, device=dev)
+        loud_mask = torch.tensor(
+            [0.0 if st == "quiet" else 1.0 for st in strata], dtype=torch.float32, device=dev
+        )
 
         judge = None
         if cfg.ref_paths and s1.ref_meta.diff_ref_bundle is not None:
-            fl_cfg = dj.FloorConfig.from_ref_profile(s1.ref_meta.ref_profile or s1.ref_meta.adaptive_tolerances, dgtr_max_db=3.5)
+            fl_cfg = dj.FloorConfig.from_ref_profile(
+                s1.ref_meta.ref_profile or s1.ref_meta.adaptive_tolerances, dgtr_max_db=3.5
+            )
             judge = dj.DiffJudge(
-                ref_bundle=s1.ref_meta.diff_ref_bundle, sr=opt_sr, device=dev,
-                use_audiobox=not cfg.dry_run, use_bt7=not cfg.dry_run, use_dac=False,
-                floor_cfg=fl_cfg, song_has_vocals=s1.song_has_vocals, is_raw_multitrack=bool(s1.is_raw_multitrack),
+                ref_bundle=s1.ref_meta.diff_ref_bundle,
+                sr=opt_sr,
+                device=dev,
+                use_audiobox=not cfg.dry_run,
+                use_bt7=not cfg.dry_run,
+                use_dac=False,
+                floor_cfg=fl_cfg,
+                song_has_vocals=s1.song_has_vocals,
+                is_raw_multitrack=bool(s1.is_raw_multitrack),
             )
         try:
             harm_stats = harmonize_grafted_graph(
-                g, stems_opt[:, : min(4, stems_opt.shape[1])],
+                g,
+                stems_opt[:, : min(4, stems_opt.shape[1])],
                 grafted_stem_indices=transplant_summary["grafted_stem_indices"],
                 grafted_roles=list(donor_snaps.keys()),
                 judge=judge,
@@ -698,13 +800,21 @@ def run_graft(cfg: GraftConfig) -> GraftResult:
                 lr=float(cfg.harmonize_lr),
                 pre_gain=float(s1.pre_gain_linear),
                 loud_mask=loud_mask[: min(4, stems_opt.shape[1])],
-                residual_mix=(res_opt[: min(4, stems_opt.shape[1])] if res_opt is not None else None),
-                target_full_lufs=float(cfg.target_lufs if cfg.target_lufs is not None else s1.ref_meta.ref_lufs_target),
+                residual_mix=(
+                    res_opt[: min(4, stems_opt.shape[1])] if res_opt is not None else None
+                ),
+                target_full_lufs=float(
+                    cfg.target_lufs if cfg.target_lufs is not None else s1.ref_meta.ref_lufs_target
+                ),
             )
             bm = me.measure_graph_bus_metrics(
-                g, stems_opt[:, : min(4, stems_opt.shape[1])],
-                pre_gain=float(s1.pre_gain_linear), loud_mask=loud_mask[: min(4, stems_opt.shape[1])],
-                residual_mix=(res_opt[: min(4, stems_opt.shape[1])] if res_opt is not None else None),
+                g,
+                stems_opt[:, : min(4, stems_opt.shape[1])],
+                pre_gain=float(s1.pre_gain_linear),
+                loud_mask=loud_mask[: min(4, stems_opt.shape[1])],
+                residual_mix=(
+                    res_opt[: min(4, stems_opt.shape[1])] if res_opt is not None else None
+                ),
             )
             mix_metrics = a2._measure_metrics_cpu(bm["mix_stereo_win0"], opt_sr, s1.ref_meta)
             mix_metrics["lufs"] = float(bm["mix_lufs"])
@@ -741,9 +851,13 @@ def run_graft(cfg: GraftConfig) -> GraftResult:
     audit = a2.assert_artist_fx_safe(ops, protected_fx, src_rpp=src_rpp, recipe_path=recipe_path)
 
     state_path = me.save_graph_state(
-        g, out_dir / "graph_state.pt",
-        direction="grafted", song_name=song_name,
-        bus_metrics=bus_metrics, mix_metrics=mix_metrics, compile_meta=cmeta,
+        g,
+        out_dir / "graph_state.pt",
+        direction="grafted",
+        song_name=song_name,
+        bus_metrics=bus_metrics,
+        mix_metrics=mix_metrics,
+        compile_meta=cmeta,
     )
 
     prefs_out_path: str | None = None
@@ -755,7 +869,9 @@ def run_graft(cfg: GraftConfig) -> GraftResult:
             prefs_summary = log_graft_preferences(role_choices, pool, cfg.log_prefs_path)
             prefs_out_path = str(Path(cfg.log_prefs_path).expanduser().resolve())
         else:
-            _LOG.warning("Skipping --log-prefs: need >=2 candidate snapshots in pool, found %d", len(pool))
+            _LOG.warning(
+                "Skipping --log-prefs: need >=2 candidate snapshots in pool, found %d", len(pool)
+            )
 
     report_path = out_dir / "graft_report.json"
     res = GraftResult(
@@ -778,7 +894,15 @@ def run_graft(cfg: GraftConfig) -> GraftResult:
                 "bus_metrics": bus_metrics,
                 "mix_metrics": mix_metrics,
                 "prefs_summary": (
-                    {k: prefs_summary[k] for k in ("n_comparisons", "n_new_comparisons", "phys_l2_norm", "w_stem_by_name")}
+                    {
+                        k: prefs_summary[k]
+                        for k in (
+                            "n_comparisons",
+                            "n_new_comparisons",
+                            "phys_l2_norm",
+                            "w_stem_by_name",
+                        )
+                    }
                     if prefs_summary is not None
                     else None
                 ),
@@ -793,20 +917,65 @@ def run_graft(cfg: GraftConfig) -> GraftResult:
 
 def add_graft_subparser(subparsers: Any) -> argparse.ArgumentParser:
     """Register the `alchemist_2 graft` CLI subcommand."""
-    gp = subparsers.add_parser("graft", help="Transplant stem/bus DSP params from explored directions + Harmonize Polish.")
+    gp = subparsers.add_parser(
+        "graft", help="Transplant stem/bus DSP params from explored directions + Harmonize Polish."
+    )
     gp.add_argument("--out-dir", required=True, type=Path)
-    gp.add_argument("--explore-dir", type=Path, default=None, help="Directory containing per-direction graph_state.pt subdirs.")
-    gp.add_argument("--base", type=str, default=None, help="Fallback donor direction or graph_state.pt path.")
+    gp.add_argument(
+        "--explore-dir",
+        type=Path,
+        default=None,
+        help="Directory containing per-direction graph_state.pt subdirs.",
+    )
+    gp.add_argument(
+        "--base", type=str, default=None, help="Fallback donor direction or graph_state.pt path."
+    )
     for role in GRAFT_ROLES:
-        gp.add_argument(f"--{role}", dest=f"donor_{role}", type=str, default=None, help=f"Donor direction or graph_state.pt for {role}.")
+        gp.add_argument(
+            f"--{role}",
+            dest=f"donor_{role}",
+            type=str,
+            default=None,
+            help=f"Donor direction or graph_state.pt for {role}.",
+        )
     ig = gp.add_mutually_exclusive_group(required=False)
-    for flag, htxt in (("--input", "Input frozen .rpp or stem WAV dir for Harmonize Polish."), ("--rpp", "Input frozen .rpp session."), ("--wav-dir", "Input multi-stem WAV dir.")):
+    for flag, htxt in (
+        ("--input", "Input frozen .rpp or stem WAV dir for Harmonize Polish."),
+        ("--rpp", "Input frozen .rpp session."),
+        ("--wav-dir", "Input multi-stem WAV dir."),
+    ):
         ig.add_argument(flag, type=Path, default=None, help=htxt)
-    gp.add_argument("--ref", action="append", default=[], type=Path, help="Optional reference track(s) for Harmonize Polish.")
-    gp.add_argument("--harmonize-steps", type=int, default=20, help="Harmonize Polish optimization steps (default: 20).")
-    gp.add_argument("--lam-anchor", type=float, default=4.0, help="Quadratic anchor strength on grafted tone/dynamics.")
-    gp.add_argument("--max-fader-delta", type=float, default=1.5, help="Max +-dB fader re-balance during Harmonize Polish.")
-    gp.add_argument("--log-prefs", type=Path, default=None, help="Log chosen stem winners as pairwise prefs into user_pref_bt JSON.")
+    gp.add_argument(
+        "--ref",
+        action="append",
+        default=[],
+        type=Path,
+        help="Optional reference track(s) for Harmonize Polish.",
+    )
+    gp.add_argument(
+        "--harmonize-steps",
+        type=int,
+        default=20,
+        help="Harmonize Polish optimization steps (default: 20).",
+    )
+    gp.add_argument(
+        "--lam-anchor",
+        type=float,
+        default=4.0,
+        help="Quadratic anchor strength on grafted tone/dynamics.",
+    )
+    gp.add_argument(
+        "--max-fader-delta",
+        type=float,
+        default=1.5,
+        help="Max +-dB fader re-balance during Harmonize Polish.",
+    )
+    gp.add_argument(
+        "--log-prefs",
+        type=Path,
+        default=None,
+        help="Log chosen stem winners as pairwise prefs into user_pref_bt JSON.",
+    )
     gp.add_argument("--mode", choices=("fast", "standard", "release"), default="fast")
     gp.add_argument("--device", choices=("auto", "cpu", "mps"), default="auto")
     gp.add_argument("--target-lufs", type=float, default=None)
@@ -843,7 +1012,16 @@ def run_graft_cli(ns: argparse.Namespace) -> int:
     )
     res = run_graft(cfg)
     hs = res.harmonize_stats
-    h_str = f"harmonize={hs.steps}st (max_dFader={hs.measured_max_fader_delta_db:.2f} dB)" if hs is not None else "harmonize=skipped"
-    print(f"Alchemist 2.0 graft [{res.song_name}]: donors={res.donor_map} | {h_str} | artist_fx_safe={res.artist_fx_safe}")
-    print(f"  recipe: {res.recipe_path} | state: {res.graph_state_path}" + (f" | prefs: {res.prefs_path}" if res.prefs_path else ""))
+    h_str = (
+        f"harmonize={hs.steps}st (max_dFader={hs.measured_max_fader_delta_db:.2f} dB)"
+        if hs is not None
+        else "harmonize=skipped"
+    )
+    print(
+        f"Alchemist 2.0 graft [{res.song_name}]: donors={res.donor_map} | {h_str} | artist_fx_safe={res.artist_fx_safe}"
+    )
+    print(
+        f"  recipe: {res.recipe_path} | state: {res.graph_state_path}"
+        + (f" | prefs: {res.prefs_path}" if res.prefs_path else "")
+    )
     return 0

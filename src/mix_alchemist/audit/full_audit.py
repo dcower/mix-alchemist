@@ -12,14 +12,13 @@ prints a <=15-line summary.
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 import json
 import math
 import shutil
 import subprocess
-import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable
 
@@ -40,6 +39,7 @@ try:
         compute_bus_gains,
         find_master_wav,
     )
+
     _HAS_GUARDRAIL_AUDIT = True
 except ImportError:
     _HAS_GUARDRAIL_AUDIT = False
@@ -71,7 +71,9 @@ def _read_json_if_exists(path: Path) -> dict[str, Any] | None:
     return None
 
 
-def _find_existing_json(out_dir: Path, iter_dir: Path, names: list[str]) -> tuple[Path | None, dict[str, Any] | None]:
+def _find_existing_json(
+    out_dir: Path, iter_dir: Path, names: list[str]
+) -> tuple[Path | None, dict[str, Any] | None]:
     for base in (out_dir, iter_dir):
         for nm in names:
             p = base / nm
@@ -129,7 +131,10 @@ def _run_integrity_cpu(
     ref_wav: Path = DEFAULT_REF_WAV,
     mix_wav_path: Path | None = None,
 ) -> dict[str, Any]:
-    from mix_alchemist.audit.full_song_integrity_audit import audit_audio_integrity, load_or_build_reference_context
+    from mix_alchemist.audit.full_song_integrity_audit import (
+        audit_audio_integrity,
+        load_or_build_reference_context,
+    )
 
     orig_ctx = load_or_build_reference_context(ref_wav, sr=sr)
     return audit_audio_integrity(
@@ -154,12 +159,15 @@ def _prepare_translation_cpu(
     from mix_alchemist.audit.translation import (
         SYSTEMS,
         apply_playback_system,
-        band_db as _band_db,
-        midrange_band_profile as _midrange_band_profile,
-        safe_lufs as _safe_lufs,
-        spectral_sharpness_centroid as _spectral_sharpness_centroid,
-        welch_psd_mono as _welch_psd_mono,
     )
+    from mix_alchemist.audit.translation import band_db as _band_db
+    from mix_alchemist.audit.translation import midrange_band_profile as _midrange_band_profile
+    from mix_alchemist.audit.translation import safe_lufs as _safe_lufs
+    from mix_alchemist.audit.translation import (
+        spectral_sharpness_centroid as _spectral_sharpness_centroid,
+    )
+    from mix_alchemist.audit.translation import welch_psd_mono as _welch_psd_mono
+
     try:
         from mix_alchemist.audit.translation_audit import (
             REF_A_CLIMAX_WIN,
@@ -179,12 +187,18 @@ def _prepare_translation_cpu(
     pn_sys_audio = {s: apply_playback_system(pn_climax, s, sr) for s in SYSTEMS}
     pn_mid_prof = _midrange_band_profile(pn_sys_audio["phone_mono"], sr)
     pn_car_f, pn_car_p = _welch_psd_mono(pn_sys_audio["car_cabin"], sr)
-    pn_car_boom_db = round(_band_db(pn_car_f, pn_car_p, 50.0, 120.0) - _band_db(pn_car_f, pn_car_p, 200.0, 4000.0), 2)
+    pn_car_boom_db = round(
+        _band_db(pn_car_f, pn_car_p, 50.0, 120.0) - _band_db(pn_car_f, pn_car_p, 200.0, 4000.0), 2
+    )
     pn_eb_f, pn_eb_p = _welch_psd_mono(pn_sys_audio["earbuds_harman"], sr)
-    pn_eb_harsh_db = round(_band_db(pn_eb_f, pn_eb_p, 3000.0, 6000.0) - _band_db(pn_eb_f, pn_eb_p, 250.0, 2500.0), 2)
+    pn_eb_harsh_db = round(
+        _band_db(pn_eb_f, pn_eb_p, 3000.0, 6000.0) - _band_db(pn_eb_f, pn_eb_p, 250.0, 2500.0), 2
+    )
     pn_eb_sharp, pn_eb_cent = _spectral_sharpness_centroid(pn_sys_audio["earbuds_harman"], sr)
     pn_st_lu = _safe_lufs(meter, pn_sys_audio["studio_flat"])
-    pn_mono_only = np.stack([0.5 * (pn_climax[:, 0] + pn_climax[:, 1])] * 2, axis=1).astype(np.float32)
+    pn_mono_only = np.stack([0.5 * (pn_climax[:, 0] + pn_climax[:, 1])] * 2, axis=1).astype(
+        np.float32
+    )
     pn_mono_drop = round(_safe_lufs(meter, pn_mono_only) - pn_st_lu, 2)
 
     sl = {k: _slice_array(x_full, sr, st, dur) for k, (st, dur) in SEC_WINDOWS.items()}
@@ -198,7 +212,9 @@ def _prepare_translation_cpu(
         mo_only = np.stack([0.5 * (raw_c[:, 0] + raw_c[:, 1])] * 2, axis=1).astype(np.float32)
         mono_drops.append(_safe_lufs(meter, mo_only) - st_lu)
         phone_drops.append(_safe_lufs(meter, ph_c) - st_lu)
-        mid_rmses.append(float(np.sqrt(np.mean((_midrange_band_profile(ph_c, sr) - pn_mid_prof) ** 2))))
+        mid_rmses.append(
+            float(np.sqrt(np.mean((_midrange_band_profile(ph_c, sr) - pn_mid_prof) ** 2)))
+        )
 
     car_booms = []
     for car_c in (sys_1850["car_cabin"], sys_2345["car_cabin"]):
@@ -207,7 +223,9 @@ def _prepare_translation_cpu(
     car_boom_db = round(float(np.mean(car_booms)), 2)
     lu_quiet_a = _safe_lufs(meter, sl["0015"])
     lu_quiet_b = _safe_lufs(meter, sl["0430"])
-    lu_heavy = round(float(np.mean([_safe_lufs(meter, sl[k]) for k in ("1315", "1850", "2345")])), 2)
+    lu_heavy = round(
+        float(np.mean([_safe_lufs(meter, sl[k]) for k in ("1315", "1850", "2345")])), 2
+    )
     quiet_min = min(lu_quiet_a, lu_quiet_b)
     road_noise_arc = round(lu_heavy - quiet_min, 2)
 
@@ -294,7 +312,9 @@ def _finalize_translation_payload(
             "delta_pq_vs_ref_a": dpq_by_sys,
             "consumer_mean_delta_pq": round(float(np.mean(consumer_dpqs)), 4),
             "consumer_worst_delta_pq": round(float(np.min(consumer_dpqs)), 4),
-            "worst_system": min(("phone_mono", "car_cabin", "earbuds_harman"), key=lambda s: dpq_by_sys[s]),
+            "worst_system": min(
+                ("phone_mono", "car_cabin", "earbuds_harman"), key=lambda s: dpq_by_sys[s]
+            ),
         },
     }
     return {
@@ -319,7 +339,19 @@ def _slice_spotcheck_mp3s(x_full: np.ndarray, sr: int, spot_dir: Path, iter_name
             mp3 = spot_dir / f"{iter_name}_{sid}.mp3"
             sf.write(str(tw), np.clip(seg, -1.0, 1.0), sr, subtype="PCM_24")
             subprocess.run(
-                [ffmpeg, "-y", "-v", "error", "-i", str(tw), "-codec:a", "libmp3lame", "-b:a", "192k", str(mp3)],
+                [
+                    ffmpeg,
+                    "-y",
+                    "-v",
+                    "error",
+                    "-i",
+                    str(tw),
+                    "-codec:a",
+                    "libmp3lame",
+                    "-b:a",
+                    "192k",
+                    str(mp3),
+                ],
                 check=True,
             )
             written.append(str(mp3))
@@ -353,7 +385,11 @@ def _compute_mix_score_cpu(
     ms_db = float(fs["ms_ratio_db"])
     clips = int(fs["clipped_samples"]) + int(fs.get("total_section_clips", 0))
 
-    dgtr_vals = [abs(v["delta_guitar_rel"]) for v in ga["stem_drift"].values() if v.get("delta_guitar_rel") is not None]
+    dgtr_vals = [
+        abs(v["delta_guitar_rel"])
+        for v in ga["stem_drift"].values()
+        if v.get("delta_guitar_rel") is not None
+    ]
     max_abs_dgtr = round(float(max(dgtr_vals)), 2) if dgtr_vals else 99.0
 
     def _get_seg(st_s: float, dur_s: float) -> np.ndarray:
@@ -472,8 +508,11 @@ def _prepare_msv3_inputs_cpu(
             o_arr = o_arr[:, :2]
         if int(o_sr) != int(sr) and len(o_arr) > 1:
             from scipy import signal as sp_sig
+
             g = math.gcd(int(sr), int(o_sr))
-            o_arr = sp_sig.resample_poly(o_arr, int(sr) // g, int(o_sr) // g, axis=0).astype(np.float32)
+            o_arr = sp_sig.resample_poly(o_arr, int(sr) // g, int(o_sr) // g, axis=0).astype(
+                np.float32
+            )
         if len(o_arr) > n_frames:
             o_arr = o_arr[:n_frames]
         orig_x = np.ascontiguousarray(o_arr, dtype=np.float32)
@@ -626,12 +665,32 @@ def run_full_audit(
     reused: list[str] = []
 
     # Check existing artifacts when --reuse-existing is requested
-    gc_path, gc_data = _find_existing_json(out_dir, iter_dir, ["guardrail_metrics_cache.json"]) if reuse_existing else (None, None)
-    ga_path, ga_data = _find_existing_json(out_dir, iter_dir, ["guardrail_audit.json"]) if reuse_existing else (None, None)
-    ia_path, ia_data = _find_existing_json(out_dir, iter_dir, ["integrity_audit_6det.json"]) if reuse_existing else (None, None)
-    ms_path, ms_data = _find_existing_json(out_dir, iter_dir, ["mix_score_v1.json"]) if reuse_existing else (None, None)
+    gc_path, gc_data = (
+        _find_existing_json(out_dir, iter_dir, ["guardrail_metrics_cache.json"])
+        if reuse_existing
+        else (None, None)
+    )
+    ga_path, ga_data = (
+        _find_existing_json(out_dir, iter_dir, ["guardrail_audit.json"])
+        if reuse_existing
+        else (None, None)
+    )
+    ia_path, ia_data = (
+        _find_existing_json(out_dir, iter_dir, ["integrity_audit_6det.json"])
+        if reuse_existing
+        else (None, None)
+    )
+    ms_path, ms_data = (
+        _find_existing_json(out_dir, iter_dir, ["mix_score_v1.json"])
+        if reuse_existing
+        else (None, None)
+    )
     tr_path, tr_data = (
-        _find_existing_json(out_dir, iter_dir, [f"translation_audit_{iter_name}.json", f"translation_audit_{iter_dir.name}.json"])
+        _find_existing_json(
+            out_dir,
+            iter_dir,
+            [f"translation_audit_{iter_name}.json", f"translation_audit_{iter_dir.name}.json"],
+        )
         if reuse_existing
         else (None, None)
     )
@@ -641,12 +700,36 @@ def run_full_audit(
             tr_path = cands[0]
             tr_data = json.loads(tr_path.read_text(encoding="utf-8"))
 
-    ml18_path, ml18_data = _find_existing_json(out_dir, iter_dir, ["ml_score.json", "ml_score_1850.json"]) if reuse_existing else (None, None)
-    ml23_path, ml23_data = _find_existing_json(out_dir, iter_dir, ["ml_score_2345.json"]) if reuse_existing else (None, None)
-    v2_18_path, v2_18_data = _find_existing_json(out_dir, iter_dir, ["rating_v2_1850.json"]) if reuse_existing else (None, None)
-    v2_23_path, v2_23_data = _find_existing_json(out_dir, iter_dir, ["rating_v2_2345.json"]) if reuse_existing else (None, None)
-    msv3_path, msv3_data = _find_existing_json(out_dir, iter_dir, ["mix_score_v3.json"]) if (reuse_existing and include_msv3) else (None, None)
-    anom_path, anom_data = _find_existing_json(out_dir, iter_dir, ["full_song_anomalies.json"]) if reuse_existing else (None, None)
+    ml18_path, ml18_data = (
+        _find_existing_json(out_dir, iter_dir, ["ml_score.json", "ml_score_1850.json"])
+        if reuse_existing
+        else (None, None)
+    )
+    ml23_path, ml23_data = (
+        _find_existing_json(out_dir, iter_dir, ["ml_score_2345.json"])
+        if reuse_existing
+        else (None, None)
+    )
+    v2_18_path, v2_18_data = (
+        _find_existing_json(out_dir, iter_dir, ["rating_v2_1850.json"])
+        if reuse_existing
+        else (None, None)
+    )
+    v2_23_path, v2_23_data = (
+        _find_existing_json(out_dir, iter_dir, ["rating_v2_2345.json"])
+        if reuse_existing
+        else (None, None)
+    )
+    msv3_path, msv3_data = (
+        _find_existing_json(out_dir, iter_dir, ["mix_score_v3.json"])
+        if (reuse_existing and include_msv3)
+        else (None, None)
+    )
+    anom_path, anom_data = (
+        _find_existing_json(out_dir, iter_dir, ["full_song_anomalies.json"])
+        if reuse_existing
+        else (None, None)
+    )
 
     for tag, found in (
         ("guardrail_metrics_cache", gc_data),
@@ -664,7 +747,11 @@ def run_full_audit(
         if found is not None:
             reused.append(tag)
 
-    need_wav_read = any(d is None for d in (gc_data, ia_data, tr_data, anom_data)) or (not skip_spotcheck) or (include_msv3 and msv3_data is None)
+    need_wav_read = (
+        any(d is None for d in (gc_data, ia_data, tr_data, anom_data))
+        or (not skip_spotcheck)
+        or (include_msv3 and msv3_data is None)
+    )
     x_full: np.ndarray | None = None
     sr = SR
     if need_wav_read:
@@ -698,7 +785,9 @@ def run_full_audit(
             import torch as _torch_preload  # noqa: F401  # avoid circular import race with scipy.signal.resample_poly
         with ThreadPoolExecutor(max_workers=6) as cpu_pool:
             fut_ia = (
-                cpu_pool.submit(_run_integrity_cpu, x_full, sr, wav_path.stem, _ia_ref_wav, wav_path)
+                cpu_pool.submit(
+                    _run_integrity_cpu, x_full, sr, wav_path.stem, _ia_ref_wav, wav_path
+                )
                 if (ia_data is None and x_full is not None)
                 else None
             )
@@ -717,7 +806,11 @@ def run_full_audit(
             fut_fullm = (
                 cpu_pool.submit(analyze_audio_array, x_full, sr, wav_path.name, str(wav_path))
                 if ((gc_data is None or ms_data is None) and x_full is not None)
-                else (cpu_pool.submit(analyze_audio_metrics, wav_path) if (gc_data is None or ms_data is None) else None)
+                else (
+                    cpu_pool.submit(analyze_audio_metrics, wav_path)
+                    if (gc_data is None or ms_data is None)
+                    else None
+                )
             )
             fut_trans_cpu = (
                 cpu_pool.submit(_prepare_translation_cpu, x_full, sr, iter_name, wav_path, tdir)
@@ -725,12 +818,16 @@ def run_full_audit(
                 else None
             )
             fut_spot = (
-                cpu_pool.submit(_slice_spotcheck_mp3s, x_full, sr, out_dir / "spotcheck_mp3", iter_name)
+                cpu_pool.submit(
+                    _slice_spotcheck_mp3s, x_full, sr, out_dir / "spotcheck_mp3", iter_name
+                )
                 if (not skip_spotcheck and x_full is not None)
                 else None
             )
             fut_sec_metrics = (
-                cpu_pool.submit(lambda: {sid: analyze_audio_metrics(cp) for sid, cp in clip_paths.items()})
+                cpu_pool.submit(
+                    lambda: {sid: analyze_audio_metrics(cp) for sid, cp in clip_paths.items()}
+                )
                 if gc_data is None
                 else None
             )
@@ -741,7 +838,9 @@ def run_full_audit(
                 else (_ia_ref_wav if (_ia_ref_wav is not None and _ia_ref_wav.is_file()) else None)
             )
             fut_msv3_prep = (
-                cpu_pool.submit(_prepare_msv3_inputs_cpu, msv3_orig_eff, msv3_ref_list, len(x_full), sr)
+                cpu_pool.submit(
+                    _prepare_msv3_inputs_cpu, msv3_orig_eff, msv3_ref_list, len(x_full), sr
+                )
                 if (include_msv3 and msv3_data is None and x_full is not None)
                 else None
             )
@@ -796,7 +895,10 @@ def run_full_audit(
                         elif sid == "2345":
                             ml23_data = res
 
-                    rv2_sections = [(f"{sid}_{lbl.split()[0]}", st_s, du_s, stp) for sid, lbl, st_s, du_s, stp, _ in SECTIONS_12]
+                    rv2_sections = [
+                        (f"{sid}_{lbl.split()[0]}", st_s, du_s, stp)
+                        for sid, lbl, st_s, du_s, stp, _ in SECTIONS_12
+                    ]
                     rv2_res = nc.score_rating_v2(
                         wav_path,
                         sections=rv2_sections,
@@ -808,10 +910,17 @@ def run_full_audit(
                     rv2_sec_map = rv2_res.get("sections", {})
                     rv2_by_sid = None
 
-                    demucs_items = [{"id": sid, "path": str(clip_paths[sid])} for sid in sorted(KEY_DEMUCS_SECTIONS)]
-                    demucs_res = nc.score_demucs_sections(items=demucs_items, socket_path=socket_path)["results"]
+                    demucs_items = [
+                        {"id": sid, "path": str(clip_paths[sid])}
+                        for sid in sorted(KEY_DEMUCS_SECTIONS)
+                    ]
+                    demucs_res = nc.score_demucs_sections(
+                        items=demucs_items, socket_path=socket_path
+                    )["results"]
 
-                full_m = fut_fullm.result() if fut_fullm is not None else analyze_audio_metrics(wav_path)
+                full_m = (
+                    fut_fullm.result() if fut_fullm is not None else analyze_audio_metrics(wav_path)
+                )
                 sec_m = fut_sec_metrics.result() if fut_sec_metrics is not None else {}
 
                 sec_results: list[dict[str, Any]] = []
@@ -821,38 +930,49 @@ def run_full_audit(
                     if rv2_by_sid is not None:
                         r2 = rv2_by_sid.get(sid) or {}
                         v2_score = r2.get("v2_score")
-                        ab_pq = ((r2.get("layer3_foundation") or {}).get("audiobox_norm14") or {}).get("PQ")
-                        bt_v7_lcb = ((r2.get("layer3_foundation") or {}).get("bt_v7") or {}).get("lcb")
+                        ab_pq = (
+                            (r2.get("layer3_foundation") or {}).get("audiobox_norm14") or {}
+                        ).get("PQ")
+                        bt_v7_lcb = ((r2.get("layer3_foundation") or {}).get("bt_v7") or {}).get(
+                            "lcb"
+                        )
                         gate_status = r2.get("gate_status")
                     else:
-                        match_v2 = next((v for k, v in (rv2_sec_map or {}).items() if k.startswith(f"{sid}_")), {})
+                        match_v2 = next(
+                            (v for k, v in (rv2_sec_map or {}).items() if k.startswith(f"{sid}_")),
+                            {},
+                        )
                         v2_score = match_v2.get("v2_score")
                         ab_pq = match_v2.get("audiobox_pq")
                         bt_v7_lcb = match_v2.get("bt_v7_lcb")
                         gate_status = match_v2.get("gate_status")
-                    sec_results.append({
-                        "id": sid,
-                        "label": lbl,
-                        "start_s": st_s,
-                        "dur_s": du_s,
-                        "section_type": stp,
-                        "guitar_bearing": gtr_bearing,
-                        "lufs": sm["integrated_lufs"],
-                        "true_peak_dbtp": sm["true_peak_dbtp"],
-                        "sample_peak_dbfs": sm["sample_peak_dbfs"],
-                        "clipped_samples": sm["clipped_samples"],
-                        "plr_db": sm["plr_db"],
-                        "punch_db": sm["transient_punch_db"],
-                        "corr_sub_150hz": sm["corr_sub_150hz"],
-                        "ms_ratio_db": sm["ms_ratio_db"],
-                        "bt_v6": mr.get("ml_score"),
-                        "breed_score": mr.get("breed_score"),
-                        "hf_sustain_rough": (mr.get("perceptual_dsp") or {}).get("hf_sustain_rough"),
-                        "v2_score": v2_score,
-                        "audiobox_pq": ab_pq,
-                        "bt_v7_lcb": bt_v7_lcb,
-                        "gate_status": gate_status,
-                    })
+                    sec_results.append(
+                        {
+                            "id": sid,
+                            "label": lbl,
+                            "start_s": st_s,
+                            "dur_s": du_s,
+                            "section_type": stp,
+                            "guitar_bearing": gtr_bearing,
+                            "lufs": sm["integrated_lufs"],
+                            "true_peak_dbtp": sm["true_peak_dbtp"],
+                            "sample_peak_dbfs": sm["sample_peak_dbfs"],
+                            "clipped_samples": sm["clipped_samples"],
+                            "plr_db": sm["plr_db"],
+                            "punch_db": sm["transient_punch_db"],
+                            "corr_sub_150hz": sm["corr_sub_150hz"],
+                            "ms_ratio_db": sm["ms_ratio_db"],
+                            "bt_v6": mr.get("ml_score"),
+                            "breed_score": mr.get("breed_score"),
+                            "hf_sustain_rough": (mr.get("perceptual_dsp") or {}).get(
+                                "hf_sustain_rough"
+                            ),
+                            "v2_score": v2_score,
+                            "audiobox_pq": ab_pq,
+                            "bt_v7_lcb": bt_v7_lcb,
+                            "gate_status": gate_status,
+                        }
+                    )
 
                 lufs_vals = [r["lufs"] for r in sec_results]
                 bt6_vals = [r["bt_v6"] for r in sec_results if r["bt_v6"] is not None]
@@ -888,11 +1008,17 @@ def run_full_audit(
 
             if tr_data is None and fut_trans_cpu is not None:
                 trans_cpu = fut_trans_cpu.result()
-                ab_res = nc.score_audiobox_batch(items=trans_cpu["ab_items"], socket_path=socket_path)
-                tr_data = _finalize_translation_payload(trans_cpu, ab_res["by_path"], iter_name, time.perf_counter() - t0)
+                ab_res = nc.score_audiobox_batch(
+                    items=trans_cpu["ab_items"], socket_path=socket_path
+                )
+                tr_data = _finalize_translation_payload(
+                    trans_cpu, ab_res["by_path"], iter_name, time.perf_counter() - t0
+                )
 
             if include_msv3 and msv3_data is None and x_full is not None:
-                orig_x3, ref_xs3 = fut_msv3_prep.result() if fut_msv3_prep is not None else (None, None)
+                orig_x3, ref_xs3 = (
+                    fut_msv3_prep.result() if fut_msv3_prep is not None else (None, None)
+                )
                 msv3_data = _run_msv3_in_memory(
                     x_full,
                     sr,
@@ -912,24 +1038,42 @@ def run_full_audit(
                 spot_mp3s = fut_spot.result()
 
     if ga_data is None:
-        base_cache = json.loads((baseline_dir / "guardrail_metrics_cache.json").read_text(encoding="utf-8"))
+        base_cache = json.loads(
+            (baseline_dir / "guardrail_metrics_cache.json").read_text(encoding="utf-8")
+        )
         ga_data = compare_against_baseline(base_cache, gc_data)
 
     if ms_data is None:
-        ms_data = _compute_mix_score_cpu(iter_dir.name, ga_data, gc_data, wav_path, x_full, sr, full_m=full_m)
+        ms_data = _compute_mix_score_cpu(
+            iter_dir.name, ga_data, gc_data, wav_path, x_full, sr, full_m=full_m
+        )
 
     # Write all standard JSON outputs to out_dir (never mutates iter_dir when out_dir != iter_dir)
-    (out_dir / "guardrail_metrics_cache.json").write_text(json.dumps(gc_data, indent=2), encoding="utf-8")
+    (out_dir / "guardrail_metrics_cache.json").write_text(
+        json.dumps(gc_data, indent=2), encoding="utf-8"
+    )
     (out_dir / "guardrail_audit.json").write_text(json.dumps(ga_data, indent=2), encoding="utf-8")
-    (out_dir / "integrity_audit_6det.json").write_text(json.dumps(ia_data, indent=2), encoding="utf-8")
+    (out_dir / "integrity_audit_6det.json").write_text(
+        json.dumps(ia_data, indent=2), encoding="utf-8"
+    )
     (out_dir / "mix_score_v1.json").write_text(json.dumps(ms_data, indent=2), encoding="utf-8")
-    (out_dir / f"translation_audit_{iter_name}.json").write_text(json.dumps(tr_data, indent=2), encoding="utf-8")
-    if ml18_data is not None and not (reuse_existing and out_dir != iter_dir and ml18_path is not None):
+    (out_dir / f"translation_audit_{iter_name}.json").write_text(
+        json.dumps(tr_data, indent=2), encoding="utf-8"
+    )
+    if ml18_data is not None and not (
+        reuse_existing and out_dir != iter_dir and ml18_path is not None
+    ):
         (out_dir / "ml_score.json").write_text(json.dumps(ml18_data, indent=2), encoding="utf-8")
-    if ml23_data is not None and not (reuse_existing and out_dir != iter_dir and ml23_path is not None):
-        (out_dir / "ml_score_2345.json").write_text(json.dumps(ml23_data, indent=2), encoding="utf-8")
+    if ml23_data is not None and not (
+        reuse_existing and out_dir != iter_dir and ml23_path is not None
+    ):
+        (out_dir / "ml_score_2345.json").write_text(
+            json.dumps(ml23_data, indent=2), encoding="utf-8"
+        )
     if msv3_data is not None:
-        (out_dir / "mix_score_v3.json").write_text(json.dumps(msv3_data, indent=2), encoding="utf-8")
+        (out_dir / "mix_score_v3.json").write_text(
+            json.dumps(msv3_data, indent=2), encoding="utf-8"
+        )
 
     sec_by_id = {s["id"]: s for s in gc_data.get("sections", [])}
     tr_iters = (tr_data or {}).get("iterations", {})
@@ -974,7 +1118,9 @@ def run_full_audit(
         "v2_2345": _extract_v2_summary(v2_23_data, sec_by_id.get("2345", {})),
         f"translation_4sys_{iter_name}": tr_entry.get("audiobox_pq_1850"),
         f"translation_detail_{iter_name}": {
-            k: tr_entry.get(k) for k in ("phone_mono", "car_cabin", "earbuds_harman") if k in tr_entry
+            k: tr_entry.get(k)
+            for k in ("phone_mono", "car_cabin", "earbuds_harman")
+            if k in tr_entry
         },
         "key_stems": key_stems,
         "stem_balance_db": dict(key_stems),
@@ -988,7 +1134,9 @@ def run_full_audit(
     return summary
 
 
-def _print_summary(summary: dict[str, Any], out_dir: Path, summary_path: Path, *, quiet: bool = False) -> None:
+def _print_summary(
+    summary: dict[str, Any], out_dir: Path, summary_path: Path, *, quiet: bool = False
+) -> None:
     ms = summary["mix_score_v1"]
     c = ms["components"]
     d = ms["diagnostics"]
@@ -999,8 +1147,14 @@ def _print_summary(summary: dict[str, Any], out_dir: Path, summary_path: Path, *
     msv3 = summary.get("mix_score_v3")
     anom = summary.get("full_song_anomalies")
     if quiet:
-        msv3_s = f" MSv3={float(msv3['mix_score_v3']):.2f}" if isinstance(msv3, dict) and msv3.get("mix_score_v3") is not None else ""
-        anom_s = f" Anom={anom['status']}({anom['critical_events']}c)" if isinstance(anom, dict) else ""
+        msv3_s = (
+            f" MSv3={float(msv3['mix_score_v3']):.2f}"
+            if isinstance(msv3, dict) and msv3.get("mix_score_v3") is not None
+            else ""
+        )
+        anom_s = (
+            f" Anom={anom['status']}({anom['critical_events']}c)" if isinstance(anom, dict) else ""
+        )
         print(
             f"[{summary['iter_name']}] MixScore={ms['mix_score_v1']:.2f}{msv3_s} Floors={floors_ok}/{floors_tot} "
             f"Guard={summary['guardrail_status']} Int={ig['total_flags']}/{ig['critical_flags']}c{anom_s} "
@@ -1039,19 +1193,53 @@ def _print_summary(summary: dict[str, Any], out_dir: Path, summary_path: Path, *
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Unified single-pass full-song audit harness")
-    ap.add_argument("--iter-dir", required=True, help="Iteration directory (reads recipe/caches from here)")
-    ap.add_argument("--wav", default=None, help="Full-song master WAV path (defaults to renders/*.wav in --iter-dir)")
+    ap.add_argument(
+        "--iter-dir", required=True, help="Iteration directory (reads recipe/caches from here)"
+    )
+    ap.add_argument(
+        "--wav",
+        default=None,
+        help="Full-song master WAV path (defaults to renders/*.wav in --iter-dir)",
+    )
     ap.add_argument("--iter-name", required=True, help="Short iteration label (e.g. example_iter)")
-    ap.add_argument("--baseline", default=str(DEFAULT_BASELINE_DIR), help="Baseline iteration dir for guardrail diff")
-    ap.add_argument("--out-dir", default=None, help="Optional output directory (defaults to --iter-dir)")
-    ap.add_argument("--skip-spotcheck", action="store_true", help="Skip 13-section MP3 spotcheck slicing")
-    ap.add_argument("--reuse-existing", action="store_true", help="Reuse existing JSON artifacts/caches without recomputing")
+    ap.add_argument(
+        "--baseline",
+        default=str(DEFAULT_BASELINE_DIR),
+        help="Baseline iteration dir for guardrail diff",
+    )
+    ap.add_argument(
+        "--out-dir", default=None, help="Optional output directory (defaults to --iter-dir)"
+    )
+    ap.add_argument(
+        "--skip-spotcheck", action="store_true", help="Skip 13-section MP3 spotcheck slicing"
+    )
+    ap.add_argument(
+        "--reuse-existing",
+        action="store_true",
+        help="Reuse existing JSON artifacts/caches without recomputing",
+    )
     ap.add_argument("--quiet", action="store_true", help="Print single-line compact summary")
     ap.add_argument("--socket", default=nc.DEFAULT_SOCKET, help="Neural daemon Unix socket path")
-    ap.add_argument("--include-msv3", action="store_true", help="Compute MixScore v3.1 in the same single-WAV-read pass")
-    ap.add_argument("--msv3-orig", default=None, help="Optional original WAV path for MixScore v3.1 delta integrity")
-    ap.add_argument("--msv3-refs", nargs="+", action="extend", default=None, help="Optional reference WAV path(s) for MixScore v3.1")
-    ap.add_argument("--msv3-genre", default="auto", help="Genre corridor for MixScore v3.1 (default: auto)")
+    ap.add_argument(
+        "--include-msv3",
+        action="store_true",
+        help="Compute MixScore v3.1 in the same single-WAV-read pass",
+    )
+    ap.add_argument(
+        "--msv3-orig",
+        default=None,
+        help="Optional original WAV path for MixScore v3.1 delta integrity",
+    )
+    ap.add_argument(
+        "--msv3-refs",
+        nargs="+",
+        action="extend",
+        default=None,
+        help="Optional reference WAV path(s) for MixScore v3.1",
+    )
+    ap.add_argument(
+        "--msv3-genre", default="auto", help="Genre corridor for MixScore v3.1 (default: auto)"
+    )
     args = ap.parse_args()
 
     run_full_audit(

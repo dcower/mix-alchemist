@@ -4,10 +4,11 @@ Pure CPU (`numpy` only at import time). Provides song-agnostic Universal `MixSco
 unit-whitened low-rank PCA + Expected Volume Removal active Bradley-Terry, and 21-d
 Stem-Aware RLHF (13-d global + 8-d stem via `stem_pref_features`, 13-d backwards-compatible).
 """
+
 from __future__ import annotations
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
 from typing import Any, Iterable, Mapping, Sequence
 
 import numpy as np
@@ -16,9 +17,6 @@ from mix_alchemist.engine.stem_pref_features import (
     COMBINED_FEATURE_NAMES,
     PERCEPTUAL_FEATURE_NAMES,
     STEM_FEATURE_NAMES,
-    compute_diff_stem_pref_loss,
-    extract_diff_stem_features,
-    extract_stem_features_np,
     maybe_append_stem_features,
     resolve_feature_names,
 )
@@ -30,7 +28,9 @@ DEFAULT_MIXSCORE_V2_PRIOR_PHYS = np.array(
     dtype=np.float64,
 )
 DEFAULT_STEM_PRIOR_PHYS = np.zeros(len(STEM_FEATURE_NAMES), dtype=np.float64)
-DEFAULT_COMBINED_PRIOR_PHYS = np.concatenate([DEFAULT_MIXSCORE_V2_PRIOR_PHYS, DEFAULT_STEM_PRIOR_PHYS])
+DEFAULT_COMBINED_PRIOR_PHYS = np.concatenate(
+    [DEFAULT_MIXSCORE_V2_PRIOR_PHYS, DEFAULT_STEM_PRIOR_PHYS]
+)
 
 
 def _clip(x: float, lo: float = 0.0, hi: float = 100.0) -> float:
@@ -85,32 +85,50 @@ def compute_mix_score_v2(
     dl_under = max(0.0, (float(ref_lufs) - 2.5) - float(lufs))
     g_loud = 0.20 + 0.80 * math.exp(-((dl_under / 5.0) ** 2))
     clip_excess_tp = max(0.0, float(tp_dbtp) - (-0.5))
-    g_clip = 1.0 / (1.0 + (max(0, int(clips)) / 15.0) + 1.5 * (clip_excess_tp ** 2))
+    g_clip = 1.0 / (1.0 + (max(0, int(clips)) / 15.0) + 1.5 * (clip_excess_tp**2))
     s_pq_cond = s_pq_raw * g_loud * g_clip
 
     s_ref = 0.50 * _clip(ref_spec_score) + 0.50 * _clip(neural_ref_score)
     s_trans = _clip(trans4_score) * g_clip
-    s_dyn = 0.45 * score_lufs(lufs, ref_lufs) + 0.30 * score_plr(plr_db, plr_lo=ref_plr_min_db, plr_hi=ref_plr_max_db) + 0.25 * _clip(100.0 * (float(punch_db) / 2.4))
+    s_dyn = (
+        0.45 * score_lufs(lufs, ref_lufs)
+        + 0.30 * score_plr(plr_db, plr_lo=ref_plr_min_db, plr_hi=ref_plr_max_db)
+        + 0.25 * _clip(100.0 * (float(punch_db) / 2.4))
+    )
 
     tp_pen = 1.0 if tp_dbtp <= -0.8 else _clip(1.0 - (float(tp_dbtp) + 0.8) / 1.5, 0.0, 1.0)
     f_clip = 100.0 * g_clip * tp_pen
     f_sub = _clip(100.0 * (float(sub_mono) - 0.60) / 0.25)
     f_ms = _clip(100.0 * (1.0 - max(0.0, float(ref_ms_floor_db) - float(ms_ratio_db)) / 3.0))
     f_kp3 = _clip(100.0 * (1.0 - max(0.0, float(kp3_db) - 2.5) / 1.5))
-    f_dgtr = _clip(100.0 * (1.0 - max(0.0, float(dgtr_db) - 1.5) / 1.5)) if dgtr_db is not None else 100.0
+    f_dgtr = (
+        _clip(100.0 * (1.0 - max(0.0, float(dgtr_db) - 1.5) / 1.5))
+        if dgtr_db is not None
+        else 100.0
+    )
     s_floor = 0.25 * f_clip + 0.25 * f_sub + 0.20 * f_ms + 0.20 * f_kp3 + 0.10 * f_dgtr
 
     base_score = 0.30 * s_pq_cond + 0.30 * s_ref + 0.15 * s_trans + 0.15 * s_dyn + 0.10 * s_floor
-    sev = (max(0.0, float(int6_total)) + 3.0 * max(0.0, float(int6_crit))) / math.sqrt(max(1.0, float(dur_min)))
+    sev = (max(0.0, float(int6_total)) + 3.0 * max(0.0, float(int6_crit))) / math.sqrt(
+        max(1.0, float(dur_min))
+    )
     p_int6 = float(int6_weight) * (0.20 * sev + 0.50 * max(0.0, sev - 8.0))
     p_clip_hard = 15.0 * (1.0 - g_clip)
     final_score = _clip(base_score - p_int6 - p_clip_hard, 0.0, 100.0)
     return {
-        "mix_score_v2": round(final_score, 2), "base_score": round(base_score, 2),
-        "s_pq_raw": round(s_pq_raw, 2), "g_loud": round(g_loud, 3), "g_clip": round(g_clip, 3),
-        "s_pq_cond": round(s_pq_cond, 2), "s_ref": round(s_ref, 2), "s_trans": round(s_trans, 2),
-        "s_dyn": round(s_dyn, 2), "s_floor": round(s_floor, 2),
-        "sev": round(sev, 2), "p_int6": round(p_int6, 2), "p_clip_hard": round(p_clip_hard, 2),
+        "mix_score_v2": round(final_score, 2),
+        "base_score": round(base_score, 2),
+        "s_pq_raw": round(s_pq_raw, 2),
+        "g_loud": round(g_loud, 3),
+        "g_clip": round(g_clip, 3),
+        "s_pq_cond": round(s_pq_cond, 2),
+        "s_ref": round(s_ref, 2),
+        "s_trans": round(s_trans, 2),
+        "s_dyn": round(s_dyn, 2),
+        "s_floor": round(s_floor, 2),
+        "sev": round(sev, 2),
+        "p_int6": round(p_int6, 2),
+        "p_clip_hard": round(p_clip_hard, 2),
     }
 
 
@@ -142,28 +160,51 @@ def extract_perceptual_features(
         bt6 = 0.5 * (float(b1 if b1 is not None else -8.5) + float(b2 if b2 is not None else -8.5))
 
     ms2 = compute_mix_score_v2(
-        pq_mean=float(rec.get("pq_mean", 6.8)), ref_spec_score=ref_spec, neural_ref_score=neural_ref,
+        pq_mean=float(rec.get("pq_mean", 6.8)),
+        ref_spec_score=ref_spec,
+        neural_ref_score=neural_ref,
         trans4_score=float(rec.get("trans4_score", rec.get("s_trans", 55.0))),
-        lufs=lufs, plr_db=plr, punch_db=punch, tp_dbtp=float(rec.get("tp_dbtp", -1.0)),
-        clips=int(rec.get("clips", 0)), sub_mono=sub, ms_ratio_db=ms_r, kp3_db=kp3,
+        lufs=lufs,
+        plr_db=plr,
+        punch_db=punch,
+        tp_dbtp=float(rec.get("tp_dbtp", -1.0)),
+        clips=int(rec.get("clips", 0)),
+        sub_mono=sub,
+        ms_ratio_db=ms_r,
+        kp3_db=kp3,
         dgtr_db=float(dgtr) if dgtr is not None else None,
         int6_total=float(rec.get("int6_total", 0.0) or 0.0),
         int6_crit=float(rec.get("int6_crit", 0.0) or 0.0),
-        dur_min=dur_min, ref_lufs=ref_lufs, ref_ms_floor_db=ref_ms_floor_db,
+        dur_min=dur_min,
+        ref_lufs=ref_lufs,
+        ref_ms_floor_db=ref_ms_floor_db,
     )
-    feat_13 = np.array([
-        ms2["s_pq_cond"] / 100.0, _clip(ref_spec) / 100.0, _clip(neural_ref) / 100.0,
-        _clip(100.0 * (float(bt6) - (-9.0)) / 3.0) / 100.0,
-        score_lufs(lufs, ref_lufs) / 100.0, score_plr(plr) / 100.0,
-        _clip(100.0 * (punch - 1.5) / 1.5) / 100.0, _clip(100.0 * (sub - 0.60) / 0.35) / 100.0,
-        _clip(100.0 * (ms_r - (ref_ms_floor_db - 2.0)) / 3.5) / 100.0,
-        _clip(100.0 * (3.5 - kp3) / 1.8) / 100.0,
-        _clip(100.0 * (2.5 - float(dgtr)) / 2.5) / 100.0 if dgtr is not None else 1.0,
-        _clip(100.0 * (1.0 - ms2["sev"] / 16.0)) / 100.0, ms2["s_trans"] / 100.0,
-    ], dtype=np.float64)
+    feat_13 = np.array(
+        [
+            ms2["s_pq_cond"] / 100.0,
+            _clip(ref_spec) / 100.0,
+            _clip(neural_ref) / 100.0,
+            _clip(100.0 * (float(bt6) - (-9.0)) / 3.0) / 100.0,
+            score_lufs(lufs, ref_lufs) / 100.0,
+            score_plr(plr) / 100.0,
+            _clip(100.0 * (punch - 1.5) / 1.5) / 100.0,
+            _clip(100.0 * (sub - 0.60) / 0.35) / 100.0,
+            _clip(100.0 * (ms_r - (ref_ms_floor_db - 2.0)) / 3.5) / 100.0,
+            _clip(100.0 * (3.5 - kp3) / 1.8) / 100.0,
+            _clip(100.0 * (2.5 - float(dgtr)) / 2.5) / 100.0 if dgtr is not None else 1.0,
+            _clip(100.0 * (1.0 - ms2["sev"] / 16.0)) / 100.0,
+            ms2["s_trans"] / 100.0,
+        ],
+        dtype=np.float64,
+    )
 
     return maybe_append_stem_features(
-        feat_13, rec, stem_audio=stem_audio, stem_metrics=stem_metrics, sr=sr, include_stems=include_stems,
+        feat_13,
+        rec,
+        stem_audio=stem_audio,
+        stem_metrics=stem_metrics,
+        sr=sr,
+        include_stems=include_stems,
     )
 
 
@@ -193,24 +234,37 @@ class WhitenedPCABasis:
         if X.ndim != 2 or X.shape[0] < 2:
             raise ValueError(f"X_phys must be 2D with >=2 rows, got {X.shape}")
         f_names = resolve_feature_names(X.shape[1], feature_names)
-        mask = np.ones(X.shape[0], dtype=bool) if fit_mask is None else np.asarray(fit_mask, dtype=bool)
+        mask = (
+            np.ones(X.shape[0], dtype=bool)
+            if fit_mask is None
+            else np.asarray(fit_mask, dtype=bool)
+        )
         X_fit = X[mask] if int(mask.sum()) >= 2 else X
         mu, sd = X_fit.mean(axis=0), X_fit.std(axis=0) + 1e-8
         Z_fit = np.clip((X_fit - mu) / sd, -z_clip, z_clip)
         _, S, Vt = np.linalg.svd(Z_fit, full_matrices=False)
         k = max(1, min(int(n_components), Vt.shape[0], X.shape[1]))
-        var = (S ** 2) / max(float(np.sum(S ** 2)), 1e-12)
+        var = (S**2) / max(float(np.sum(S**2)), 1e-12)
         Vt_k = Vt[:k]
         pc_sd_k = (Z_fit @ Vt_k.T).std(axis=0) + 1e-8
-        return cls(mu=mu, sd=sd, Vt_k=Vt_k, pc_sd_k=pc_sd_k, explained_var_ratio=var[:k],
-                   feature_names=f_names, z_clip=float(z_clip))
+        return cls(
+            mu=mu,
+            sd=sd,
+            Vt_k=Vt_k,
+            pc_sd_k=pc_sd_k,
+            explained_var_ratio=var[:k],
+            feature_names=f_names,
+            z_clip=float(z_clip),
+        )
 
     @property
     def n_components(self) -> int:
         return int(self.Vt_k.shape[0])
 
     def transform(self, X_phys: np.ndarray) -> np.ndarray:
-        Z = np.clip((np.asarray(X_phys, dtype=np.float64) - self.mu) / self.sd, -self.z_clip, self.z_clip)
+        Z = np.clip(
+            (np.asarray(X_phys, dtype=np.float64) - self.mu) / self.sd, -self.z_clip, self.z_clip
+        )
         return (Z @ self.Vt_k.T) / self.pc_sd_k
 
     def project_phys_weights(self, w_phys: np.ndarray, *, target_norm: float = 1.0) -> np.ndarray:
@@ -225,18 +279,25 @@ class WhitenedPCABasis:
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            "mu": self.mu.tolist(), "sd": self.sd.tolist(), "Vt_k": self.Vt_k.tolist(),
-            "pc_sd_k": self.pc_sd_k.tolist(), "explained_var_ratio": self.explained_var_ratio.tolist(),
-            "feature_names": list(self.feature_names), "z_clip": self.z_clip,
+            "mu": self.mu.tolist(),
+            "sd": self.sd.tolist(),
+            "Vt_k": self.Vt_k.tolist(),
+            "pc_sd_k": self.pc_sd_k.tolist(),
+            "explained_var_ratio": self.explained_var_ratio.tolist(),
+            "feature_names": list(self.feature_names),
+            "z_clip": self.z_clip,
         }
 
     @classmethod
     def from_dict(cls, d: Mapping[str, Any]) -> "WhitenedPCABasis":
         return cls(
-            mu=np.asarray(d["mu"], dtype=np.float64), sd=np.asarray(d["sd"], dtype=np.float64),
-            Vt_k=np.asarray(d["Vt_k"], dtype=np.float64), pc_sd_k=np.asarray(d["pc_sd_k"], dtype=np.float64),
+            mu=np.asarray(d["mu"], dtype=np.float64),
+            sd=np.asarray(d["sd"], dtype=np.float64),
+            Vt_k=np.asarray(d["Vt_k"], dtype=np.float64),
+            pc_sd_k=np.asarray(d["pc_sd_k"], dtype=np.float64),
             explained_var_ratio=np.asarray(d["explained_var_ratio"], dtype=np.float64),
-            feature_names=tuple(d.get("feature_names", PERCEPTUAL_FEATURE_NAMES)), z_clip=float(d.get("z_clip", 4.0)),
+            feature_names=tuple(d.get("feature_names", PERCEPTUAL_FEATURE_NAMES)),
+            z_clip=float(d.get("z_clip", 4.0)),
         )
 
 
@@ -295,7 +356,9 @@ def select_next_pair(
         raise ValueError(f"Need at least 2 candidates to select a pair, got {n}")
     asked = {(min(int(a), int(b)), max(int(a), int(b))) for a, b in asked_pairs}
     ii, jj = np.triu_indices(n, k=1)
-    valid = np.array([k for k in range(len(ii)) if (int(ii[k]), int(jj[k])) not in asked], dtype=int)
+    valid = np.array(
+        [k for k in range(len(ii)) if (int(ii[k]), int(jj[k])) not in asked], dtype=int
+    )
     if len(valid) == 0:
         raise ValueError("All candidate pairs have already been queried.")
 
@@ -337,23 +400,31 @@ def export_diff_judge_residual(
     w0 = np.zeros_like(w) if w_prior_pc is None else np.asarray(w_prior_pc, dtype=np.float64)
     delta_pc = float(scale) * (w - w0)
     out: dict[str, Any] = {
-        "w_pc": [round(float(v), 6) for v in w], "w_prior_pc": [round(float(v), 6) for v in w0],
-        "delta_w_pc": [round(float(v), 6) for v in delta_pc], "pc_l2_norm": round(float(np.linalg.norm(delta_pc)), 6),
+        "w_pc": [round(float(v), 6) for v in w],
+        "w_prior_pc": [round(float(v), 6) for v in w0],
+        "delta_w_pc": [round(float(v), 6) for v in delta_pc],
+        "pc_l2_norm": round(float(np.linalg.norm(delta_pc)), 6),
         "scale": float(scale),
     }
     if basis is not None:
         w_phys = basis.backproject_pc_weights(delta_pc)
         by_name = {k: round(float(v), 6) for k, v in zip(basis.feature_names, w_phys)}
-        out.update({
-            "feature_names": list(basis.feature_names), "w_phys_resid": [round(float(v), 6) for v in w_phys],
-            "w_phys_by_name": by_name, "intercept": round(float(-np.dot(basis.mu, w_phys)), 6),
-            "phys_l2_norm": round(float(np.linalg.norm(w_phys)), 6),
-        })
+        out.update(
+            {
+                "feature_names": list(basis.feature_names),
+                "w_phys_resid": [round(float(v), 6) for v in w_phys],
+                "w_phys_by_name": by_name,
+                "intercept": round(float(-np.dot(basis.mu, w_phys)), 6),
+                "phys_l2_norm": round(float(np.linalg.norm(w_phys)), 6),
+            }
+        )
         if all(nm in by_name for nm in STEM_FEATURE_NAMES):
             out["w_stem_8d"] = [by_name[nm] for nm in STEM_FEATURE_NAMES]
             out["w_stem_by_name"] = {nm: by_name[nm] for nm in STEM_FEATURE_NAMES}
             if len(w_phys) == len(COMBINED_FEATURE_NAMES):
-                out["w_global_13d"] = [round(float(v), 6) for v in w_phys[: len(PERCEPTUAL_FEATURE_NAMES)]]
+                out["w_global_13d"] = [
+                    round(float(v), 6) for v in w_phys[: len(PERCEPTUAL_FEATURE_NAMES)]
+                ]
     return out
 
 
@@ -379,19 +450,29 @@ class ActiveBTPreferenceSession:
                 raise ValueError(f"w_prior_phys length {wp.shape[0]} != basis dim {n_dim}")
             self.w_prior = basis.project_phys_weights(wp, target_norm=prior_norm)
         elif use_v2_prior and n_dim == len(DEFAULT_MIXSCORE_V2_PRIOR_PHYS):
-            self.w_prior = basis.project_phys_weights(DEFAULT_MIXSCORE_V2_PRIOR_PHYS, target_norm=prior_norm)
+            self.w_prior = basis.project_phys_weights(
+                DEFAULT_MIXSCORE_V2_PRIOR_PHYS, target_norm=prior_norm
+            )
         elif use_v2_prior and n_dim == len(DEFAULT_COMBINED_PRIOR_PHYS):
-            self.w_prior = basis.project_phys_weights(DEFAULT_COMBINED_PRIOR_PHYS, target_norm=prior_norm)
+            self.w_prior = basis.project_phys_weights(
+                DEFAULT_COMBINED_PRIOR_PHYS, target_norm=prior_norm
+            )
         else:
             self.w_prior = np.zeros(basis.n_components, dtype=np.float64)
         self.deltas: list[np.ndarray] = []
         self.ys: list[float] = []
         self.asked_pairs: list[tuple[int, int]] = []
-        self.w, self.Sigma = fit_bt_preference([], [], lam=self.lam, w_prior=self.w_prior, beta=self.beta)
+        self.w, self.Sigma = fit_bt_preference(
+            [], [], lam=self.lam, w_prior=self.w_prior, beta=self.beta
+        )
 
-    def next_pair(self, Z_or_X: np.ndarray, *, is_pc: bool = True, rng: np.random.Generator | None = None) -> tuple[int, int]:
+    def next_pair(
+        self, Z_or_X: np.ndarray, *, is_pc: bool = True, rng: np.random.Generator | None = None
+    ) -> tuple[int, int]:
         Z = np.asarray(Z_or_X, dtype=np.float64) if is_pc else self.basis.transform(Z_or_X)
-        return select_next_pair(Z, self.w, self.Sigma, self.asked_pairs, method=self.method, beta=self.beta, rng=rng)
+        return select_next_pair(
+            Z, self.w, self.Sigma, self.asked_pairs, method=self.method, beta=self.beta, rng=rng
+        )
 
     def record_comparison(
         self, idx_a: int, idx_b: int, z_a: np.ndarray, z_b: np.ndarray, winner: str | float
@@ -405,7 +486,9 @@ class ActiveBTPreferenceSession:
         self.asked_pairs.append((min(int(idx_a), int(idx_b)), max(int(idx_a), int(idx_b))))
         self.deltas.append(np.asarray(z_a, dtype=np.float64) - np.asarray(z_b, dtype=np.float64))
         self.ys.append(y)
-        self.w, self.Sigma = fit_bt_preference(self.deltas, self.ys, lam=self.lam, w_prior=self.w_prior, beta=self.beta)
+        self.w, self.Sigma = fit_bt_preference(
+            self.deltas, self.ys, lam=self.lam, w_prior=self.w_prior, beta=self.beta
+        )
         return self.w, self.Sigma
 
     def score_candidates(self, Z_or_X: np.ndarray, *, is_pc: bool = True) -> np.ndarray:

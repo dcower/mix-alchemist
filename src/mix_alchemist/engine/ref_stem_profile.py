@@ -4,6 +4,7 @@ Computes and disk-caches per-family relative levels, cross-family balance corrid
 Bark spectral shapes (`200 Hz - 8 kHz`) across any reference audio set, and provides the fast
 differentiable `DiffRefStemMatchLoss` (`< 2 ms/step` on MPS via 4x `avg_pool1d`) for Stage-3.
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -25,7 +26,12 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from mix_alchemist.engine.diff_unmask import BARK_EDGES_HZ, SR_DEFAULT, _build_aa_fir_kernel, _fir_inv_power_comp
+from mix_alchemist.engine.diff_unmask import (
+    BARK_EDGES_HZ,
+    SR_DEFAULT,
+    _build_aa_fir_kernel,
+    _fir_inv_power_comp,
+)
 
 _LOG = logging.getLogger(__name__)
 
@@ -44,29 +50,100 @@ CROSS_FAMILY_RATIOS: tuple[tuple[str, str, str], ...] = (
     ("bass_minus_guitar_db", "bass", "guitar"),
 )
 
-_DRUM_ROLES: frozenset[str] = frozenset({
-    "kick", "snare", "drums", "drum", "cymbals", "overheads", "room",
-    "drum_room", "reverb_drums", "tom", "toms", "perc", "percussion", "hihat", "clap",
-})
-_BASS_ROLES: frozenset[str] = frozenset({
-    "bass", "sub", "bass_di", "bass_amp", "bass_distorted", "bass_sub", "bass_solo", "808",
-})
-_VOCAL_ROLES: frozenset[str] = frozenset({
-    "vocal", "vocals", "lead_vocal", "lead_vocals", "bg_vocals", "backing_vocals", "vox", "choir",
-})
-_GUITAR_ROLES: frozenset[str] = frozenset({
-    "guitar", "guitars", "gtr", "rhythm_gtr", "rhythm_guitar", "rhythm_guitars", "gtr_rhythm",
-    "lead_guitar", "lead_guitars", "guitar_lead", "guitars_lead", "lead_gtr", "gtr_lead",
-    "guitar_solo", "gtr_solo", "solo_guitar", "solo_gtr", "lead_gtr_solo",
-    "dist_guitars", "clean_guitars", "clean_gtr", "acoustic_guitars",
-})
-_OTHER_EXPLICIT_ROLES: frozenset[str] = frozenset({
-    "synth", "synths", "synths_leads", "synths_pads", "synth_lead", "pad", "pads",
-    "keys", "piano", "organ", "strings", "brass", "sfx", "fx", "other",
-})
+_DRUM_ROLES: frozenset[str] = frozenset(
+    {
+        "kick",
+        "snare",
+        "drums",
+        "drum",
+        "cymbals",
+        "overheads",
+        "room",
+        "drum_room",
+        "reverb_drums",
+        "tom",
+        "toms",
+        "perc",
+        "percussion",
+        "hihat",
+        "clap",
+    }
+)
+_BASS_ROLES: frozenset[str] = frozenset(
+    {
+        "bass",
+        "sub",
+        "bass_di",
+        "bass_amp",
+        "bass_distorted",
+        "bass_sub",
+        "bass_solo",
+        "808",
+    }
+)
+_VOCAL_ROLES: frozenset[str] = frozenset(
+    {
+        "vocal",
+        "vocals",
+        "lead_vocal",
+        "lead_vocals",
+        "bg_vocals",
+        "backing_vocals",
+        "vox",
+        "choir",
+    }
+)
+_GUITAR_ROLES: frozenset[str] = frozenset(
+    {
+        "guitar",
+        "guitars",
+        "gtr",
+        "rhythm_gtr",
+        "rhythm_guitar",
+        "rhythm_guitars",
+        "gtr_rhythm",
+        "lead_guitar",
+        "lead_guitars",
+        "guitar_lead",
+        "guitars_lead",
+        "lead_gtr",
+        "gtr_lead",
+        "guitar_solo",
+        "gtr_solo",
+        "solo_guitar",
+        "solo_gtr",
+        "lead_gtr_solo",
+        "dist_guitars",
+        "clean_guitars",
+        "clean_gtr",
+        "acoustic_guitars",
+    }
+)
+_OTHER_EXPLICIT_ROLES: frozenset[str] = frozenset(
+    {
+        "synth",
+        "synths",
+        "synths_leads",
+        "synths_pads",
+        "synth_lead",
+        "pad",
+        "pads",
+        "keys",
+        "piano",
+        "organ",
+        "strings",
+        "brass",
+        "sfx",
+        "fx",
+        "other",
+    }
+)
 
 _VOCAL_NAME_RE = re.compile(r"\b(vocal|vocals|vox|voice|choir|sing)\b", re.I)
-_DRUM_NAME_RE = re.compile(r"\b(kick|snare|drum|drums|cymbal|cymbals|overhead|overheads|tom|toms|hihat|perc|percussion|tabla|clap|shaker)\b", re.I)
+_DRUM_NAME_RE = re.compile(
+    r"\b(kick|snare|drum|drums|cymbal|cymbals|overhead|overheads|tom|toms|hihat|perc|percussion|tabla|clap|shaker)\b",
+    re.I,
+)
 _BASS_NAME_RE = re.compile(r"\b(bass|sub|808)\b", re.I)
 _GUITAR_NAME_RE = re.compile(r"\b(guitar|guitars|gtr|rhythm[_\s-]*[lr]|chug)\b", re.I)
 _OTHER_NAME_RE = re.compile(r"\b(synth|synths|pad|pads|keys|piano|organ|strings|brass|sfx)\b", re.I)
@@ -168,9 +245,15 @@ class RefStemProfile:
             n_refs=int(d.get("n_refs", 0)),
             ref_keys=[str(k) for k in d.get("ref_keys", ())],
             bark_fc_hz=[float(v) for v in d.get("bark_fc_hz", ())],
-            families={str(k): FamilyStemTarget.from_dict(v) for k, v in (d.get("families") or {}).items()},
-            cross_ratios={str(k): CorridorStat.from_dict(v) for k, v in (d.get("cross_ratios") or {}).items()},
-            guitar_bass_shape=(FamilyStemTarget.from_dict(gb_raw) if isinstance(gb_raw, Mapping) else None),
+            families={
+                str(k): FamilyStemTarget.from_dict(v) for k, v in (d.get("families") or {}).items()
+            },
+            cross_ratios={
+                str(k): CorridorStat.from_dict(v) for k, v in (d.get("cross_ratios") or {}).items()
+            },
+            guitar_bass_shape=(
+                FamilyStemTarget.from_dict(gb_raw) if isinstance(gb_raw, Mapping) else None
+            ),
         )
 
 
@@ -202,7 +285,12 @@ def build_bark_filterbank(
         e_lo = float(edges[b])
         e_hi = float(min(edges[b + 1], float(f_hi_hz), nyq_cap))
         fc = float(fc_all[b])
-        if e_hi <= max(float(f_lo_hz) * 0.5, e_lo) or fc < float(f_lo_hz) or e_lo >= float(f_hi_hz) or e_lo >= nyq_cap:
+        if (
+            e_hi <= max(float(f_lo_hz) * 0.5, e_lo)
+            or fc < float(f_lo_hz)
+            or e_lo >= float(f_hi_hz)
+            or e_lo >= nyq_cap
+        ):
             continue
         if fc > float(f_hi_hz) and e_lo >= float(f_hi_hz) * 0.98:
             continue
@@ -216,7 +304,9 @@ def build_bark_filterbank(
     if not sel_rows:
         row = np.zeros(half + 1, dtype=np.float64)
         row[1:] = 1.0 / float(max(1, half))
-        return row[None, :].astype(np.float32), np.array([0.5 * (f_lo_hz + f_hi_hz)], dtype=np.float32)
+        return row[None, :].astype(np.float32), np.array(
+            [0.5 * (f_lo_hz + f_hi_hz)], dtype=np.float32
+        )
 
     b_mat = np.stack(sel_rows, axis=0)
     ds = max(1, int(downsample_comp))
@@ -227,7 +317,9 @@ def build_bark_filterbank(
         else:
             w = np.pi * freqs / sr_orig
             sin_w = np.sin(w)
-            h_box = np.where(w > 1e-8, np.sin(ds * w) / np.where(np.abs(sin_w) > 1e-12, ds * sin_w, 1.0), 1.0)
+            h_box = np.where(
+                w > 1e-8, np.sin(ds * w) / np.where(np.abs(sin_w) > 1e-12, ds * sin_w, 1.0), 1.0
+            )
             inv_pwr = 1.0 / np.maximum(h_box * h_box, 0.08)
         b_mat = b_mat * inv_pwr[None, :]
     return b_mat.astype(np.float32), np.asarray(sel_fc, dtype=np.float32)
@@ -337,7 +429,9 @@ def select_active_windows(
     peak_db = max(v for _, v in rms_vals)
     active_starts = [st for st, v in rms_vals if v > max(active_floor_db, peak_db - 18.0)]
     if not active_starts:
-        active_starts = [st for st, _ in sorted(rms_vals, key=lambda kv: kv[1], reverse=True)[:n_windows]]
+        active_starts = [
+            st for st, _ in sorted(rms_vals, key=lambda kv: kv[1], reverse=True)[:n_windows]
+        ]
 
     if len(active_starts) <= n_windows:
         chosen = active_starts
@@ -370,7 +464,7 @@ def _bark_shape_np(
         s0 = fi * hop_eff
         fr = mono[s0 : s0 + n_fft_eff] * win
         spec = np.fft.rfft(fr)
-        pwr_acc += (spec.real * spec.real + spec.imag * spec.imag)
+        pwr_acc += spec.real * spec.real + spec.imag * spec.imag
     mean_pwr = (pwr_acc / float(n_frames)).astype(np.float32)
     e_bark = np.maximum(b_mat @ mean_pwr, eps)
     shape_db = 10.0 * np.log10(e_bark)
@@ -441,7 +535,12 @@ def extract_single_ref_record_from_windows(
                 fam_shapes[fam].append(_bark_shape_np(arr, b_mat, n_fft=n_fft_ref, hop=hop_ref))
 
         # Demucs-invariant guitar+bass harmonic sum (eliminates 11-13 dB Demucs bass-mid bleed bias >300 Hz)
-        if win_act.get("guitar") and win_act.get("bass") and fam_map["guitar"] is not None and fam_map["bass"] is not None:
+        if (
+            win_act.get("guitar")
+            and win_act.get("bass")
+            and fam_map["guitar"] is not None
+            and fam_map["bass"] is not None
+        ):
             gb_arr = (fam_map["guitar"] + fam_map["bass"]).astype(np.float32)
             gb_rms_db = 10.0 * math.log10(float(np.mean(gb_arr.astype(np.float64) ** 2)) + 1e-12)
             gb_rels.append(gb_rms_db - mix_rms_db)
@@ -509,14 +608,20 @@ def _corridor_from_values(vals: Sequence[float]) -> CorridorStat:
         q1, q3 = float(np.percentile(arr, 25)), float(np.percentile(arr, 75))
         iqr = max(q3 - q1, 1e-6)
         arr = np.clip(arr, q1 - 1.5 * iqr, q3 + 1.5 * iqr)
-    return CorridorStat(lo_db=float(np.min(arr)), hi_db=float(np.max(arr)), median_db=med, n_active=k)
+    return CorridorStat(
+        lo_db=float(np.min(arr)), hi_db=float(np.max(arr)), median_db=med, n_active=k
+    )
 
 
-def aggregate_ref_records(records: Sequence[Mapping[str, Any]], *, ref_keys: Sequence[str] = ()) -> RefStemProfile:
+def aggregate_ref_records(
+    records: Sequence[Mapping[str, Any]], *, ref_keys: Sequence[str] = ()
+) -> RefStemProfile:
     """Aggregate `K >= 1` per-reference records into a `RefStemProfile` with corridors + medians."""
     if not records:
         _, fc = build_bark_filterbank(float(SR_DEFAULT), 4096, f_lo_hz=40.0, f_hi_hz=8000.0)
-        return RefStemProfile(n_refs=0, bark_fc_hz=fc.tolist(), families={}, cross_ratios={}, ref_keys=[])
+        return RefStemProfile(
+            n_refs=0, bark_fc_hz=fc.tolist(), families={}, cross_ratios={}, ref_keys=[]
+        )
 
     fc_hz = [float(v) for v in records[0]["bark_fc_hz"]]
     n_bands = len(fc_hz)
@@ -561,7 +666,8 @@ def aggregate_ref_records(records: Sequence[Mapping[str, Any]], *, ref_keys: Seq
         vals = [
             float(rec["cross_ratios"][rname])
             for rec in records
-            if isinstance(rec.get("cross_ratios"), Mapping) and rec["cross_ratios"].get(rname) is not None
+            if isinstance(rec.get("cross_ratios"), Mapping)
+            and rec["cross_ratios"].get(rname) is not None
         ]
         if vals:
             cross_ratios[rname] = _corridor_from_values(vals)
@@ -569,7 +675,8 @@ def aggregate_ref_records(records: Sequence[Mapping[str, Any]], *, ref_keys: Seq
     gb_rows = [
         rec["guitar_bass_shape"]
         for rec in records
-        if isinstance(rec.get("guitar_bass_shape"), Mapping) and bool(rec["guitar_bass_shape"].get("active"))
+        if isinstance(rec.get("guitar_bass_shape"), Mapping)
+        and bool(rec["guitar_bass_shape"].get("active"))
     ]
     gb_target: FamilyStemTarget | None = None
     if gb_rows:
@@ -631,19 +738,41 @@ def _separate_windows_htdemucs(
         dev = torch.device(dev_str)
         model = None
         try:
-            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            with (
+                contextlib.redirect_stdout(io.StringIO()),
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
                 model = get_model(DEMUCS_MODEL_NAME).to(dev).eval()
             src_names = list(model.sources)
             for ref_key, wins in windows_by_ref.items():
                 ref_stems: list[dict[str, np.ndarray]] = []
                 for seg in wins:
-                    wav_t = torch.from_numpy(np.ascontiguousarray(seg.T, dtype=np.float32)).unsqueeze(0).to(dev)
+                    wav_t = (
+                        torch.from_numpy(np.ascontiguousarray(seg.T, dtype=np.float32))
+                        .unsqueeze(0)
+                        .to(dev)
+                    )
                     with torch.no_grad():
-                        stems_np = apply_model(
-                            model, wav_t, device=dev, split=True, overlap=0.25, shifts=1, progress=False
-                        )[0].cpu().numpy()
+                        stems_np = (
+                            apply_model(
+                                model,
+                                wav_t,
+                                device=dev,
+                                split=True,
+                                overlap=0.25,
+                                shifts=1,
+                                progress=False,
+                            )[0]
+                            .cpu()
+                            .numpy()
+                        )
                     del wav_t
-                    ref_stems.append({nm: np.ascontiguousarray(stems_np[idx].T, dtype=np.float32) for idx, nm in enumerate(src_names)})
+                    ref_stems.append(
+                        {
+                            nm: np.ascontiguousarray(stems_np[idx].T, dtype=np.float32)
+                            for idx, nm in enumerate(src_names)
+                        }
+                    )
                 results[ref_key] = ref_stems
         finally:
             del model
@@ -730,13 +859,16 @@ def _extract_record_from_preseparated_dir(
         pk_bs = max(r[3] for r in cand_info)
         pk_gt = max(r[4] for r in cand_info)
         full_band = [
-            r for r in cand_info
+            r
+            for r in cand_info
             if r[1] >= pk_mix - 6.0
             and (pk_dr <= -45.0 or r[2] >= pk_dr - 12.0)
             and (pk_bs <= -45.0 or r[3] >= pk_bs - 12.0)
             and (pk_gt <= -45.0 or r[4] >= pk_gt - 12.0)
         ]
-        pool = full_band if full_band else [r for r in cand_info if r[1] >= pk_mix - 8.0] or cand_info
+        pool = (
+            full_band if full_band else [r for r in cand_info if r[1] >= pk_mix - 8.0] or cand_info
+        )
         pool_sorted = sorted(pool, key=lambda r: r[0])
         if len(pool_sorted) <= n_windows:
             chosen = [r[0] for r in pool_sorted]
@@ -769,7 +901,10 @@ def _extract_record_from_preseparated_dir(
             if g is not None:
                 st_map["guitar"] = g
         oth_parts = [
-            p for p in (_read_opt(nm, st) for nm in ("keys", "piano", "other", "strings", "wind", "sfx"))
+            p
+            for p in (
+                _read_opt(nm, st) for nm in ("keys", "piano", "other", "strings", "wind", "sfx")
+            )
             if p is not None
         ]
         if oth_parts:
@@ -795,7 +930,8 @@ def compute_or_load_ref_stem_profile(
     allow_compute: bool = True,
     force_recompute: bool = False,
     device: str | None = None,
-    stem_separator: Callable[[Sequence[np.ndarray], int], Sequence[Mapping[str, np.ndarray]]] | None = None,
+    stem_separator: Callable[[Sequence[np.ndarray], int], Sequence[Mapping[str, np.ndarray]]]
+    | None = None,
     preseparated_dirs: Mapping[str, str | Path] | None = None,
 ) -> RefStemProfile | None:
     """Load or compute disk-cached stem profile across `ref_paths` (prefers pre-separated external stems if mapped).
@@ -804,14 +940,20 @@ def compute_or_load_ref_stem_profile(
     `htdemucs_6s`, instant for pre-separated external stem dirs), persists each track's profile atomically
     under `cache_dir` keyed by path+size+mtime+model, and returns the aggregated `RefStemProfile`.
     """
-    valid_paths = [Path(p).expanduser().resolve() for p in ref_paths if Path(p).expanduser().exists()]
+    valid_paths = [
+        Path(p).expanduser().resolve() for p in ref_paths if Path(p).expanduser().exists()
+    ]
     if not valid_paths:
         return None
 
-    external_map = _load_external_manifest() if preseparated_dirs is None else {
-        str(Path(k).expanduser().resolve()): Path(str(v)).expanduser().resolve()
-        for k, v in preseparated_dirs.items()
-    }
+    external_map = (
+        _load_external_manifest()
+        if preseparated_dirs is None
+        else {
+            str(Path(k).expanduser().resolve()): Path(str(v)).expanduser().resolve()
+            for k, v in preseparated_dirs.items()
+        }
+    )
     cdir = Path(cache_dir)
     records_by_key: dict[str, dict[str, Any]] = {}
     ordered_keys: list[str] = []
@@ -825,27 +967,42 @@ def compute_or_load_ref_stem_profile(
             if not force_recompute and dcpath.exists():
                 try:
                     doc = json.loads(dcpath.read_text(encoding="utf-8"))
-                    if doc.get("schema") == REF_STEM_PROFILE_SCHEMA and doc.get("model") == EXTERNAL_PRESEP_MODEL_NAME:
+                    if (
+                        doc.get("schema") == REF_STEM_PROFILE_SCHEMA
+                        and doc.get("model") == EXTERNAL_PRESEP_MODEL_NAME
+                    ):
                         ordered_keys.append(dkey)
                         records_by_key[dkey] = doc
                         continue
                 except (OSError, json.JSONDecodeError, ValueError, KeyError) as exc:
-                    _LOG.warning("Corrupt external stem profile cache %s (%s); recomputing", dcpath.name, exc)
+                    _LOG.warning(
+                        "Corrupt external stem profile cache %s (%s); recomputing", dcpath.name, exc
+                    )
             try:
-                rec = _extract_record_from_preseparated_dir(presep_dir, n_windows=n_windows, win_s=win_s)
+                rec = _extract_record_from_preseparated_dir(
+                    presep_dir, n_windows=n_windows, win_s=win_s
+                )
                 ordered_keys.append(dkey)
                 records_by_key[dkey] = rec
                 _atomic_write_json(dcpath, rec)
                 continue
             except (OSError, RuntimeError, ValueError) as exc:
-                _LOG.warning("Pre-separated external stem extraction failed for %s (%s); falling back to %s", presep_dir, exc, DEMUCS_MODEL_NAME)
+                _LOG.warning(
+                    "Pre-separated external stem extraction failed for %s (%s); falling back to %s",
+                    presep_dir,
+                    exc,
+                    DEMUCS_MODEL_NAME,
+                )
         key = _cache_key_for_ref(p, model=DEMUCS_MODEL_NAME)
         ordered_keys.append(key)
         cpath = cdir / f"ref_{key}.json"
         if not force_recompute and cpath.exists():
             try:
                 doc = json.loads(cpath.read_text(encoding="utf-8"))
-                if doc.get("schema") == REF_STEM_PROFILE_SCHEMA and doc.get("model") == DEMUCS_MODEL_NAME:
+                if (
+                    doc.get("schema") == REF_STEM_PROFILE_SCHEMA
+                    and doc.get("model") == DEMUCS_MODEL_NAME
+                ):
                     records_by_key[key] = doc
                     continue
             except (OSError, json.JSONDecodeError, ValueError, KeyError) as exc:
@@ -876,17 +1033,24 @@ def compute_or_load_ref_stem_profile(
         if windows_by_key:
             try:
                 if stem_separator is not None:
-                    sep_by_key = {k: list(stem_separator(wins, sr_by_key[k])) for k, wins in windows_by_key.items()}
+                    sep_by_key = {
+                        k: list(stem_separator(wins, sr_by_key[k]))
+                        for k, wins in windows_by_key.items()
+                    }
                 else:
                     sep_by_key = _separate_windows_htdemucs(windows_by_key, device=device)
                 for key, stems_list in sep_by_key.items():
                     rec = extract_single_ref_record_from_windows(
-                        windows_by_key[key], stems_list, sr=sr_by_key[key],
+                        windows_by_key[key],
+                        stems_list,
+                        sr=sr_by_key[key],
                     )
                     records_by_key[key] = rec
                     _atomic_write_json(cpath_by_key[key], rec)
             except (ImportError, OSError, RuntimeError, ValueError) as exc:
-                _LOG.warning("Demucs stem separation failed (%s); falling back to cached refs only", exc)
+                _LOG.warning(
+                    "Demucs stem separation failed (%s); falling back to cached refs only", exc
+                )
 
     records = [records_by_key[k] for k in ordered_keys if k in records_by_key]
     keys_used = [k for k in ordered_keys if k in records_by_key]
@@ -924,7 +1088,9 @@ class DiffRefStemMatchLoss(nn.Module):
         eps: float = 1e-12,
     ) -> None:
         super().__init__()
-        self.profile = profile if isinstance(profile, RefStemProfile) else RefStemProfile.from_dict(profile)
+        self.profile = (
+            profile if isinstance(profile, RefStemProfile) else RefStemProfile.from_dict(profile)
+        )
         self.sr = int(sr)
         self.deadzone_db = float(deadzone_db)
         self.active_thresh_db = float(active_thresh_db)
@@ -944,12 +1110,18 @@ class DiffRefStemMatchLoss(nn.Module):
         aa_kern = _build_aa_fir_kernel(self.downsample_factor)
         self.register_buffer("_aa_kern", torch.from_numpy(aa_kern).view(1, 1, -1))
         b_mat, fc_ds = build_bark_filterbank(
-            self.sr_ds, self.n_fft_ds, f_lo_hz=f_lo_hz, f_hi_hz=f_hi_hz,
-            downsample_comp=self.downsample_factor, aa_kernel=(aa_kern if self.downsample_factor > 1 else None),
+            self.sr_ds,
+            self.n_fft_ds,
+            f_lo_hz=f_lo_hz,
+            f_hi_hz=f_hi_hz,
+            downsample_comp=self.downsample_factor,
+            aa_kernel=(aa_kern if self.downsample_factor > 1 else None),
         )
         self.register_buffer("B_shape", torch.from_numpy(b_mat))
         self.register_buffer("fc_shape_hz", torch.from_numpy(fc_ds))
-        self.register_buffer("_stft_win", torch.hann_window(self.n_fft_ds, periodic=True, dtype=torch.float32))
+        self.register_buffer(
+            "_stft_win", torch.hann_window(self.n_fft_ds, periodic=True, dtype=torch.float32)
+        )
 
         # Align profile Bark targets (40-8000 Hz) onto our active `fc_ds` bands with domain-gap band masks:
         # - bass: sub/low-end anchor ONLY (<=320 Hz) to avoid 11-13 dB Demucs bass-mid bleed bias
@@ -962,15 +1134,29 @@ class DiffRefStemMatchLoss(nn.Module):
         hi_rows: list[np.ndarray] = []
         mask_rows: list[np.ndarray] = []
 
-        def _append_target(key_name: str, ft: FamilyStemTarget | None, band_mask: np.ndarray) -> None:
+        def _append_target(
+            key_name: str, ft: FamilyStemTarget | None, band_mask: np.ndarray
+        ) -> None:
             if ft is None or not ft.active or len(ft.bark_shape_median_db) == 0:
                 return
             if not bool(np.any(band_mask > 0.5)):
                 band_mask = np.ones(len(fc_ds), dtype=np.float64)
             if len(prof_fc) == len(ft.bark_shape_median_db) and len(prof_fc) > 0:
-                med_v = np.interp(fc_ds.astype(np.float64), prof_fc, np.asarray(ft.bark_shape_median_db, dtype=np.float64))
-                lo_v = np.interp(fc_ds.astype(np.float64), prof_fc, np.asarray(ft.bark_shape_lo_db, dtype=np.float64))
-                hi_v = np.interp(fc_ds.astype(np.float64), prof_fc, np.asarray(ft.bark_shape_hi_db, dtype=np.float64))
+                med_v = np.interp(
+                    fc_ds.astype(np.float64),
+                    prof_fc,
+                    np.asarray(ft.bark_shape_median_db, dtype=np.float64),
+                )
+                lo_v = np.interp(
+                    fc_ds.astype(np.float64),
+                    prof_fc,
+                    np.asarray(ft.bark_shape_lo_db, dtype=np.float64),
+                )
+                hi_v = np.interp(
+                    fc_ds.astype(np.float64),
+                    prof_fc,
+                    np.asarray(ft.bark_shape_hi_db, dtype=np.float64),
+                )
             else:
                 med_v = np.zeros(len(fc_ds), dtype=np.float64)
                 lo_v = np.zeros(len(fc_ds), dtype=np.float64)
@@ -987,9 +1173,13 @@ class DiffRefStemMatchLoss(nn.Module):
         full_mask = np.ones(len(fc_ds), dtype=np.float64)
         bass_low_mask = (fc_ds.astype(np.float64) <= 320.0).astype(np.float64)
         gb_hi_mask = (fc_ds.astype(np.float64) >= 300.0).astype(np.float64)
-        use_full_band_bass = (str(getattr(self.profile, "model", "")) == EXTERNAL_PRESEP_MODEL_NAME)
+        use_full_band_bass = str(getattr(self.profile, "model", "")) == EXTERNAL_PRESEP_MODEL_NAME
         for fam in CANONICAL_FAMILIES:
-            bm = bass_low_mask if (fam == "bass" and (not use_full_band_bass) and bool(np.sum(bass_low_mask) >= 2)) else full_mask
+            bm = (
+                bass_low_mask
+                if (fam == "bass" and (not use_full_band_bass) and bool(np.sum(bass_low_mask) >= 2))
+                else full_mask
+            )
             _append_target(fam, self.profile.families.get(fam), bm)
         if self.profile.guitar_bass_shape is not None:
             _append_target("guitar_bass", self.profile.guitar_bass_shape, gb_hi_mask)
@@ -1033,7 +1223,15 @@ class DiffRefStemMatchLoss(nn.Module):
                 return set()
             visited.add(ni)
             if not children[ni]:
-                return {leaf_fam[ni]} if ni in leaf_fam else ({classify_spec_family(specs[ni])} if not getattr(specs[ni], "is_bus", False) else set())
+                return (
+                    {leaf_fam[ni]}
+                    if ni in leaf_fam
+                    else (
+                        {classify_spec_family(specs[ni])}
+                        if not getattr(specs[ni], "is_bus", False)
+                        else set()
+                    )
+                )
             out: set[str] = set()
             for c in children[ni]:
                 out |= _subtree_fams(c, visited)
@@ -1071,7 +1269,9 @@ class DiffRefStemMatchLoss(nn.Module):
         return fam_wavs
 
     @staticmethod
-    def _corridor_penalty(val: torch.Tensor, lo: float | torch.Tensor, hi: float | torch.Tensor, deadzone: float) -> torch.Tensor:
+    def _corridor_penalty(
+        val: torch.Tensor, lo: float | torch.Tensor, hi: float | torch.Tensor, deadzone: float
+    ) -> torch.Tensor:
         """Smooth Huber penalty outside `[lo - deadzone, hi + deadzone]`, exact 0 inside deadzone."""
         excess = F.relu(val - (hi + deadzone)) + F.relu((lo - deadzone) - val)
         return F.huber_loss(excess, torch.zeros_like(excess), delta=3.0, reduction="none")
@@ -1087,7 +1287,12 @@ class DiffRefStemMatchLoss(nn.Module):
 
         fam_wavs = self._group_family_nodes(nodes, specs)
         if not fam_wavs:
-            return zero, {"ref_level_loss": zero, "ref_cross_loss": zero, "ref_shape_loss": zero, "n_active_fams": zero}
+            return zero, {
+                "ref_level_loss": zero,
+                "ref_cross_loss": zero,
+                "ref_shape_loss": zero,
+                "n_active_fams": zero,
+            }
 
         mix_rms_db = 10.0 * torch.log10(mix_stereo.pow(2).mean(dim=(-2, -1)).clamp(min=self.eps))
         mix_act = (mix_rms_db.detach() > self.active_thresh_db).to(dt)
@@ -1110,7 +1315,9 @@ class DiffRefStemMatchLoss(nn.Module):
             w_sum = w.sum()
             has_act = (w_sum > 0.5).to(dt)
             rel_db = r_db - mix_rms_db
-            pen = self._corridor_penalty(rel_db, ft.rel_level_db.lo_db, ft.rel_level_db.hi_db, self.deadzone_db)
+            pen = self._corridor_penalty(
+                rel_db, ft.rel_level_db.lo_db, ft.rel_level_db.hi_db, self.deadzone_db
+            )
             lvl_num = lvl_num + ((pen * w).sum() / w_sum.clamp(min=1.0)) * has_act
             lvl_den = lvl_den + has_act
         l_level = lvl_num / lvl_den.clamp(min=1.0)
@@ -1133,7 +1340,9 @@ class DiffRefStemMatchLoss(nn.Module):
 
         # (b) Fast batched normalized Bark spectral shape match (`40 Hz - 8000 Hz`) with anti-aliased decimation
         #     and Demucs domain-gap masking (bass anchored <=320 Hz; guitar+bass harmonic sum >=300 Hz).
-        shape_wavs: dict[str, torch.Tensor] = {f: fam_wavs[f] for f in fam_wavs if f in self._fam_shape_idx}
+        shape_wavs: dict[str, torch.Tensor] = {
+            f: fam_wavs[f] for f in fam_wavs if f in self._fam_shape_idx
+        }
         shape_acts: dict[str, torch.Tensor] = {f: fam_act[f] for f in shape_wavs}
         if "guitar_bass" in self._fam_shape_idx and "guitar" in fam_wavs and "bass" in fam_wavs:
             shape_wavs["guitar_bass"] = fam_wavs["guitar"] + fam_wavs["bass"]
@@ -1146,7 +1355,10 @@ class DiffRefStemMatchLoss(nn.Module):
             if self.downsample_factor > 1 and n_samp >= self.downsample_factor * 64:
                 kern = self._aa_kern.to(device=dev, dtype=dt)
                 x_mono = F.conv1d(
-                    x_mono.unsqueeze(1), kern, stride=self.downsample_factor, padding=int(kern.shape[-1]) // 2
+                    x_mono.unsqueeze(1),
+                    kern,
+                    stride=self.downsample_factor,
+                    padding=int(kern.shape[-1]) // 2,
                 ).squeeze(1)
             n_eff = int(x_mono.shape[-1])
             n_fft_eff = min(self.n_fft_ds, n_eff)
@@ -1156,27 +1368,42 @@ class DiffRefStemMatchLoss(nn.Module):
                 else torch.hann_window(n_fft_eff, periodic=True, dtype=dt, device=dev)
             )
             n_frames = max(1, n_eff // n_fft_eff)
-            frames = x_mono[:, : n_frames * n_fft_eff].reshape(f_cnt * s_cnt, n_frames, n_fft_eff) * win
+            frames = (
+                x_mono[:, : n_frames * n_fft_eff].reshape(f_cnt * s_cnt, n_frames, n_fft_eff) * win
+            )
             z = torch.fft.rfft(frames, dim=-1)
             mean_pwr = (z.real * z.real + z.imag * z.imag).mean(dim=1).reshape(f_cnt, s_cnt, -1)
             b_mat = self.B_shape.to(device=dev, dtype=dt)
             if b_mat.shape[-1] != mean_pwr.shape[-1]:
-                b_mat = F.interpolate(b_mat.unsqueeze(0), size=mean_pwr.shape[-1], mode="linear", align_corners=False).squeeze(0)
+                b_mat = F.interpolate(
+                    b_mat.unsqueeze(0), size=mean_pwr.shape[-1], mode="linear", align_corners=False
+                ).squeeze(0)
             e_bark = torch.matmul(mean_pwr, b_mat.transpose(0, 1))
             shape_db = 10.0 * torch.log10(e_bark.clamp(min=self.eps))
 
-            p_idx = torch.tensor([self._fam_shape_idx[f] for f in shape_fams], dtype=torch.long, device=dev)
-            t_med = self._prof_shape_med.to(device=dev, dtype=dt).index_select(0, p_idx).unsqueeze(1)
+            p_idx = torch.tensor(
+                [self._fam_shape_idx[f] for f in shape_fams], dtype=torch.long, device=dev
+            )
+            t_med = (
+                self._prof_shape_med.to(device=dev, dtype=dt).index_select(0, p_idx).unsqueeze(1)
+            )
             t_lo = self._prof_shape_lo.to(device=dev, dtype=dt).index_select(0, p_idx).unsqueeze(1)
             t_hi = self._prof_shape_hi.to(device=dev, dtype=dt).index_select(0, p_idx).unsqueeze(1)
-            t_msk = self._prof_shape_mask.to(device=dev, dtype=dt).index_select(0, p_idx).unsqueeze(1)  # [F_cnt, 1, B]
+            t_msk = (
+                self._prof_shape_mask.to(device=dev, dtype=dt).index_select(0, p_idx).unsqueeze(1)
+            )  # [F_cnt, 1, B]
             msk_sum = t_msk.sum(dim=-1, keepdim=True).clamp(min=1.0)
             shape_mean = (shape_db * t_msk).sum(dim=-1, keepdim=True) / msk_sum
             shape_norm = shape_db - shape_mean  # [F_cnt, S, B] zero-mean on active band subset!
             w_act = torch.stack([shape_acts[f] for f in shape_fams], dim=0)  # [F_cnt, S]
 
-            cor_pen = (self._corridor_penalty(shape_norm, t_lo, t_hi, self.deadzone_db) * t_msk).sum(dim=-1) / msk_sum.squeeze(-1)
-            med_pen = (F.huber_loss(shape_norm, t_med.expand_as(shape_norm), delta=2.5, reduction="none") * t_msk).sum(dim=-1) / msk_sum.squeeze(-1)
+            cor_pen = (
+                self._corridor_penalty(shape_norm, t_lo, t_hi, self.deadzone_db) * t_msk
+            ).sum(dim=-1) / msk_sum.squeeze(-1)
+            med_pen = (
+                F.huber_loss(shape_norm, t_med.expand_as(shape_norm), delta=2.5, reduction="none")
+                * t_msk
+            ).sum(dim=-1) / msk_sum.squeeze(-1)
             per_fs = cor_pen + self.shape_med_pull * med_pen
             l_shape = (per_fs * w_act).sum() / w_act.sum().clamp(min=1.0)
             n_act_t = (w_act.sum(dim=-1) > 0.5).to(dt).sum().detach()

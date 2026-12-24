@@ -1,15 +1,13 @@
 """Fast CPU unit tests for decomposed `mix_optimizer.optimize_mix_graph` on a 3-track synthetic graph."""
+
 from __future__ import annotations
 
 import math
-import sys
 import time
 from dataclasses import replace
-from pathlib import Path
 
 import numpy as np
 import torch
-
 
 from mix_alchemist.engine.hypernet_bridge import compute_graph_param_targets
 from mix_alchemist.engine.mix_graph import DiffMixGraph
@@ -27,7 +25,9 @@ from mix_alchemist.engine.track_topology import StemSpec, TrackTopology, stem_sp
 SR = 44100
 
 
-def _make_toy_3track(n_samps: int = 2048, n_win: int = 4, seed: int = 7) -> tuple[DiffMixGraph, torch.Tensor]:
+def _make_toy_3track(
+    n_samps: int = 2048, n_win: int = 4, seed: int = 7
+) -> tuple[DiffMixGraph, torch.Tensor]:
     rng = np.random.default_rng(seed)
     t = np.arange(n_samps, dtype=np.float32) / float(SR)
     specs = stem_specs_from_names(
@@ -60,7 +60,9 @@ def _make_toy_3track(n_samps: int = 2048, n_win: int = 4, seed: int = 7) -> tupl
     return g, torch.from_numpy(stems)
 
 
-def _toy_mtl_judge(y_mix: torch.Tensor, step: int = 0, dual_mult: dict[str, float] | None = None, **_kw):
+def _toy_mtl_judge(
+    y_mix: torch.Tensor, step: int = 0, dual_mult: dict[str, float] | None = None, **_kw
+):
     """Multi-bucket judge exercising ConFIG factored `y_mix`, `stem_spatial` detach, and Phase-C duals."""
     y = y_mix[0]  # [S, 2, N]
     mid = 0.5 * (y[:, 0] + y[:, 1])
@@ -175,7 +177,10 @@ def test_premaster_headroom_compensation_and_lufs_preservation() -> None:
         db_before = g.fader_db.detach().clone()
 
     trim_db, peak_before = normalize_premaster_headroom(
-        g, stems, max_peak_db=3.0, compensate_limiter_drive=True,
+        g,
+        stems,
+        max_peak_db=3.0,
+        compensate_limiter_drive=True,
     )
     assert peak_before is not None and peak_before > 3.0 and trim_db < 0.0
     with torch.no_grad():
@@ -183,31 +188,49 @@ def test_premaster_headroom_compensation_and_lufs_preservation() -> None:
         pk_after_db = 20.0 * math.log10(max(float(pm_after.abs().amax().item()), 1e-6))
         assert pk_after_db <= 3.05, f"Expected normalized peak <= +3.0 dBFS, got {pk_after_db:.2f}"
         # fader_lim shifts identically to fader_db
-        torch.testing.assert_close(g.fader_lim - lim_before, g.fader_db - db_before, atol=1e-4, rtol=1e-4)
+        torch.testing.assert_close(
+            g.fader_lim - lim_before, g.fader_db - db_before, atol=1e-4, rtol=1e-4
+        )
         drv_after = float(mr.decode()["input_drive_db"].item())
-        assert lo_d + 0.45 <= drv_after <= hi_d - 0.75, f"input_drive_db {drv_after:.2f} out of safe rail [{lo_d:.1f},{hi_d:.1f}]"
+        assert lo_d + 0.45 <= drv_after <= hi_d - 0.75, (
+            f"input_drive_db {drv_after:.2f} out of safe rail [{lo_d:.1f},{hi_d:.1f}]"
+        )
         y_post, _ = g(stems)
         lu_after = float(differentiable_k_lufs(y_post[0], sr=SR).mean().item())
-        assert abs(lu_after - lu_before) <= 1.0, f"Post-limiter LUFS shifted too far: {lu_before:.2f} -> {lu_after:.2f}"
+        assert abs(lu_after - lu_before) <= 1.0, (
+            f"Post-limiter LUFS shifted too far: {lu_before:.2f} -> {lu_after:.2f}"
+        )
 
     # Verify Step-0 auto_trim_premaster_lufs is peak-aware while honoring the LUFS floor (tgt_lu_m - 2.2)
     g2, _ = _make_toy_3track(n_samps=4096, n_win=2, seed=29)
     with torch.no_grad():
         lim0 = g2.fader_lim.detach().clone()
     t0_trim = auto_trim_premaster_lufs(
-        g2, stems, pre_gain=1.0, residual_mix=None, lm0=torch.ones(2), tgt_lu_m=-12.0, max_peak_db=3.0,
+        g2,
+        stems,
+        pre_gain=1.0,
+        residual_mix=None,
+        lm0=torch.ones(2),
+        tgt_lu_m=-12.0,
+        max_peak_db=3.0,
     )
     assert t0_trim < 0.0
     with torch.no_grad():
         pm2 = g2(stems, skip_master=True)[0]
         lu2 = float(differentiable_k_lufs(pm2[0], sr=SR).mean().item())
         pk2_db = 20.0 * math.log10(max(float(pm2.abs().amax().item()), 1e-6))
-        assert pk2_db <= 3.05 or lu2 <= -14.1, f"auto_trim_premaster_lufs left peak {pk2_db:.2f} > +3.0 dBFS at LUFS {lu2:.2f}"
-        assert lu2 >= -14.35, f"auto_trim_premaster_lufs starved premaster below tgt_lu_m - 2.2: {lu2:.2f}"
+        assert pk2_db <= 3.05 or lu2 <= -14.1, (
+            f"auto_trim_premaster_lufs left peak {pk2_db:.2f} > +3.0 dBFS at LUFS {lu2:.2f}"
+        )
+        assert lu2 >= -14.35, (
+            f"auto_trim_premaster_lufs starved premaster below tgt_lu_m - 2.2: {lu2:.2f}"
+        )
         torch.testing.assert_close(g2.fader_lim - lim0, g2.fader_db, atol=1e-4, rtol=1e-4)
 
 
-def _make_tree_graph(n_child_buses: int, extra_root_leaf: bool = False) -> tuple[DiffMixGraph, torch.Tensor]:
+def _make_tree_graph(
+    n_child_buses: int, extra_root_leaf: bool = False
+) -> tuple[DiffMixGraph, torch.Tensor]:
     specs: list[StemSpec] = [StemSpec(1, "Root Bus", "drums", None, True)]
     tid = 2
     for b in range(n_child_buses):
@@ -241,18 +264,27 @@ def _make_tree_graph(n_child_buses: int, extra_root_leaf: bool = False) -> tuple
 
 def test_sb_pen_scale_invariance_and_leaf_only_hypernet_eq() -> None:
     """Verify Defect 2: sb_pen is scale-invariant (6 vs 60 pairs) and HyperNet EQ warm-start is leaf-only."""
-    g6, s6 = _make_tree_graph(1, extra_root_leaf=True)   # 1+2+2+1 = 6 ancestor pairs
+    g6, s6 = _make_tree_graph(1, extra_root_leaf=True)  # 1+2+2+1 = 6 ancestor pairs
     g60, s60 = _make_tree_graph(12, extra_root_leaf=False)  # 12+24+24 = 60 ancestor pairs
     rc6 = build_graph_reg_cache(g6)
     rc60 = build_graph_reg_cache(g60)
-    assert len(rc6.serial_ancestor_pairs) == 6, f"expected 6 pairs, got {len(rc6.serial_ancestor_pairs)}"
-    assert len(rc60.serial_ancestor_pairs) == 60, f"expected 60 pairs, got {len(rc60.serial_ancestor_pairs)}"
+    assert len(rc6.serial_ancestor_pairs) == 6, (
+        f"expected 6 pairs, got {len(rc6.serial_ancestor_pairs)}"
+    )
+    assert len(rc60.serial_ancestor_pairs) == 60, (
+        f"expected 60 pairs, got {len(rc60.serial_ancestor_pairs)}"
+    )
 
     def _sb_only(g: DiffMixGraph, s: torch.Tensor, rc: GraphRegCache) -> float:
         rc_empty = replace(rc, serial_ancestor_pairs=())
         _, aux = g(s)
         aw = torch.ones(g.K)
-        return float((compute_graph_regularization(g, aux, aw, rc) - compute_graph_regularization(g, aux, aw, rc_empty)).item())
+        return float(
+            (
+                compute_graph_regularization(g, aux, aw, rc)
+                - compute_graph_regularization(g, aux, aw, rc_empty)
+            ).item()
+        )
 
     sb6 = _sb_only(g6, s6, rc6)
     sb60 = _sb_only(g60, s60, rc60)
@@ -271,7 +303,9 @@ def test_sb_pen_scale_invariance_and_leaf_only_hypernet_eq() -> None:
     tgts = compute_graph_param_targets(g6, sp, um, mp)
     eq_b = tgts["eq_block"]
     bus_idxs = [i for i, sp_i in enumerate(g6.specs) if sp_i.is_bus]
-    assert bus_idxs and torch.all(eq_b[bus_idxs] == 0.0), f"Bus EQ warm-start non-zero: {eq_b[bus_idxs]}"
+    assert bus_idxs and torch.all(eq_b[bus_idxs] == 0.0), (
+        f"Bus EQ warm-start non-zero: {eq_b[bus_idxs]}"
+    )
 
 
 def test_premaster_headroom_respects_lufs_floor() -> None:
@@ -297,10 +331,16 @@ def test_premaster_headroom_respects_lufs_floor() -> None:
         pm_pre = g(stems, skip_master=True)[0]
         lu_pre = float(differentiable_k_lufs(pm_pre[0], sr=SR).mean().item())
         pk_pre = 20.0 * math.log10(max(float(pm_pre.abs().amax().item()), 1e-6))
-    assert pk_pre > 6.0 and -12.0 <= lu_pre <= -11.0, f"bad synthetic fixture: lu={lu_pre:.2f}, pk={pk_pre:.2f}"
+    assert pk_pre > 6.0 and -12.0 <= lu_pre <= -11.0, (
+        f"bad synthetic fixture: lu={lu_pre:.2f}, pk={pk_pre:.2f}"
+    )
 
     trim_db, peak_before = normalize_premaster_headroom(
-        g, stems, max_peak_db=5.5, min_loud_lufs_db=-12.5, compensate_limiter_drive=True,
+        g,
+        stems,
+        max_peak_db=5.5,
+        min_loud_lufs_db=-12.5,
+        compensate_limiter_drive=True,
     )
     assert peak_before is not None and peak_before > 6.0
     assert abs(trim_db) <= 1.05, f"root trim too aggressive: {trim_db:.3f} dB"
@@ -317,7 +357,13 @@ def test_premaster_headroom_respects_lufs_floor() -> None:
         g2.fader_db.data.fill_(0.0)
         g2.fader_center.data.fill_(0.0)
     t0_trim = auto_trim_premaster_lufs(
-        g2, stems, pre_gain=1.0, residual_mix=None, lm0=torch.ones(2), tgt_lu_m=-10.3, max_peak_db=5.5,
+        g2,
+        stems,
+        pre_gain=1.0,
+        residual_mix=None,
+        lm0=torch.ones(2),
+        tgt_lu_m=-10.3,
+        max_peak_db=5.5,
     )
     assert abs(t0_trim) <= 1.05, f"auto_trim_premaster_lufs trimmed too hard: {t0_trim:.3f} dB"
 
@@ -333,7 +379,17 @@ def test_bass_burial_and_sqrt_sb_pen_and_critique_dgtr_corridor() -> None:
         roles=["bass", "bass_di", "bass_amp", "kick"],
         track_idxs=[1, 2, 3, 4],
     )
-    g = DiffMixGraph(specs, topology=TrackTopology.from_stem_specs(specs), sr=SR, use_bus_fx=False, use_fdn=False, use_unmask=False, use_lfo_stabilizer=False, use_bleed_expander=False, device="cpu")
+    g = DiffMixGraph(
+        specs,
+        topology=TrackTopology.from_stem_specs(specs),
+        sr=SR,
+        use_bus_fx=False,
+        use_fdn=False,
+        use_unmask=False,
+        use_lfo_stabilizer=False,
+        use_bleed_expander=False,
+        device="cpu",
+    )
     rc = build_graph_reg_cache(g)
     assert float(rc.burial_floor_mask[0].item()) == 1.0
     assert float(rc.burial_floor_mask[1].item()) == 1.0
@@ -341,23 +397,41 @@ def test_bass_burial_and_sqrt_sb_pen_and_critique_dgtr_corridor() -> None:
     assert float(rc.burial_floor_mask[3].item()) == 0.0
 
     # 2. Sqrt sb_pen at n_sp ~= 62 is >= 3.0x stronger than old 9.0/n_sp and 0.0 when bus EQ is 0.0
-    g_bus, s_bus = _make_tree_graph(12, extra_root_leaf=True)  # 1+12*2+12*2+12+1 = 62 ancestor pairs
+    g_bus, s_bus = _make_tree_graph(
+        12, extra_root_leaf=True
+    )  # 1+12*2+12*2+12+1 = 62 ancestor pairs
     rc_b = build_graph_reg_cache(g_bus)
     n_sp = len(rc_b.serial_ancestor_pairs)
     assert n_sp >= 60
     old_w, new_w = 9.0 / float(n_sp), 1.50 / math.sqrt(max(1.0, float(n_sp) / 6.0))
-    assert new_w / old_w >= 3.0, f"expected >=3x stronger sb_pen weight, got {new_w/old_w:.2f}x"
+    assert new_w / old_w >= 3.0, f"expected >=3x stronger sb_pen weight, got {new_w / old_w:.2f}x"
     with torch.no_grad():
         _, aux_nz = g_bus(s_bus)
-        sb_nz = float((compute_graph_regularization(g_bus, aux_nz, torch.ones(g_bus.K), rc_b) - compute_graph_regularization(g_bus, aux_nz, torch.ones(g_bus.K), replace(rc_b, serial_ancestor_pairs=()))).item())
+        sb_nz = float(
+            (
+                compute_graph_regularization(g_bus, aux_nz, torch.ones(g_bus.K), rc_b)
+                - compute_graph_regularization(
+                    g_bus, aux_nz, torch.ones(g_bus.K), replace(rc_b, serial_ancestor_pairs=())
+                )
+            ).item()
+        )
         for i, sp in enumerate(g_bus.specs):
             if sp.is_bus:
                 g_bus.eq_block.data[i] = 0.0
             else:
                 g_bus.eq_block.data[i, 1:] = 0.50  # 2.50 dB leaf-only (below 3.2 dB threshold)
         _, aux_z = g_bus(s_bus)
-        sb_z = float((compute_graph_regularization(g_bus, aux_z, torch.ones(g_bus.K), rc_b) - compute_graph_regularization(g_bus, aux_z, torch.ones(g_bus.K), replace(rc_b, serial_ancestor_pairs=()))).item())
-    assert sb_nz > 0.0 and sb_z == 0.0, f"expected sb_nz>0 and sb_z==0, got sb_nz={sb_nz:.4f}, sb_z={sb_z:.4f}"
+        sb_z = float(
+            (
+                compute_graph_regularization(g_bus, aux_z, torch.ones(g_bus.K), rc_b)
+                - compute_graph_regularization(
+                    g_bus, aux_z, torch.ones(g_bus.K), replace(rc_b, serial_ancestor_pairs=())
+                )
+            ).item()
+        )
+    assert sb_nz > 0.0 and sb_z == 0.0, (
+        f"expected sb_nz>0 and sb_z==0, got sb_nz={sb_nz:.4f}, sb_z={sb_z:.4f}"
+    )
 
     # 3. DiffBandedMSStage rails tightened for stereo guitar buses
     rails = {k: (lo, hi) for k, lo, hi, _ in DiffBandedMSStage._RAILS}
@@ -367,8 +441,26 @@ def test_bass_burial_and_sqrt_sb_pen_and_critique_dgtr_corridor() -> None:
 
     # 4. DiffJudge bounded dGtr corridor on pre-balanced mix with +0.71 dB guitar critique
     crit = ["guitars:level:+0.71:0.85"]
-    j_pre = dj.DiffJudge(sr=SR, device="cpu", use_audiobox=False, use_bt7=False, use_dac=False, is_raw_multitrack=False, is_neutral_stems=False, critiques=crit)
-    j_raw = dj.DiffJudge(sr=SR, device="cpu", use_audiobox=False, use_bt7=False, use_dac=False, is_raw_multitrack=True, is_neutral_stems=False, critiques=crit)
+    j_pre = dj.DiffJudge(
+        sr=SR,
+        device="cpu",
+        use_audiobox=False,
+        use_bt7=False,
+        use_dac=False,
+        is_raw_multitrack=False,
+        is_neutral_stems=False,
+        critiques=crit,
+    )
+    j_raw = dj.DiffJudge(
+        sr=SR,
+        device="cpu",
+        use_audiobox=False,
+        use_bt7=False,
+        use_dac=False,
+        is_raw_multitrack=True,
+        is_neutral_stems=False,
+        critiques=crit,
+    )
     assert j_pre.dgtr_anchor_relaxed is False
     assert j_raw.dgtr_anchor_relaxed is True
     x_dummy = torch.full((1, 2, 2, 1024), 0.1, dtype=torch.float32)
@@ -376,8 +468,12 @@ def test_bass_burial_and_sqrt_sb_pen_and_critique_dgtr_corridor() -> None:
     with torch.no_grad():
         _, info_pre = j_pre(x_dummy, dgtr_db=dg_val)
         _, info_raw = j_raw(x_dummy, dgtr_db=dg_val)
-    assert float(info_pre["l_dgtr"].item()) > 1.0, f"pre-balanced mix must strongly penalize |dGtr|=2.5, got {info_pre['l_dgtr'].item()}"
-    assert float(info_raw["l_dgtr"].item()) == 0.0, f"raw multitrack must allow |dGtr|=2.5, got {info_raw['l_dgtr'].item()}"
+    assert float(info_pre["l_dgtr"].item()) > 1.0, (
+        f"pre-balanced mix must strongly penalize |dGtr|=2.5, got {info_pre['l_dgtr'].item()}"
+    )
+    assert float(info_raw["l_dgtr"].item()) == 0.0, (
+        f"raw multitrack must allow |dGtr|=2.5, got {info_raw['l_dgtr'].item()}"
+    )
 
 
 if __name__ == "__main__":

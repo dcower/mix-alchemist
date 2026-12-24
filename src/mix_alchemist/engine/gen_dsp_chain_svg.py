@@ -5,6 +5,7 @@ into a Distill.pub / NeurIPS-grade vector SVG (`alchemist_2_dsp_chain.svg`) and
 optionally injects it into `docs/alchemist_2_figure1.html`, syncing both files to
 `iterations/` in <0.5s.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -14,13 +15,13 @@ from pathlib import Path
 from typing import Sequence
 
 from mix_alchemist.engine.dsp_chain_introspect import (
+    HC_DIR,
+    SOURCE_FILES,
     ControlFieldInfo,
     DspChainSpec,
     DspModuleInfo,
-    HC_DIR,
     LeafOpInfo,
     MasterPluginInfo,
-    SOURCE_FILES,
     UnmaskEdgeInfo,
     introspect_dsp_chain,
 )
@@ -113,7 +114,7 @@ def _render_stage1_col(spec: DspChainSpec, x: float, y: float, w: float, col_h: 
     out.append(f'<rect x="{x + 14}" y="{cy}" width="{w - 28}" height="28" rx="5" fill="#1E3A5F"/>')
     out.append(
         f'<text x="{x + w / 2}" y="{cy + 18}" text-anchor="middle" class="dspc-pill-w">'
-        f'Raw Multitrack Stems  x[1:K] \u2208 R^(K\u00d7S\u00d72\u00d7N)</text>'
+        f"Raw Multitrack Stems  x[1:K] \u2208 R^(K\u00d7S\u00d72\u00d7N)</text>"
     )
     cy += 28.0
 
@@ -130,26 +131,30 @@ def _render_stage1_col(spec: DspChainSpec, x: float, y: float, w: float, col_h: 
         cy += gap
         st = _DOMAIN_STYLE[op.domain]
         cx, cw = x + 12.0, w - 24.0
-        out.extend([
-            f'<rect x="{cx}" y="{cy:.1f}" width="{cw}" height="{card_h}" rx="6" fill="#FFFFFF" stroke="{st["border"]}" stroke-width="1.15"/>',
-            f'<rect x="{cx}" y="{cy:.1f}" width="4.5" height="{card_h}" rx="2.2" fill="{st["accent"]}"/>',
-            f'<rect x="{cx + 4.5}" y="{cy + 0.5:.1f}" width="{cw - 5}" height="23" rx="5" fill="{st["bg"]}"/>',
-            f'<line x1="{cx + 4.5}" y1="{cy + 23.5:.1f}" x2="{cx + cw}" y2="{cy + 23.5:.1f}" stroke="{st["border"]}" stroke-width="0.7"/>',
-            f'<text x="{cx + 12}" y="{cy + 15.5:.1f}" class="dspc-mod-hdr" fill="{st["text"]}">{_esc(op.title)}</text>',
-            _domain_pill(cx + cw - 74, cy + 4.5, op.domain, w=68),
-            f'<text x="{cx + 12}" y="{cy + 43:.1f}" class="dspc-mono" fill="#0F172A">{_esc(op.symbol)}</text>',
-            f'<text x="{cx + 12}" y="{cy + 60:.1f}" class="dspc-detail" fill="#475569">{_esc(op.detail)}</text>',
-            f'<text x="{cx + 12}" y="{cy + 76:.1f}" class="dspc-src" fill="#64748B">src: {_esc(op.source_file)}</text>',
-        ])
+        out.extend(
+            [
+                f'<rect x="{cx}" y="{cy:.1f}" width="{cw}" height="{card_h}" rx="6" fill="#FFFFFF" stroke="{st["border"]}" stroke-width="1.15"/>',
+                f'<rect x="{cx}" y="{cy:.1f}" width="4.5" height="{card_h}" rx="2.2" fill="{st["accent"]}"/>',
+                f'<rect x="{cx + 4.5}" y="{cy + 0.5:.1f}" width="{cw - 5}" height="23" rx="5" fill="{st["bg"]}"/>',
+                f'<line x1="{cx + 4.5}" y1="{cy + 23.5:.1f}" x2="{cx + cw}" y2="{cy + 23.5:.1f}" stroke="{st["border"]}" stroke-width="0.7"/>',
+                f'<text x="{cx + 12}" y="{cy + 15.5:.1f}" class="dspc-mod-hdr" fill="{st["text"]}">{_esc(op.title)}</text>',
+                _domain_pill(cx + cw - 74, cy + 4.5, op.domain, w=68),
+                f'<text x="{cx + 12}" y="{cy + 43:.1f}" class="dspc-mono" fill="#0F172A">{_esc(op.symbol)}</text>',
+                f'<text x="{cx + 12}" y="{cy + 60:.1f}" class="dspc-detail" fill="#475569">{_esc(op.detail)}</text>',
+                f'<text x="{cx + 12}" y="{cy + 76:.1f}" class="dspc-src" fill="#64748B">src: {_esc(op.source_file)}</text>',
+            ]
+        )
         cy += card_h
 
-    out.extend([
-        f'<rect x="{x + 12}" y="{foot_y:.1f}" width="{w - 24}" height="74" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>',
-        f'<text x="{x + 22}" y="{foot_y + 20:.1f}" class="dspc-mod-hdr" fill="#1E3A5F">Vectorized Leaf Transfer + Group-Lasso</text>',
-        f'<text x="{x + 22}" y="{foot_y + 38:.1f}" class="dspc-detail" fill="#334155">Single batched rFFT/irFFT over all K leaves</text>',
-        f'<text x="{x + 22}" y="{foot_y + 54:.1f}" class="dspc-src" fill="#475569">apply_group_lasso_prox() prunes inactive EQ/pan/delay</text>',
-        f'<text x="{x + 22}" y="{foot_y + 66:.1f}" class="dspc-src" fill="#64748B">lock_and_prune() exports sparse rpp_splicer ops</text>',
-    ])
+    out.extend(
+        [
+            f'<rect x="{x + 12}" y="{foot_y:.1f}" width="{w - 24}" height="74" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>',
+            f'<text x="{x + 22}" y="{foot_y + 20:.1f}" class="dspc-mod-hdr" fill="#1E3A5F">Vectorized Leaf Transfer + Group-Lasso</text>',
+            f'<text x="{x + 22}" y="{foot_y + 38:.1f}" class="dspc-detail" fill="#334155">Single batched rFFT/irFFT over all K leaves</text>',
+            f'<text x="{x + 22}" y="{foot_y + 54:.1f}" class="dspc-src" fill="#475569">apply_group_lasso_prox() prunes inactive EQ/pan/delay</text>',
+            f'<text x="{x + 22}" y="{foot_y + 66:.1f}" class="dspc-src" fill="#64748B">lock_and_prune() exports sparse rpp_splicer ops</text>',
+        ]
+    )
     return out
 
 
@@ -178,31 +183,35 @@ def _render_stage2_col(spec: DspChainSpec, x: float, y: float, w: float, col_h: 
             if edge.hi_hz < 1000
             else f"{edge.lo_hz / 1000:.1f}\u2013{edge.hi_hz / 1000:.1f} kHz"
         )
-        out.extend([
-            f'<rect x="{cx}" y="{cy:.1f}" width="{cw}" height="{card_h}" rx="6" fill="#FFFFFF" stroke="{st["border"]}" stroke-width="1.15"/>',
-            f'<rect x="{cx}" y="{cy:.1f}" width="4.5" height="{card_h}" rx="2.2" fill="{st["accent"]}"/>',
-            f'<rect x="{cx + 12}" y="{cy + 10:.1f}" width="54" height="19" rx="4" fill="#1E3A5F"/>',
-            f'<text x="{cx + 39}" y="{cy + 22.8:.1f}" text-anchor="middle" class="dspc-pill-w">{_esc(src_lbl)}</text>',
-            f'<line x1="{cx + 68}" y1="{cy + 19.5:.1f}" x2="{cx + 88}" y2="{cy + 19.5:.1f}" stroke="#C23B22" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#dspc-arr-crimson)"/>',
-            f'<rect x="{cx + 92}" y="{cy + 10:.1f}" width="120" height="19" rx="4" fill="#F1F5F9" stroke="#94A3B8" stroke-width="0.8"/>',
-            f'<text x="{cx + 152}" y="{cy + 22.8:.1f}" text-anchor="middle" class="dspc-pill-dark">{_esc(dst_lbl)}</text>',
-            _domain_pill(cx + cw - 72, cy + 12, edge.domain, w=64),
-            f'<text x="{cx + 12}" y="{cy + 48:.1f}" class="dspc-mono" fill="#0F172A">{_esc(edge.dsp_fn)}()</text>',
-            f'<text x="{cx + 12}" y="{cy + 65:.1f}" class="dspc-detail" fill="#475569">{_esc(edge.kind)} \u00b7 {hz_str} \u00b7 mode: {_esc(edge.mode)}</text>',
-            f'<text x="{cx + 12}" y="{cy + 79:.1f}" class="dspc-src" fill="#64748B">Sidechain AR envelope \u00b7 zero phase smear</text>',
-        ])
+        out.extend(
+            [
+                f'<rect x="{cx}" y="{cy:.1f}" width="{cw}" height="{card_h}" rx="6" fill="#FFFFFF" stroke="{st["border"]}" stroke-width="1.15"/>',
+                f'<rect x="{cx}" y="{cy:.1f}" width="4.5" height="{card_h}" rx="2.2" fill="{st["accent"]}"/>',
+                f'<rect x="{cx + 12}" y="{cy + 10:.1f}" width="54" height="19" rx="4" fill="#1E3A5F"/>',
+                f'<text x="{cx + 39}" y="{cy + 22.8:.1f}" text-anchor="middle" class="dspc-pill-w">{_esc(src_lbl)}</text>',
+                f'<line x1="{cx + 68}" y1="{cy + 19.5:.1f}" x2="{cx + 88}" y2="{cy + 19.5:.1f}" stroke="#C23B22" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#dspc-arr-crimson)"/>',
+                f'<rect x="{cx + 92}" y="{cy + 10:.1f}" width="120" height="19" rx="4" fill="#F1F5F9" stroke="#94A3B8" stroke-width="0.8"/>',
+                f'<text x="{cx + 152}" y="{cy + 22.8:.1f}" text-anchor="middle" class="dspc-pill-dark">{_esc(dst_lbl)}</text>',
+                _domain_pill(cx + cw - 72, cy + 12, edge.domain, w=64),
+                f'<text x="{cx + 12}" y="{cy + 48:.1f}" class="dspc-mono" fill="#0F172A">{_esc(edge.dsp_fn)}()</text>',
+                f'<text x="{cx + 12}" y="{cy + 65:.1f}" class="dspc-detail" fill="#475569">{_esc(edge.kind)} \u00b7 {hz_str} \u00b7 mode: {_esc(edge.mode)}</text>',
+                f'<text x="{cx + 12}" y="{cy + 79:.1f}" class="dspc-src" fill="#64748B">Sidechain AR envelope \u00b7 zero phase smear</text>',
+            ]
+        )
         cy += card_h + gap
 
-    out.extend([
-        f'<line x1="{x + w / 2}" y1="{cy - gap + 2:.1f}" x2="{x + w / 2}" y2="{sum_y - 3:.1f}" stroke="#1E3A5F" stroke-width="1.6" marker-end="url(#dspc-arr-navy)"/>',
-        f'<rect x="{x + 12}" y="{sum_y}" width="{w - 24}" height="98" rx="6" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.25"/>',
-        f'<circle cx="{x + 38}" cy="{sum_y + 34}" r="16" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.6"/>',
-        f'<text x="{x + 38}" y="{sum_y + 40}" text-anchor="middle" class="dspc-sigma">\u03a3</text>',
-        f'<text x="{x + 62}" y="{sum_y + 27}" class="dspc-mod-hdr" fill="#1E3A5F">Hierarchical Bus-Tree Sum</text>',
-        f'<text x="{x + 62}" y="{sum_y + 43}" class="dspc-detail" fill="#334155">Bottom-up: leaves \u2192 parent_idx \u2192 roots</text>',
-        f'<text x="{x + 22}" y="{sum_y + 68}" class="dspc-mono" fill="#1E3A5F">bus_in[i] = x[i] + \u03a3 nodes[children[i]]</text>',
-        f'<text x="{x + 22}" y="{sum_y + 84}" class="dspc-src" fill="#475569">Zero double-counting \u00b7 feeds Stage 3 Bus FX</text>',
-    ])
+    out.extend(
+        [
+            f'<line x1="{x + w / 2}" y1="{cy - gap + 2:.1f}" x2="{x + w / 2}" y2="{sum_y - 3:.1f}" stroke="#1E3A5F" stroke-width="1.6" marker-end="url(#dspc-arr-navy)"/>',
+            f'<rect x="{x + 12}" y="{sum_y}" width="{w - 24}" height="98" rx="6" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.25"/>',
+            f'<circle cx="{x + 38}" cy="{sum_y + 34}" r="16" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.6"/>',
+            f'<text x="{x + 38}" y="{sum_y + 40}" text-anchor="middle" class="dspc-sigma">\u03a3</text>',
+            f'<text x="{x + 62}" y="{sum_y + 27}" class="dspc-mod-hdr" fill="#1E3A5F">Hierarchical Bus-Tree Sum</text>',
+            f'<text x="{x + 62}" y="{sum_y + 43}" class="dspc-detail" fill="#334155">Bottom-up: leaves \u2192 parent_idx \u2192 roots</text>',
+            f'<text x="{x + 22}" y="{sum_y + 68}" class="dspc-mono" fill="#1E3A5F">bus_in[i] = x[i] + \u03a3 nodes[children[i]]</text>',
+            f'<text x="{x + 22}" y="{sum_y + 84}" class="dspc-src" fill="#475569">Zero double-counting \u00b7 feeds Stage 3 Bus FX</text>',
+        ]
+    )
     return out
 
 
@@ -219,33 +228,47 @@ def _render_stage3_col(spec: DspChainSpec, x: float, y: float, w: float) -> tupl
         g_bg = "#F5F3FF" if is_space else "#F8FAFC"
         g_bd = "#C4B5FD" if is_space else "#CBD5E1"
         g_hdr_c = "#5B21B6" if is_space else "#1E3A5F"
-        group_svg.extend([
-            f'<rect x="{gx}" y="{cy}" width="{gw}" height="{gh}" rx="6" fill="{g_bg}" stroke="{g_bd}" stroke-width="1.0"/>',
-            f'<text x="{gx + 10}" y="{cy + 15.5}" class="dspc-grp-hdr" fill="{g_hdr_c}">{_esc(role_name.upper())}</text>',
-            f'<text x="{gx + gw - 10}" y="{cy + 15.5}" text-anchor="end" class="dspc-src" fill="#64748B">{len(mods)} module{"s" if len(mods) != 1 else ""}</text>',
-        ])
+        group_svg.extend(
+            [
+                f'<rect x="{gx}" y="{cy}" width="{gw}" height="{gh}" rx="6" fill="{g_bg}" stroke="{g_bd}" stroke-width="1.0"/>',
+                f'<text x="{gx + 10}" y="{cy + 15.5}" class="dspc-grp-hdr" fill="{g_hdr_c}">{_esc(role_name.upper())}</text>',
+                f'<text x="{gx + gw - 10}" y="{cy + 15.5}" text-anchor="end" class="dspc-src" fill="#64748B">{len(mods)} module{"s" if len(mods) != 1 else ""}</text>',
+            ]
+        )
 
         my = cy + grp_hdr
         for mod in mods:
             st = _DOMAIN_STYLE[mod.domain]
             mx, mw = gx + 8.0, gw - 16.0
-            group_svg.extend([
-                f'<rect x="{mx}" y="{my}" width="{mw}" height="{row_h}" rx="4.5" fill="#FFFFFF" stroke="{st["border"]}" stroke-width="0.95"/>',
-                f'<rect x="{mx}" y="{my}" width="3.8" height="{row_h}" rx="1.9" fill="{st["accent"]}"/>',
-                f'<text x="{mx + 10}" y="{my + 13.5}" class="dspc-mono-b" fill="#0F172A">{_esc(mod.class_name)}</text>',
-            ])
+            group_svg.extend(
+                [
+                    f'<rect x="{mx}" y="{my}" width="{mw}" height="{row_h}" rx="4.5" fill="#FFFFFF" stroke="{st["border"]}" stroke-width="0.95"/>',
+                    f'<rect x="{mx}" y="{my}" width="3.8" height="{row_h}" rx="1.9" fill="{st["accent"]}"/>',
+                    f'<text x="{mx + 10}" y="{my + 13.5}" class="dspc-mono-b" fill="#0F172A">{_esc(mod.class_name)}</text>',
+                ]
+            )
             tag_x = mx + 14.0 + len(mod.class_name) * 6.45
             if mod.extended:
-                group_svg.append(f'<rect x="{tag_x:.1f}" y="{my + 3.5}" width="34" height="12.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.7"/>')
-                group_svg.append(f'<text x="{tag_x + 17:.1f}" y="{my + 12.2}" text-anchor="middle" class="dspc-tiny" fill="#92400E">EXT</text>')
+                group_svg.append(
+                    f'<rect x="{tag_x:.1f}" y="{my + 3.5}" width="34" height="12.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.7"/>'
+                )
+                group_svg.append(
+                    f'<text x="{tag_x + 17:.1f}" y="{my + 12.2}" text-anchor="middle" class="dspc-tiny" fill="#92400E">EXT</text>'
+                )
                 tag_x += 38.0
             if mod.ctrl_modulated:
-                group_svg.append(f'<rect x="{tag_x:.1f}" y="{my + 3.5}" width="42" height="12.5" rx="3" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="0.7"/>')
-                group_svg.append(f'<text x="{tag_x + 21:.1f}" y="{my + 12.2}" text-anchor="middle" class="dspc-tiny" fill="#1E3A5F">CTRL</text>')
+                group_svg.append(
+                    f'<rect x="{tag_x:.1f}" y="{my + 3.5}" width="42" height="12.5" rx="3" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="0.7"/>'
+                )
+                group_svg.append(
+                    f'<text x="{tag_x + 21:.1f}" y="{my + 12.2}" text-anchor="middle" class="dspc-tiny" fill="#1E3A5F">CTRL</text>'
+                )
 
             group_svg.append(_domain_pill(mx + mw - 72, my + 9.5, mod.domain, w=66, h=15.0))
             sub_info = f"{mod.jsfx_path or mod.source_file} \u00b7 {mod.slot_key} \u00b7 {mod.param_count}p"
-            group_svg.append(f'<text x="{mx + 10}" y="{my + 27.5}" class="dspc-src" fill="#475569">{_esc(sub_info)}</text>')
+            group_svg.append(
+                f'<text x="{mx + 10}" y="{my + 27.5}" class="dspc-src" fill="#475569">{_esc(sub_info)}</text>'
+            )
             my += row_h + row_gap
         cy += gh + grp_gap
 
@@ -292,32 +315,46 @@ def _render_stage4_row(
         js_short = plug.jsfx_path.removeprefix("alchemist/")
         parts = plug.detail.split(" + ")
         line1 = " + ".join(parts[:2]) if len(parts) > 2 else parts[0]
-        line2 = ("+ " + " + ".join(parts[2:])) if len(parts) > 2 else (parts[1] if len(parts) > 1 else "")
-        out.extend([
-            f'<rect x="{cx:.1f}" y="{cy:.1f}" width="{cw:.1f}" height="{ch:.1f}" rx="6" fill="#FFFFFF" stroke="{st["border"]}" stroke-width="1.15"/>',
-            f'<rect x="{cx:.1f}" y="{cy:.1f}" width="{cw:.1f}" height="24" rx="6" fill="{st["bg"]}"/>',
-            f'<rect x="{cx:.1f}" y="{cy + 16:.1f}" width="{cw:.1f}" height="8" fill="{st["bg"]}"/>',
-            f'<line x1="{cx:.1f}" y1="{cy + 24:.1f}" x2="{cx + cw:.1f}" y2="{cy + 24:.1f}" stroke="{st["border"]}" stroke-width="0.8"/>',
-            f'<rect x="{cx:.1f}" y="{cy:.1f}" width="4" height="{ch:.1f}" rx="2" fill="{st["accent"]}"/>',
-            f'<circle cx="{cx + 16:.1f}" cy="{cy + 12:.1f}" r="8" fill="{st["accent"]}"/>',
-            f'<text x="{cx + 16:.1f}" y="{cy + 15.3:.1f}" text-anchor="middle" class="dspc-step-num">{plug.order_idx}</text>',
-            _domain_pill(cx + cw - 72, cy + 4.5, plug.domain, w=66, h=15.0),
-            f'<text x="{cx + 11:.1f}" y="{cy + 41:.1f}" class="dspc-mod-hdr" fill="#0F172A">{_esc(plug.title)}</text>',
-            f'<text x="{cx + 11:.1f}" y="{cy + 56:.1f}" class="dspc-mono-sm" fill="{st["text"]}">{_esc(js_short)}</text>',
-            f'<text x="{cx + 11:.1f}" y="{cy + 71:.1f}" class="dspc-src" fill="#1E3A5F">impl: {_esc(plug.impl_ref)}</text>',
-            f'<text x="{cx + 11:.1f}" y="{cy + 90:.1f}" class="dspc-tiny-s" fill="#475569">{_esc(line1)}</text>',
-        ])
+        line2 = (
+            ("+ " + " + ".join(parts[2:]))
+            if len(parts) > 2
+            else (parts[1] if len(parts) > 1 else "")
+        )
+        out.extend(
+            [
+                f'<rect x="{cx:.1f}" y="{cy:.1f}" width="{cw:.1f}" height="{ch:.1f}" rx="6" fill="#FFFFFF" stroke="{st["border"]}" stroke-width="1.15"/>',
+                f'<rect x="{cx:.1f}" y="{cy:.1f}" width="{cw:.1f}" height="24" rx="6" fill="{st["bg"]}"/>',
+                f'<rect x="{cx:.1f}" y="{cy + 16:.1f}" width="{cw:.1f}" height="8" fill="{st["bg"]}"/>',
+                f'<line x1="{cx:.1f}" y1="{cy + 24:.1f}" x2="{cx + cw:.1f}" y2="{cy + 24:.1f}" stroke="{st["border"]}" stroke-width="0.8"/>',
+                f'<rect x="{cx:.1f}" y="{cy:.1f}" width="4" height="{ch:.1f}" rx="2" fill="{st["accent"]}"/>',
+                f'<circle cx="{cx + 16:.1f}" cy="{cy + 12:.1f}" r="8" fill="{st["accent"]}"/>',
+                f'<text x="{cx + 16:.1f}" y="{cy + 15.3:.1f}" text-anchor="middle" class="dspc-step-num">{plug.order_idx}</text>',
+                _domain_pill(cx + cw - 72, cy + 4.5, plug.domain, w=66, h=15.0),
+                f'<text x="{cx + 11:.1f}" y="{cy + 41:.1f}" class="dspc-mod-hdr" fill="#0F172A">{_esc(plug.title)}</text>',
+                f'<text x="{cx + 11:.1f}" y="{cy + 56:.1f}" class="dspc-mono-sm" fill="{st["text"]}">{_esc(js_short)}</text>',
+                f'<text x="{cx + 11:.1f}" y="{cy + 71:.1f}" class="dspc-src" fill="#1E3A5F">impl: {_esc(plug.impl_ref)}</text>',
+                f'<text x="{cx + 11:.1f}" y="{cy + 90:.1f}" class="dspc-tiny-s" fill="#475569">{_esc(line1)}</text>',
+            ]
+        )
         if line2:
-            out.append(f'<text x="{cx + 11:.1f}" y="{cy + 103:.1f}" class="dspc-tiny-s" fill="#475569">{_esc(line2)}</text>')
+            out.append(
+                f'<text x="{cx + 11:.1f}" y="{cy + 103:.1f}" class="dspc-tiny-s" fill="#475569">{_esc(line2)}</text>'
+            )
 
-        out.extend([
-            f'<line x1="{cx + 4:.1f}" y1="{cy + ch - 25:.1f}" x2="{cx + cw:.1f}" y2="{cy + ch - 25:.1f}" stroke="#E2E8F0" stroke-width="0.75"/>',
-            f'<rect x="{cx + 10:.1f}" y="{cy + ch - 20:.1f}" width="52" height="14" rx="3.5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.7"/>',
-            f'<text x="{cx + 36:.1f}" y="{cy + ch - 10.5:.1f}" text-anchor="middle" class="dspc-tiny" fill="#334155">{plug.param_count} params</text>',
-        ])
+        out.extend(
+            [
+                f'<line x1="{cx + 4:.1f}" y1="{cy + ch - 25:.1f}" x2="{cx + cw:.1f}" y2="{cy + ch - 25:.1f}" stroke="#E2E8F0" stroke-width="0.75"/>',
+                f'<rect x="{cx + 10:.1f}" y="{cy + ch - 20:.1f}" width="52" height="14" rx="3.5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.7"/>',
+                f'<text x="{cx + 36:.1f}" y="{cy + ch - 10.5:.1f}" text-anchor="middle" class="dspc-tiny" fill="#334155">{plug.param_count} params</text>',
+            ]
+        )
         if plug.ctrl_keys:
-            out.append(f'<rect x="{cx + cw - 70:.1f}" y="{cy + ch - 20:.1f}" width="62" height="14" rx="3.5" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="0.8"/>')
-            out.append(f'<text x="{cx + cw - 39:.1f}" y="{cy + ch - 10.5:.1f}" text-anchor="middle" class="dspc-tiny" fill="#1E3A5F">ctrl ({len(plug.ctrl_keys)})</text>')
+            out.append(
+                f'<rect x="{cx + cw - 70:.1f}" y="{cy + ch - 20:.1f}" width="62" height="14" rx="3.5" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="0.8"/>'
+            )
+            out.append(
+                f'<text x="{cx + cw - 39:.1f}" y="{cy + ch - 10.5:.1f}" text-anchor="middle" class="dspc-tiny" fill="#1E3A5F">ctrl ({len(plug.ctrl_keys)})</text>'
+            )
             ctrl_anchors[plug.order_idx] = (cx + cw / 2.0, cy + ch)
 
         if idx < n - 1:
@@ -346,51 +383,65 @@ def _render_stage5_row(spec: DspChainSpec, x: float, y: float, w: float) -> tupl
 
     by, bh = y + 46.0, 122.0
     x1, w1 = x + 14.0, 344.0
-    out.extend([
-        f'<rect x="{x1}" y="{by}" width="{w1}" height="{bh}" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0"/>',
-        f'<text x="{x1 + 12}" y="{by + 18}" class="dspc-mod-hdr" fill="#1E3A5F">{len(cf.phi_names)}-D Musical State \u03c6(t) \u2208 [0, 1]^{len(cf.phi_names)}</text>',
-    ])
+    out.extend(
+        [
+            f'<rect x="{x1}" y="{by}" width="{w1}" height="{bh}" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0"/>',
+            f'<text x="{x1 + 12}" y="{by + 18}" class="dspc-mod-hdr" fill="#1E3A5F">{len(cf.phi_names)}-D Musical State \u03c6(t) \u2208 [0, 1]^{len(cf.phi_names)}</text>',
+        ]
+    )
     chip_w, chip_h = 154.0, 20.0
     for i, nm in enumerate(cf.phi_names[:8]):
         px = x1 + 12.0 + (i % 2) * (chip_w + 10.0)
         py = by + 27.0 + (i // 2) * (chip_h + 3.5)
-        out.append(f'<rect x="{px:.1f}" y="{py:.1f}" width="{chip_w:.1f}" height="{chip_h:.1f}" rx="4" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.7"/>')
-        out.append(f'<text x="{px + 8:.1f}" y="{py + 13.5:.1f}" class="dspc-mono-sm" fill="#1E3A5F">{i + 1}. {_esc(nm)}</text>')
+        out.append(
+            f'<rect x="{px:.1f}" y="{py:.1f}" width="{chip_w:.1f}" height="{chip_h:.1f}" rx="4" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.7"/>'
+        )
+        out.append(
+            f'<text x="{px + 8:.1f}" y="{py + 13.5:.1f}" class="dspc-mono-sm" fill="#1E3A5F">{i + 1}. {_esc(nm)}</text>'
+        )
 
-    out.append(f'<line x1="{x1 + w1 + 2}" y1="{by + bh / 2}" x2="{x1 + w1 + 20}" y2="{by + bh / 2}" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#dspc-arr-navy)"/>')
+    out.append(
+        f'<line x1="{x1 + w1 + 2}" y1="{by + bh / 2}" x2="{x1 + w1 + 20}" y2="{by + bh / 2}" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#dspc-arr-navy)"/>'
+    )
 
     x2, w2 = x1 + w1 + 24.0, 270.0
-    out.extend([
-        f'<rect x="{x2}" y="{by}" width="{w2}" height="{bh}" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.05"/>',
-        f'<text x="{x2 + 12}" y="{by + 18}" class="dspc-mod-hdr" fill="#1E3A5F">Low-Rank Control Bottleneck</text>',
-        f'<text x="{x2 + 12}" y="{by + 38}" class="dspc-mono-sm" fill="#0F172A">fc1: {len(cf.phi_names)} \u2192 {cf.hidden_dim} (SiLU)</text>',
-        f'<text x="{x2 + 12}" y="{by + 54}" class="dspc-mono-sm" fill="#0F172A">fc2 + skip: \u2192 rank-{cf.rank} z(t)</text>',
-        f'<text x="{x2 + 12}" y="{by + 70}" class="dspc-mono-sm" fill="#0F172A">W \u2208 R^(P\u00d7{cf.rank}) \u00b7 SVD prior init</text>',
-        f'<rect x="{x2 + 12}" y="{by + 82}" width="{w2 - 24}" height="29" rx="4" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="0.8"/>',
-        f'<text x="{x2 + 20}" y="{by + 95}" class="dspc-tiny-s" fill="#1E3A5F">Phase-safe filter: blocks IIR/STFT wet%</text>',
-        f'<text x="{x2 + 20}" y="{by + 106}" class="dspc-tiny-s" fill="#475569">RDP breakpoint compression \u2192 native .rpp</text>',
-        f'<line x1="{x2 + w2 + 2}" y1="{by + bh / 2}" x2="{x2 + w2 + 20}" y2="{by + bh / 2}" stroke="#0F766E" stroke-width="1.8" marker-end="url(#dspc-arr-hybrid)"/>',
-    ])
+    out.extend(
+        [
+            f'<rect x="{x2}" y="{by}" width="{w2}" height="{bh}" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.05"/>',
+            f'<text x="{x2 + 12}" y="{by + 18}" class="dspc-mod-hdr" fill="#1E3A5F">Low-Rank Control Bottleneck</text>',
+            f'<text x="{x2 + 12}" y="{by + 38}" class="dspc-mono-sm" fill="#0F172A">fc1: {len(cf.phi_names)} \u2192 {cf.hidden_dim} (SiLU)</text>',
+            f'<text x="{x2 + 12}" y="{by + 54}" class="dspc-mono-sm" fill="#0F172A">fc2 + skip: \u2192 rank-{cf.rank} z(t)</text>',
+            f'<text x="{x2 + 12}" y="{by + 70}" class="dspc-mono-sm" fill="#0F172A">W \u2208 R^(P\u00d7{cf.rank}) \u00b7 SVD prior init</text>',
+            f'<rect x="{x2 + 12}" y="{by + 82}" width="{w2 - 24}" height="29" rx="4" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="0.8"/>',
+            f'<text x="{x2 + 20}" y="{by + 95}" class="dspc-tiny-s" fill="#1E3A5F">Phase-safe filter: blocks IIR/STFT wet%</text>',
+            f'<text x="{x2 + 20}" y="{by + 106}" class="dspc-tiny-s" fill="#475569">RDP breakpoint compression \u2192 native .rpp</text>',
+            f'<line x1="{x2 + w2 + 2}" y1="{by + bh / 2}" x2="{x2 + w2 + 20}" y2="{by + bh / 2}" stroke="#0F766E" stroke-width="1.8" marker-end="url(#dspc-arr-hybrid)"/>',
+        ]
+    )
 
     x3 = x2 + w2 + 24.0
     w3 = (x + w - 14.0) - x3
     vol_txt = " \u00b7 ".join(cf.volenv_channels)
-    out.extend([
-        f'<rect x="{x3}" y="{by}" width="{w3}" height="{bh}" rx="6" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.05"/>',
-        f'<text x="{x3 + 12}" y="{by + 18}" class="dspc-mod-hdr" fill="#0F766E">Compiled REAPER Envelopes ({len(cf.volenv_channels)} VOLENV2 \u00b7 {len(cf.parmenv_channels)} PARMENV)</text>',
-        f'<rect x="{x3 + 10}" y="{by + 26}" width="72" height="17" rx="3.5" fill="#0F766E"/>',
-        f'<text x="{x3 + 46}" y="{by + 37.5}" text-anchor="middle" class="dspc-tiny" fill="#FFFFFF">&lt;VOLENV2&gt;</text>',
-        f'<text x="{x3 + 90}" y="{by + 37.5}" class="dspc-mono-xs" fill="#0F172A">{_esc(vol_txt)}</text>',
-        f'<rect x="{x3 + 10}" y="{by + 48}" width="72" height="17" rx="3.5" fill="#1E3A5F"/>',
-        f'<text x="{x3 + 46}" y="{by + 59.5}" text-anchor="middle" class="dspc-tiny" fill="#FFFFFF">&lt;PARMENV&gt;</text>',
-        f'<text x="{x3 + 90}" y="{by + 59.5}" class="dspc-src" fill="#475569">Phase-safe Track-0 &amp; Guitar-bus JSFX sliders</text>',
-    ])
+    out.extend(
+        [
+            f'<rect x="{x3}" y="{by}" width="{w3}" height="{bh}" rx="6" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.05"/>',
+            f'<text x="{x3 + 12}" y="{by + 18}" class="dspc-mod-hdr" fill="#0F766E">Compiled REAPER Envelopes ({len(cf.volenv_channels)} VOLENV2 \u00b7 {len(cf.parmenv_channels)} PARMENV)</text>',
+            f'<rect x="{x3 + 10}" y="{by + 26}" width="72" height="17" rx="3.5" fill="#0F766E"/>',
+            f'<text x="{x3 + 46}" y="{by + 37.5}" text-anchor="middle" class="dspc-tiny" fill="#FFFFFF">&lt;VOLENV2&gt;</text>',
+            f'<text x="{x3 + 90}" y="{by + 37.5}" class="dspc-mono-xs" fill="#0F172A">{_esc(vol_txt)}</text>',
+            f'<rect x="{x3 + 10}" y="{by + 48}" width="72" height="17" rx="3.5" fill="#1E3A5F"/>',
+            f'<text x="{x3 + 46}" y="{by + 59.5}" text-anchor="middle" class="dspc-tiny" fill="#FFFFFF">&lt;PARMENV&gt;</text>',
+            f'<text x="{x3 + 90}" y="{by + 59.5}" class="dspc-src" fill="#475569">Phase-safe Track-0 &amp; Guitar-bus JSFX sliders</text>',
+        ]
+    )
 
     p_col_w = (w3 - 26.0) / 2.0
     for i, pkey in enumerate(cf.parmenv_channels[:8]):
         px = x3 + 12.0 + (i % 2) * (p_col_w + 6.0)
         py = by + 76.0 + (i // 2) * 11.2
-        out.append(f'<text x="{px:.1f}" y="{py:.1f}" class="dspc-mono-xs" fill="#334155">\u2022 {_esc(pkey)}</text>')
+        out.append(
+            f'<text x="{px:.1f}" y="{py:.1f}" class="dspc-mono-xs" fill="#334155">\u2022 {_esc(pkey)}</text>'
+        )
 
     return out, h
 
@@ -468,9 +519,9 @@ def render_dsp_chain_svg(spec: DspChainSpec) -> str:
         '  <line x1="20" y1="74" x2="1180" y2="74" stroke="#E2E8F0" stroke-width="1.0"/>',
         '  <rect x="698" y="16" width="482" height="44" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>',
         '  <text x="712" y="41.5" class="dspc-mod-hdr" fill="#334155">Domain Key:</text>',
-        f'  {_domain_pill(792, 30.5, "freq", w=78, h=17)}',
-        f'  {_domain_pill(878, 30.5, "time", w=76, h=17)}',
-        f'  {_domain_pill(962, 30.5, "hybrid", w=68, h=17)}',
+        f"  {_domain_pill(792, 30.5, 'freq', w=78, h=17)}",
+        f"  {_domain_pill(878, 30.5, 'time', w=76, h=17)}",
+        f"  {_domain_pill(962, 30.5, 'hybrid', w=68, h=17)}",
         '  <rect x="1038" y="30.5" width="130" height="17" rx="8.5" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="0.9"/>',
         '  <text x="1103" y="42.2" text-anchor="middle" class="dspc-dom" fill="#1E3A5F">CTRL \u03b8(\u03c6(t)) / .rpp</text>',
     ]
@@ -493,33 +544,43 @@ def render_dsp_chain_svg(spec: DspChainSpec) -> str:
     s3_out_x = x_c3 + w_c3 * 0.50
     s4_in_x = 122.0
     pill_cx = (s3_out_x + s4_in_x) * 0.5
-    parts.extend([
-        f'  <path d="M {s3_out_x:.1f} {y_r1 + h_r1:.1f} L {s3_out_x:.1f} {bus_y:.1f} L {s4_in_x:.1f} {bus_y:.1f} L {s4_in_x:.1f} {y_r2 - 3:.1f}" fill="none" stroke="#0F766E" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#dspc-arr-hybrid)"/>',
-        f'  <rect x="{pill_cx - 144:.1f}" y="{bus_y - 10:.1f}" width="288" height="20" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.0"/>',
-        f'  <text x="{pill_cx:.1f}" y="{bus_y + 3.5:.1f}" text-anchor="middle" class="dspc-mono-sm" fill="#0F766E">Premaster Sum \u03a3 (roots + FDN room_wet) \u2192 Track 0</text>',
-    ])
+    parts.extend(
+        [
+            f'  <path d="M {s3_out_x:.1f} {y_r1 + h_r1:.1f} L {s3_out_x:.1f} {bus_y:.1f} L {s4_in_x:.1f} {bus_y:.1f} L {s4_in_x:.1f} {y_r2 - 3:.1f}" fill="none" stroke="#0F766E" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#dspc-arr-hybrid)"/>',
+            f'  <rect x="{pill_cx - 144:.1f}" y="{bus_y - 10:.1f}" width="288" height="20" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.0"/>',
+            f'  <text x="{pill_cx:.1f}" y="{bus_y + 3.5:.1f}" text-anchor="middle" class="dspc-mono-sm" fill="#0F766E">Premaster Sum \u03a3 (roots + FDN room_wet) \u2192 Track 0</text>',
+        ]
+    )
 
     parts.extend("  " + line for line in s4_elems)
 
     mod_bus_y = y_r2 + h_r2 + 20.0
-    parts.append(f'  <line x1="210" y1="{mod_bus_y:.1f}" x2="1120" y2="{mod_bus_y:.1f}" stroke="#1E3A5F" stroke-width="1.4" stroke-dasharray="5 3"/>')
-    parts.append(f'  <line x1="600" y1="{y_r3:.1f}" x2="600" y2="{mod_bus_y:.1f}" stroke="#1E3A5F" stroke-width="1.6" stroke-dasharray="5 3"/>')
+    parts.append(
+        f'  <line x1="210" y1="{mod_bus_y:.1f}" x2="1120" y2="{mod_bus_y:.1f}" stroke="#1E3A5F" stroke-width="1.4" stroke-dasharray="5 3"/>'
+    )
+    parts.append(
+        f'  <line x1="600" y1="{y_r3:.1f}" x2="600" y2="{mod_bus_y:.1f}" stroke="#1E3A5F" stroke-width="1.6" stroke-dasharray="5 3"/>'
+    )
     for _oidx, (ax, ay) in sorted(ctrl_anchors.items()):
         parts.append(
             f'  <line x1="{ax:.1f}" y1="{mod_bus_y:.1f}" x2="{ax:.1f}" y2="{ay + 3:.1f}" '
             f'stroke="#1E3A5F" stroke-width="1.5" stroke-dasharray="4 2.5" marker-end="url(#dspc-arr-navy)"/>'
         )
-    parts.extend([
-        f'  <rect x="228" y="{mod_bus_y - 9.5:.1f}" width="224" height="19" rx="9.5" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="0.9"/>',
-        f'  <text x="340" y="{mod_bus_y + 3.2:.1f}" text-anchor="middle" class="dspc-mono-xs" fill="#1E3A5F">ctrl_mod \u2191 Stage 3 Bus FX &amp; Stage 4 Rack</text>',
-    ])
+    parts.extend(
+        [
+            f'  <rect x="228" y="{mod_bus_y - 9.5:.1f}" width="224" height="19" rx="9.5" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="0.9"/>',
+            f'  <text x="340" y="{mod_bus_y + 3.2:.1f}" text-anchor="middle" class="dspc-mono-xs" fill="#1E3A5F">ctrl_mod \u2191 Stage 3 Bus FX &amp; Stage 4 Rack</text>',
+        ]
+    )
 
     parts.extend("  " + line for line in s5_elems)
-    parts.extend([
-        f'  <rect x="20" y="{footer_y:.1f}" width="{w - 40:.1f}" height="24" rx="5" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.9"/>',
-        f'  <text x="{w / 2:.1f}" y="{footer_y + 15.5:.1f}" text-anchor="middle" class="dspc-foot">{_esc(footer_txt)}</text>',
-        "</svg>",
-    ])
+    parts.extend(
+        [
+            f'  <rect x="20" y="{footer_y:.1f}" width="{w - 40:.1f}" height="24" rx="5" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.9"/>',
+            f'  <text x="{w / 2:.1f}" y="{footer_y + 15.5:.1f}" text-anchor="middle" class="dspc-foot">{_esc(footer_txt)}</text>',
+            "</svg>",
+        ]
+    )
     return "\n".join(parts) + "\n"
 
 
@@ -561,7 +622,9 @@ def generate_and_sync(
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description="Generate code-synced Alchemist 2.0 DSP Signal Chain SVG.")
+    p = argparse.ArgumentParser(
+        description="Generate code-synced Alchemist 2.0 DSP Signal Chain SVG."
+    )
     p.add_argument("--svg-out", type=Path, default=DEFAULT_SVG_OUT)
     p.add_argument("--svg-sync", type=Path, default=DEFAULT_SVG_SYNC)
     p.add_argument("--html-doc", type=Path, default=DEFAULT_HTML_DOC)

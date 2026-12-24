@@ -5,6 +5,7 @@ Thin `dsp_graph` `CompiledDspModule` wrappers preserving 100% public API:
   - `DiffVocalChannel` <-> `alchemist/vocal_serial_deess` (9 bounded params)
   - `DiffMultibandDyn` <-> `alchemist/mb4_lr4_dyn` (13 bounded params)
 """
+
 from __future__ import annotations
 
 import math
@@ -12,6 +13,8 @@ from typing import Any
 
 import torch
 import torch.nn.functional as F
+from dsp_graph import compile_torch_module
+from dsp_graph.plugins import build_plugin, load_all_plugins
 
 from mix_alchemist.engine.bounded_param import BoundedParamModule as _BoundedDynamicsModule
 from mix_alchemist.engine.diff_ar_ops import (
@@ -21,8 +24,6 @@ from mix_alchemist.engine.diff_ar_ops import (
     frame_ar_env,
     next_fft_size,
 )
-from dsp_graph import compile_torch_module
-from dsp_graph.plugins import build_plugin, load_all_plugins
 from mix_alchemist.engine.dsp_plugin_spec import DSP_PLUGIN_SPECS
 
 load_all_plugins()
@@ -40,8 +41,19 @@ class DiffBusGlueClip(_BoundedDynamicsModule):
     Thin `CompiledDspModule` wrapper over `vca_glue_clip` / `rear_parallel_bus`.
     """
 
-    _RAILS: tuple[tuple[str, float, float, float], ...] = DSP_PLUGIN_SPECS[VCA_GLUE_CLIP_JSFX].to_rails(
-        ("sc_hpf_hz", "thresh_db", "ratio", "att_ms", "rel_ms", ("par_mix", "par_mix_pct"), "sat_pct", "clip_ceil_db"),
+    _RAILS: tuple[tuple[str, float, float, float], ...] = DSP_PLUGIN_SPECS[
+        VCA_GLUE_CLIP_JSFX
+    ].to_rails(
+        (
+            "sc_hpf_hz",
+            "thresh_db",
+            "ratio",
+            "att_ms",
+            "rel_ms",
+            ("par_mix", "par_mix_pct"),
+            "sat_pct",
+            "clip_ceil_db",
+        ),
         overrides={"thresh_db": (-28.0, -6.0, -18.0), "par_mix": (0.0, 0.55, 0.0)},
     )
     _REAR_BUS_RAILS: tuple[tuple[str, float, float, float], ...] = (
@@ -79,7 +91,9 @@ class DiffBusGlueClip(_BoundedDynamicsModule):
         self.max_gr_db = float(max(0.5, min(18.0, max_gr_db)))
         self.dual_mono = bool(dual_mono or rear_bus_mode or stereo_link_pct <= 0.01)
         self.rear_bus_mode = bool(rear_bus_mode)
-        self.stereo_link_pct = 0.0 if self.dual_mono else float(max(0.0, min(100.0, stereo_link_pct)))
+        self.stereo_link_pct = (
+            0.0 if self.dual_mono else float(max(0.0, min(100.0, stereo_link_pct)))
+        )
         dev = torch.device(device)
         rails = self._REAR_BUS_RAILS if self.rear_bus_mode else self._RAILS
         eff_eps = 0.002 if self.rear_bus_mode else 0.01
@@ -185,11 +199,19 @@ class DiffBusGlueClip(_BoundedDynamicsModule):
 class DiffVocalChannel(_BoundedDynamicsModule):
     """Thin `CompiledDspModule` wrapper for `alchemist/vocal_serial_deess`."""
 
-    _RAILS: tuple[tuple[str, float, float, float], ...] = DSP_PLUGIN_SPECS[VOCAL_SERIAL_DEESS_JSFX].to_rails(
+    _RAILS: tuple[tuple[str, float, float, float], ...] = DSP_PLUGIN_SPECS[
+        VOCAL_SERIAL_DEESS_JSFX
+    ].to_rails(
         (
-            "fet_thr_db", "fet_ratio", "fet_rel_ms",
-            "opto_thr_db", "opto_cap_db", "makeup_db",
-            "deess_fc_hz", "deess_thr_db", "deess_max_cut_db",
+            "fet_thr_db",
+            "fet_ratio",
+            "fet_rel_ms",
+            "opto_thr_db",
+            "opto_cap_db",
+            "makeup_db",
+            "deess_fc_hz",
+            "deess_thr_db",
+            "deess_max_cut_db",
         ),
         overrides={
             "fet_thr_db": (-30.0, -8.0, -20.0),
@@ -226,7 +248,9 @@ class DiffVocalChannel(_BoundedDynamicsModule):
             rail_overrides=ov,
             u_eps=0.001,
         )
-        self.spec = build_plugin("vocal_serial_deess").to_plugin_spec(js_path=VOCAL_SERIAL_DEESS_JSFX)
+        self.spec = build_plugin("vocal_serial_deess").to_plugin_spec(
+            js_path=VOCAL_SERIAL_DEESS_JSFX
+        )
         self.keys = self._compiled.keys
         self.register_buffer("lo", self._compiled.lo)
         self.register_buffer("hi", self._compiled.hi)
@@ -272,8 +296,14 @@ def adl_v3_adaptive_ms_limit(
         tpl = torch.maximum(y2_v[:, 0].abs().amax(dim=-1), y_shv[:, 0].abs())
         tpr = torch.maximum(y2_v[:, 1].abs().amax(dim=-1), y_shv[:, 1].abs())
         tpm = torch.maximum(tpl, tpr)
-        tp_m = torch.maximum((0.5 * (y2_v[:, 0] + y2_v[:, 1])).abs().amax(dim=-1), (0.5 * (y_shv[:, 0] + y_shv[:, 1])).abs())
-        tp_s = torch.maximum((0.5 * (y2_v[:, 0] - y2_v[:, 1])).abs().amax(dim=-1), (0.5 * (y_shv[:, 0] - y_shv[:, 1])).abs())
+        tp_m = torch.maximum(
+            (0.5 * (y2_v[:, 0] + y2_v[:, 1])).abs().amax(dim=-1),
+            (0.5 * (y_shv[:, 0] + y_shv[:, 1])).abs(),
+        )
+        tp_s = torch.maximum(
+            (0.5 * (y2_v[:, 0] - y2_v[:, 1])).abs().amax(dim=-1),
+            (0.5 * (y_shv[:, 0] - y_shv[:, 1])).abs(),
+        )
     else:
         tpl, tpr = y_shv[:, 0].abs(), y_shv[:, 1].abs()
         tpm = torch.maximum(tpl, tpr)
@@ -281,11 +311,22 @@ def adl_v3_adaptive_ms_limit(
         tp_s = (0.5 * (y_shv[:, 0] - y_shv[:, 1])).abs()
 
     pk4 = frame_ar_env(tpm, 0.0, math.exp(-1.0 / (sr * 0.004)), hop=32, init_val=0.0, pool="max")
-    r150 = frame_ar_env(0.5 * (y_shv[:, 0] ** 2 + y_shv[:, 1] ** 2), a150, a150, hop=32, init_val=0.0, pool="avg")
+    r150 = frame_ar_env(
+        0.5 * (y_shv[:, 0] ** 2 + y_shv[:, 1] ** 2), a150, a150, hop=32, init_val=0.0, pool="avg"
+    )
     u_crest = (pk4 / (torch.sqrt(r150.clamp(min=1e-12)) + 1e-6) - 2.2387) * 0.7637
     sub_pk_inst = torch.maximum(lo130[:, 0].abs(), lo130[:, 1].abs())
-    gamma_inst = torch.where(tpm > 0.001, torch.clamp(sub_pk_inst / (tpm + 1e-6), max=1.0), torch.zeros_like(tpm))
-    sub_r_sm = frame_ar_env(gamma_inst, math.exp(-1.0 / (sr * 0.002)), math.exp(-1.0 / (sr * 0.020)), hop=32, init_val=0.0, pool="max")
+    gamma_inst = torch.where(
+        tpm > 0.001, torch.clamp(sub_pk_inst / (tpm + 1e-6), max=1.0), torch.zeros_like(tpm)
+    )
+    sub_r_sm = frame_ar_env(
+        gamma_inst,
+        math.exp(-1.0 / (sr * 0.002)),
+        math.exp(-1.0 / (sr * 0.020)),
+        hop=32,
+        init_val=0.0,
+        pool="max",
+    )
     u_raw = torch.clamp(torch.maximum(u_crest, (sub_r_sm - 0.38) * 4.0), 0.0, 1.0)
     beta_trans = u_raw * u_raw * (3.0 - 2.0 * u_raw)
     r_tr = 1.0 - torch.exp(-1.0 / (sr * trans_rel_ms * 0.001))
@@ -302,10 +343,28 @@ def adl_v3_adaptive_ms_limit(
     wpk = F.max_pool1d(F.pad(det, (la_len, 0)), kernel_size=la_len + 1, stride=1)
     tgr = torch.where(wpk > lim_c, lim_c / wpk.clamp(min=1e-6), torch.ones_like(wpk))
     a_lim_att = math.exp(-1.0 / (sr * 0.00025))
-    gr_f = frame_ar_env(tgr, a_lim_att, a_rel_dyn.unsqueeze(1).expand(BS, 2, N), hop=16, init_val=1.0, direction=-1, pool="min")
-    gr_s = frame_ar_env(tgr, a_lim_att, math.exp(-1.0 / (sr * 0.160)), hop=16, init_val=1.0, direction=-1, pool="min")
+    gr_f = frame_ar_env(
+        tgr,
+        a_lim_att,
+        a_rel_dyn.unsqueeze(1).expand(BS, 2, N),
+        hop=16,
+        init_val=1.0,
+        direction=-1,
+        pool="min",
+    )
+    gr_s = frame_ar_env(
+        tgr,
+        a_lim_att,
+        math.exp(-1.0 / (sr * 0.160)),
+        hop=16,
+        init_val=1.0,
+        direction=-1,
+        pool="min",
+    )
     rgr = torch.minimum(tgr, w_fast.unsqueeze(1) * gr_f + w_slow.unsqueeze(1) * gr_s)
-    acc = F.conv1d(F.pad(rgr.reshape(BS * 2, 1, N), (sm_len - 1, 0), value=1.0), lim_cos_kern).reshape(BS, 2, N)
+    acc = F.conv1d(
+        F.pad(rgr.reshape(BS * 2, 1, N), (sm_len - 1, 0), value=1.0), lim_cos_kern
+    ).reshape(BS, 2, N)
     eff_gr = acc + bb_a * (torch.minimum(acc, rgr) - acc)
     gr_al = F.pad(eff_gr[..., la_len:], (0, la_len), mode="replicate")
     ym_lim = 0.5 * (y_shv[:, 0] + y_shv[:, 1]) * gr_al[:, 0]
@@ -323,11 +382,22 @@ class DiffMultibandDyn(_BoundedDynamicsModule):
         (0.012, 0.045),
         (0.008, 0.035),
     )
-    _RAILS: tuple[tuple[str, float, float, float], ...] = DSP_PLUGIN_SPECS[MB4_LR4_DYN_JSFX].to_rails(
+    _RAILS: tuple[tuple[str, float, float, float], ...] = DSP_PLUGIN_SPECS[
+        MB4_LR4_DYN_JSFX
+    ].to_rails(
         (
-            "down_thr_0", "down_thr_1", "down_thr_2", "down_thr_3",
-            "down_ratio_0", "down_ratio_1", "down_ratio_2", "down_ratio_3",
-            "up_amt_0", "up_amt_1", "up_amt_2", "up_amt_3",
+            "down_thr_0",
+            "down_thr_1",
+            "down_thr_2",
+            "down_thr_3",
+            "down_ratio_0",
+            "down_ratio_1",
+            "down_ratio_2",
+            "down_ratio_3",
+            "up_amt_0",
+            "up_amt_1",
+            "up_amt_2",
+            "up_amt_3",
             ("wet_mix", "wet_mix_pct"),
         ),
         overrides={
@@ -374,7 +444,9 @@ class DiffMultibandDyn(_BoundedDynamicsModule):
         ap3 = cytomic_ap2_freqz(f3, self.sr, n_fft, device)
         lp3 = cytomic_lp2_freqz(f3, self.sr, n_fft, device) ** 2
         hp3 = cytomic_hp2_freqz(f3, self.sr, n_fft, device) ** 2
-        h4 = torch.stack([lp1 * ap2 * ap3, hp1 * lp2 * ap3, hp1 * hp2 * lp3, hp1 * hp2 * hp3], dim=0)
+        h4 = torch.stack(
+            [lp1 * ap2 * ap3, hp1 * lp2 * ap3, hp1 * hp2 * lp3, hp1 * hp2 * hp3], dim=0
+        )
         self._xover_cache[key] = h4
         return h4
 
@@ -384,7 +456,9 @@ class DiffMultibandDyn(_BoundedDynamicsModule):
         n_fft = next_fft_size(n_samps, 4096)
         h4 = self.xover_responses(n_fft, x3.device)
         x_spec = torch.fft.rfft(x3, n=n_fft, dim=-1)
-        return torch.fft.irfft(x_spec.unsqueeze(1) * h4.unsqueeze(0).unsqueeze(2), n=n_fft, dim=-1)[..., :n_samps]
+        return torch.fft.irfft(x_spec.unsqueeze(1) * h4.unsqueeze(0).unsqueeze(2), n=n_fft, dim=-1)[
+            ..., :n_samps
+        ]
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         p = self.decode()
@@ -411,7 +485,9 @@ class DiffMultibandDyn(_BoundedDynamicsModule):
                 wet_mix_pct=round(float(p["wet_mix"].item()) * 100.0, 2),
             )
 
-    def to_recipe_op(self, track: int = 0, custom_name: str = "Alchemist:mb4_lr4_dyn@master") -> dict[str, Any]:
+    def to_recipe_op(
+        self, track: int = 0, custom_name: str = "Alchemist:mb4_lr4_dyn@master"
+    ) -> dict[str, Any]:
         return {
             "op": "insert_jsfx",
             "track": int(track),

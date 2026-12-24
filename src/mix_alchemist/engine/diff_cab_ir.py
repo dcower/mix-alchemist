@@ -5,6 +5,7 @@ independent L/R Gumbel-Softmax / softmax simplex mixer with explicit L/R
 asymmetry reward and zero-comb spectral smoothness regularization, temperature
 annealing, discrete pair snapping, and JUCE VC2! cab-model export metadata.
 """
+
 from __future__ import annotations
 
 import json
@@ -32,7 +33,17 @@ MAX_TAPS: int = 4096
 AUDIO_EXTS: frozenset[str] = frozenset({".wav", ".flac", ".aif", ".aiff"})
 DEFAULT_CAB_IR_BANK_DIR: Path = Path(__file__).resolve().parents[1] / ".rpp_cache" / "cab_ir_bank"
 
-_LEAD_EXCLUDE_TOKS: tuple[str, ...] = ("lead", "solo", "clean", "acoustic", "ambient", "fx", "delay", "reverb", "octave")
+_LEAD_EXCLUDE_TOKS: tuple[str, ...] = (
+    "lead",
+    "solo",
+    "clean",
+    "acoustic",
+    "ambient",
+    "fx",
+    "delay",
+    "reverb",
+    "octave",
+)
 _LEFT_TOKS: tuple[str, ...] = ("_l", " l", "-l", "left", "l_", "l-")
 _RIGHT_TOKS: tuple[str, ...] = ("_r", " r", "-r", "right", "r_", "r-")
 
@@ -57,7 +68,13 @@ DEFAULT_STUDIO_CAB_CATALOG: tuple[dict[str, Any], ...] = tuple(
         "cab_family": fam,
         "vc2_effect_id": eid,
         "vc2_alt_effect_id": eid.lower(),
-        "mic_defaults": {"mic,0,x": mx, "mic,0,y": my, "mic,0,dist": md, "lev,mic0": 0.0, "lev,mic1": lv1},
+        "mic_defaults": {
+            "mic,0,x": mx,
+            "mic,0,y": my,
+            "mic,0,dist": md,
+            "lev,mic0": 0.0,
+            "lev,mic1": lv1,
+        },
     }
     for nm, fam, eid, mx, my, md, lv1 in _STUDIO_CAB_ROWS
 )
@@ -97,9 +114,13 @@ class CabIRBank:
         if arr.ndim != 3 or arr.shape[1] != 2:
             raise ValueError(f"CabIRBank.irs must have shape (M, 2, L), got {arr.shape}")
         if arr.shape[0] != len(self.specs) or arr.shape[0] < 2:
-            raise ValueError(f"CabIRBank requires >= 2 matching specs/irs, got {len(self.specs)} vs {arr.shape[0]}")
+            raise ValueError(
+                f"CabIRBank requires >= 2 matching specs/irs, got {len(self.specs)} vs {arr.shape[0]}"
+            )
         if arr.shape[2] != self.n_taps or not np.all(np.isfinite(arr)):
-            raise ValueError(f"CabIRBank invalid taps ({arr.shape[2]} vs {self.n_taps}) or non-finite IRs")
+            raise ValueError(
+                f"CabIRBank invalid taps ({arr.shape[2]} vs {self.n_taps}) or non-finite IRs"
+            )
         object.__setattr__(self, "irs", np.ascontiguousarray(arr, dtype=np.float32))
 
     @property
@@ -144,7 +165,15 @@ class CabSimplexSnapResult:
 
 def _infer_cab_family(name: str) -> str:
     low = name.lower()
-    for tok, fam in (("412", "4x12"), ("4x12", "4x12"), ("212", "2x12"), ("2x12", "2x12"), ("112", "1x12"), ("1x12", "1x12"), ("410", "4x10")):
+    for tok, fam in (
+        ("412", "4x12"),
+        ("4x12", "4x12"),
+        ("212", "2x12"),
+        ("2x12", "2x12"),
+        ("112", "1x12"),
+        ("1x12", "1x12"),
+        ("410", "4x10"),
+    ):
         if tok in low:
             return fam
     return "custom"
@@ -155,7 +184,11 @@ def measure_ir_comb_score_db(
 ) -> float:
     """Measure narrowband spectral comb-notch ripple severity (dB) over guitar passband."""
     arr = np.asarray(ir, dtype=np.float64)
-    mono = (0.5 * (arr[0] + arr[1]) if arr.shape[0] == 2 else arr.mean(axis=-1)) if arr.ndim == 2 else arr.reshape(-1)
+    mono = (
+        (0.5 * (arr[0] + arr[1]) if arr.shape[0] == 2 else arr.mean(axis=-1))
+        if arr.ndim == 2
+        else arr.reshape(-1)
+    )
     if mono.size == 0 or float(np.max(np.abs(mono))) < 1e-12:
         return 0.0
     n_fft = max(4096, next_fft_size(int(mono.size) * 2, 2048))
@@ -168,10 +201,18 @@ def measure_ir_comb_score_db(
     spec_db = 20.0 * np.log10(np.maximum(band_mag / max(float(np.max(band_mag)), 1e-9), 1e-3))
     k = max(9, int(round(260.0 / max(float(sr) / float(n_fft), 1e-6))) | 1)
     pad = k // 2
-    env_db = np.convolve(np.pad(spec_db, (pad, pad), mode="edge"), np.ones(k, dtype=np.float64) / float(k), mode="valid")[: spec_db.size]
+    env_db = np.convolve(
+        np.pad(spec_db, (pad, pad), mode="edge"),
+        np.ones(k, dtype=np.float64) / float(k),
+        mode="valid",
+    )[: spec_db.size]
     ripple_db = spec_db - env_db
     notch_depth = np.maximum(0.0, -ripple_db)
-    return round(0.60 * float(np.sqrt(np.mean(ripple_db * ripple_db))) + 0.40 * float(np.percentile(notch_depth, 90)), 4)
+    return round(
+        0.60 * float(np.sqrt(np.mean(ripple_db * ripple_db)))
+        + 0.40 * float(np.percentile(notch_depth, 90)),
+        4,
+    )
 
 
 def trim_and_normalize_ir(
@@ -201,7 +242,10 @@ def trim_and_normalize_ir(
 
     if int(sr) != int(target_sr) and st.shape[1] > 1:
         g = math.gcd(int(target_sr), int(sr))
-        st = np.stack([sp_sig.resample_poly(st[c], int(target_sr) // g, int(sr) // g) for c in range(2)], axis=0)
+        st = np.stack(
+            [sp_sig.resample_poly(st[c], int(target_sr) // g, int(sr) // g) for c in range(2)],
+            axis=0,
+        )
 
     env = np.max(np.abs(st), axis=0)
     peak_val = float(np.max(env)) if env.size else 0.0
@@ -246,26 +290,36 @@ def build_cab_ir_bank_from_dir(
         mpath = root / mname
         if mpath.is_file():
             raw_m = json.loads(mpath.read_text(encoding="utf-8"))
-            for item in (raw_m.get("cabs") or ()):
+            for item in raw_m.get("cabs") or ():
                 if not isinstance(item, Mapping):
                     continue
-                for k in (str(item.get("wav_filename") or "").strip(), Path(str(item.get("wav_path") or "")).name, str(item.get("name") or "").strip()):
+                for k in (
+                    str(item.get("wav_filename") or "").strip(),
+                    Path(str(item.get("wav_path") or "")).name,
+                    str(item.get("name") or "").strip(),
+                ):
                     if k:
                         manifest_meta[k] = dict(item)
             break
 
     audio_files = sorted(
-        p for p in root.iterdir() if p.is_file() and p.suffix.lower() in AUDIO_EXTS and not p.name.startswith(".")
+        p
+        for p in root.iterdir()
+        if p.is_file() and p.suffix.lower() in AUDIO_EXTS and not p.name.startswith(".")
     )
     if len(audio_files) < int(min_cabs):
-        raise ValueError(f"Cab IR bank {root} has {len(audio_files)} audio files, requires >= {min_cabs}")
+        raise ValueError(
+            f"Cab IR bank {root} has {len(audio_files)} audio files, requires >= {min_cabs}"
+        )
     audio_files = audio_files[: int(max_cabs)]
 
     specs: list[CabIRSpec] = []
     irs: list[np.ndarray] = []
     for p in audio_files:
         data, sr = sf.read(str(p), dtype="float32", always_2d=True)
-        norm_ir = trim_and_normalize_ir(data, sr=int(sr), target_sr=int(target_sr), n_taps=int(n_taps))
+        norm_ir = trim_and_normalize_ir(
+            data, sr=int(sr), target_sr=int(target_sr), n_taps=int(n_taps)
+        )
         comb_db = measure_ir_comb_score_db(norm_ir, sr=int(target_sr))
         meta = manifest_meta.get(p.name) or manifest_meta.get(p.stem) or {}
         cab_name = str(meta.get("name") or p.stem)
@@ -285,11 +339,21 @@ def build_cab_ir_bank_from_dir(
             )
         )
         irs.append(norm_ir)
-    return CabIRBank(specs=tuple(specs), irs=np.stack(irs, axis=0), sr=int(target_sr), n_taps=int(n_taps), source_dir=str(root))
+    return CabIRBank(
+        specs=tuple(specs),
+        irs=np.stack(irs, axis=0),
+        sr=int(target_sr),
+        n_taps=int(n_taps),
+        source_dir=str(root),
+    )
 
 
 def write_cab_bank_manifest(
-    ir_dir: str | Path, specs: Sequence[CabIRSpec | Mapping[str, Any]], *, sr: int = SR_DEFAULT, n_taps: int = DEFAULT_N_TAPS
+    ir_dir: str | Path,
+    specs: Sequence[CabIRSpec | Mapping[str, Any]],
+    *,
+    sr: int = SR_DEFAULT,
+    n_taps: int = DEFAULT_N_TAPS,
 ) -> Path:
     """Write `bank_manifest.json` inside `ir_dir` for deterministic metadata & VC2 mapping."""
     root = Path(ir_dir).expanduser().resolve()
@@ -297,7 +361,16 @@ def write_cab_bank_manifest(
     cabs = [s.to_dict() if isinstance(s, CabIRSpec) else dict(s) for s in specs]
     out_path = root / "bank_manifest.json"
     out_path.write_text(
-        json.dumps({"schema_version": 1, "sr": int(sr), "n_taps": int(n_taps), "n_cabs": len(cabs), "cabs": cabs}, indent=2),
+        json.dumps(
+            {
+                "schema_version": 1,
+                "sr": int(sr),
+                "n_taps": int(n_taps),
+                "n_cabs": len(cabs),
+                "cabs": cabs,
+            },
+            indent=2,
+        ),
         encoding="utf-8",
     )
     return out_path
@@ -314,13 +387,23 @@ def capture_studio_cab_ir_bank_spec(
     """Build a song-agnostic amp-cab IR capture specification for studio bank generation."""
     if not (1024 <= int(n_taps) <= MAX_TAPS):
         raise ValueError(f"capture n_taps must be in [1024, {MAX_TAPS}], got {n_taps}")
-    target_dir = Path(out_dir).expanduser().resolve() if out_dir is not None else DEFAULT_CAB_IR_BANK_DIR
-    catalog = list(cab_models) if cab_models is not None else [dict(c) for c in DEFAULT_STUDIO_CAB_CATALOG]
+    target_dir = (
+        Path(out_dir).expanduser().resolve() if out_dir is not None else DEFAULT_CAB_IR_BANK_DIR
+    )
+    catalog = (
+        list(cab_models)
+        if cab_models is not None
+        else [dict(c) for c in DEFAULT_STUDIO_CAB_CATALOG]
+    )
     cabs = [
         {
             "index": idx,
             "name": str(entry["name"]).strip(),
-            "wav_filename": (wav_fn := str(entry.get("wav_filename") or f"{idx:02d}_{str(entry['name']).strip()}.wav")),
+            "wav_filename": (
+                wav_fn := str(
+                    entry.get("wav_filename") or f"{idx:02d}_{str(entry['name']).strip()}.wav"
+                )
+            ),
             "wav_path": str(target_dir / wav_fn),
             "cab_family": str(entry.get("cab_family") or _infer_cab_family(str(entry["name"]))),
             "vc2_effect_id": entry.get("vc2_effect_id"),
@@ -363,11 +446,16 @@ def select_primary_rhythm_guitar_tracks(
     specs: Sequence[Any], *, topology: Any = None
 ) -> tuple[tuple[int, ...], str]:
     """Song-agnostically select primary rhythm guitar track(s) for DiffCabIR mounting."""
+
     def _is_excluded(name: str) -> bool:
         low = name.lower()
         return any(tok in low for tok in _LEAD_EXCLUDE_TOKS)
 
-    if topology is not None and hasattr(topology, "lr_sibling_pairs") and hasattr(topology, "by_tid"):
+    if (
+        topology is not None
+        and hasattr(topology, "lr_sibling_pairs")
+        and hasattr(topology, "by_tid")
+    ):
         by_tid = topology.by_tid
         sib_cands: list[tuple[int, int, int]] = []
         for l_tid, r_tid in topology.lr_sibling_pairs():
@@ -390,12 +478,20 @@ def select_primary_rhythm_guitar_tracks(
     def _side_hint(name: str) -> str | None:
         s = name.lower().strip()
         low = f" {s} "
-        is_l = any(t in low for t in _LEFT_TOKS) or (len(s) >= 3 and s.endswith("l") and s[-2] in " _-")
-        is_r = any(t in low for t in _RIGHT_TOKS) or (len(s) >= 3 and s.endswith("r") and s[-2] in " _-")
+        is_l = any(t in low for t in _LEFT_TOKS) or (
+            len(s) >= 3 and s.endswith("l") and s[-2] in " _-"
+        )
+        is_r = any(t in low for t in _RIGHT_TOKS) or (
+            len(s) >= 3 and s.endswith("r") and s[-2] in " _-"
+        )
         return "L" if (is_l and not is_r) else ("R" if (is_r and not is_l) else None)
 
-    leaf_rhythm = [s for s in specs if not s.is_bus and s.role == "rhythm_gtr" and not _is_excluded(s.name)]
-    leaf_gtr = [s for s in specs if not s.is_bus and s.role == "guitar" and not _is_excluded(s.name)]
+    leaf_rhythm = [
+        s for s in specs if not s.is_bus and s.role == "rhythm_gtr" and not _is_excluded(s.name)
+    ]
+    leaf_gtr = [
+        s for s in specs if not s.is_bus and s.role == "guitar" and not _is_excluded(s.name)
+    ]
     cands = leaf_rhythm if leaf_rhythm else leaf_gtr
 
     if len(cands) >= 2:
@@ -408,7 +504,9 @@ def select_primary_rhythm_guitar_tracks(
     if cands:
         return ((int(cands[0].track_idx),), "stereo_single")
 
-    bus_cands = [s for s in specs if s.role in ("rhythm_gtr", "guitar") and not _is_excluded(s.name)]
+    bus_cands = [
+        s for s in specs if s.role in ("rhythm_gtr", "guitar") and not _is_excluded(s.name)
+    ]
     if bus_cands:
         bus_cands.sort(key=lambda s: (0 if s.role == "rhythm_gtr" else 1, 0 if not s.is_bus else 1))
         return ((int(bus_cands[0].track_idx),), "stereo_single")
@@ -456,17 +554,34 @@ class DiffAsymmetricCabSimplex(nn.Module):
         self.mix_wet = float(max(0.0, min(1.0, mix_wet)))
         self.dev = torch.device(device)
 
-        self.register_buffer("ir_bank", torch.from_numpy(bank.irs).to(dtype=torch.float32, device=self.dev))
-        self.register_buffer("ir_comb_scores_db", torch.tensor([s.comb_score_db for s in bank.specs], dtype=torch.float32, device=self.dev))
-        self.register_buffer("snapped_indices", torch.tensor([-1, -1], dtype=torch.long, device=self.dev))
+        self.register_buffer(
+            "ir_bank", torch.from_numpy(bank.irs).to(dtype=torch.float32, device=self.dev)
+        )
+        self.register_buffer(
+            "ir_comb_scores_db",
+            torch.tensor(
+                [s.comb_score_db for s in bank.specs], dtype=torch.float32, device=self.dev
+            ),
+        )
+        self.register_buffer(
+            "snapped_indices", torch.tensor([-1, -1], dtype=torch.long, device=self.dev)
+        )
 
         self._comb_n_fft = max(2048, next_fft_size(self.n_taps * 2, 2048))
-        freqs = torch.fft.rfftfreq(self._comb_n_fft, d=1.0 / float(self.sr), dtype=torch.float32, device=self.dev)
+        freqs = torch.fft.rfftfreq(
+            self._comb_n_fft, d=1.0 / float(self.sr), dtype=torch.float32, device=self.dev
+        )
         band_mask = (freqs >= float(comb_f_lo_hz)) & (freqs <= float(comb_f_hi_hz))
         self.register_buffer("_comb_band_idx", torch.nonzero(band_mask, as_tuple=False).reshape(-1))
-        self._comb_smooth_k = max(9, int(round(260.0 / max(float(self.sr) / float(self._comb_n_fft), 1e-6))) | 1)
+        self._comb_smooth_k = max(
+            9, int(round(260.0 / max(float(self.sr) / float(self._comb_n_fft), 1e-6))) | 1
+        )
 
-        alt = torch.tensor([1.0 if (m % 2 == 0) else -1.0 for m in range(self.n_cabs)], dtype=torch.float32, device=self.dev)
+        alt = torch.tensor(
+            [1.0 if (m % 2 == 0) else -1.0 for m in range(self.n_cabs)],
+            dtype=torch.float32,
+            device=self.dev,
+        )
         self.logits_l = nn.Parameter(0.02 * alt)
         self.logits_r = nn.Parameter(-0.02 * alt)
 
@@ -485,19 +600,27 @@ class DiffAsymmetricCabSimplex(nn.Module):
             return self.tau
         frac = max(0.0, min(1.0, float(step) / float(total_steps - 1)))
         if schedule == "cosine":
-            self.tau = self.tau_min + 0.5 * (self.tau_init - self.tau_min) * (1.0 + math.cos(math.pi * frac))
+            self.tau = self.tau_min + 0.5 * (self.tau_init - self.tau_min) * (
+                1.0 + math.cos(math.pi * frac)
+            )
         elif schedule == "exp":
             self.tau = self.tau_init * ((self.tau_min / self.tau_init) ** frac)
         else:
-            raise ValueError(f"Unsupported annealing schedule={schedule!r}; expected 'exp' or 'cosine'")
+            raise ValueError(
+                f"Unsupported annealing schedule={schedule!r}; expected 'exp' or 'cosine'"
+            )
         self.tau = float(max(self.tau_min, min(self.tau_init, self.tau)))
         return self.tau
 
-    def _logits_to_simplex(self, logits: torch.Tensor, *, tau: float, use_gumbel: bool, hard: bool) -> torch.Tensor:
+    def _logits_to_simplex(
+        self, logits: torch.Tensor, *, tau: float, use_gumbel: bool, hard: bool
+    ) -> torch.Tensor:
         t = max(1e-4, float(tau))
         if use_gumbel and self.training and self.gumbel_noise_scale > 0.0:
             u = torch.rand_like(logits).clamp_(1e-6, 1.0 - 1e-6)
-            y_soft = F.softmax((logits + self.gumbel_noise_scale * (-torch.log(-torch.log(u)))) / t, dim=-1)
+            y_soft = F.softmax(
+                (logits + self.gumbel_noise_scale * (-torch.log(-torch.log(u)))) / t, dim=-1
+            )
         else:
             y_soft = F.softmax(logits / t, dim=-1)
         if hard:
@@ -524,13 +647,19 @@ class DiffAsymmetricCabSimplex(nn.Module):
         )
 
     def effective_irs(
-        self, pi_l: torch.Tensor | None = None, pi_r: torch.Tensor | None = None, *, tau: float | None = None
+        self,
+        pi_l: torch.Tensor | None = None,
+        pi_r: torch.Tensor | None = None,
+        *,
+        tau: float | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor]:
         """Return mixed effective IRs `(h_L, h_R)` of shape `(L,)`."""
         if pi_l is None or pi_r is None:
             pi_l, pi_r = self.simplex_weights(tau=tau)
         bank = self.ir_bank.to(device=pi_l.device, dtype=pi_l.dtype)
-        return torch.einsum("m,ml->l", pi_l, bank[:, 0, :]), torch.einsum("m,ml->l", pi_r, bank[:, 1, :])
+        return torch.einsum("m,ml->l", pi_l, bank[:, 0, :]), torch.einsum(
+            "m,ml->l", pi_r, bank[:, 1, :]
+        )
 
     def _spectral_comb_penalty(self, h: torch.Tensor) -> torch.Tensor:
         """Differentiable zero-comb notch & narrowband ripple penalty on a 1-D IR."""
@@ -538,15 +667,25 @@ class DiffAsymmetricCabSimplex(nn.Module):
         mag = torch.abs(H.index_select(0, self._comb_band_idx.to(device=h.device)))
         spec_db = 20.0 * torch.log10((mag / mag.amax().detach().clamp(min=1e-6)).clamp(min=1e-3))
         k, pad = self._comb_smooth_k, self._comb_smooth_k // 2
-        env = F.avg_pool1d(F.pad(spec_db.view(1, 1, -1), (pad, pad), mode="replicate"), kernel_size=k, stride=1).view(-1)
+        env = F.avg_pool1d(
+            F.pad(spec_db.view(1, 1, -1), (pad, pad), mode="replicate"), kernel_size=k, stride=1
+        ).view(-1)
         ripple = spec_db - env
         excess_ripple = F.relu(ripple.abs() - 0.85)
         excess_notch = F.relu(-ripple - 0.85)
         excess_curv = F.relu((spec_db[2:] - 2.0 * spec_db[1:-1] + spec_db[:-2]).abs() - 0.12)
-        return 0.45 * excess_ripple.pow(2).mean() + 0.40 * excess_notch.pow(2).mean() + 0.15 * excess_curv.pow(2).mean()
+        return (
+            0.45 * excess_ripple.pow(2).mean()
+            + 0.40 * excess_notch.pow(2).mean()
+            + 0.15 * excess_curv.pow(2).mean()
+        )
 
     def regularization_loss(
-        self, pi_l: torch.Tensor | None = None, pi_r: torch.Tensor | None = None, *, tau: float | None = None
+        self,
+        pi_l: torch.Tensor | None = None,
+        pi_r: torch.Tensor | None = None,
+        *,
+        tau: float | None = None,
     ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
         """Compute L/R asymmetry reward + zero-comb spectral smoothness + mild entropy reg."""
         if pi_l is None or pi_r is None:
@@ -559,13 +698,24 @@ class DiffAsymmetricCabSimplex(nn.Module):
 
         comb_l = self._spectral_comb_penalty(h_l)
         comb_r = self._spectral_comb_penalty(h_r)
-        reg_comb = 0.5 * (comb_l + comb_r) + self.mono_comb_weight * self._spectral_comb_penalty(0.5 * (h_l + h_r))
+        reg_comb = 0.5 * (comb_l + comb_r) + self.mono_comb_weight * self._spectral_comb_penalty(
+            0.5 * (h_l + h_r)
+        )
 
         log_m = math.log(max(2, self.n_cabs))
-        reg_ent = -0.5 * (
-            (pi_l * torch.log(pi_l.clamp(min=1e-8))).sum() + (pi_r * torch.log(pi_r.clamp(min=1e-8))).sum()
-        ) / log_m
-        total = self.asymmetry_weight * reg_asym + self.comb_smoothness_weight * reg_comb + self.entropy_weight * reg_ent
+        reg_ent = (
+            -0.5
+            * (
+                (pi_l * torch.log(pi_l.clamp(min=1e-8))).sum()
+                + (pi_r * torch.log(pi_r.clamp(min=1e-8))).sum()
+            )
+            / log_m
+        )
+        total = (
+            self.asymmetry_weight * reg_asym
+            + self.comb_smoothness_weight * reg_comb
+            + self.entropy_weight * reg_ent
+        )
         return total, {
             "reg_total": total,
             "reg_asymmetry": reg_asym,
@@ -581,13 +731,16 @@ class DiffAsymmetricCabSimplex(nn.Module):
         n = int(x.shape[-1])
         n_fft = next_fft_size(n + self.n_taps - 1, 2048)
         y = torch.fft.irfft(
-            torch.fft.rfft(x, n=n_fft, dim=-1) * torch.fft.rfft(h.to(device=x.device, dtype=x.dtype), n=n_fft, dim=-1),
+            torch.fft.rfft(x, n=n_fft, dim=-1)
+            * torch.fft.rfft(h.to(device=x.device, dtype=x.dtype), n=n_fft, dim=-1),
             n=n_fft,
             dim=-1,
         )[..., :n]
         return (self.mix_wet * y + (1.0 - self.mix_wet) * x) if self.mix_wet < 1.0 else y
 
-    def forward_channel(self, x: torch.Tensor, *, side: str, tau: float | None = None) -> torch.Tensor:
+    def forward_channel(
+        self, x: torch.Tensor, *, side: str, tau: float | None = None
+    ) -> torch.Tensor:
         """Apply Left (`side='L'`) or Right (`side='R'`) simplex cab IR to `[..., N]` or `[..., 2, N]`."""
         s = side.strip().upper()
         if s not in ("L", "R"):
@@ -600,20 +753,32 @@ class DiffAsymmetricCabSimplex(nn.Module):
     ) -> torch.Tensor | tuple[torch.Tensor, dict[str, Any]]:
         """Convolve stereo `[..., 2, N]` signal with independent L and R simplex cabinet IRs."""
         if x.ndim < 2 or x.shape[-2] != 2:
-            raise ValueError(f"DiffAsymmetricCabSimplex expects [..., 2, N] stereo tensor, got {tuple(x.shape)}")
+            raise ValueError(
+                f"DiffAsymmetricCabSimplex expects [..., 2, N] stereo tensor, got {tuple(x.shape)}"
+            )
         pi_l, pi_r = self.simplex_weights(tau=tau)
         h_l, h_r = self.effective_irs(pi_l, pi_r)
         n = int(x.shape[-1])
         n_fft = next_fft_size(n + self.n_taps - 1, 2048)
-        H = torch.fft.rfft(torch.stack([h_l, h_r], dim=0).to(device=x.device, dtype=x.dtype), n=n_fft, dim=-1)
+        H = torch.fft.rfft(
+            torch.stack([h_l, h_r], dim=0).to(device=x.device, dtype=x.dtype), n=n_fft, dim=-1
+        )
         X = torch.fft.rfft(x, n=n_fft, dim=-1)
-        y = torch.fft.irfft(X * H.view((1,) * (X.ndim - 2) + (2, int(H.shape[-1]))), n=n_fft, dim=-1)[..., :n]
+        y = torch.fft.irfft(
+            X * H.view((1,) * (X.ndim - 2) + (2, int(H.shape[-1]))), n=n_fft, dim=-1
+        )[..., :n]
         if self.mix_wet < 1.0:
             y = self.mix_wet * y + (1.0 - self.mix_wet) * x
         if not return_aux:
             return y
         reg_loss, reg_info = self.regularization_loss(pi_l, pi_r)
-        return y, {"pi_l": pi_l, "pi_r": pi_r, "tau": self.tau if tau is None else float(tau), "reg_loss": reg_loss, **reg_info}
+        return y, {
+            "pi_l": pi_l,
+            "pi_r": pi_r,
+            "tau": self.tau if tau is None else float(tau),
+            "reg_loss": reg_loss,
+            **reg_info,
+        }
 
     @torch.no_grad()
     def snap_winning_pair(
@@ -641,21 +806,38 @@ class DiffAsymmetricCabSimplex(nn.Module):
         t_list = [int(tid) for tid in (target_tracks or ())]
         vc2_export = {
             "left": {
-                "cab_name": spec_l.name, "cab_family": spec_l.cab_family, "wav_path": spec_l.wav_path,
-                "vc2_effect_id": spec_l.vc2_effect_id, "vc2_alt_effect_id": spec_l.vc2_alt_effect_id,
-                "vc2_attrs": dict(spec_l.vc2_attrs), "track_idx": t_list[0] if len(t_list) >= 1 else None,
+                "cab_name": spec_l.name,
+                "cab_family": spec_l.cab_family,
+                "wav_path": spec_l.wav_path,
+                "vc2_effect_id": spec_l.vc2_effect_id,
+                "vc2_alt_effect_id": spec_l.vc2_alt_effect_id,
+                "vc2_attrs": dict(spec_l.vc2_attrs),
+                "track_idx": t_list[0] if len(t_list) >= 1 else None,
             },
             "right": {
-                "cab_name": spec_r.name, "cab_family": spec_r.cab_family, "wav_path": spec_r.wav_path,
-                "vc2_effect_id": spec_r.vc2_effect_id, "vc2_alt_effect_id": spec_r.vc2_alt_effect_id,
-                "vc2_attrs": dict(spec_r.vc2_attrs), "track_idx": t_list[1] if len(t_list) >= 2 else (t_list[0] if len(t_list) == 1 else None),
+                "cab_name": spec_r.name,
+                "cab_family": spec_r.cab_family,
+                "wav_path": spec_r.wav_path,
+                "vc2_effect_id": spec_r.vc2_effect_id,
+                "vc2_alt_effect_id": spec_r.vc2_alt_effect_id,
+                "vc2_attrs": dict(spec_r.vc2_attrs),
+                "track_idx": t_list[1]
+                if len(t_list) >= 2
+                else (t_list[0] if len(t_list) == 1 else None),
             },
         }
         return CabSimplexSnapResult(
-            cab_l_idx=li, cab_r_idx=ri, cab_l_name=spec_l.name, cab_r_name=spec_r.name,
+            cab_l_idx=li,
+            cab_r_idx=ri,
+            cab_l_name=spec_l.name,
+            cab_r_name=spec_r.name,
             weights_l=[round(float(v), 6) for v in pi_l_t.cpu().tolist()],
             weights_r=[round(float(v), 6) for v in pi_r_t.cpu().tolist()],
-            cab_names=[s.name for s in self.specs], asymmetric=(li != ri), tau_final=round(t, 6),
-            comb_score_l_db=float(spec_l.comb_score_db), comb_score_r_db=float(spec_r.comb_score_db),
-            target_tracks=t_list, vc2_export=vc2_export,
+            cab_names=[s.name for s in self.specs],
+            asymmetric=(li != ri),
+            tau_final=round(t, 6),
+            comb_score_l_db=float(spec_l.comb_score_db),
+            comb_score_r_db=float(spec_r.comb_score_db),
+            target_tracks=t_list,
+            vc2_export=vc2_export,
         )

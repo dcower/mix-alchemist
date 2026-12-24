@@ -7,15 +7,16 @@ Thin `dsp_graph` `CompiledDspModule` wrappers preserving 100% public API:
   - `DiffQuadWidener`   <-> `alchemist/velvet_detune_stage` (AP-only pure quad mode)
   - `DiffBleedExpander` <-> `alchemist/drum_bleed_expander` (live-mic auto-gated)
 """
+
 from __future__ import annotations
 
 from typing import Any
 
 import torch
-
-from mix_alchemist.engine.bounded_param import BoundedParamModule as _BoundedP1Module
 from dsp_graph import GraphBuilder, compile_torch_module
 from dsp_graph.plugins import build_plugin, load_all_plugins
+
+from mix_alchemist.engine.bounded_param import BoundedParamModule as _BoundedP1Module
 from mix_alchemist.engine.dsp_plugin_spec import DSP_PLUGIN_SPECS
 
 load_all_plugins()
@@ -45,9 +46,18 @@ def _build_bleed_expander_graph():
     sc_lp_hz = b.param("sc_lp_hz", "Sidechain LPF (Hz)", 1500.0, 8000.0, 3500.0, step=50.0)
     slope = b.derive("slope", ratio - 1.0)
     x = b.input()
-    sc = b.svf(b.svf(x, "hp2", sc_hp_hz, impl="bq", name="sc_hp"), "lp2", sc_lp_hz, impl="bq", name="sc_lp")
-    env = b.env_follower(sc, mode="power", hop=4, att_ms=att_ms, rel_ms=rel_ms, link_expr=1.0, name="det")
-    gain = b.gain_curve(env, curve="soft_knee_expand", attrs={"thr_db": thr_db, "slope": slope, "max_atten_db": max_att, "knee_db": 6.0}, name="exp_gc")
+    sc = b.svf(
+        b.svf(x, "hp2", sc_hp_hz, impl="bq", name="sc_hp"), "lp2", sc_lp_hz, impl="bq", name="sc_lp"
+    )
+    env = b.env_follower(
+        sc, mode="power", hop=4, att_ms=att_ms, rel_ms=rel_ms, link_expr=1.0, name="det"
+    )
+    gain = b.gain_curve(
+        env,
+        curve="soft_knee_expand",
+        attrs={"thr_db": thr_db, "slope": slope, "max_atten_db": max_att, "knee_db": 6.0},
+        name="exp_gc",
+    )
     return b.build(b.mod_gain(x, gain, name="apply"))
 
 
@@ -58,19 +68,34 @@ def _build_pure_quad_graph():
         desc="Alchemist Pure 350-4500 Hz Quadrature Widener (Fast Pruned View)",
         category="bus",
     )
-    vel_pct = b.param("width_pct", "Velvet Quadrature Width (%)", 0.0, 45.0, 0.0, step=0.5, unit_scale=0.01)
+    vel_pct = b.param(
+        "width_pct", "Velvet Quadrature Width (%)", 0.0, 45.0, 0.0, step=0.5, unit_scale=0.01
+    )
     wet_pct = b.param("wet_pct", "Wet Mix (%)", 0.0, 100.0, 100.0, step=1.0, unit_scale=0.01)
     vg = b.derive("vel_g", (vel_pct * 0.01) * (wet_pct * 0.01))
     x = b.input("stereo")
-    vq = b.quad_allpass(x, vg, pure_quad=1.0, lo_hz=350.0, hi_hz=4800.0, hi_hz_pure=4500.0, name="vquad")
+    vq = b.quad_allpass(
+        x, vg, pure_quad=1.0, lo_hz=350.0, hi_hz=4800.0, hi_hz_pure=4500.0, name="vquad"
+    )
     return b.build(b.parallel_sum((x, vq), (1.0, 1.0), name="out"))
 
 
 class DiffSplitBandBass(_BoundedP1Module):
     """Thin `CompiledDspModule` wrapper for `alchemist/split_band_bass`."""
 
-    _RAILS: tuple[tuple[str, float, float, float], ...] = DSP_PLUGIN_SPECS[SPLIT_BAND_BASS_JSFX].to_rails(
-        ("fc_hz", "sub_thr_db", "sub_ratio", "grit_pct", "clank_db", "mud_max_db", "mud_thr_db", "balance_db"),
+    _RAILS: tuple[tuple[str, float, float, float], ...] = DSP_PLUGIN_SPECS[
+        SPLIT_BAND_BASS_JSFX
+    ].to_rails(
+        (
+            "fc_hz",
+            "sub_thr_db",
+            "sub_ratio",
+            "grit_pct",
+            "clank_db",
+            "mud_max_db",
+            "mud_thr_db",
+            "balance_db",
+        ),
         overrides={
             "fc_hz": (150.0, 250.0, 200.0),
             "sub_thr_db": (-30.0, -4.0, -18.0),
@@ -225,11 +250,26 @@ class DiffTapeSilkProxy(_BoundedP1Module):
 class DiffHFExciter(_BoundedP1Module):
     """Thin `CompiledDspModule` wrapper for `alchemist/hf_air_exciter`."""
 
-    EXCLUDED_ROLES: frozenset[str] = frozenset({
-        "drums", "drum", "kick", "snare", "cymbals", "cymbal", "overheads", "overhead", "room", "tom", "toms", "perc",
-    })
+    EXCLUDED_ROLES: frozenset[str] = frozenset(
+        {
+            "drums",
+            "drum",
+            "kick",
+            "snare",
+            "cymbals",
+            "cymbal",
+            "overheads",
+            "overhead",
+            "room",
+            "tom",
+            "toms",
+            "perc",
+        }
+    )
 
-    _RAILS: tuple[tuple[str, float, float, float], ...] = DSP_PLUGIN_SPECS[HF_EXCITER_JSFX].to_rails(
+    _RAILS: tuple[tuple[str, float, float, float], ...] = DSP_PLUGIN_SPECS[
+        HF_EXCITER_JSFX
+    ].to_rails(
         ("fc_hz", "drive", "air_blend_pct", "de_harsh_lpf_hz"),
     )
 
@@ -277,7 +317,9 @@ class DiffHFExciter(_BoundedP1Module):
 class DiffQuadWidener(_BoundedP1Module):
     """Thin `CompiledDspModule` wrapper for AP-only `alchemist/velvet_detune_stage` (`quad_mode=1`)."""
 
-    _RAILS: tuple[tuple[str, float, float, float], ...] = DSP_PLUGIN_SPECS[QUAD_WIDENER_JSFX].to_rails(
+    _RAILS: tuple[tuple[str, float, float, float], ...] = DSP_PLUGIN_SPECS[
+        QUAD_WIDENER_JSFX
+    ].to_rails(
         ("width_pct", "wet_pct"),
         overrides={"width_pct": (0.0, 45.0, 0.0)},
     )
@@ -365,7 +407,9 @@ def measure_drum_bleed_profile(x: torch.Tensor, sr: int = SR_DEFAULT) -> dict[st
 class DiffBleedExpander(_BoundedP1Module):
     """Thin `CompiledDspModule` wrapper for `alchemist/drum_bleed_expander` with live-mic auto-gate."""
 
-    _RAILS: tuple[tuple[str, float, float, float], ...] = DSP_PLUGIN_SPECS[BLEED_EXPANDER_JSFX].to_rails(
+    _RAILS: tuple[tuple[str, float, float, float], ...] = DSP_PLUGIN_SPECS[
+        BLEED_EXPANDER_JSFX
+    ].to_rails(
         ("thresh_db", "ratio", "max_atten_db", "att_ms", "rel_ms"),
     )
 

@@ -82,8 +82,20 @@ def load_audio(audio_path: str | Path, target_sr: int = 44100) -> tuple[np.ndarr
     if not Path(ffmpeg).exists():
         raise RuntimeError(f"ffmpeg not found; needed to decode {p.name}")
     cmd = [
-        ffmpeg, "-v", "error", "-i", str(p),
-        "-f", "f32le", "-acodec", "pcm_f32le", "-ac", "2", "-ar", str(target_sr), "-",
+        ffmpeg,
+        "-v",
+        "error",
+        "-i",
+        str(p),
+        "-f",
+        "f32le",
+        "-acodec",
+        "pcm_f32le",
+        "-ac",
+        "2",
+        "-ar",
+        str(target_sr),
+        "-",
     ]
     proc = subprocess.run(cmd, capture_output=True, check=True)
     raw = np.frombuffer(proc.stdout, dtype=np.float32)
@@ -93,7 +105,9 @@ def load_audio(audio_path: str | Path, target_sr: int = 44100) -> tuple[np.ndarr
     return raw[: n_frames * 2].reshape(n_frames, 2).copy(), target_sr
 
 
-def _k_weighting_filters(sr: int) -> tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]:
+def _k_weighting_filters(
+    sr: int,
+) -> tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]:
     """Compute exact ITU-R BS.1770-4 Stage 1 (pre-filter shelf) & Stage 2 (RLB HPF) biquads for sr."""
     # Stage 1: +4 dB high-shelf at 1681.97445 Hz, Q = 0.7071752369554196
     f0 = 1681.974450955533
@@ -101,9 +115,12 @@ def _k_weighting_filters(sr: int) -> tuple[tuple[np.ndarray, np.ndarray], tuple[
     Q = 0.7071752369554196
     K = math.tan(math.pi * f0 / sr)
     Vh = 10.0 ** (G / 20.0)
-    Vb = Vh ** 0.4996667741545416
+    Vb = Vh**0.4996667741545416
     a0 = 1.0 + K / Q + K * K
-    b1 = np.array([(Vh + Vb * K / Q + K * K) / a0, 2.0 * (K * K - Vh) / a0, (Vh - Vb * K / Q + K * K) / a0], dtype=np.float64)
+    b1 = np.array(
+        [(Vh + Vb * K / Q + K * K) / a0, 2.0 * (K * K - Vh) / a0, (Vh - Vb * K / Q + K * K) / a0],
+        dtype=np.float64,
+    )
     a1 = np.array([1.0, 2.0 * (K * K - 1.0) / a0, (1.0 - K / Q + K * K) / a0], dtype=np.float64)
 
     # Stage 2: RLB 2nd-order high-pass at 38.13547 Hz, Q = 0.5003270373238773
@@ -112,7 +129,9 @@ def _k_weighting_filters(sr: int) -> tuple[tuple[np.ndarray, np.ndarray], tuple[
     K2 = math.tan(math.pi * f0_2 / sr)
     a0_2 = 1.0 + K2 / Q_2 + K2 * K2
     b2 = np.array([1.0, -2.0, 1.0], dtype=np.float64) / a0_2
-    a2 = np.array([1.0, 2.0 * (K2 * K2 - 1.0) / a0_2, (1.0 - K2 / Q_2 + K2 * K2) / a0_2], dtype=np.float64)
+    a2 = np.array(
+        [1.0, 2.0 * (K2 * K2 - 1.0) / a0_2, (1.0 - K2 / Q_2 + K2 * K2) / a0_2], dtype=np.float64
+    )
     return (b1, a1), (b2, a2)
 
 
@@ -137,7 +156,12 @@ def _compute_bs1770(x: np.ndarray, sr: int) -> dict[str, float]:
     if len(sq) < win400:
         ms = max(float(np.mean(sq)), 1e-12)
         lufs = -0.691 + 10.0 * math.log10(ms)
-        return {"integrated_lufs": round(lufs, 2), "short_term_p95_lufs": round(lufs, 2), "short_term_max_lufs": round(lufs, 2), "lra_lu": 0.0}
+        return {
+            "integrated_lufs": round(lufs, 2),
+            "short_term_p95_lufs": round(lufs, 2),
+            "short_term_max_lufs": round(lufs, 2),
+            "lra_lu": 0.0,
+        }
 
     csum = np.empty(n + 1, dtype=np.float64)
     csum[0] = 0.0
@@ -149,7 +173,12 @@ def _compute_bs1770(x: np.ndarray, sr: int) -> dict[str, float]:
     # Absolute gate: -70 LUFS
     g1 = z400[l400 > -70.0]
     if len(g1) == 0:
-        return {"integrated_lufs": -70.0, "short_term_p95_lufs": -70.0, "short_term_max_lufs": -70.0, "lra_lu": 0.0}
+        return {
+            "integrated_lufs": -70.0,
+            "short_term_p95_lufs": -70.0,
+            "short_term_max_lufs": -70.0,
+            "lra_lu": 0.0,
+        }
     l_abs = -0.691 + 10.0 * math.log10(float(np.mean(g1)))
     # Relative gate: l_abs - 10 LU
     g2 = z400[l400 > (l_abs - 10.0)]
@@ -277,19 +306,19 @@ def _compute_stereo_metrics(x: np.ndarray, sr: int) -> dict[str, float]:
     chunk = 480000
     for off in range(0, n, chunk):
         end = min(n, off + chunk)
-        l = x[off:end, 0].astype(np.float64, copy=False)
-        r = x[off:end, 1].astype(np.float64, copy=False)
-        sll = float(np.dot(l, l))
-        srr = float(np.dot(r, r))
-        slr = float(np.dot(l, r))
+        left = x[off:end, 0].astype(np.float64, copy=False)
+        right = x[off:end, 1].astype(np.float64, copy=False)
+        sll = float(np.dot(left, left))
+        srr = float(np.dot(right, right))
+        slr = float(np.dot(left, right))
         sum_ll += sll
         sum_rr += srr
         sum_lr += slr
         # Exact algebra: |0.5*(l+r)|^2 = 0.25*(l^2 + r^2 + 2lr), |0.5*(l-r)|^2 = 0.25*(l^2 + r^2 - 2lr)
         sum_mm += 0.25 * (sll + srr + 2.0 * slr)
         sum_ss += 0.25 * (sll + srr - 2.0 * slr)
-        l_lo, zi_l = signal.sosfilt(sos, l, zi=zi_l)
-        r_lo, zi_r = signal.sosfilt(sos, r, zi=zi_r)
+        l_lo, zi_l = signal.sosfilt(sos, left, zi=zi_l)
+        r_lo, zi_r = signal.sosfilt(sos, right, zi=zi_r)
         lo_ll += float(np.dot(l_lo, l_lo))
         lo_rr += float(np.dot(r_lo, r_lo))
         lo_lr += float(np.dot(l_lo, r_lo))
@@ -340,7 +369,9 @@ def _is_temp_path(p: Path) -> bool:
 
 
 def _metrics_cache_path(p: Path, st: os.stat_result, target_sr: int) -> Path:
-    key = json.dumps([str(p), int(st.st_mtime_ns), int(st.st_size), _METRICS_CACHE_VERSION, int(target_sr)])
+    key = json.dumps(
+        [str(p), int(st.st_mtime_ns), int(st.st_size), _METRICS_CACHE_VERSION, int(target_sr)]
+    )
     digest = hashlib.sha1(key.encode("utf-8")).hexdigest()
     return _METRICS_CACHE_DIR / f"ref_metrics_{digest}.json"
 
@@ -410,7 +441,9 @@ def analyze_audio_metrics(
     """Compute complete objective mix/master metrics for a single audio file (with disk cache)."""
     is_file_path = isinstance(audio_path, (str, Path))
     if not is_file_path:
-        raise TypeError(f"analyze_audio_metrics expects a file path (str | Path), got {type(audio_path).__name__}")
+        raise TypeError(
+            f"analyze_audio_metrics expects a file path (str | Path), got {type(audio_path).__name__}"
+        )
     p = Path(audio_path).expanduser().resolve()
     if not p.exists():
         raise FileNotFoundError(p)
@@ -450,7 +483,9 @@ def analyze_audio_metrics(
                 "_mtime_ns": st.st_mtime_ns,
                 "_size": st.st_size,
             }
-            tmp = cache_file.with_name(f"{cache_file.name}.tmp.{os.getpid()}.{threading.get_ident()}")
+            tmp = cache_file.with_name(
+                f"{cache_file.name}.tmp.{os.getpid()}.{threading.get_ident()}"
+            )
             with tmp.open("w", encoding="utf-8") as f:
                 json.dump(payload, f)
             os.replace(tmp, cache_file)
@@ -489,7 +524,9 @@ def score_metrics_vs_ref(
     """Score precomputed audio metrics (0-100) against optional reference metrics or ref path."""
     m = cand_metrics
     if isinstance(ref_metrics, (str, Path)):
-        ref_m: dict[str, Any] | None = _get_ref_metrics_cached(ref_metrics, target_sr=int(m.get("samplerate", 44100)))
+        ref_m: dict[str, Any] | None = _get_ref_metrics_cached(
+            ref_metrics, target_sr=int(m.get("samplerate", 44100))
+        )
     else:
         ref_m = ref_metrics
 
@@ -498,10 +535,14 @@ def score_metrics_vs_ref(
     # 1. Headroom / True-Peak score (0-20)
     if m["true_peak_dbtp"] > 0.0:
         s_headroom = max(0.0, 12.0 - 4.0 * m["true_peak_dbtp"])
-        flags.append(f"TRUE-PEAK CLIPPING: {m['true_peak_dbtp']:+.2f} dBTP (>0 dBTP, {m['clipped_samples']} clipped samples)")
+        flags.append(
+            f"TRUE-PEAK CLIPPING: {m['true_peak_dbtp']:+.2f} dBTP (>0 dBTP, {m['clipped_samples']} clipped samples)"
+        )
     elif m["true_peak_dbtp"] > target_tp_max:
         s_headroom = 17.0
-        flags.append(f"Hot true peak: {m['true_peak_dbtp']:+.2f} dBTP (recommend <= {target_tp_max:+.1f} dBTP)")
+        flags.append(
+            f"Hot true peak: {m['true_peak_dbtp']:+.2f} dBTP (recommend <= {target_tp_max:+.1f} dBTP)"
+        )
     else:
         s_headroom = 20.0
 
@@ -510,7 +551,9 @@ def score_metrics_vs_ref(
     lufs_err = abs(m["integrated_lufs"] - tgt_lufs)
     s_loudness = max(0.0, 20.0 - 2.5 * max(0.0, lufs_err - 0.5))
     if lufs_err > 2.5:
-        flags.append(f"Loudness offset: {m['integrated_lufs']:.1f} LUFS vs target {tgt_lufs:.1f} LUFS ({m['integrated_lufs'] - tgt_lufs:+.1f} LU)")
+        flags.append(
+            f"Loudness offset: {m['integrated_lufs']:.1f} LUFS vs target {tgt_lufs:.1f} LUFS ({m['integrated_lufs'] - tgt_lufs:+.1f} LU)"
+        )
 
     # 3. Dynamics / PLR score (0-20) — prog-metal sweet spot PLR 8..13 dB
     if m["plr_db"] < 6.5:
@@ -532,15 +575,16 @@ def score_metrics_vs_ref(
         flags.append(f"Wide/phasey full-band stereo: corr={m['corr_full']:+.2f}")
     if abs(m["lr_balance_db"]) > 0.8:
         s_stereo -= min(5.0, (abs(m["lr_balance_db"]) - 0.8) * 3.0)
-        flags.append(f"L/R tilt: {m['lr_balance_db']:+.2f} dB ({'Left' if m['lr_balance_db'] > 0 else 'Right'} heavy)")
+        flags.append(
+            f"L/R tilt: {m['lr_balance_db']:+.2f} dB ({'Left' if m['lr_balance_db'] > 0 else 'Right'} heavy)"
+        )
     s_stereo = max(0.0, s_stereo)
 
     # 5. Spectral Balance score (0-20) — vs reference track if provided, else prog-metal slope target (-1.5..-0.4 dB/oct)
     ref_cmp: dict[str, Any] | None = None
     if ref_m:
         deltas = {
-            k: round(m["bands_db"][k] - ref_m["bands_db"][k], 2)
-            for k, _, _ in SPECTRAL_BANDS
+            k: round(m["bands_db"][k] - ref_m["bands_db"][k], 2) for k, _, _ in SPECTRAL_BANDS
         }
         rmse = round(math.sqrt(sum(v * v for v in deltas.values()) / len(deltas)), 2)
         s_spec = max(0.0, 20.0 - 3.0 * max(0.0, rmse - 1.0))
@@ -590,7 +634,11 @@ def score_audio(
 ) -> dict[str, Any]:
     """Score a rendered mix/master (0-100) with optional reference track comparison & flags."""
     m = analyze_audio_metrics(audio_path)
-    ref_m = _get_ref_metrics_cached(ref_path, target_sr=int(m.get("samplerate", 44100))) if ref_path else None
+    ref_m = (
+        _get_ref_metrics_cached(ref_path, target_sr=int(m.get("samplerate", 44100)))
+        if ref_path
+        else None
+    )
     return score_metrics_vs_ref(m, ref_m, target_lufs=target_lufs, target_tp_max=target_tp_max)
 
 
@@ -630,13 +678,18 @@ def score_audio_vs_refs(
 # Stem-Level Acoustic Cross-Correlation (Phase Alignment & Frequency Masking)
 # ---------------------------------------------------------------------------
 
+
 def analyze_stems_acoustic(stem_paths: list[str | Path], target_sr: int = 44100) -> dict[str, Any]:
     """Analyze rendered pre-master stems for headroom, pairwise phase alignment & frequency masking."""
     paths: list[Path] = []
     for sp in stem_paths:
         p = Path(sp).expanduser().resolve()
         if p.is_dir():
-            paths.extend(sorted(x for x in p.iterdir() if x.suffix.lower() in (".wav", ".flac", ".aif", ".aiff")))
+            paths.extend(
+                sorted(
+                    x for x in p.iterdir() if x.suffix.lower() in (".wav", ".flac", ".aif", ".aiff")
+                )
+            )
         elif p.exists():
             paths.append(p)
     if not paths:
@@ -690,7 +743,9 @@ def analyze_stems_acoustic(stem_paths: list[str | Path], target_sr: int = 44100)
                 best_off = 0
                 best_e = -1.0
                 for off in range(0, n - seg_len + 1, step):
-                    e = float(np.mean(a[off : off + seg_len] ** 2) * np.mean(b[off : off + seg_len] ** 2))
+                    e = float(
+                        np.mean(a[off : off + seg_len] ** 2) * np.mean(b[off : off + seg_len] ** 2)
+                    )
                     if e > best_e:
                         best_e, best_off = e, off
                 a_seg, b_seg = a[best_off : best_off + seg_len], b[best_off : best_off + seg_len]
@@ -715,7 +770,9 @@ def analyze_stems_acoustic(stem_paths: list[str | Path], target_sr: int = 44100)
                 # Check sum RMS gain if polarity flipped or time-aligned
                 sum_orig = math.sqrt(float(np.mean((a_seg + b_seg) ** 2)))
                 sum_inv = math.sqrt(float(np.mean((a_seg - b_seg) ** 2)))
-                inv_gain_db = round(20.0 * math.log10(max(sum_inv, 1e-12) / max(sum_orig, 1e-12)), 2)
+                inv_gain_db = round(
+                    20.0 * math.log10(max(sum_inv, 1e-12) / max(sum_orig, 1e-12)), 2
+                )
                 phase_checks.append(
                     {
                         "stem_a": names[i],

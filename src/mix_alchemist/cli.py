@@ -22,7 +22,12 @@ def _cmd_info(_args: argparse.Namespace) -> int:
     payload = {
         "name": "mix-alchemist",
         "version": __version__,
-        "subpackages": ["mix_alchemist.engine", "mix_alchemist.audit", "mix_alchemist.reaper", "reaper_kit"],
+        "subpackages": [
+            "mix_alchemist.engine",
+            "mix_alchemist.audit",
+            "mix_alchemist.reaper",
+            "reaper_kit",
+        ],
         "jsfx_plugins": jsfx_count,
     }
     print(json.dumps(payload, indent=2))
@@ -33,10 +38,14 @@ def _cmd_run(args: argparse.Namespace) -> int:
     from mix_alchemist.engine.alchemist_2 import main as engine_main
 
     argv = [
-        "--input", str(args.input),
-        "--mode", str(args.mode),
-        "--device", str(args.device),
-        "--out-dir", str(args.out_dir),
+        "--input",
+        str(args.input),
+        "--mode",
+        str(args.mode),
+        "--device",
+        str(args.device),
+        "--out-dir",
+        str(args.out_dir),
     ]
     if args.no_hypernet:
         argv.append("--no-hypernet")
@@ -58,15 +67,25 @@ def build_parser() -> argparse.ArgumentParser:
     sub = ap.add_subparsers(dest="command")
 
     sub.add_parser("version", help="Print package version").set_defaults(func=_cmd_version)
-    sub.add_parser("info", help="Print package and bundled JSFX summary").set_defaults(func=_cmd_info)
+    sub.add_parser("info", help="Print package and bundled JSFX summary").set_defaults(
+        func=_cmd_info
+    )
 
-    run_p = sub.add_parser("run", help="Run the Alchemist 2.0 mixing pipeline on a stem directory or session")
+    run_p = sub.add_parser(
+        "run", help="Run the Alchemist 2.0 mixing pipeline on a stem directory or session"
+    )
     run_p.add_argument("--input", required=True, help="Input stem folder or project path")
-    run_p.add_argument("--mode", default="fast", choices=["fast", "standard", "full"], help="Optimization preset")
+    run_p.add_argument(
+        "--mode", default="fast", choices=["fast", "standard", "full"], help="Optimization preset"
+    )
     run_p.add_argument("--device", default="auto", help="Compute device: auto, cpu, mps, or cuda")
     run_p.add_argument("--out-dir", required=True, help="Output directory for renders and reports")
-    run_p.add_argument("--no-hypernet", action="store_true", help="Disable optional pretrained hypernet warm-start")
-    run_p.add_argument("--dry-run", action="store_true", help="Inspect topology without writing renders")
+    run_p.add_argument(
+        "--no-hypernet", action="store_true", help="Disable optional pretrained hypernet warm-start"
+    )
+    run_p.add_argument(
+        "--dry-run", action="store_true", help="Inspect topology without writing renders"
+    )
     run_p.add_argument("--steps", type=int, default=None, help="Override optimization step count")
     run_p.add_argument("--song-name", default=None, help="Optional display label for reports")
     run_p.set_defaults(func=_cmd_run)

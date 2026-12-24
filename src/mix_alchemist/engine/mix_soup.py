@@ -18,6 +18,7 @@ Also provides deterministic archetype-diverse seed perturbations (`neutral`,
 Note: Intentionally does NOT import `alchemist_2` or `mix_explorer` to prevent
 circular imports.
 """
+
 from __future__ import annotations
 
 import copy
@@ -26,6 +27,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping, Sequence
 
 import numpy as np
+import torch
 from scipy.optimize import least_squares
 
 from mix_alchemist.engine.dsp_plugin_spec import DSP_PLUGIN_SPECS, get_slider_val
@@ -47,7 +49,18 @@ _DISCRETE_KEY_TOKENS: tuple[str, ...] = (
     "bypass",
 )
 
-_BAND_TYPES = ("Band", "Peak", "Peaking", "LowShelf", "HighShelf", "HPF", "HighPass", "LPF", "LowPass", "Notch")
+_BAND_TYPES = (
+    "Band",
+    "Peak",
+    "Peaking",
+    "LowShelf",
+    "HighShelf",
+    "HPF",
+    "HighPass",
+    "LPF",
+    "LowPass",
+    "Notch",
+)
 
 _FAMILY_ALIASES: dict[str, str] = {
     "kick": "drums",
@@ -123,7 +136,9 @@ def _weighted_majority_vote(values: Sequence[float], weights: Sequence[float]) -
         buckets[key] = buckets.get(key, 0.0) + float(w)
         if key not in first_order or float(w) > first_order[key][0]:
             first_order[key] = (float(w), -idx)
-    winner = max(buckets.keys(), key=lambda k: (round(buckets[k], 12), first_order[k][0], first_order[k][1]))
+    winner = max(
+        buckets.keys(), key=lambda k: (round(buckets[k], 12), first_order[k][0], first_order[k][1])
+    )
     return float(winner)
 
 
@@ -160,6 +175,7 @@ def _canonical_band_type(raw_type: Any) -> str:
 # ---------------------------------------------------------------------------
 # 1. RBJ Biquad Log-Magnitude Transfer-Function Evaluation & Refit
 # ---------------------------------------------------------------------------
+
 
 def log_spaced_freqs(sr: int = 44100, n_freqs: int = DEFAULT_LOG_MAG_N_FREQS) -> np.ndarray:
     """Return `n_freqs` log-spaced frequencies spanning `[25 Hz, min(18 kHz, 0.45*sr)]`."""
@@ -243,7 +259,9 @@ def _rbj_biquad_mag_sq(
     num_im = -b1 * sw - b2 * s2w
     den_re = a0 + a1 * cw + a2 * c2w
     den_im = -a1 * sw - a2 * s2w
-    return (num_re * num_re + num_im * num_im) / np.maximum(den_re * den_re + den_im * den_im, 1e-18)
+    return (num_re * num_re + num_im * num_im) / np.maximum(
+        den_re * den_re + den_im * den_im, 1e-18
+    )
 
 
 def reaeq_log_mag_db(
@@ -268,7 +286,9 @@ def reaeq_log_mag_db(
     return total_db
 
 
-def _bands_aligned(band_sets: Sequence[Sequence[Mapping[str, Any]]], rel_tol: float = 0.015) -> bool:
+def _bands_aligned(
+    band_sets: Sequence[Sequence[Mapping[str, Any]]], rel_tol: float = 0.015
+) -> bool:
     """Return True if all donor band sets share identical types & frequencies within `rel_tol`."""
     if not band_sets:
         return True
@@ -358,15 +378,17 @@ def _seed_cluster_bands(
                     best_d = d
                     matched = cl
             if matched is None:
-                clusters.append({
-                    "type": bt,
-                    "log2_f": log2_f,
-                    "w_freq": float(w) * abs(g),
-                    "log2_f_sum": log2_f * float(w) * abs(g),
-                    "g_sum": g * float(w),
-                    "bw_sum": bw * float(w) * abs(g),
-                    "w_bw": float(w) * abs(g),
-                })
+                clusters.append(
+                    {
+                        "type": bt,
+                        "log2_f": log2_f,
+                        "w_freq": float(w) * abs(g),
+                        "log2_f_sum": log2_f * float(w) * abs(g),
+                        "g_sum": g * float(w),
+                        "bw_sum": bw * float(w) * abs(g),
+                        "w_bw": float(w) * abs(g),
+                    }
+                )
             else:
                 wt = max(1e-6, float(w) * abs(g))
                 matched["log2_f_sum"] += log2_f * wt
@@ -419,7 +441,9 @@ def _seed_residual_bands(
             hi_i = idx
             while hi_i < n_f - 1 and sgn * resid[hi_i] > half:
                 hi_i += 1
-            bw_est = math.log2(max(freqs_hz[hi_i], freqs_hz[lo_i] * 1.08) / max(1.0, freqs_hz[lo_i]))
+            bw_est = math.log2(
+                max(freqs_hz[hi_i], freqs_hz[lo_i] * 1.08) / max(1.0, freqs_hz[lo_i])
+            )
             bw = float(np.clip(bw_est, 0.25, 1.8))
         g_clamped = float(np.clip(g_pk, -12.0, 12.0))
         seeds.append((bt, fc, g_clamped, bw))
@@ -438,7 +462,7 @@ def _fit_parametric_bands_lsq(
 ) -> tuple[list[dict[str, Any]], float]:
     """Refit parametric RBJ band `(log_freq, gain_db, bw_oct)` via bounded `least_squares`."""
     if not seeds:
-        return [], float(np.sqrt(np.mean(target_db ** 2)))
+        return [], float(np.sqrt(np.mean(target_db**2)))
     sr_f = float(sr)
     f_lo = float(max(20.0, freqs_hz[0] * 0.8))
     f_hi = float(min(20000.0, 0.45 * sr_f))
@@ -478,19 +502,21 @@ def _fit_parametric_bands_lsq(
         gtol=1e-4,
         max_nfev=int(max_nfev),
     )
-    rmse = float(np.sqrt(np.mean(res.fun ** 2)))
+    rmse = float(np.sqrt(np.mean(res.fun**2)))
     fitted: list[dict[str, Any]] = []
     for j, bt in enumerate(btypes):
         fc_j = math.exp(float(res.x[3 * j]))
         g_j = float(res.x[3 * j + 1])
         bw_j = float(res.x[3 * j + 2])
-        fitted.append({
-            "type": bt,
-            "freq_hz": round(fc_j, 1),
-            "gain_db": round(g_j, 2),
-            "bw_oct": round(bw_j, 2),
-            "enabled": True,
-        })
+        fitted.append(
+            {
+                "type": bt,
+                "freq_hz": round(fc_j, 1),
+                "gain_db": round(g_j, 2),
+                "bw_oct": round(bw_j, 2),
+                "enabled": True,
+            }
+        )
     return fitted, rmse
 
 
@@ -514,18 +540,35 @@ def refit_reaeq_bands_safe(
         out_bands: list[dict[str, Any]] = []
         for bi in range(len(active_sets[0])):
             bt = _canonical_band_type(active_sets[0][bi].get("type", "Band"))
-            f_avg = math.exp(_weighted_mean([math.log(max(12.0, float(s[bi].get("freq_hz", 1000.0)))) for s in active_sets], wn))
-            g_avg = 0.0 if bt in ("HPF", "LPF") else _weighted_mean([float(s[bi].get("gain_db", 0.0)) for s in active_sets], wn)
-            bw_avg = _weighted_mean([float(s[bi].get("bw_oct", 1.41 if bt in ("HPF", "LPF") else 1.0)) for s in active_sets], wn)
+            f_avg = math.exp(
+                _weighted_mean(
+                    [math.log(max(12.0, float(s[bi].get("freq_hz", 1000.0)))) for s in active_sets],
+                    wn,
+                )
+            )
+            g_avg = (
+                0.0
+                if bt in ("HPF", "LPF")
+                else _weighted_mean([float(s[bi].get("gain_db", 0.0)) for s in active_sets], wn)
+            )
+            bw_avg = _weighted_mean(
+                [
+                    float(s[bi].get("bw_oct", 1.41 if bt in ("HPF", "LPF") else 1.0))
+                    for s in active_sets
+                ],
+                wn,
+            )
             if bt not in ("HPF", "LPF") and abs(g_avg) < 0.06:
                 continue
-            out_bands.append({
-                "type": bt,
-                "freq_hz": round(f_avg, 1),
-                "gain_db": round(g_avg, 2),
-                "bw_oct": round(bw_avg, 2),
-                "enabled": True,
-            })
+            out_bands.append(
+                {
+                    "type": bt,
+                    "freq_hz": round(f_avg, 1),
+                    "gain_db": round(g_avg, 2),
+                    "bw_oct": round(bw_avg, 2),
+                    "enabled": True,
+                }
+            )
         return out_bands[:max_bands], {"method": "aligned_linear", "rmse_db": 0.0}
 
     # General non-convex path: average log-magnitude transfer functions & refit RBJ bands.
@@ -543,7 +586,9 @@ def refit_reaeq_bands_safe(
     if lpf is not None and len(fixed_filters) < max_bands:
         fixed_filters.append(lpf)
 
-    fixed_db = reaeq_log_mag_db(fixed_filters, freqs, sr=sr) if fixed_filters else np.zeros_like(freqs)
+    fixed_db = (
+        reaeq_log_mag_db(fixed_filters, freqs, sr=sr) if fixed_filters else np.zeros_like(freqs)
+    )
     resid_target = target_db - fixed_db
     max_param = max(0, int(max_bands) - len(fixed_filters))
 
@@ -551,7 +596,7 @@ def refit_reaeq_bands_safe(
     has_ls = any(_canonical_band_type(b.get("type")) == "LowShelf" for bs in band_sets for b in bs)
 
     if max_param == 0 or float(np.max(np.abs(resid_target))) < 0.06:
-        rmse0 = float(np.sqrt(np.mean(resid_target ** 2)))
+        rmse0 = float(np.sqrt(np.mean(resid_target**2)))
         return fixed_filters, {"method": "log_mag_fixed_only", "rmse_db": round(rmse0, 4)}
 
     seeds_a = _seed_cluster_bands(band_sets, wn, max_param)
@@ -595,6 +640,7 @@ def refit_reaeq_bands_safe(
 # 2. Safe Physical-Space Recipe Souping
 # ---------------------------------------------------------------------------
 
+
 def _clamp_jsfx_sliders(js_path: str, sliders: list[float]) -> list[float]:
     spec = DSP_PLUGIN_SPECS.get(str(js_path).strip())
     if spec is None or len(sliders) != len(spec.sliders):
@@ -625,7 +671,9 @@ def _soup_stem_align_group(
             sl = list(op.get("sliders") or DSP_PLUGIN_SPECS[STEM_ALIGN_JSFX].default_sliders())
             bals.append(float(get_slider_val(STEM_ALIGN_JSFX, sl, "bal_db", 0.0)))
             delays.append(float(get_slider_val(STEM_ALIGN_JSFX, sl, "delay_ms", 0.0)))
-            pols.append(1.0 if float(get_slider_val(STEM_ALIGN_JSFX, sl, "polarity", 0.0)) >= 0.5 else 0.0)
+            pols.append(
+                1.0 if float(get_slider_val(STEM_ALIGN_JSFX, sl, "polarity", 0.0)) >= 0.5 else 0.0
+            )
 
     bal_out = _weighted_mean(bals, weights)
     if (max(delays) - min(delays)) <= float(delay_coherence_ms) + 1e-9:
@@ -638,7 +686,14 @@ def _soup_stem_align_group(
     if abs(bal_out) < 0.05 and abs(delay_out) < 0.02 and pol_out < 0.5:
         return None
 
-    donor_name = next((str(op.get("custom_name")) for op, _ in sorted(present, key=lambda p: -p[1]) if op.get("custom_name")), f"AMX:align@T{track}")
+    donor_name = next(
+        (
+            str(op.get("custom_name"))
+            for op, _ in sorted(present, key=lambda p: -p[1])
+            if op.get("custom_name")
+        ),
+        f"AMX:align@T{track}",
+    )
     sl_out = _clamp_jsfx_sliders(STEM_ALIGN_JSFX, [round(bal_out, 3), round(delay_out, 3), pol_out])
     return {
         "op": "insert_jsfx",
@@ -770,16 +825,22 @@ def soup_recipes_safe(
             v_ws = [p[1] for p in pres]
         v_avg = _weighted_mean(v_vals, v_ws)
         ref_op = next(op for op in arr if op is not None)
-        out_ops.append({**copy.deepcopy(ref_op), "op": "set_track_vol", "track": t, "vol_db": round(v_avg, 3)})
+        out_ops.append(
+            {**copy.deepcopy(ref_op), "op": "set_track_vol", "track": t, "vol_db": round(v_avg, 3)}
+        )
 
     # 2. Track pan (linear average)
     for t in sorted(pans):
         arr = pans[t]
-        p_vals = [float(op.get("pan_db", op.get("pan", 0.0))) if op is not None else 0.0 for op in arr]
+        p_vals = [
+            float(op.get("pan_db", op.get("pan", 0.0))) if op is not None else 0.0 for op in arr
+        ]
         p_avg = _weighted_mean(p_vals, wn)
         ref_op = next(op for op in arr if op is not None)
         pan_key = "pan_db" if "pan_db" in ref_op else "pan"
-        out_ops.append({**copy.deepcopy(ref_op), "op": "set_track_pan", "track": t, pan_key: round(p_avg, 4)})
+        out_ops.append(
+            {**copy.deepcopy(ref_op), "op": "set_track_pan", "track": t, pan_key: round(p_avg, 4)}
+        )
 
     # 3. Track phase (STRICT weighted majority vote — never interpolate 0/1 to 0.5!)
     for t in sorted(phases):
@@ -788,16 +849,17 @@ def soup_recipes_safe(
         phase_key = next((k for k in ("phase", "invert", "polarity") if k in ref_op), "phase")
         use_bool = isinstance(ref_op.get(phase_key), bool)
         p_vals = [
-            (1.0 if bool(op.get(phase_key)) else 0.0) if op is not None else 0.0
-            for op in arr
+            (1.0 if bool(op.get(phase_key)) else 0.0) if op is not None else 0.0 for op in arr
         ]
         p_vote = 1 if _weighted_majority_vote(p_vals, wn) >= 0.5 else 0
-        out_ops.append({
-            **copy.deepcopy(ref_op),
-            "op": "set_track_phase",
-            "track": t,
-            phase_key: bool(p_vote) if use_bool else int(p_vote),
-        })
+        out_ops.append(
+            {
+                **copy.deepcopy(ref_op),
+                "op": "set_track_phase",
+                "track": t,
+                phase_key: bool(p_vote) if use_bool else int(p_vote),
+            }
+        )
 
     # 4. Track delay (coherence guard: <= 0.20 ms -> average, else top-weighted donor)
     for t in sorted(delays):
@@ -808,13 +870,18 @@ def soup_recipes_safe(
         else:
             d_out = d_vals[top_donor_idx]
         ref_op = next(op for op in arr if op is not None)
-        out_ops.append({**copy.deepcopy(ref_op), "op": "set_track_delay", "track": t, "delay_ms": round(d_out, 3)})
+        out_ops.append(
+            {
+                **copy.deepcopy(ref_op),
+                "op": "set_track_delay",
+                "track": t,
+                "delay_ms": round(d_out, 3),
+            }
+        )
 
     # 5. stem_trim_align (linear pan, coherent delay guard, majority-vote polarity)
     for t in sorted(aligns):
-        merged_a = _soup_stem_align_group(
-            aligns[t], wn, t, delay_coherence_ms=delay_coherence_ms
-        )
+        merged_a = _soup_stem_align_group(aligns[t], wn, t, delay_coherence_ms=delay_coherence_ms)
         if merged_a is not None:
             out_ops.append(merged_a)
 
@@ -830,14 +897,18 @@ def soup_recipes_safe(
         )
         if not fitted_bands:
             continue
-        best_pres_idx = max((i for i, op in enumerate(arr) if op is not None), key=lambda i: (wn[i], -i))
+        best_pres_idx = max(
+            (i for i, op in enumerate(arr) if op is not None), key=lambda i: (wn[i], -i)
+        )
         cname = str(arr[best_pres_idx].get("custom_name") or f"AMX:eq@T{t}")
         eq_op = {"op": "insert_reaeq", "track": int(t), "custom_name": cname, "bands": fitted_bands}
         if t == 0:
             eq_master_ops.append(eq_op)
         else:
             support_w = sum(wn[i] for i, op in enumerate(arr) if op is not None)
-            resp_l2 = float(np.sqrt(np.mean(reaeq_log_mag_db(fitted_bands, freqs_eval, sr=sr) ** 2)))
+            resp_l2 = float(
+                np.sqrt(np.mean(reaeq_log_mag_db(fitted_bands, freqs_eval, sr=sr) ** 2))
+            )
             eq_stem_cands.append((support_w, resp_l2, eq_op))
 
     eq_stem_cands.sort(key=lambda item: (item[0], item[1]), reverse=True)
@@ -849,7 +920,9 @@ def soup_recipes_safe(
     active_jsfx_tracks: set[int] = set()
     jsfx_out_nonmaster: list[dict[str, Any]] = []
     jsfx_out_master: list[dict[str, Any]] = []
-    for (t, jp, _tag), arr in sorted(jsfx_groups.items(), key=lambda kv: (kv[0][0] == 0, kv[0][0], kv[0][1], kv[0][2])):
+    for (t, jp, _tag), arr in sorted(
+        jsfx_groups.items(), key=lambda kv: (kv[0][0] == 0, kv[0][0], kv[0][1], kv[0][2])
+    ):
         pres = [(i, op, wn[i]) for i, op in enumerate(arr) if op is not None]
         sup_w = sum(w for _, _, w in pres)
         if t != 0 and sup_w < 0.5 - 1e-9:
@@ -874,7 +947,11 @@ def soup_recipes_safe(
         merged_js = copy.deepcopy(best_op)
         merged_js["sliders"] = sl_out
         if "quiet_ellip_mono_pct" in best_op:
-            q_vals = [float(op["quiet_ellip_mono_pct"]) for _, op, _ in valid_pres if "quiet_ellip_mono_pct" in op]
+            q_vals = [
+                float(op["quiet_ellip_mono_pct"])
+                for _, op, _ in valid_pres
+                if "quiet_ellip_mono_pct" in op
+            ]
             q_ws = [w for _, op, w in valid_pres if "quiet_ellip_mono_pct" in op]
             if q_vals:
                 merged_js["quiet_ellip_mono_pct"] = round(_weighted_mean(q_vals, q_ws), 1)
@@ -891,16 +968,20 @@ def soup_recipes_safe(
         # Keep sidechain/aux sends only when destination track carries active JSFX or is audio send (mode==0).
         if mode_s != 0 and int(t) not in active_jsfx_tracks:
             continue
-        v_db = _weighted_mean([float(op.get("vol_db", 0.0)) for op, _ in pres], [w for _, w in pres])
-        out_ops.append({
-            "op": "add_send",
-            "track": int(t),
-            "src_track": int(src_t),
-            "vol_db": round(v_db, 3),
-            "mode": int(mode_s),
-            "src_chan": int(src_c),
-            "dst_chan": int(dst_c),
-        })
+        v_db = _weighted_mean(
+            [float(op.get("vol_db", 0.0)) for op, _ in pres], [w for _, w in pres]
+        )
+        out_ops.append(
+            {
+                "op": "add_send",
+                "track": int(t),
+                "src_track": int(src_t),
+                "vol_db": round(v_db, 3),
+                "mode": int(mode_s),
+                "src_chan": int(src_c),
+                "dst_chan": int(dst_c),
+            }
+        )
 
     out_ops.extend(jsfx_out_nonmaster)
     # Preserve top-donor Track-0 ordering if present
@@ -910,7 +991,9 @@ def soup_recipes_safe(
         if o.get("op") == "insert_jsfx" and int(o.get("track", -1)) == 0
     }
     jsfx_out_master.sort(
-        key=lambda o: master_order.get((str(o.get("js_path", "")), str(o.get("custom_name", ""))), 999)
+        key=lambda o: master_order.get(
+            (str(o.get("js_path", "")), str(o.get("custom_name", ""))), 999
+        )
     )
     out_ops.extend(jsfx_out_master)
 
@@ -925,6 +1008,7 @@ def soup_recipes_safe(
 # ---------------------------------------------------------------------------
 # 3. Greedy Real-Oracle Model Soup
 # ---------------------------------------------------------------------------
+
 
 def _parse_eval_result(raw: Any) -> tuple[bool, float]:
     """Normalize `eval_fn(ops)` return into `(feasible: bool, score: float)`."""
@@ -992,7 +1076,11 @@ def greedy_real_oracle_soup(
 
     scored.sort(key=lambda item: (item["feasible"], item["score"], -item["idx"]), reverse=True)
     ind_summary = [
-        {"idx": int(it["idx"]), "feasible": bool(it["feasible"]), "score": round(float(it["score"]), 4)}
+        {
+            "idx": int(it["idx"]),
+            "feasible": bool(it["feasible"]),
+            "score": round(float(it["score"]), 4),
+        }
         for it in scored
     ]
 
@@ -1001,14 +1089,16 @@ def greedy_real_oracle_soup(
     selected: list[int] = [int(best["idx"])]
     best_ops = [copy.deepcopy(o) for o in best["ops"]]
     best_key = (bool(best["feasible"]), float(best["score"]))
-    trace: list[dict[str, Any]] = [{
-        "step": 0,
-        "added_idx": int(best["idx"]),
-        "accepted": True,
-        "feasible": best_key[0],
-        "score": round(best_key[1], 4),
-        "soup_size": 1,
-    }]
+    trace: list[dict[str, Any]] = [
+        {
+            "step": 0,
+            "added_idx": int(best["idx"]),
+            "accepted": True,
+            "feasible": best_key[0],
+            "score": round(best_key[1], 4),
+            "soup_size": 1,
+        }
+    ]
 
     for step_i, cand in enumerate(scored[1:], start=1):
         trial_ops = soup_recipes_safe(
@@ -1026,14 +1116,16 @@ def greedy_real_oracle_soup(
             selected.append(int(cand["idx"]))
             best_ops = trial_ops
             best_key = t_key
-        trace.append({
-            "step": step_i,
-            "added_idx": int(cand["idx"]),
-            "accepted": accepted,
-            "feasible": t_key[0],
-            "score": round(t_key[1], 4),
-            "soup_size": len(active_ops_list),
-        })
+        trace.append(
+            {
+                "step": step_i,
+                "added_idx": int(cand["idx"]),
+                "accepted": accepted,
+                "feasible": t_key[0],
+                "score": round(t_key[1], 4),
+                "soup_size": len(active_ops_list),
+            }
+        )
 
     orig_best_key = (bool(best["feasible"]), float(best["score"]))
     return GreedySoupResult(
@@ -1053,6 +1145,7 @@ def greedy_real_oracle_soup(
 # 4. Archetype-Diverse Seed Perturbations & 2-Rung ASHA Soup
 # ---------------------------------------------------------------------------
 
+
 def _spec_field(sp: Any, key: str, default: Any = None) -> Any:
     if isinstance(sp, Mapping):
         return sp.get(key, default)
@@ -1065,10 +1158,20 @@ def _spec_family(sp: Any) -> str:
         return _FAMILY_ALIASES[role]
     name = str(_spec_field(sp, "name", "")).strip().lower()
     for tok, fam in (
-        ("kick", "drums"), ("snare", "drums"), ("drum", "drums"), ("cym", "drums"), ("oh", "drums"), ("tom", "drums"),
-        ("bass", "bass"), ("sub", "bass"), ("808", "bass"),
-        ("gtr", "guitars"), ("guitar", "guitars"), ("lead", "guitars"),
-        ("vox", "vocals"), ("vocal", "vocals"),
+        ("kick", "drums"),
+        ("snare", "drums"),
+        ("drum", "drums"),
+        ("cym", "drums"),
+        ("oh", "drums"),
+        ("tom", "drums"),
+        ("bass", "bass"),
+        ("sub", "bass"),
+        ("808", "bass"),
+        ("gtr", "guitars"),
+        ("guitar", "guitars"),
+        ("lead", "guitars"),
+        ("vox", "vocals"),
+        ("vocal", "vocals"),
     ):
         if tok in name:
             return fam
@@ -1122,8 +1225,13 @@ def build_archetype_seed_deltas(
     """Produce deterministic complementary archetype starting perturbations aligned to `specs`."""
     count = max(1, int(n_starts))
     fams = [_spec_family(sp) for sp in specs]
-    tids = [int(_spec_field(sp, "track_idx", _spec_field(sp, "orig", i))) for i, sp in enumerate(specs)]
-    room_oks = [bool(_spec_field(sp, "room_ok", fams[i] in ("drums", "guitars", "vocals"))) for i, sp in enumerate(specs)]
+    tids = [
+        int(_spec_field(sp, "track_idx", _spec_field(sp, "orig", i))) for i, sp in enumerate(specs)
+    ]
+    room_oks = [
+        bool(_spec_field(sp, "room_ok", fams[i] in ("drums", "guitars", "vocals")))
+        for i, sp in enumerate(specs)
+    ]
     pan_oks = [bool(_spec_field(sp, "pan_ok", True)) for i, sp in enumerate(specs)]
 
     templates: list[dict[str, Any]] = [copy.deepcopy(t) for t in _ARCHETYPE_TEMPLATES[:count]]
@@ -1133,15 +1241,20 @@ def build_archetype_seed_deltas(
         g_off = round(2.2 * (math.sin(2.0 * math.pi * phi)), 2)
         b_off = round(2.0 * (math.cos(2.0 * math.pi * phi)), 2)
         d_off = round(1.5 * (math.sin(4.0 * math.pi * phi + 0.7)), 2)
-        templates.append({
-            "name": f"explore_{extra_i}",
-            "label": f"Quasi-Random Macro Seed {extra_i}",
-            "description": f"Deterministic macro perturbation (gtr={g_off:+.2f}, bass={b_off:+.2f}, drm={d_off:+.2f} dB).",
-            "fader_db": {"guitars": g_off, "bass": b_off, "drums": d_off},
-            "eq_db": {"bass": {"g_mid": round(0.7 * b_off, 2)}, "guitars": {"g_pr": round(0.4 * g_off, 2)}},
-            "pan_db": {},
-            "room_send": round(max(0.0, 0.04 * (0.5 + 0.5 * math.cos(3.0 * math.pi * phi))), 3),
-        })
+        templates.append(
+            {
+                "name": f"explore_{extra_i}",
+                "label": f"Quasi-Random Macro Seed {extra_i}",
+                "description": f"Deterministic macro perturbation (gtr={g_off:+.2f}, bass={b_off:+.2f}, drm={d_off:+.2f} dB).",
+                "fader_db": {"guitars": g_off, "bass": b_off, "drums": d_off},
+                "eq_db": {
+                    "bass": {"g_mid": round(0.7 * b_off, 2)},
+                    "guitars": {"g_pr": round(0.4 * g_off, 2)},
+                },
+                "pan_db": {},
+                "room_send": round(max(0.0, 0.04 * (0.5 + 0.5 * math.cos(3.0 * math.pi * phi))), 3),
+            }
+        )
 
     out: list[dict[str, Any]] = []
     for tpl in templates:
@@ -1162,16 +1275,20 @@ def build_archetype_seed_deltas(
             round(r_boost if (room_oks[i] and fams[i] == "drums") else 0.0, 4)
             for i in range(len(specs))
         ]
-        out.append({
-            "name": str(tpl["name"]),
-            "label": str(tpl["label"]),
-            "description": str(tpl["description"]),
-            "fader_delta_db": fader_vec,
-            "fader_by_track": {tids[i]: fader_vec[i] for i in range(len(tids)) if abs(fader_vec[i]) > 1e-6},
-            "eq_delta_db": eq_vecs,
-            "pan_delta_db": pan_vec,
-            "room_send_delta": room_vec,
-        })
+        out.append(
+            {
+                "name": str(tpl["name"]),
+                "label": str(tpl["label"]),
+                "description": str(tpl["description"]),
+                "fader_delta_db": fader_vec,
+                "fader_by_track": {
+                    tids[i]: fader_vec[i] for i in range(len(tids)) if abs(fader_vec[i]) > 1e-6
+                },
+                "eq_delta_db": eq_vecs,
+                "pan_delta_db": pan_vec,
+                "room_send_delta": room_vec,
+            }
+        )
     return out
 
 
@@ -1179,7 +1296,6 @@ def apply_archetype_seed_delta(graph: Any, seed_delta: Mapping[str, Any] | None)
     """Apply an archetype perturbation safely in-place to a `DiffMixGraph` under `no_grad`."""
     if not seed_delta:
         return False
-    import torch
 
     f_vec = seed_delta.get("fader_delta_db") or ()
     eq_vecs = seed_delta.get("eq_delta_db") or {}
@@ -1200,7 +1316,9 @@ def apply_archetype_seed_delta(graph: Any, seed_delta: Mapping[str, Any] | None)
             eq_lim = graph.eq_lim[:n].clamp(min=1e-6)
             has_eq = graph.eq_lim[:n] > 1e-4
             n_cols = int(graph.eq_block.shape[1]) - 1
-            col_keys = ("g_lm", "g_mid", "g_pr", "g_air") if n_cols == 4 else ("g_lm", "g_pr", "g_air")
+            col_keys = (
+                ("g_lm", "g_mid", "g_pr", "g_air") if n_cols == 4 else ("g_lm", "g_pr", "g_air")
+            )
             for ci, bk in enumerate(col_keys, start=1):
                 vals = eq_vecs.get(bk) or ()
                 if not vals:
@@ -1212,14 +1330,18 @@ def apply_archetype_seed_delta(graph: Any, seed_delta: Mapping[str, Any] | None)
                 if bk == "g_air" and hasattr(graph, "g_air_hi"):
                     scale = torch.where(dv >= 0.0, graph.g_air_hi[:n].clamp(min=1e-6), eq_lim)
                 delta_norm = torch.where(has_eq, dv / scale, torch.zeros_like(dv))
-                graph.eq_block[:n, ci].copy_(torch.clamp(graph.eq_block[:n, ci] + delta_norm, -1.0, 1.0))
+                graph.eq_block[:n, ci].copy_(
+                    torch.clamp(graph.eq_block[:n, ci] + delta_norm, -1.0, 1.0)
+                )
 
         if r_vec and hasattr(graph, "room_send") and hasattr(graph, "room_send_cap"):
             dr = torch.tensor(r_vec[:n], dtype=dt, device=dev)
             if float(dr.abs().max().item()) > 1e-6:
                 rm = graph.room_mask[:n] if hasattr(graph, "room_mask") else torch.ones_like(dr)
                 rcap = graph.room_send_cap[:n]
-                graph.room_send[:n].copy_(torch.clamp(graph.room_send[:n] + dr * rm, torch.zeros_like(rcap), rcap))
+                graph.room_send[:n].copy_(
+                    torch.clamp(graph.room_send[:n] + dr * rm, torch.zeros_like(rcap), rcap)
+                )
     return True
 
 
@@ -1282,17 +1404,21 @@ def run_two_rung_asha_soup(
         raw = run_start_fn(sd, rung=0, sr=int(rung0_sr))
         ops, payload = _unpack_run_output(raw)
         feas, sc = _parse_eval_result(eval_fn(copy.deepcopy(ops)))
-        r0_records.append({
-            "idx": idx,
-            "name": str(sd.get("name", f"start_{idx}")),
-            "seed_delta": sd,
-            "ops": ops,
-            "payload": payload,
-            "feasible": bool(feas),
-            "score": float(sc) if math.isfinite(sc) else -1e9,
-        })
+        r0_records.append(
+            {
+                "idx": idx,
+                "name": str(sd.get("name", f"start_{idx}")),
+                "seed_delta": sd,
+                "ops": ops,
+                "payload": payload,
+                "feasible": bool(feas),
+                "score": float(sc) if math.isfinite(sc) else -1e9,
+            }
+        )
 
-    r0_sorted = sorted(r0_records, key=lambda r: (r["feasible"], r["score"], -r["idx"]), reverse=True)
+    r0_sorted = sorted(
+        r0_records, key=lambda r: (r["feasible"], r["score"], -r["idx"]), reverse=True
+    )
     promoted = r0_sorted[:k_prom]
     promoted_names = [r["name"] for r in promoted]
 
@@ -1301,14 +1427,16 @@ def run_two_rung_asha_soup(
         raw1 = run_start_fn(rec["seed_delta"], rung=1, sr=int(sr), prev_result=rec["payload"])
         ops1, payload1 = _unpack_run_output(raw1)
         feas1, sc1 = _parse_eval_result(eval_fn(copy.deepcopy(ops1)))
-        r1_records.append({
-            "idx": rec["idx"],
-            "name": rec["name"],
-            "ops": ops1,
-            "payload": payload1,
-            "feasible": bool(feas1),
-            "score": float(sc1) if math.isfinite(sc1) else -1e9,
-        })
+        r1_records.append(
+            {
+                "idx": rec["idx"],
+                "name": rec["name"],
+                "ops": ops1,
+                "payload": payload1,
+                "feasible": bool(feas1),
+                "score": float(sc1) if math.isfinite(sc1) else -1e9,
+            }
+        )
 
     soup_res = greedy_real_oracle_soup(
         [r["ops"] for r in r1_records],
@@ -1321,11 +1449,22 @@ def run_two_rung_asha_soup(
     lead_payload = r1_records[soup_res.selected_indices[0]]["payload"]
 
     r0_summary = [
-        {"idx": r["idx"], "name": r["name"], "feasible": r["feasible"], "score": round(r["score"], 4), "promoted": r["name"] in promoted_names}
+        {
+            "idx": r["idx"],
+            "name": r["name"],
+            "feasible": r["feasible"],
+            "score": round(r["score"], 4),
+            "promoted": r["name"] in promoted_names,
+        }
         for r in r0_sorted
     ]
     r1_summary = [
-        {"idx": r["idx"], "name": r["name"], "feasible": r["feasible"], "score": round(r["score"], 4)}
+        {
+            "idx": r["idx"],
+            "name": r["name"],
+            "feasible": r["feasible"],
+            "score": round(r["score"], 4),
+        }
         for r in r1_records
     ]
     return AshaSoupResult(

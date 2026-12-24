@@ -10,6 +10,7 @@ JSFX used by Alchemist 2.0:
     synchronizes `sliderN:def<min,max,step>` lines in `.jsfx` from `DSP_PLUGIN_SPECS`.
   - `audit_all_jsfx_specs` and `validate_recipe_ops_sliders` enforce header & recipe parity.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -63,10 +64,18 @@ class SliderSpec:
             raise ValueError(f"SliderSpec.idx must be >= 1, got {self.idx}")
         if not self.name or not self.name.strip():
             raise ValueError(f"SliderSpec.name must be non-empty for slider{self.idx}")
-        if not (math.isfinite(self.min_val) and math.isfinite(self.max_val) and math.isfinite(self.default)):
-            raise ValueError(f"SliderSpec slider{self.idx} ({self.name}) has non-finite bounds/default")
+        if not (
+            math.isfinite(self.min_val)
+            and math.isfinite(self.max_val)
+            and math.isfinite(self.default)
+        ):
+            raise ValueError(
+                f"SliderSpec slider{self.idx} ({self.name}) has non-finite bounds/default"
+            )
         if self.min_val > self.max_val:
-            raise ValueError(f"SliderSpec slider{self.idx} ({self.name}): min_val={self.min_val} > max_val={self.max_val}")
+            raise ValueError(
+                f"SliderSpec slider{self.idx} ({self.name}): min_val={self.min_val} > max_val={self.max_val}"
+            )
         if not (self.min_val - 1e-6 <= self.default <= self.max_val + 1e-6):
             raise ValueError(
                 f"SliderSpec slider{self.idx} ({self.name}): default={self.default} outside [{self.min_val}, {self.max_val}]"
@@ -74,7 +83,9 @@ class SliderSpec:
         if not self.key:
             object.__setattr__(self, "key", _slugify_key(self.name, int(self.idx)))
         elif not self.key.isidentifier():
-            raise ValueError(f"SliderSpec slider{self.idx}: key={self.key!r} must be a valid Python identifier")
+            raise ValueError(
+                f"SliderSpec slider{self.idx}: key={self.key!r} must be a valid Python identifier"
+            )
 
     @property
     def index(self) -> int:
@@ -98,7 +109,9 @@ class DspPluginSpec:
         idxs = [s.idx for s in self.sliders]
         expected = list(range(1, len(self.sliders) + 1))
         if idxs != expected:
-            raise ValueError(f"DspPluginSpec({self.js_path}) has non-contiguous slider indices: {idxs} != {expected}")
+            raise ValueError(
+                f"DspPluginSpec({self.js_path}) has non-contiguous slider indices: {idxs} != {expected}"
+            )
         keys = [s.key for s in self.sliders]
         if len(set(keys)) != len(keys):
             raise ValueError(f"DspPluginSpec({self.js_path}) has duplicate slider keys: {keys}")
@@ -150,7 +163,9 @@ class DspPluginSpec:
         for item in items:
             if isinstance(item, str):
                 rail_name, slider_ref = item, item
-            elif isinstance(item, tuple) and len(item) == 2 and all(isinstance(x, str) for x in item):
+            elif (
+                isinstance(item, tuple) and len(item) == 2 and all(isinstance(x, str) for x in item)
+            ):
                 rail_name, slider_ref = item
             else:
                 raise TypeError(
@@ -190,7 +205,9 @@ class DspPluginSpec:
                     )
                 rails.append((rail_name, o_lo, o_hi, o_init))
             else:
-                rails.append((rail_name, float(spec.min_val), float(spec.max_val), float(spec.default)))
+                rails.append(
+                    (rail_name, float(spec.min_val), float(spec.max_val), float(spec.default))
+                )
 
         unused_ov = sorted(set(ov_map) - consumed_ov)
         if unused_ov:
@@ -245,7 +262,9 @@ class DspPluginSpec:
         for val, spec in zip(vals, self.sliders):
             fv = float(val)
             if not math.isfinite(fv):
-                errors.append(f"{self.js_path} slider{spec.idx} ({spec.name}): non-finite value {val!r}")
+                errors.append(
+                    f"{self.js_path} slider{spec.idx} ({spec.name}): non-finite value {val!r}"
+                )
             elif not (spec.min_val - tol <= fv <= spec.max_val + tol):
                 errors.append(
                     f"{self.js_path} slider{spec.idx} ({spec.name}): {fv} outside [{spec.min_val}, {spec.max_val}]"
@@ -288,16 +307,35 @@ class DspPluginSpec:
 
             idx = int(m.group(1))
             if idx not in by_idx:
-                raise ValueError(f"{self.js_path} ({fpath}): unexpected slider{idx} not in DspPluginSpec")
+                raise ValueError(
+                    f"{self.js_path} ({fpath}): unexpected slider{idx} not in DspPluginSpec"
+                )
             found_idxs.add(idx)
             spec = by_idx[idx]
             colon, old_def, old_min, old_max, old_step, old_tail = (
-                m.group(2), m.group(3), m.group(4), m.group(5), m.group(6), m.group(7),
+                m.group(2),
+                m.group(3),
+                m.group(4),
+                m.group(5),
+                m.group(6),
+                m.group(7),
             )
 
-            new_def = old_def if abs(float(old_def.strip()) - spec.default) <= tol else _format_like(spec.default, old_def)
-            new_min = old_min if abs(float(old_min.strip()) - spec.min_val) <= tol else _format_like(spec.min_val, old_min)
-            new_max = old_max if abs(float(old_max.strip()) - spec.max_val) <= tol else _format_like(spec.max_val, old_max)
+            new_def = (
+                old_def
+                if abs(float(old_def.strip()) - spec.default) <= tol
+                else _format_like(spec.default, old_def)
+            )
+            new_min = (
+                old_min
+                if abs(float(old_min.strip()) - spec.min_val) <= tol
+                else _format_like(spec.min_val, old_min)
+            )
+            new_max = (
+                old_max
+                if abs(float(old_max.strip()) - spec.max_val) <= tol
+                else _format_like(spec.max_val, old_max)
+            )
 
             if "//" in old_tail:
                 label_part, comment_rest = old_tail.split("//", 1)
@@ -319,7 +357,9 @@ class DspPluginSpec:
 
         missing = sorted(set(by_idx) - found_idxs)
         if missing:
-            raise ValueError(f"{self.js_path} ({fpath}): missing sliderN lines in JSFX header: {missing}")
+            raise ValueError(
+                f"{self.js_path} ({fpath}): missing sliderN lines in JSFX header: {missing}"
+            )
 
         if diffs and not dry_run:
             fpath.write_text("".join(new_lines), encoding="utf-8")
@@ -335,7 +375,14 @@ class DspPluginSpec:
 
 
 def _s(idx: int, key: str, name: str, min_val: float, max_val: float, default: float) -> SliderSpec:
-    return SliderSpec(idx=idx, key=key, name=name, min_val=float(min_val), max_val=float(max_val), default=float(default))
+    return SliderSpec(
+        idx=idx,
+        key=key,
+        name=name,
+        min_val=float(min_val),
+        max_val=float(max_val),
+        default=float(default),
+    )
 
 
 def _spec(
@@ -542,7 +589,12 @@ def evaluate_dead_fx(op: Mapping[str, Any]) -> str | None:
         return None
     spec = DSP_PLUGIN_SPECS.get(jp)
     sl = op.get("sliders")
-    if spec is None or not isinstance(sl, Sequence) or isinstance(sl, (str, bytes)) or len(sl) < spec.n_sliders:
+    if (
+        spec is None
+        or not isinstance(sl, Sequence)
+        or isinstance(sl, (str, bytes))
+        or len(sl) < spec.n_sliders
+    ):
         return None
     comb, conds = rule
     matches: list[bool] = []
@@ -579,7 +631,9 @@ def parse_jsfx_header(jsfx_file: Path | str) -> list[SliderSpec]:
         min_val = float(m.group(3).strip())
         max_val = float(m.group(4).strip())
         label = m.group(6).strip() or f"slider{idx}"
-        parsed.append(SliderSpec(idx=idx, name=label, min_val=min_val, max_val=max_val, default=default))
+        parsed.append(
+            SliderSpec(idx=idx, name=label, min_val=min_val, max_val=max_val, default=default)
+        )
     parsed.sort(key=lambda s: s.idx)
     if not parsed:
         raise ValueError(f"No sliderN: declarations found in JSFX {p}")
@@ -612,13 +666,21 @@ def audit_jsfx_spec(
         if h.idx != s.idx:
             errors.append(f"{spec.js_path}: slider idx mismatch header={h.idx} vs spec={s.idx}")
         if abs(h.min_val - s.min_val) > tol:
-            errors.append(f"{spec.js_path} slider{s.idx} ({s.name}): min mismatch header={h.min_val} vs spec={s.min_val}")
+            errors.append(
+                f"{spec.js_path} slider{s.idx} ({s.name}): min mismatch header={h.min_val} vs spec={s.min_val}"
+            )
         if abs(h.max_val - s.max_val) > tol:
-            errors.append(f"{spec.js_path} slider{s.idx} ({s.name}): max mismatch header={h.max_val} vs spec={s.max_val}")
+            errors.append(
+                f"{spec.js_path} slider{s.idx} ({s.name}): max mismatch header={h.max_val} vs spec={s.max_val}"
+            )
         if abs(h.default - s.default) > tol:
-            errors.append(f"{spec.js_path} slider{s.idx} ({s.name}): default mismatch header={h.default} vs spec={s.default}")
+            errors.append(
+                f"{spec.js_path} slider{s.idx} ({s.name}): default mismatch header={h.default} vs spec={s.default}"
+            )
         if h.name.strip().lower() != s.name.strip().lower():
-            errors.append(f"{spec.js_path} slider{s.idx}: name mismatch header={h.name!r} vs spec={s.name!r}")
+            errors.append(
+                f"{spec.js_path} slider{s.idx}: name mismatch header={h.name!r} vs spec={s.name!r}"
+            )
     return errors
 
 
@@ -703,7 +765,9 @@ def validate_recipe_ops_sliders(
         jp = str(op.get("js_path", "")).strip()
         sliders = op.get("sliders")
         if not isinstance(sliders, Sequence) or isinstance(sliders, (str, bytes)):
-            errors.append(f"op[{idx_op}] ({jp}): sliders must be a sequence, got {type(sliders).__name__}")
+            errors.append(
+                f"op[{idx_op}] ({jp}): sliders must be a sequence, got {type(sliders).__name__}"
+            )
             continue
         spec = reg.get(jp)
         if spec is not None:
@@ -711,7 +775,9 @@ def validate_recipe_ops_sliders(
                 errors.append(f"op[{idx_op}] {err}")
         elif jp.startswith("alchemist/"):
             if require_registered:
-                errors.append(f"op[{idx_op}]: unregistered Alchemist JSFX {jp!r} missing from DSP_PLUGIN_SPECS")
+                errors.append(
+                    f"op[{idx_op}]: unregistered Alchemist JSFX {jp!r} missing from DSP_PLUGIN_SPECS"
+                )
             else:
                 try:
                     hdr = parse_jsfx_header(resolve_jsfx_file(jp, jsfx_root=jsfx_root))
@@ -724,11 +790,26 @@ def validate_recipe_ops_sliders(
 
 
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(description="Alchemist 2.0 JSFX SSOT Spec Auditor & Header Sync CLI")
-    ap.add_argument("--sync-headers", action="store_true", help="Check or update sliderN headers in JSFX files from DSP_PLUGIN_SPECS")
-    ap.add_argument("--apply", action="store_true", help="Write header updates in-place (default is dry-run)")
-    ap.add_argument("--audit", action="store_true", help="Run full header<->spec audit across DSP_PLUGIN_SPECS")
-    ap.add_argument("--jsfx-root", type=str, default=None, help="Optional JSFX root directory (defaults to jsfx/)")
+    ap = argparse.ArgumentParser(
+        description="Alchemist 2.0 JSFX SSOT Spec Auditor & Header Sync CLI"
+    )
+    ap.add_argument(
+        "--sync-headers",
+        action="store_true",
+        help="Check or update sliderN headers in JSFX files from DSP_PLUGIN_SPECS",
+    )
+    ap.add_argument(
+        "--apply", action="store_true", help="Write header updates in-place (default is dry-run)"
+    )
+    ap.add_argument(
+        "--audit", action="store_true", help="Run full header<->spec audit across DSP_PLUGIN_SPECS"
+    )
+    ap.add_argument(
+        "--jsfx-root",
+        type=str,
+        default=None,
+        help="Optional JSFX root directory (defaults to jsfx/)",
+    )
     return ap
 
 

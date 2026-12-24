@@ -14,14 +14,20 @@ jobs:
       - name: Install package and dependencies
         run: |
           uv venv --python 3.11
-          uv pip install --python .venv/bin/python pytest ruff "numpy>=1.26" "scipy>=1.12" "torch>=2.2" "soundfile>=0.12" "pyloudnorm>=0.1.1"
-          uv pip install --python .venv/bin/python --no-deps -e .
-      - name: Run unit tests (boundary & pure-DSP)
+          uv pip install --python .venv/bin/python \
+            "git+https://github.com/dcower/dsp-graph.git" \
+            "git+https://github.com/dcower/reaper-kit.git" \
+            ".[dsp,dev]"
+      - name: Lint with ruff
         run: |
-          .venv/bin/pytest tests/test_boundary_invariants.py tests/test_full_song_anomaly_scanner.py
-      - name: Synthetic 4-stem generation smoke
+          .venv/bin/ruff check src tests examples
+          .venv/bin/ruff format --check src tests examples
+      - name: Run unit tests
         run: |
-          .venv/bin/python examples/make_synthetic_stems.py --out /tmp/ci_demo_stems
+          .venv/bin/pytest -q tests/
+      - name: End-to-end synthetic 4-stem quickstart
+        run: |
+          .venv/bin/python examples/quickstart_mix.py --out-dir /tmp/ci_demo_out
       - name: Hygiene check (no forbidden binaries or large blobs)
         run: |
           python3 - <<'PY'

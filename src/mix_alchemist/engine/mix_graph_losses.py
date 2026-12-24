@@ -1,4 +1,5 @@
 """Losses, regularization, proximal sparsity, and headroom helpers for DiffMixGraph."""
+
 from __future__ import annotations
 
 import math
@@ -68,7 +69,7 @@ def differentiable_k_lufs(x: torch.Tensor, sr: int = SR_DEFAULT) -> torch.Tensor
     w_p = torch.full_like(f, 2.0 / (n_fft * float((win * win).sum().item())))
     w_p[0] *= 0.5
     w_p[-1] *= 0.5
-    k_sq = ((f2 / (f2 + 38.135 ** 2)) ** 2) * ((1.5849 * f2 + 1681.97 ** 2) / (f2 + 1681.97 ** 2))
+    k_sq = ((f2 / (f2 + 38.135**2)) ** 2) * ((1.5849 * f2 + 1681.97**2) / (f2 + 1681.97**2))
     Z = torch.stft(
         x.reshape(B * 2, N),
         n_fft=n_fft,
@@ -78,9 +79,13 @@ def differentiable_k_lufs(x: torch.Tensor, sr: int = SR_DEFAULT) -> torch.Tensor
         center=True,
         return_complex=True,
     ).reshape(B, 2, n_fft // 2 + 1, -1)
-    k_t = torch.einsum("f,bft->bt", w_p * k_sq, (Z.real ** 2 + Z.imag ** 2).sum(dim=1))
+    k_t = torch.einsum("f,bft->bt", w_p * k_sq, (Z.real**2 + Z.imag**2).sum(dim=1))
     gw = torch.sigmoid(
-        2.0 * (10.0 * torch.log10(k_t.clamp(min=1e-12)) - 10.0 * torch.log10((k_t.mean(-1, keepdim=True) * 0.1).clamp(min=1e-7)))
+        2.0
+        * (
+            10.0 * torch.log10(k_t.clamp(min=1e-12))
+            - 10.0 * torch.log10((k_t.mean(-1, keepdim=True) * 0.1).clamp(min=1e-7))
+        )
     )
     return -0.691 + 10.0 * torch.log10(((k_t * gw).sum(-1) / (gw.sum(-1) + 1e-6)).clamp(min=1e-12))
 
@@ -119,7 +124,9 @@ def build_graph_reg_cache(graph: Any) -> GraphRegCache:
             cur_p = graph.specs[anc_i].parent_idx
     sparse_fx_guard_mask = torch.tensor(
         [
-            1.0 if (sp_n.track_idx in graph.sparse_quiet_tracks or sp_n.role in ("reverb", "sfx")) else 0.0
+            1.0
+            if (sp_n.track_idx in graph.sparse_quiet_tracks or sp_n.role in ("reverb", "sfx"))
+            else 0.0
             for sp_n in graph.specs
         ],
         dtype=dtype,
@@ -129,7 +136,18 @@ def build_graph_reg_cache(graph: Any) -> GraphRegCache:
         [
             1.0
             if (
-                sp_n.role in ("synth", "pad", "other", "bass", "bass_di", "bass_amp", "bass_distorted", "bass_sub", "sub")
+                sp_n.role
+                in (
+                    "synth",
+                    "pad",
+                    "other",
+                    "bass",
+                    "bass_di",
+                    "bass_amp",
+                    "bass_distorted",
+                    "bass_sub",
+                    "sub",
+                )
                 and sp_n.track_idx not in graph.sparse_quiet_tracks
                 and sp_n.role not in ("reverb", "sfx")
             )
@@ -161,7 +179,10 @@ def compute_graph_regularization(
     eq_db_t = torch.clamp(graph.eq_block[:, 1:], -1.0, 1.0) * graph.eq_lim.unsqueeze(1)
     l_lpf_air = (
         0.85 * (batch_act_w * aux["p"]["lpf_g"]).mean()
-        + 1.20 * (batch_act_w * aux["p"]["lpf_g"] * F.relu((15000.0 - aux["p"]["f_lpf"]) / 3000.0).pow(2)).mean()
+        + 1.20
+        * (
+            batch_act_w * aux["p"]["lpf_g"] * F.relu((15000.0 - aux["p"]["f_lpf"]) / 3000.0).pow(2)
+        ).mean()
     )
     df_t = graph.fader_db - graph.fader_center
     fader_reg_w = torch.maximum(batch_act_w, torch.full_like(batch_act_w, 0.25))
@@ -174,12 +195,20 @@ def compute_graph_regularization(
         sb_fader_pen = torch.zeros((), dtype=dtype, device=dev)
         for a_i, d_i in reg_cache.direct_parent_pairs:
             sb_fader_pen = sb_fader_pen + 0.45 * F.relu(df_t[a_i] * df_t[d_i])
-        sb_fader_pen = sb_fader_pen + 3.50 * (reg_cache.has_parent_mask * F.relu(cum_df.abs() - 3.0).pow(2)).sum()
+        sb_fader_pen = (
+            sb_fader_pen
+            + 3.50 * (reg_cache.has_parent_mask * F.relu(cum_df.abs() - 3.0).pow(2)).sum()
+        )
         l_fader_reg = l_fader_reg + sb_fader_pen
     if float(reg_cache.burial_floor_mask.sum().item()) > 0.0:
-        l_fader_reg = l_fader_reg + 3.50 * (reg_cache.burial_floor_mask * F.relu(-cum_df - 2.5).pow(2)).sum()
+        l_fader_reg = (
+            l_fader_reg + 3.50 * (reg_cache.burial_floor_mask * F.relu(-cum_df - 2.5).pow(2)).sum()
+        )
     if float(reg_cache.sparse_fx_guard_mask.sum().item()) > 0.0:
-        l_fader_reg = l_fader_reg + 1.20 * (reg_cache.sparse_fx_guard_mask * F.relu(cum_df - 1.5).pow(2)).sum()
+        l_fader_reg = (
+            l_fader_reg
+            + 1.20 * (reg_cache.sparse_fx_guard_mask * F.relu(cum_df - 1.5).pow(2)).sum()
+        )
     l_reg = (
         1.25 * (batch_act_w * graph.eq_block[:, 1:].mean(dim=1).pow(2)).sum()
         + 0.08 * (batch_act_w.unsqueeze(1) * graph.eq_block[:, 1:].pow(2)).mean()
@@ -215,13 +244,19 @@ def compute_graph_regularization(
         svf_t = torch.stack([mp[nm] for nm in dmc._SVF10_NAMES], dim=-1)
         l_reg = l_reg + 0.015 * svf_t.pow(2).mean() + 0.10 * svf_t.mean().pow(2)
     if mp and "bb_clip_amt" in mp:
-        l_reg = l_reg + 4.00 * mp["bb_clip_amt"].pow(2) + 2.50 * ((100.0 - mp["ms_link_pct"]) / 45.0).pow(2)
+        l_reg = (
+            l_reg
+            + 4.00 * mp["bb_clip_amt"].pow(2)
+            + 2.50 * ((100.0 - mp["ms_link_pct"]) / 45.0).pow(2)
+        )
         if "input_drive_db" in mp:
             l_reg = l_reg + 1.50 * F.relu(mp["input_drive_db"] - 3.0).pow(2)
         if "opto_gr_cap_db" in mp:
             l_reg = l_reg + 0.50 * F.relu(mp["opto_gr_cap_db"] - 0.50).pow(2)
         if "mid_triode_pct" in mp and "side_pentode_pct" in mp:
-            l_reg = l_reg + 0.80 * ((mp["mid_triode_pct"] / 6.0).pow(2) + (mp["side_pentode_pct"] / 2.5).pow(2))
+            l_reg = l_reg + 0.80 * (
+                (mp["mid_triode_pct"] / 6.0).pow(2) + (mp["side_pentode_pct"] / 2.5).pow(2)
+            )
         if "unmask_tame_pct" in mp:
             l_reg = l_reg + 0.35 * (F.relu(mp["unmask_tame_pct"] - 32.0) / 20.0).pow(2)
         high_tilt = torch.zeros((), dtype=dtype, device=dev)
@@ -266,7 +301,12 @@ def apply_group_lasso_prox(
     graph.eq_block.data[:, 0].clamp_(0.0, 1.0)
     graph.eq_block.data[:, 1:].clamp_(-1.0, 1.0)
     graph.eq_block.data.mul_(
-        torch.clamp(1.0 - (lr * lam_eq * sc.unsqueeze(1)) / (torch.linalg.norm(graph.eq_block.data, dim=1, keepdim=True) + 1e-8), min=0.0)
+        torch.clamp(
+            1.0
+            - (lr * lam_eq * sc.unsqueeze(1))
+            / (torch.linalg.norm(graph.eq_block.data, dim=1, keepdim=True) + 1e-8),
+            min=0.0,
+        )
     )
     graph.lpf_gate.data.copy_(
         torch.clamp(graph.lpf_gate.data - lr * (0.5 * lam_eq) * sc, min=0.0, max=1.0)
@@ -284,7 +324,10 @@ def apply_group_lasso_prox(
             param.data.mul_(mask)
         param.data.clamp_(lo_b, hi_b)
     graph.room_send.data.copy_(
-        torch.minimum(torch.clamp(graph.room_send.data - lr * lam_room * sc, min=0.0), graph.room_send_cap) * graph.room_mask
+        torch.minimum(
+            torch.clamp(graph.room_send.data - lr * lam_room * sc, min=0.0), graph.room_send_cap
+        )
+        * graph.room_mask
     )
     active_eq = int((torch.linalg.norm(graph.eq_block.data[:, 1:], dim=1) > 1e-7).sum().item())
     return {
@@ -311,28 +354,49 @@ def normalize_premaster_headroom(
 ) -> tuple[float, float | None]:
     """Ensure worst-window premaster peak stays `<= max_peak_db` dBFS by trimming root faders."""
     root_idxs = [
-        i for i, sp in enumerate(graph.specs)
+        i
+        for i, sp in enumerate(graph.specs)
         if sp.parent_idx is None or sp.parent_idx not in graph.idx_by_tid
     ]
     if not root_idxs:
         return 0.0, None
     S = x.shape[1]
-    _sl = lambda v, idx: (
-        v[idx]
-        if (torch.is_tensor(v) and v.ndim >= 1 and v.shape[0] == S)
-        else ([v[i] for i in idx] if (isinstance(v, (list, tuple)) and len(v) == S) else v)
+
+    def _sl(v, idx):
+        return (
+            v[idx]
+            if (torch.is_tensor(v) and v.ndim >= 1 and v.shape[0] == S)
+            else ([v[i] for i in idx] if (isinstance(v, (list, tuple)) and len(v) == S) else v)
+        )
+
+    lm_eff = (
+        lm0
+        if lm0 is not None
+        else (loud_mask.to(graph.dev) if loud_mask is not None else torch.ones(S, device=graph.dev))
     )
-    lm_eff = lm0 if lm0 is not None else (loud_mask.to(graph.dev) if loud_mask is not None else torch.ones(S, device=graph.dev))
     max_pm_pk_lin = 0.0
     pm_lus: list[torch.Tensor] = []
     for s0_pm in range(0, S, 4):
         s1_pm = min(S, s0_pm + 4)
         idx_pm = list(range(s0_pm, s1_pm))
-        res_pm = residual_mix[s0_pm:s1_pm].to(graph.dev) if torch.is_tensor(residual_mix) else residual_mix
+        res_pm = (
+            residual_mix[s0_pm:s1_pm].to(graph.dev)
+            if torch.is_tensor(residual_mix)
+            else residual_mix
+        )
         lms_pm = _sl(loud_mask, idx_pm)
         cf_ov_pm = None
-        if graph.control_field is not None and phi_t is not None and S >= 2 and hasattr(graph.control_field, "forward_deltas"):
-            cf_all_pm = graph.control_field.forward_deltas(phi_t, active_weights=lm_eff) if cf_has_aw else graph.control_field.forward_deltas(phi_t)
+        if (
+            graph.control_field is not None
+            and phi_t is not None
+            and S >= 2
+            and hasattr(graph.control_field, "forward_deltas")
+        ):
+            cf_all_pm = (
+                graph.control_field.forward_deltas(phi_t, active_weights=lm_eff)
+                if cf_has_aw
+                else graph.control_field.forward_deltas(phi_t)
+            )
             cf_ov_pm = {ck: cv[idx_pm] for ck, cv in cf_all_pm.items()}
         pm_out = graph.forward(
             x[:, idx_pm].to(graph.dev),
@@ -348,7 +412,11 @@ def normalize_premaster_headroom(
         pm_lus.append(differentiable_k_lufs(pm_out[0] if pm_out.ndim == 4 else pm_out, sr=graph.sr))
     max_pm_pk_db = 20.0 * math.log10(max(max_pm_pk_lin, 1e-6))
     peak_before_db = round(max_pm_pk_db, 3)
-    loud_pm_lu = float((torch.cat(pm_lus, dim=0) * lm_eff).sum().item() / lm_eff.sum().clamp(min=1.0).item()) if pm_lus else -14.0
+    loud_pm_lu = (
+        float((torch.cat(pm_lus, dim=0) * lm_eff).sum().item() / lm_eff.sum().clamp(min=1.0).item())
+        if pm_lus
+        else -14.0
+    )
     trim_db = 0.0
     if max_pm_pk_db > float(max_peak_db):
         trim_pm = float(max_peak_db) - max_pm_pk_db

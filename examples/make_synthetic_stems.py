@@ -22,7 +22,9 @@ DUR_S = 10.0
 BPM = 120.0
 
 
-def _biquad_peak(x: np.ndarray, freq_hz: float, q: float, gain_db: float, sr: int = SR) -> np.ndarray:
+def _biquad_peak(
+    x: np.ndarray, freq_hz: float, q: float, gain_db: float, sr: int = SR
+) -> np.ndarray:
     a = 10.0 ** (gain_db / 40.0)
     w0 = 2.0 * np.pi * freq_hz / sr
     alpha = np.sin(w0) / (2.0 * q)
@@ -86,7 +88,12 @@ def _make_bass(t: np.ndarray) -> np.ndarray:
 
 
 def _make_chords(t: np.ndarray) -> np.ndarray:
-    chords = [(110.0, 164.81, 220.0), (110.0, 164.81, 261.63), (130.81, 196.0, 261.63), (98.0, 146.83, 196.0)]
+    chords = [
+        (110.0, 164.81, 220.0),
+        (110.0, 164.81, 261.63),
+        (130.81, 196.0, 261.63),
+        (98.0, 146.83, 196.0),
+    ]
     bar_s = 4.0 * 60.0 / BPM
     bar_idx = np.clip((t // bar_s).astype(int), 0, len(chords) - 1)
     left = np.zeros_like(t)

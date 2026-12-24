@@ -15,11 +15,11 @@ stereo audio `[B, S, 2, N]` (or `[S, 2, N]` / `[2, N]`):
 
 Strictly respects `MG8_FIREWALL_PURITY` (pure PyTorch/NumPy DSP; zero held-out models).
 """
+
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Mapping
 
 import numpy as np
 import torch
@@ -54,9 +54,11 @@ def _smooth_abs(x: torch.Tensor, eps: float = 1e-6) -> torch.Tensor:
 def _smooth_max_last(x: torch.Tensor, *, beta: float = 28.0) -> torch.Tensor:
     """Stable LogSumExp smooth max along last axis with straight-through exact peak value."""
     pk_ex = x.amax(dim=-1)
-    pk_sm = pk_ex + (1.0 / float(beta)) * torch.logsumexp(
-        float(beta) * (x - pk_ex.unsqueeze(-1)), dim=-1
-    ) - math.log(max(1, int(x.shape[-1]))) / float(beta)
+    pk_sm = (
+        pk_ex
+        + (1.0 / float(beta)) * torch.logsumexp(float(beta) * (x - pk_ex.unsqueeze(-1)), dim=-1)
+        - math.log(max(1, int(x.shape[-1]))) / float(beta)
+    )
     return pk_sm + (pk_ex - pk_sm).detach()
 
 
@@ -77,7 +79,9 @@ def _masked_mean_bs(
     if active_mask_bs is not None:
         w = w * active_mask_bs.to(device=vals_bs.device, dtype=vals_bs.dtype)
     denom = w.sum()
-    return torch.where(denom > 1e-6, (vals_bs * w).sum() / denom.clamp(min=1e-6), vals_bs.new_zeros(()))
+    return torch.where(
+        denom > 1e-6, (vals_bs * w).sum() / denom.clamp(min=1e-6), vals_bs.new_zeros(())
+    )
 
 
 @dataclass(frozen=True)
@@ -90,9 +94,9 @@ class Int6GuardConfig:
 
     # (a) Asymmetric L/R >3 kHz crackle proxy
     crackle_frame_samples: int = 2048
-    crackle_kurt_asym_thr: float = 0.65      # |log1p(kurt_L) - log1p(kurt_R)|
-    crackle_crest_asym_thr: float = 2.60     # |crest_d2_L - crest_d2_R| on active frames
-    crackle_pk_asym_thr: float = 2.25        # |pk_L - pk_R| / (rms + eps) per frame
+    crackle_kurt_asym_thr: float = 0.65  # |log1p(kurt_L) - log1p(kurt_R)|
+    crackle_crest_asym_thr: float = 2.60  # |crest_d2_L - crest_d2_R| on active frames
+    crackle_pk_asym_thr: float = 2.25  # |pk_L - pk_R| / (rms + eps) per frame
     w_crackle_kurt: float = 3.0
     w_crackle_crest: float = 0.25
     w_crackle_pk: float = 0.60
@@ -105,7 +109,7 @@ class Int6GuardConfig:
     sub_clip_sigmoid_k: float = 35.0
     sub_clip_ratio_thr: float = 0.96
     sub_clip_curv_k: float = 40.0
-    sub_clip_base_thr: float = 0.004         # Tightened clean limiter baseline flat-top rate
+    sub_clip_base_thr: float = 0.004  # Tightened clean limiter baseline flat-top rate
     w_sub_clip: float = 40.0
 
     # (b2) L/R near-peak pinning asymmetry hinge (|nr92_L - nr92_R|)
@@ -120,11 +124,11 @@ class Int6GuardConfig:
     vdip_n_bands: int = 16
     vdip_n_fft: int = 4096
     vdip_hop: int = 2048
-    vdip_win_s: float = 0.48                 # ~480 ms sub-windows (inside 250-500 ms)
-    vdip_corr_thr: float = 0.15              # Spec threshold: ReLU(0.15 - corr_LR(f))^2
-    vdip_shallow_dz: float = 0.04            # Clean wide-guitar finite-window variance deadzone
-    vdip_deep_corr_thr: float = -0.26        # Extra steepness strictly for anti-phase holes
-    vdip_band_rel_pwr: float = 0.005         # Ignore silent narrowbands (<0.5% of avg band pwr)
+    vdip_win_s: float = 0.48  # ~480 ms sub-windows (inside 250-500 ms)
+    vdip_corr_thr: float = 0.15  # Spec threshold: ReLU(0.15 - corr_LR(f))^2
+    vdip_shallow_dz: float = 0.04  # Clean wide-guitar finite-window variance deadzone
+    vdip_deep_corr_thr: float = -0.26  # Extra steepness strictly for anti-phase holes
+    vdip_band_rel_pwr: float = 0.005  # Ignore silent narrowbands (<0.5% of avg band pwr)
     w_vdip_shallow: float = 0.35
     w_vdip_deep: float = 16.0
     w_phase_vdip: float = 1.5
@@ -199,8 +203,13 @@ class DiffInt6Guard(nn.Module):
         )
         self.register_buffer("_w_nb", torch.from_numpy(w_nb), persistent=False)
         freqs = np.fft.rfftfreq(self._n_fft, d=1.0 / float(self.sr))
-        m_sub = ((freqs >= self.cfg.um_surge_sub_lo_hz) & (freqs <= self.cfg.um_surge_sub_hi_hz)).astype(np.float32)
-        m_um = ((freqs >= self.cfg.um_surge_lo_hz) & (freqs <= min(self.cfg.um_surge_hi_hz, 0.49 * float(self.sr)))).astype(np.float32)
+        m_sub = (
+            (freqs >= self.cfg.um_surge_sub_lo_hz) & (freqs <= self.cfg.um_surge_sub_hi_hz)
+        ).astype(np.float32)
+        m_um = (
+            (freqs >= self.cfg.um_surge_lo_hz)
+            & (freqs <= min(self.cfg.um_surge_hi_hz, 0.49 * float(self.sr)))
+        ).astype(np.float32)
         self.register_buffer("_m_sub", torch.from_numpy(m_sub), persistent=False)
         self.register_buffer("_m_um", torch.from_numpy(m_um), persistent=False)
 
@@ -230,14 +239,20 @@ class DiffInt6Guard(nn.Module):
         u = d2_fr / (d2_rms_fr.unsqueeze(-1) + 1e-6)
         u2 = u * u
         kurt_fr = (u2 * u2).mean(dim=-1).clamp(min=1.0, max=1e6)
-        kurt_asym_fr = _smooth_abs(torch.log1p(kurt_fr[:, 0]) - torch.log1p(kurt_fr[:, 1]), eps=1e-4)
-        l_kurt = ((F.relu(kurt_asym_fr - cfg.crackle_kurt_asym_thr) ** 2) * hf_act).sum(dim=-1) / hf_act_denom
+        kurt_asym_fr = _smooth_abs(
+            torch.log1p(kurt_fr[:, 0]) - torch.log1p(kurt_fr[:, 1]), eps=1e-4
+        )
+        l_kurt = ((F.relu(kurt_asym_fr - cfg.crackle_kurt_asym_thr) ** 2) * hf_act).sum(
+            dim=-1
+        ) / hf_act_denom
 
         # Per-channel Δ²x crest factor asymmetry per frame (scale-invariant -> tolerates panned instruments)
         pk_d2_fr = _smooth_max_last(_smooth_abs(d2_fr, eps=1e-6), beta=24.0)
         crest_d2_fr = pk_d2_fr / (d2_rms_fr + 1e-6)
         crest_asym_fr = _smooth_abs(crest_d2_fr[:, 0] - crest_d2_fr[:, 1], eps=1e-4)
-        l_crest = ((F.relu(crest_asym_fr - cfg.crackle_crest_asym_thr) ** 2) * hf_act).sum(dim=-1) / hf_act_denom
+        l_crest = ((F.relu(crest_asym_fr - cfg.crackle_crest_asym_thr) ** 2) * hf_act).sum(
+            dim=-1
+        ) / hf_act_denom
 
         # Raw waveform frame-level peak asymmetry |pk_L - pk_R| / (rms + eps)
         win_x = min(int(cfg.crackle_frame_samples), n)
@@ -247,7 +262,9 @@ class DiffInt6Guard(nn.Module):
         x_act = (x_rms_fr > cfg.min_active_rms).to(x_flat.dtype)
         pk_x_fr = _smooth_max_last(_smooth_abs(x_fr, eps=1e-6), beta=28.0)
         pk_asym_fr = _smooth_abs(pk_x_fr[:, 0] - pk_x_fr[:, 1], eps=1e-5) / (x_rms_fr + 1e-5)
-        l_pk = ((F.relu(pk_asym_fr - cfg.crackle_pk_asym_thr) ** 2) * x_act).sum(dim=-1) / x_act.sum(dim=-1).clamp(min=1.0)
+        l_pk = ((F.relu(pk_asym_fr - cfg.crackle_pk_asym_thr) ** 2) * x_act).sum(
+            dim=-1
+        ) / x_act.sum(dim=-1).clamp(min=1.0)
 
         return cfg.w_crackle_asym * (
             cfg.w_crackle_kurt * l_kurt + cfg.w_crackle_crest * l_crest + cfg.w_crackle_pk * l_pk
@@ -300,7 +317,9 @@ class DiffInt6Guard(nn.Module):
         abs_mid = _smooth_abs(x_in[:, :, :, 1:-1], eps=eps)
         abs_d2 = _smooth_abs(d2_os, eps=eps)
 
-        near_ceil = torch.sigmoid(cfg.sub_clip_sigmoid_k * (abs_mid / (pk_b + eps) - cfg.sub_clip_ratio_thr))
+        near_ceil = torch.sigmoid(
+            cfg.sub_clip_sigmoid_k * (abs_mid / (pk_b + eps) - cfg.sub_clip_ratio_thr)
+        )
         is_flat = torch.exp(-cfg.sub_clip_curv_k * (abs_d2 / (pk_b + eps)))
         flat_rate = (near_ceil * is_flat).mean(dim=(-3, -2, -1))
         return cfg.w_sub_clip * (F.relu(flat_rate - cfg.sub_clip_base_thr) ** 2)
@@ -314,7 +333,8 @@ class DiffInt6Guard(nn.Module):
             return x_flat.new_zeros((bs,))
         ch_pk = x_flat.detach().abs().amax(dim=-1).clamp(min=cfg.min_active_peak)
         nr92 = torch.sigmoid(
-            cfg.asym_pin_sigmoid_k * (_smooth_abs(x_flat, eps=eps) / (ch_pk.unsqueeze(-1) + eps) - cfg.asym_pin_ratio_thr)
+            cfg.asym_pin_sigmoid_k
+            * (_smooth_abs(x_flat, eps=eps) / (ch_pk.unsqueeze(-1) + eps) - cfg.asym_pin_ratio_thr)
         ).mean(dim=-1)  # [BS, 2]
         asym = _smooth_abs(nr92[:, 0] - nr92[:, 1], eps=eps)
         return cfg.w_asym_pin * (F.relu(asym - cfg.asym_pin_thr) ** 2)
@@ -379,8 +399,13 @@ class DiffInt6Guard(nn.Module):
         pwr_ref = pwr_b.detach().mean(dim=(-2, -1), keepdim=True).clamp(min=1e-14)
         band_act = (pwr_b.detach() >= cfg.vdip_band_rel_pwr * pwr_ref).to(x_flat.dtype)
         sub_denom = band_act.sum(dim=-1).clamp(min=1.0)
-        shallow_sub = F.relu((((F.relu(cfg.vdip_corr_thr - corr_b) ** 2) * band_act).sum(dim=-1) / sub_denom) - cfg.vdip_shallow_dz)
-        deep_sub = ((F.relu(cfg.vdip_deep_corr_thr - corr_b) ** 2) * band_act).sum(dim=-1) / sub_denom
+        shallow_sub = F.relu(
+            (((F.relu(cfg.vdip_corr_thr - corr_b) ** 2) * band_act).sum(dim=-1) / sub_denom)
+            - cfg.vdip_shallow_dz
+        )
+        deep_sub = ((F.relu(cfg.vdip_deep_corr_thr - corr_b) ** 2) * band_act).sum(
+            dim=-1
+        ) / sub_denom
         sub_vdip = cfg.w_vdip_shallow * shallow_sub + cfg.w_vdip_deep * deep_sub
         sub_act = (band_act.sum(dim=-1) > 0.5).to(x_flat.dtype)
         vdip_mean = (sub_vdip * sub_act).sum(dim=-1) / sub_act.sum(dim=-1).clamp(min=1.0)
@@ -429,7 +454,9 @@ class DiffInt6Guard(nn.Module):
         sub_clip = sc * _masked_mean_bs(l_subclip_bs, loud_mask=loud_mask, active_mask_bs=act_bs)
         asym_pin = sc * _masked_mean_bs(l_asympin_bs, loud_mask=loud_mask, active_mask_bs=act_bs)
         phase_vdip = sc * _masked_mean_bs(l_vdip_bs, loud_mask=loud_mask, active_mask_bs=act_bs)
-        upper_mid_surge = sc * _masked_mean_bs(l_umsurge_bs, loud_mask=loud_mask, active_mask_bs=act_bs)
+        upper_mid_surge = sc * _masked_mean_bs(
+            l_umsurge_bs, loud_mask=loud_mask, active_mask_bs=act_bs
+        )
         total = crackle + sub_clip + asym_pin + phase_vdip + upper_mid_surge
         return total, {
             "crackle_asym": crackle,

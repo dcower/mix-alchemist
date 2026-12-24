@@ -4,6 +4,7 @@ Enables direct, differentiable human ear pushback (e.g., ``bass:mids:-1.0``,
 ``guitars:air:-0.5``, ``drums:punch:+1.0``) across any song topology without
 cross-stem collateral damage or stem muting.
 """
+
 from __future__ import annotations
 
 import json
@@ -13,6 +14,8 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 import numpy as np
+import torch
+import torch.nn.functional as F
 
 CRITIQUE_ROLES: tuple[str, ...] = (
     "bass",
@@ -190,7 +193,11 @@ def _parse_single_spec(item: str | MixCritique | Mapping[str, Any]) -> list[MixC
     if isinstance(item, MixCritique):
         return [item]
     if isinstance(item, Mapping):
-        if "critiques" in item and isinstance(item["critiques"], Sequence) and not isinstance(item["critiques"], (str, bytes)):
+        if (
+            "critiques" in item
+            and isinstance(item["critiques"], Sequence)
+            and not isinstance(item["critiques"], (str, bytes))
+        ):
             out: list[MixCritique] = []
             for sub in item["critiques"]:
                 out.extend(_parse_single_spec(sub))
@@ -304,9 +311,6 @@ def _measure_critique_feature_torch(
     room4: Any | None = None,
 ) -> Any:
     """Differentiably measure a critique target feature `[B, S]` in dB from `[B, S, C, N]`."""
-    import torch
-    import torch.nn.functional as F
-
     B, S, C, N = x4.shape
     eps = 1e-12
 
@@ -318,7 +322,15 @@ def _measure_critique_feature_torch(
         xf = x4.reshape(B * S * C, N)
         if N > n_fft:
             win = torch.hann_window(n_fft, periodic=True, dtype=xf.dtype, device=xf.device)
-            Z = torch.stft(xf, n_fft=n_fft, hop_length=n_fft // 2, win_length=n_fft, window=win, center=False, return_complex=True)
+            Z = torch.stft(
+                xf,
+                n_fft=n_fft,
+                hop_length=n_fft // 2,
+                win_length=n_fft,
+                window=win,
+                center=False,
+                return_complex=True,
+            )
             P = (Z.real * Z.real + Z.imag * Z.imag).mean(dim=-1).reshape(B, S, C, -1).mean(dim=2)
         else:
             X = torch.fft.rfft(xf, n=n_fft, dim=-1)
@@ -331,13 +343,17 @@ def _measure_critique_feature_torch(
         p_out = torch.clamp(p_broad - p_band, min=0.0)
         # Fader-invariant relative band energy on broadband stems; safe fallback on pure single-band tones
         p_denom = torch.where(p_out > (1e-4 * p_band + eps), p_broad, p_broad.detach())
-        return (10.0 * (torch.log10(p_band.clamp(min=1e-20)) - torch.log10(p_denom.clamp(min=1e-20)))).clamp(-45.0, 0.0)
+        return (
+            10.0 * (torch.log10(p_band.clamp(min=1e-20)) - torch.log10(p_denom.clamp(min=1e-20)))
+        ).clamp(-45.0, 0.0)
 
     if band == "level":
         stem_rms_db = 10.0 * torch.log10((x4 * x4).mean(dim=(-2, -1)).clamp(min=eps))
         if mix4 is not None:
             # Detach mix_rms_db so stem level critiques exert ZERO cross-stem gradient on other stems
-            mix_rms_db = 10.0 * torch.log10((mix4.detach() * mix4.detach()).mean(dim=(-2, -1)).clamp(min=eps))
+            mix_rms_db = 10.0 * torch.log10(
+                (mix4.detach() * mix4.detach()).mean(dim=(-2, -1)).clamp(min=eps)
+            )
             if mix_rms_db.shape != stem_rms_db.shape:
                 mix_rms_db = mix_rms_db.mean().expand_as(stem_rms_db)
             return stem_rms_db - mix_rms_db
@@ -362,10 +378,15 @@ def _measure_critique_feature_torch(
             e_slow = pwr.mean(dim=-1, keepdim=True).clamp(min=eps)
         else:
             pad_s = (w_slow - w_fast) // 2
-            e_fast = F.avg_pool1d(pwr[:, :, pad_s : pad_s + N - (w_slow - w_fast)], kernel_size=w_fast, stride=stride)
+            e_fast = F.avg_pool1d(
+                pwr[:, :, pad_s : pad_s + N - (w_slow - w_fast)], kernel_size=w_fast, stride=stride
+            )
             e_slow = F.avg_pool1d(pwr, kernel_size=w_slow, stride=stride)
             t_min = min(e_fast.shape[-1], e_slow.shape[-1])
-            e_fast, e_slow = e_fast[:, :, :t_min].clamp(min=eps), e_slow[:, :, :t_min].clamp(min=eps)
+            e_fast, e_slow = (
+                e_fast[:, :, :t_min].clamp(min=eps),
+                e_slow[:, :, :t_min].clamp(min=eps),
+            )
         crest_db = (10.0 * (torch.log10(e_fast) - torch.log10(e_slow))).squeeze(1)
         # Top-15% transient micro-crest (p85-p100) focuses strictly on onset punch, ignoring quiet gaps
         k_top = max(1, int(math.ceil(0.15 * crest_db.shape[-1])))
@@ -376,7 +397,9 @@ def _measure_critique_feature_torch(
         if room4 is not None and float(room4.detach().pow(2).mean().item()) >= 1e-11:
             r_rms_db = 10.0 * torch.log10((room4 * room4).mean(dim=(-2, -1)).clamp(min=eps))
             ref_m = mix4 if mix4 is not None else x4
-            m_rms_db = 10.0 * torch.log10((ref_m.detach() * ref_m.detach()).mean(dim=(-2, -1)).clamp(min=eps))
+            m_rms_db = 10.0 * torch.log10(
+                (ref_m.detach() * ref_m.detach()).mean(dim=(-2, -1)).clamp(min=eps)
+            )
             if m_rms_db.shape != r_rms_db.shape:
                 m_rms_db = m_rms_db.mean().expand_as(r_rms_db)
             return (r_rms_db - m_rms_db).clamp(-40.0, 0.0)
@@ -385,7 +408,11 @@ def _measure_critique_feature_torch(
             return torch.full((B, S), -24.0, dtype=x4.dtype, device=x4.device)
         mid = 0.5 * (x4[:, :, 0, :] + x4[:, :, 1, :])
         side = 0.5 * (x4[:, :, 0, :] - x4[:, :, 1, :])
-        return (10.0 * torch.log10(((side * side).mean(dim=-1) + 1e-8) / ((mid * mid).mean(dim=-1) + 1e-8)) - 6.0).clamp(-32.0, 0.0)
+        return (
+            10.0
+            * torch.log10(((side * side).mean(dim=-1) + 1e-8) / ((mid * mid).mean(dim=-1) + 1e-8))
+            - 6.0
+        ).clamp(-32.0, 0.0)
 
     raise ValueError(f"Unsupported critique band: {band!r}")
 
@@ -436,9 +463,6 @@ def compute_diff_critique_loss(
     saturates smoothly (`huber` when baseline-anchored, `tanh` when stateless) so
     strong critiques carve cleanly (~2.5-5.0 dB) without muting the stem.
     """
-    import torch
-    import torch.nn.functional as F
-
     ref_t = mix_tensor
     if ref_t is None and stem_tensors:
         ref_t = next((v for v in stem_tensors.values() if v is not None), None)
@@ -470,9 +494,17 @@ def compute_diff_critique_loss(
         if float(x4.detach().pow(2).mean().item()) < 1e-11:
             continue
 
-        lvl_ref = pre4 if (cr.band == "level" and cr.stem != "master") else (pre4 if cr.band == "room" else None)
+        lvl_ref = (
+            pre4
+            if (cr.band == "level" and cr.stem != "master")
+            else (pre4 if cr.band == "room" else None)
+        )
         val_db = _measure_critique_feature_torch(
-            x4, cr.band, sr=int(sr), mix4=lvl_ref, room4=(room4 if cr.band == "room" else None),
+            x4,
+            cr.band,
+            sr=int(sr),
+            mix4=lvl_ref,
+            room4=(room4 if cr.band == "room" else None),
         )
         if loud_mask is not None and val_db.shape[1] == loud_mask.numel():
             w_m = loud_mask.to(device=dev, dtype=dt).view(1, -1)
@@ -484,24 +516,42 @@ def compute_diff_critique_loss(
         d_clamped = max(-2.0, min(2.0, float(cr.direction)))
         w_eff = float(base_weight) * float(cr.strength)
 
-        orig_tgt = _resolve_stem_tensor(cr.stem, orig_stem_tensors, orig_mix_tensor) if orig_stem_tensors is not None else None
+        orig_tgt = (
+            _resolve_stem_tensor(cr.stem, orig_stem_tensors, orig_mix_tensor)
+            if orig_stem_tensors is not None
+            else None
+        )
         if orig_tgt is not None:
             with torch.no_grad():
                 ox4 = _ensure_4d_torch(orig_tgt)
                 orig_lvl_ref = orig_pre4 if (cr.band == "level" and cr.stem != "master") else None
                 base_db = _measure_critique_feature_torch(
-                    ox4, cr.band, sr=int(sr), mix4=orig_lvl_ref,
+                    ox4,
+                    cr.band,
+                    sr=int(sr),
+                    mix4=orig_lvl_ref,
                 )
-                base_mean = ((base_db * w_m).sum(dim=1) / w_sum) if (loud_mask is not None and base_db.shape[1] == loud_mask.numel()) else base_db.mean(dim=1)
+                base_mean = (
+                    ((base_db * w_m).sum(dim=1) / w_sum)
+                    if (loud_mask is not None and base_db.shape[1] == loud_mask.numel())
+                    else base_db.mean(dim=1)
+                )
             delta_db = val_mean - base_mean
-            tgt_db = max(-float(max_shift_db), min(float(max_shift_db), d_clamped * float(target_shift_db)))
+            tgt_db = max(
+                -float(max_shift_db), min(float(max_shift_db), d_clamped * float(target_shift_db))
+            )
             tgt_t = torch.full_like(delta_db, tgt_db)
             term = w_eff * F.huber_loss(delta_db, tgt_t, delta=1.5, reduction="mean")
         else:
             center_db = _NEUTRAL_CENTERS_DB.get(cr.band, -10.0)
             scale_db = _NEUTRAL_SCALES_DB.get(cr.band, 7.5)
             # Negative direction (cut) => +|d| * scale * tanh((val - center)/scale) => higher val gives higher loss
-            term = (-d_clamped * w_eff * (scale_db / 4.0) * torch.tanh((val_mean - center_db) / scale_db)).mean()
+            term = (
+                -d_clamped
+                * w_eff
+                * (scale_db / 4.0)
+                * torch.tanh((val_mean - center_db) / scale_db)
+            ).mean()
 
         total = total + term
         details[f"critique_{idx}_{cr.stem}_{cr.band}_db"] = val_mean.mean().detach()
@@ -588,7 +638,6 @@ def eval_judge_pref_and_critique(
     critique_weight: float = 6.0,
 ) -> tuple[Any, dict[str, Any]]:
     """Unified helper for `DiffJudge`: applies 8/13/21/22/128-d BT RLHF + stem critiques (MPS-safe)."""
-    import torch
     from mix_alchemist.engine.stem_pref_features import compute_diff_stem_pref_loss
 
     B = x4.shape[0]
@@ -602,34 +651,64 @@ def eval_judge_pref_and_critique(
         n_w = int(w_u.numel())
         if n_w == 8:
             if has_stems:
-                l_st, st_i = compute_diff_stem_pref_loss(w_u, stem_tensors, sr=sr, weight=w_user_pref)
+                l_st, st_i = compute_diff_stem_pref_loss(
+                    w_u, stem_tensors, sr=sr, weight=w_user_pref
+                )
                 l_user = l_user + l_st.to(device=dev, dtype=dt)
-                info.update({k: (v.to(device=dev, dtype=dt) if torch.is_tensor(v) else v) for k, v in st_i.items()})
+                info.update(
+                    {
+                        k: (v.to(device=dev, dtype=dt) if torch.is_tensor(v) else v)
+                        for k, v in st_i.items()
+                    }
+                )
         elif n_w == 13:
             if phi_13 is not None:
-                l_user = l_user - float(w_user_pref) * (phi_13.to(device=dev, dtype=dt) * w_u.unsqueeze(0)).sum(dim=-1)
+                l_user = l_user - float(w_user_pref) * (
+                    phi_13.to(device=dev, dtype=dt) * w_u.unsqueeze(0)
+                ).sum(dim=-1)
         elif n_w == 21:
             if phi_13 is not None:
-                l_user = l_user - float(w_user_pref) * (phi_13.to(device=dev, dtype=dt) * w_u[:13].unsqueeze(0)).sum(dim=-1)
+                l_user = l_user - float(w_user_pref) * (
+                    phi_13.to(device=dev, dtype=dt) * w_u[:13].unsqueeze(0)
+                ).sum(dim=-1)
             if has_stems:
-                l_st, st_i = compute_diff_stem_pref_loss(w_u[13:21], stem_tensors, sr=sr, weight=w_user_pref)
+                l_st, st_i = compute_diff_stem_pref_loss(
+                    w_u[13:21], stem_tensors, sr=sr, weight=w_user_pref
+                )
                 l_user = l_user + l_st.to(device=dev, dtype=dt)
-                info.update({k: (v.to(device=dev, dtype=dt) if torch.is_tensor(v) else v) for k, v in st_i.items()})
+                info.update(
+                    {
+                        k: (v.to(device=dev, dtype=dt) if torch.is_tensor(v) else v)
+                        for k, v in st_i.items()
+                    }
+                )
         elif n_w == 22:
-            l_user = l_user - float(w_user_pref) * (x22.to(device=dev, dtype=dt) * w_u.unsqueeze(0)).sum(dim=-1)
+            l_user = l_user - float(w_user_pref) * (
+                x22.to(device=dev, dtype=dt) * w_u.unsqueeze(0)
+            ).sum(dim=-1)
         elif n_w == 128:
-            l_user = l_user - float(w_user_pref) * (fx_emb.to(device=dev, dtype=dt) * w_u.unsqueeze(0)).sum(dim=-1)
+            l_user = l_user - float(w_user_pref) * (
+                fx_emb.to(device=dev, dtype=dt) * w_u.unsqueeze(0)
+            ).sum(dim=-1)
         else:
-            raise ValueError(f"user_pref_vec len {n_w} unsupported (expected 8, 13, 21, 22, or 128)")
+            raise ValueError(
+                f"user_pref_vec len {n_w} unsupported (expected 8, 13, 21, 22, or 128)"
+            )
 
     info["loss_user_pref"] = l_user
     l_total = l_user
 
     if critiques:
         l_cr, cr_i = compute_diff_critique_loss(
-            critiques, stem_tensors, x4, sr=sr, loud_mask=loud_mask,
-            orig_stem_tensors=orig_stem_tensors, orig_mix_tensor=orig_mix_tensor,
-            premaster_tensor=premaster_tensor, room_wet_tensor=room_wet_tensor,
+            critiques,
+            stem_tensors,
+            x4,
+            sr=sr,
+            loud_mask=loud_mask,
+            orig_stem_tensors=orig_stem_tensors,
+            orig_mix_tensor=orig_mix_tensor,
+            premaster_tensor=premaster_tensor,
+            room_wet_tensor=room_wet_tensor,
             base_weight=float(critique_weight),
         )
         l_total = l_total + l_cr.to(device=dev, dtype=dt)

@@ -6,6 +6,7 @@ DiffMixGraph, HyperNet) and the held-out evaluation domain (MixScore v3):
   - Evaluator modules MUST NOT import or silently fall back to optimizer critics
     (Audiobox-Aesthetics, Fx-Encoder++, AFx-Rep, DAC-44k, OrthBTv7, Rating_v2).
 """
+
 from __future__ import annotations
 
 import ast
@@ -37,52 +38,58 @@ EVALUATOR_GLOB_PATTERNS: tuple[str, ...] = (
     "mix_score_v3*.py",
 )
 
-_NON_OPTIMIZER_UTILITY_STEMS: frozenset[str] = frozenset({
-    "__init__",
-    "audition_pack",
-    "auto_curves",
-    "contracts",
-    "dsp_chain_introspect",
-    "dsp_utils",
-    "eval_parity",
-    "gates",
-    "gen_api_index",
-    "gen_dsp_chain_svg",
-    "human_align_eval",
-    "human_pref_dataset",
-    "ingest_blind_judge",
-    "ledger",
-    "meta_metrics",
-    "meta_metrics_data",
-    "meta_metrics_html",
-    "mix_director",
-    "neutral_stem_stripper",
-    "pref_ui",
-    "ref_curves",
-    "ref_stem_dna",
-    "reference_profiler",
-    "song_session",
-    "universal_freeze",
-})
+_NON_OPTIMIZER_UTILITY_STEMS: frozenset[str] = frozenset(
+    {
+        "__init__",
+        "audition_pack",
+        "auto_curves",
+        "contracts",
+        "dsp_chain_introspect",
+        "dsp_utils",
+        "eval_parity",
+        "gates",
+        "gen_api_index",
+        "gen_dsp_chain_svg",
+        "human_align_eval",
+        "human_pref_dataset",
+        "ingest_blind_judge",
+        "ledger",
+        "meta_metrics",
+        "meta_metrics_data",
+        "meta_metrics_html",
+        "mix_director",
+        "neutral_stem_stripper",
+        "pref_ui",
+        "ref_curves",
+        "ref_stem_dna",
+        "reference_profiler",
+        "song_session",
+        "universal_freeze",
+    }
+)
 
-_POLICY_AST_OPTIMIZER_IMPORT_HINTS: frozenset[str] = frozenset({
-    "diff_judge",
-    "diff_mix_graph",
-    "diff_ar_ops",
-    "diff_bus_stage",
-    "diff_dynamics",
-    "diff_p1_studio",
-    "diff_fdn",
-    "diff_deharsh",
-    "diff_master_chain",
-    "bounded_param",
-})
+_POLICY_AST_OPTIMIZER_IMPORT_HINTS: frozenset[str] = frozenset(
+    {
+        "diff_judge",
+        "diff_mix_graph",
+        "diff_ar_ops",
+        "diff_bus_stage",
+        "diff_dynamics",
+        "diff_p1_studio",
+        "diff_fdn",
+        "diff_deharsh",
+        "diff_master_chain",
+        "bounded_param",
+    }
+)
 
 
 def _ast_looks_like_optimizer_module(py_path: Path) -> bool:
     """AST-inspect a Python module to auto-discover new optimizer/DSP modules."""
     try:
-        tree = ast.parse(py_path.read_text(encoding="utf-8", errors="ignore"), filename=str(py_path))
+        tree = ast.parse(
+            py_path.read_text(encoding="utf-8", errors="ignore"), filename=str(py_path)
+        )
     except SyntaxError:
         return True  # Fail-closed: syntax errors must not bypass MG8
     for _, sym in _extract_imported_roots(tree):
@@ -91,7 +98,11 @@ def _ast_looks_like_optimizer_module(py_path: Path) -> bool:
     for node in tree.body:
         if isinstance(node, ast.ClassDef):
             for base in node.bases:
-                bname = base.attr if isinstance(base, ast.Attribute) else (base.id if isinstance(base, ast.Name) else "")
+                bname = (
+                    base.attr
+                    if isinstance(base, ast.Attribute)
+                    else (base.id if isinstance(base, ast.Name) else "")
+                )
                 if bname in ("Module", "BoundedParamModule"):
                     return True
     return False
@@ -126,17 +137,20 @@ def discover_optimizer_modules(hc_dir: Path | str | None = None) -> tuple[str, .
             found.add(p.stem)
     return tuple(sorted(found))
 
+
 # Policy tables (excluded from string-literal self-match inside eval_firewall.py only)
-_POLICY_FORBIDDEN_IN_OPTIMIZER_MODS: frozenset[str] = frozenset({
-    "mix_score_v3",
-    "mix_score_v3_dsp",
-    "mix_score_v3_manifold",
-    "mix_score_v3_integrity",
-    "eval_firewall",
-    "eval_firewall_backends",
-    "laion_clap",
-    "encodec",
-})
+_POLICY_FORBIDDEN_IN_OPTIMIZER_MODS: frozenset[str] = frozenset(
+    {
+        "mix_score_v3",
+        "mix_score_v3_dsp",
+        "mix_score_v3_manifold",
+        "mix_score_v3_integrity",
+        "eval_firewall",
+        "eval_firewall_backends",
+        "laion_clap",
+        "encodec",
+    }
+)
 
 _POLICY_FORBIDDEN_IN_OPTIMIZER_TOKENS: tuple[str, ...] = (
     "m-a-p/MERT",
@@ -152,16 +166,18 @@ _POLICY_FORBIDDEN_IN_OPTIMIZER_TOKENS: tuple[str, ...] = (
     "score_mix_v3",
 )
 
-_POLICY_FORBIDDEN_IN_EVALUATOR_MODS: frozenset[str] = frozenset({
-    "diff_judge",
-    "diff_ref_metrics",
-    "stage3b_polish",
-    "subspace_bo_polish",
-    "rating_v2",
-    "user_pref_bt",
-    "audiobox_aesthetics",
-    "dac",
-})
+_POLICY_FORBIDDEN_IN_EVALUATOR_MODS: frozenset[str] = frozenset(
+    {
+        "diff_judge",
+        "diff_ref_metrics",
+        "stage3b_polish",
+        "subspace_bo_polish",
+        "rating_v2",
+        "user_pref_bt",
+        "audiobox_aesthetics",
+        "dac",
+    }
+)
 
 _POLICY_FORBIDDEN_IN_EVALUATOR_TOKENS: tuple[str, ...] = (
     "audiobox-aesthetics",
@@ -179,16 +195,6 @@ _POLICY_FORBIDDEN_IN_EVALUATOR_TOKENS: tuple[str, ...] = (
 )
 
 # Held-out perceptual backend classes live in eval_firewall_backends.py (scanned by MG8)
-from mix_alchemist.engine.eval_firewall_backends import (  # noqa: E402
-    CLAP48kPAMBackend,
-    EnCodec48kStereoBackend,
-    HeldOutPerceptualHub,
-    MERTv1HeldOutBackend,
-    PAM_MIX_PROMPT_PAIRS,
-    _loudness_match_mono,
-    _loudness_match_stereo,
-    _resample_1d,
-)
 
 
 @dataclass(frozen=True)
@@ -289,13 +295,15 @@ def _scan_module_for_violations(
     try:
         tree = ast.parse(src, filename=str(py_path))
     except SyntaxError as exc:
-        return [{
-            "file": py_path.name,
-            "line": int(exc.lineno or 0),
-            "direction": direction,
-            "symbol": "SyntaxError",
-            "detail": f"Cannot parse {py_path.name}: {exc.msg}",
-        }]
+        return [
+            {
+                "file": py_path.name,
+                "line": int(exc.lineno or 0),
+                "direction": direction,
+                "symbol": "SyntaxError",
+                "detail": f"Cannot parse {py_path.name}: {exc.msg}",
+            }
+        ]
 
     violations: list[dict[str, Any]] = []
     seen: set[tuple[int, str]] = set()
@@ -307,13 +315,15 @@ def _scan_module_for_violations(
             key = (lineno, sym)
             if key not in seen:
                 seen.add(key)
-                violations.append({
-                    "file": rel,
-                    "line": lineno,
-                    "direction": direction,
-                    "symbol": sym,
-                    "detail": f"Forbidden {direction} import '{sym}'",
-                })
+                violations.append(
+                    {
+                        "file": rel,
+                        "line": lineno,
+                        "direction": direction,
+                        "symbol": sym,
+                        "detail": f"Forbidden {direction} import '{sym}'",
+                    }
+                )
 
     # 2. Check attribute names, call targets, and string model IDs (skipping _POLICY_* definitions in eval_firewall.py)
     skip_policy = py_path.stem == "eval_firewall"
@@ -325,26 +335,30 @@ def _scan_module_for_violations(
                     key = (int(node.lineno), tok)
                     if key not in seen:
                         seen.add(key)
-                        violations.append({
-                            "file": rel,
-                            "line": int(node.lineno),
-                            "direction": direction,
-                            "symbol": tok,
-                            "detail": f"Forbidden {direction} symbol reference '{node.id}'",
-                        })
+                        violations.append(
+                            {
+                                "file": rel,
+                                "line": int(node.lineno),
+                                "direction": direction,
+                                "symbol": tok,
+                                "detail": f"Forbidden {direction} symbol reference '{node.id}'",
+                            }
+                        )
         elif isinstance(node, ast.Attribute):
             for tok, ltok in lower_tokens:
                 if node.attr.lower() == ltok:
                     key = (int(node.lineno), tok)
                     if key not in seen:
                         seen.add(key)
-                        violations.append({
-                            "file": rel,
-                            "line": int(node.lineno),
-                            "direction": direction,
-                            "symbol": tok,
-                            "detail": f"Forbidden {direction} attribute reference '{node.attr}'",
-                        })
+                        violations.append(
+                            {
+                                "file": rel,
+                                "line": int(node.lineno),
+                                "direction": direction,
+                                "symbol": tok,
+                                "detail": f"Forbidden {direction} attribute reference '{node.attr}'",
+                            }
+                        )
         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
             val_l = node.value.lower()
             # Ignore module/function docstrings
@@ -355,13 +369,15 @@ def _scan_module_for_violations(
                     key = (int(node.lineno), tok)
                     if key not in seen:
                         seen.add(key)
-                        violations.append({
-                            "file": rel,
-                            "line": int(node.lineno),
-                            "direction": direction,
-                            "symbol": tok,
-                            "detail": f"Forbidden {direction} model literal matching '{tok}'",
-                        })
+                        violations.append(
+                            {
+                                "file": rel,
+                                "line": int(node.lineno),
+                                "direction": direction,
+                                "symbol": tok,
+                                "detail": f"Forbidden {direction} model literal matching '{tok}'",
+                            }
+                        )
     return violations
 
 
@@ -425,8 +441,18 @@ def _hf_cache_has_model(repo_id: str) -> bool:
 def _probe_clap_local_ckpt() -> Path | None:
     candidates = [
         Path.home() / ".cache" / "laion_clap",
-        Path.home() / ".cache" / "huggingface" / "hub" / "models--laion--larger_clap_music_and_speech" / "snapshots",
-        Path.home() / ".cache" / "huggingface" / "hub" / "models--laion--clap-htsat-unfused" / "snapshots",
+        Path.home()
+        / ".cache"
+        / "huggingface"
+        / "hub"
+        / "models--laion--larger_clap_music_and_speech"
+        / "snapshots",
+        Path.home()
+        / ".cache"
+        / "huggingface"
+        / "hub"
+        / "models--laion--clap-htsat-unfused"
+        / "snapshots",
     ]
     for root in candidates:
         if root.is_dir():
@@ -439,7 +465,10 @@ def _probe_clap_local_ckpt() -> Path | None:
 
 def probe_heldout_backends() -> dict[str, BackendAvailability]:
     """Probe local availability of held-out perceptual backends without network fetches."""
-    mert_pkg = importlib.util.find_spec("transformers") is not None and importlib.util.find_spec("torch") is not None
+    mert_pkg = (
+        importlib.util.find_spec("transformers") is not None
+        and importlib.util.find_spec("torch") is not None
+    )
     mert_cached = _hf_cache_has_model("m-a-p/MERT-v1-95M")
     if mert_pkg and mert_cached:
         mert_avail = BackendAvailability(
@@ -469,7 +498,10 @@ def probe_heldout_backends() -> dict[str, BackendAvailability]:
             detail="m-a-p/MERT-v1-95M not present in local HF cache",
         )
 
-    clap_pkg = importlib.util.find_spec("laion_clap") is not None or importlib.util.find_spec("transformers") is not None
+    clap_pkg = (
+        importlib.util.find_spec("laion_clap") is not None
+        or importlib.util.find_spec("transformers") is not None
+    )
     clap_ckpt = _probe_clap_local_ckpt()
     if clap_pkg and clap_ckpt is not None:
         clap_avail = BackendAvailability(
@@ -499,7 +531,10 @@ def probe_heldout_backends() -> dict[str, BackendAvailability]:
             detail="CLAP-48k checkpoint not cached locally (explicitly skipped; zero fallback)",
         )
 
-    enc_pkg = importlib.util.find_spec("encodec") is not None or importlib.util.find_spec("transformers") is not None
+    enc_pkg = (
+        importlib.util.find_spec("encodec") is not None
+        or importlib.util.find_spec("transformers") is not None
+    )
     enc_cached = _hf_cache_has_model("facebook/encodec_48khz")
     if enc_pkg and enc_cached:
         enc_avail = BackendAvailability(
@@ -530,16 +565,21 @@ def probe_heldout_backends() -> dict[str, BackendAvailability]:
         )
 
     demucs_pkg = importlib.util.find_spec("demucs") is not None
-    demucs_cached = _hf_cache_has_model("adefossez/HTDemucs-6s") or (
-        Path.home() / ".cache" / "torch" / "hub" / "checkpoints"
-    ).is_dir()
+    demucs_cached = (
+        _hf_cache_has_model("adefossez/HTDemucs-6s")
+        or (Path.home() / ".cache" / "torch" / "hub" / "checkpoints").is_dir()
+    )
     demucs_avail = BackendAvailability(
         name="htdemucs_6s",
         available=bool(demucs_pkg and demucs_cached),
-        status="available_local" if (demucs_pkg and demucs_cached) else ("unavailable_pkg_missing" if not demucs_pkg else "unavailable_not_cached"),
+        status="available_local"
+        if (demucs_pkg and demucs_cached)
+        else ("unavailable_pkg_missing" if not demucs_pkg else "unavailable_not_cached"),
         sample_rate_hz=44100,
         channels=2,
-        detail="HTDemucs-6s blind stem separator" if (demucs_pkg and demucs_cached) else "HTDemucs-6s unavailable locally",
+        detail="HTDemucs-6s blind stem separator"
+        if (demucs_pkg and demucs_cached)
+        else "HTDemucs-6s unavailable locally",
     )
 
     return {
@@ -578,7 +618,11 @@ def compute_goodhart_drift_alarm(
     rho: float | None = None
     n_pts = 0
     if opt_series is not None and v3_series is not None:
-        pts = [(float(a), float(b)) for a, b in zip(opt_series, v3_series) if math.isfinite(a) and math.isfinite(b)]
+        pts = [
+            (float(a), float(b))
+            for a, b in zip(opt_series, v3_series)
+            if math.isfinite(a) and math.isfinite(b)
+        ]
         n_pts = len(pts)
         if n_pts >= 3:
             xa = np.array([p[0] for p in pts], dtype=np.float64)
@@ -591,10 +635,14 @@ def compute_goodhart_drift_alarm(
     overfit_delta = (opt_delta > 3.0) and (v3_delta < 0.5)
     overfit_rank = (rho is not None) and (rho < 0.50)
     alert = bool(overfit_delta or overfit_rank)
-    warn = bool((not alert) and ((opt_delta > 2.0 and ratio < 0.35) or (rho is not None and rho < 0.65)))
+    warn = bool(
+        (not alert) and ((opt_delta > 2.0 and ratio < 0.35) or (rho is not None and rho < 0.65))
+    )
     reasons: list[str] = []
     if overfit_delta:
-        reasons.append(f"GOODHART_OVERFIT_ALERT: opt_delta={opt_delta:+.2f} while v3_delta={v3_delta:+.2f}")
+        reasons.append(
+            f"GOODHART_OVERFIT_ALERT: opt_delta={opt_delta:+.2f} while v3_delta={v3_delta:+.2f}"
+        )
     if overfit_rank:
         reasons.append(f"GOODHART_RANK_COLLAPSE: rho={rho:+.3f} < 0.50 (n={n_pts})")
     if warn and not reasons:

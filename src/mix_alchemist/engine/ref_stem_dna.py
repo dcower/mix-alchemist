@@ -1,8 +1,13 @@
 """Tier-1 Cached HTDemucs Stem DNA, Macro-Arc, Ceiling-Knee, Micro-Dynamics & Multi-Ref Corridors."""
+
 from __future__ import annotations
 
-import hashlib, json, logging, math, os, threading
-_LOG = logging.getLogger(__name__)
+import hashlib
+import json
+import logging
+import math
+import os
+import threading
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -10,8 +15,13 @@ import numpy as np
 import scipy.signal as sig
 
 from mix_alchemist.engine.dsp_utils import (
-    BANDS_9, MS_BANDS_5, SR_DEFAULT, compute_fast_true_peak_dbtp, ensure_stereo_f32, measure_lufs,
+    SR_DEFAULT,
+    compute_fast_true_peak_dbtp,
+    ensure_stereo_f32,
+    measure_lufs,
 )
+
+_LOG = logging.getLogger(__name__)
 
 STEM_DNA_SCHEMA_VER = "ref_stems_v1.0"
 REF_STEMS_CACHE_DIR = Path.home() / ".cache" / "mix_alchemist" / "ref_stems_v1"
@@ -58,7 +68,9 @@ def _band_power_db(freqs: np.ndarray, pwr: np.ndarray, lo: float, hi: float) -> 
     return 10.0 * math.log10(max(float(np.sum(pwr[m])) if np.any(m) else 1e-18, 1e-18))
 
 
-def _masked_erb16_shape(freqs: np.ndarray, p_mid: np.ndarray, stem_name: str, sr: int) -> tuple[list[float], list[float]]:
+def _masked_erb16_shape(
+    freqs: np.ndarray, p_mid: np.ndarray, stem_name: str, sr: int
+) -> tuple[list[float], list[float]]:
     edges, _ = erb16_edges_and_centers(sr)
     mask = stem_erb16_mask(stem_name, sr)
     raw = np.zeros(ERB16_N, dtype=np.float64)
@@ -72,7 +84,13 @@ def _masked_erb16_shape(freqs: np.ndarray, p_mid: np.ndarray, stem_name: str, sr
     return [round(float(v), 3) for v in raw], [float(v) for v in mask]
 
 
-def extract_ceiling_knee_stats(seg: np.ndarray, sr: int = SR_DEFAULT, *, lufs: float | None = None, med_1s_crest_db: float | None = None) -> dict[str, float]:
+def extract_ceiling_knee_stats(
+    seg: np.ndarray,
+    sr: int = SR_DEFAULT,
+    *,
+    lufs: float | None = None,
+    med_1s_crest_db: float | None = None,
+) -> dict[str, float]:
     """Extract 3 instrumentation-invariant peak-ceiling statistics (<5 ms CPU)."""
     x = ensure_stereo_f32(seg)
     xa = np.abs(x).reshape(-1)
@@ -91,7 +109,11 @@ def extract_ceiling_knee_stats(seg: np.ndarray, sr: int = SR_DEFAULT, *, lufs: f
             blk = x[: n1 * h1].reshape(n1, h1, 2)
             rms1 = np.sqrt(np.mean(blk * blk, axis=(1, 2), dtype=np.float64) + 1e-18)
             pk1 = np.maximum(np.max(np.abs(blk), axis=(1, 2)).astype(np.float64), 1e-12)
-            cf = 20.0 * np.log10(pk1[rms1 > 1e-4] / rms1[rms1 > 1e-4]) if np.any(rms1 > 1e-4) else np.array([10.0])
+            cf = (
+                20.0 * np.log10(pk1[rms1 > 1e-4] / rms1[rms1 > 1e-4])
+                if np.any(rms1 > 1e-4)
+                else np.array([10.0])
+            )
             cr = float(np.median(cf))
         else:
             cr = 10.0
@@ -104,7 +126,9 @@ def extract_ceiling_knee_stats(seg: np.ndarray, sr: int = SR_DEFAULT, *, lufs: f
     }
 
 
-def infer_master_rails(adaptive_tolerances: Mapping[str, Any] | None, ceiling_knee: Mapping[str, Any] | None = None) -> dict[str, Any]:
+def infer_master_rails(
+    adaptive_tolerances: Mapping[str, Any] | None, ceiling_knee: Mapping[str, Any] | None = None
+) -> dict[str, Any]:
     """Deterministically map ref regime + peak-ceiling knee to CleanMasterRackV2 upper safety rails."""
     tol = dict(adaptive_tolerances or {})
     ck = dict(ceiling_knee or {})
@@ -112,10 +136,28 @@ def infer_master_rails(adaptive_tolerances: Mapping[str, Any] | None, ceiling_kn
     ref_plr = float(tol.get("ref_plr_db", 10.5))
     tail_ratio = float(ck.get("tail_ratio_db", 1.8))
     if regime == "high_dr_acoustic" or (ref_plr >= 13.0 and tail_ratio >= 2.4):
-        return {"regime": "high_dr_acoustic", "mid_triode_pct": 8.0, "side_pentode_pct": 3.0, "sub_shave_db": 0.0, "opto_gr_cap_db": 0.45}
+        return {
+            "regime": "high_dr_acoustic",
+            "mid_triode_pct": 8.0,
+            "side_pentode_pct": 3.0,
+            "sub_shave_db": 0.0,
+            "opto_gr_cap_db": 0.45,
+        }
     if regime in ("loud_dense", "sub_808_heavy"):
-        return {"regime": regime, "mid_triode_pct": 22.0, "side_pentode_pct": 8.0, "sub_shave_db": 0.08, "opto_gr_cap_db": 1.20}
-    return {"regime": regime, "mid_triode_pct": 18.0, "side_pentode_pct": 7.0, "sub_shave_db": 0.04, "opto_gr_cap_db": 0.95}
+        return {
+            "regime": regime,
+            "mid_triode_pct": 22.0,
+            "side_pentode_pct": 8.0,
+            "sub_shave_db": 0.08,
+            "opto_gr_cap_db": 1.20,
+        }
+    return {
+        "regime": regime,
+        "mid_triode_pct": 18.0,
+        "side_pentode_pct": 7.0,
+        "sub_shave_db": 0.04,
+        "opto_gr_cap_db": 0.95,
+    }
 
 
 def extract_micro_dynamics_np(seg: np.ndarray, sr: int = SR_DEFAULT) -> dict[str, Any]:
@@ -158,11 +200,16 @@ def extract_micro_dynamics_np(seg: np.ndarray, sr: int = SR_DEFAULT) -> dict[str
     }
 
 
-def extract_stem_dna_from_waveforms(mix_seg: np.ndarray, stems_dict: Mapping[str, np.ndarray], sr: int = SR_DEFAULT) -> tuple[dict[str, Any], np.ndarray]:
+def extract_stem_dna_from_waveforms(
+    mix_seg: np.ndarray, stems_dict: Mapping[str, np.ndarray], sr: int = SR_DEFAULT
+) -> tuple[dict[str, Any], np.ndarray]:
     """Extract compact (~4 KB JSON) vocal-invariant HTDemucs Stem DNA + exact `r_inst = mix - vocals`."""
     x = ensure_stereo_f32(mix_seg)
     n = len(x)
-    _norm = lambda a: ensure_stereo_f32(a)[:n] if a is not None else np.zeros((n, 2), dtype=np.float32)
+
+    def _norm(a):
+        return ensure_stereo_f32(a)[:n] if a is not None else np.zeros((n, 2), dtype=np.float32)
+
     s_drums = _norm(stems_dict.get("drums"))
     s_bass = _norm(stems_dict.get("bass"))
     s_voc = _norm(stems_dict.get("vocals"))
@@ -186,6 +233,7 @@ def extract_stem_dna_from_waveforms(mix_seg: np.ndarray, stems_dict: Mapping[str
     voc_vs_inst = round(voc_lu - inst_lu, 3) if voc_active else None
 
     nfft = min(4096, max(1024, 1 << int(math.floor(math.log2(max(1024, n))))))
+
     def _psd_ms(arr: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         m = 0.5 * (arr[:, 0].astype(np.float64) + arr[:, 1].astype(np.float64))
         s = 0.5 * (arr[:, 0].astype(np.float64) - arr[:, 1].astype(np.float64))
@@ -195,14 +243,24 @@ def extract_stem_dna_from_waveforms(mix_seg: np.ndarray, stems_dict: Mapping[str
 
     stems_out: dict[str, dict[str, Any]] = {}
     psds: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
-    for nm, arr in (("drums", s_drums), ("bass", s_bass), ("harmonic", s_harm), ("guitar", s_gtr), ("vocals", s_voc)):
+    for nm, arr in (
+        ("drums", s_drums),
+        ("bass", s_bass),
+        ("harmonic", s_harm),
+        ("guitar", s_gtr),
+        ("vocals", s_voc),
+    ):
         f, pm, ps = _psd_ms(arr)
         psds[nm] = (f, pm, ps)
         slu = float(measure_lufs(arr, sr=sr))
         rel_inst = round(slu - inst_lu, 3)
         e_s = float(np.mean(arr.astype(np.float64) ** 2))
         share_inst = round(min(2.0, e_s / e_inst), 4)
-        active = voc_active if nm == "vocals" else bool((slu > inst_lu - 22.0) and (slu > -56.0) and (share_inst >= 0.015))
+        active = (
+            voc_active
+            if nm == "vocals"
+            else bool((slu > inst_lu - 22.0) and (slu > -56.0) and (share_inst >= 0.015))
+        )
         if nm == "guitar":
             reliable = bool(active and share_inst >= 0.12 and rel_inst > -14.0)
         else:
@@ -213,36 +271,73 @@ def extract_stem_dna_from_waveforms(mix_seg: np.ndarray, stems_dict: Mapping[str
             lo_m, hi_m = STEM_MS_PASSBANDS[nm]
             m_b = (f >= lo_m) & (f < min(hi_m, 0.49 * sr))
             if np.any(m_b):
-                ms_val = round(10.0 * math.log10(max(float(np.sum(ps[m_b])), 1e-18) / max(float(np.sum(pm[m_b])), 1e-18)), 3)
+                ms_val = round(
+                    10.0
+                    * math.log10(
+                        max(float(np.sum(ps[m_b])), 1e-18) / max(float(np.sum(pm[m_b])), 1e-18)
+                    ),
+                    3,
+                )
         stems_out[nm] = {
-            "active": bool(active), "reliable": bool(reliable),
-            "rel_lufs_inst_db": rel_inst, "energy_share_inst": share_inst,
-            "erb16_shape_db": erb16, "erb16_mask": mask16, "ms_width_db": ms_val,
+            "active": bool(active),
+            "reliable": bool(reliable),
+            "rel_lufs_inst_db": rel_inst,
+            "energy_share_inst": share_inst,
+            "erb16_shape_db": erb16,
+            "erb16_mask": mask16,
+            "ms_width_db": ms_val,
         }
 
     f_d, pm_d, _ = psds["drums"]
     f_b, pm_b, _ = psds["bass"]
     sub_arch = {
-        "kick_vs_bass_sub_db": round(_band_power_db(f_d, pm_d, 35.0, 100.0) - _band_power_db(f_b, pm_b, 35.0, 100.0), 3),
-        "bass_sub_vs_growl_db": round(_band_power_db(f_b, pm_b, 35.0, 95.0) - _band_power_db(f_b, pm_b, 150.0, 600.0), 3),
-        "drum_low_vs_snap_db": round(_band_power_db(f_d, pm_d, 45.0, 120.0) - _band_power_db(f_d, pm_d, 1500.0, 5000.0), 3),
+        "kick_vs_bass_sub_db": round(
+            _band_power_db(f_d, pm_d, 35.0, 100.0) - _band_power_db(f_b, pm_b, 35.0, 100.0), 3
+        ),
+        "bass_sub_vs_growl_db": round(
+            _band_power_db(f_b, pm_b, 35.0, 95.0) - _band_power_db(f_b, pm_b, 150.0, 600.0), 3
+        ),
+        "drum_low_vs_snap_db": round(
+            _band_power_db(f_d, pm_d, 45.0, 120.0) - _band_power_db(f_d, pm_d, 1500.0, 5000.0), 3
+        ),
     }
     drums_md = extract_micro_dynamics_np(s_drums, sr=sr) if stems_out["drums"]["active"] else None
     dna = {
-        "schema": STEM_DNA_SCHEMA_VER, "stem_dna_available": True, "source": "htdemucs_6s",
-        "inst_lufs": round(inst_lu, 3), "ref_has_vocals": bool(voc_active),
-        "vocal_energy_share": round(float(voc_share), 4), "vocal_vs_inst_db": voc_vs_inst,
-        "stems": stems_out, "sub_arch": sub_arch, "drums_micro_dynamics": drums_md,
+        "schema": STEM_DNA_SCHEMA_VER,
+        "stem_dna_available": True,
+        "source": "htdemucs_6s",
+        "inst_lufs": round(inst_lu, 3),
+        "ref_has_vocals": bool(voc_active),
+        "vocal_energy_share": round(float(voc_share), 4),
+        "vocal_vs_inst_db": voc_vs_inst,
+        "stems": stems_out,
+        "sub_arch": sub_arch,
+        "drums_micro_dynamics": drums_md,
     }
     return dna, r_inst
 
 
-def extract_macro_arc_fields(strata: Mapping[str, Mapping[str, Any]], strat_meta: Mapping[str, Any], dur_s: float, win_plrs: Sequence[float]) -> dict[str, Any]:
+def extract_macro_arc_fields(
+    strata: Mapping[str, Mapping[str, Any]],
+    strat_meta: Mapping[str, Any],
+    dur_s: float,
+    win_plrs: Sequence[float],
+) -> dict[str, Any]:
     """Compute macro-dynamic arc fields driving Stage-4 RefCurves & Stage-3 gain-delta corridor."""
     pk, q = strata.get("peak") or {}, strata.get("quiet") or {}
-    lp, lq = float(strat_meta.get("lufs_p95", pk.get("lufs", -11.5))), float(strat_meta.get("lufs_p10", q.get("lufs", -15.0)))
+    lp, lq = (
+        float(strat_meta.get("lufs_p95", pk.get("lufs", -11.5))),
+        float(strat_meta.get("lufs_p10", q.get("lufs", -15.0))),
+    )
     l50 = float(strat_meta.get("lufs_p50", (strata.get("mid") or pk).get("lufs", 0.5 * (lp + lq))))
-    ms_swing = float(np.clip(float(pk.get("ms_ratio_db", -4.5)) - float(q.get("ms_ratio_db", pk.get("ms_ratio_db", -4.5))), -1.0, 3.0))
+    ms_swing = float(
+        np.clip(
+            float(pk.get("ms_ratio_db", -4.5))
+            - float(q.get("ms_ratio_db", pk.get("ms_ratio_db", -4.5))),
+            -1.0,
+            3.0,
+        )
+    )
     pk_hi = float((pk.get("ms5_db") or {}).get("high", pk.get("ms_ratio_db", -4.5)))
     q_hi = float((q.get("ms5_db") or {}).get("high", pk_hi))
     ms_hi_swing = float(np.clip(pk_hi - q_hi, -2.5, 3.0))
@@ -281,18 +376,30 @@ def _atomic_write_json(path: Path, payload: Mapping[str, Any]) -> None:
             os.fsync(f.fileno())
         os.replace(tmp, path)
     finally:
-        try: tmp.unlink(missing_ok=True)
-        except OSError as exc: _LOG.debug("Failed removing temp cache file %s: %s", tmp, exc)
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError as exc:
+            _LOG.debug("Failed removing temp cache file %s: %s", tmp, exc)
 
 
 def fetch_or_cache_ref_stem_dna(
-    ref_id: str | Path, peak_windows: Sequence[np.ndarray], sr: int = SR_DEFAULT, *,
-    cache_dir: str | Path | None = REF_STEMS_CACHE_DIR, use_neural: bool = True,
-    auto_start_daemon: bool = False, provided_stems: Mapping[str, np.ndarray] | None = None,
-    fast_mode: bool = False, force_recompute: bool = False,
+    ref_id: str | Path,
+    peak_windows: Sequence[np.ndarray],
+    sr: int = SR_DEFAULT,
+    *,
+    cache_dir: str | Path | None = REF_STEMS_CACHE_DIR,
+    use_neural: bool = True,
+    auto_start_daemon: bool = False,
+    provided_stems: Mapping[str, np.ndarray] | None = None,
+    fast_mode: bool = False,
+    force_recompute: bool = False,
 ) -> tuple[dict[str, Any], np.ndarray | None]:
     """Load or extract compact (~4 KB JSON, 0 WAVs) per-ref HTDemucs Stem DNA from Tier-1 cache."""
-    cpath = (Path(cache_dir) / f"ref_{_tier1_cache_key(ref_id, sr, fast_mode)}.json") if cache_dir is not None else None
+    cpath = (
+        (Path(cache_dir) / f"ref_{_tier1_cache_key(ref_id, sr, fast_mode)}.json")
+        if cache_dir is not None
+        else None
+    )
     if cpath is not None and not force_recompute and provided_stems is None and cpath.exists():
         try:
             doc = json.loads(cpath.read_text(encoding="utf-8"))
@@ -303,16 +410,25 @@ def fetch_or_cache_ref_stem_dna(
     if provided_stems is not None and peak_windows:
         dna, r_inst = extract_stem_dna_from_waveforms(peak_windows[0], provided_stems, sr=sr)
         dna["source"] = "provided_stems"
-        if cpath is not None: _atomic_write_json(cpath, dna)
+        if cpath is not None:
+            _atomic_write_json(cpath, dna)
         return dna, r_inst
     if not use_neural or not peak_windows:
-        return {"schema": STEM_DNA_SCHEMA_VER, "stem_dna_available": False, "source": "unavailable", "stems": {}, "sub_arch": {}}, None
+        return {
+            "schema": STEM_DNA_SCHEMA_VER,
+            "stem_dna_available": False,
+            "source": "unavailable",
+            "stems": {},
+            "sub_arch": {},
+        }, None
     try:
         from mix_alchemist.audit import neural_client as nc
+
         wins = list(peak_windows[: (1 if fast_mode else 2)])
         res = nc.score_demucs_profiles(
             arrays_by_id={f"w{i}": ensure_stereo_f32(w) for i, w in enumerate(wins)},
-            sr=int(sr), auto_start=auto_start_daemon,
+            sr=int(sr),
+            auto_start=auto_start_daemon,
         )
         if res and res.get("available") and res.get("profiles"):
             profs = list(res["profiles"].values())
@@ -322,7 +438,13 @@ def fetch_or_cache_ref_stem_dna(
             return dna, None
     except (ImportError, OSError, TimeoutError, RuntimeError) as exc:
         _LOG.warning("Remote HTDemucs Stem DNA fetch failed for %s: %s", ref_id, exc)
-    return {"schema": STEM_DNA_SCHEMA_VER, "stem_dna_available": False, "source": "unavailable", "stems": {}, "sub_arch": {}}, None
+    return {
+        "schema": STEM_DNA_SCHEMA_VER,
+        "stem_dna_available": False,
+        "source": "unavailable",
+        "stems": {},
+        "sub_arch": {},
+    }, None
 
 
 def _merge_window_stem_dnas(profs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
@@ -332,44 +454,83 @@ def _merge_window_stem_dnas(profs: Sequence[Mapping[str, Any]]) -> dict[str, Any
     stems: dict[str, dict[str, Any]] = {}
     for nm in ("drums", "bass", "harmonic", "guitar", "vocals"):
         rows = [p["stems"][nm] for p in profs if nm in (p.get("stems") or {})]
-        if not rows: continue
+        if not rows:
+            continue
         act = any(bool(r.get("active")) for r in rows)
         rel = any(bool(r.get("reliable")) for r in rows)
         ms_vals = [float(r["ms_width_db"]) for r in rows if r.get("ms_width_db") is not None]
         stems[nm] = {
-            "active": act, "reliable": rel,
-            "rel_lufs_inst_db": round(float(np.median([float(r["rel_lufs_inst_db"]) for r in rows])), 3),
-            "energy_share_inst": round(float(np.median([float(r["energy_share_inst"]) for r in rows])), 4),
-            "erb16_shape_db": [round(float(v), 3) for v in np.median(np.asarray([r["erb16_shape_db"] for r in rows], dtype=np.float64), axis=0)],
+            "active": act,
+            "reliable": rel,
+            "rel_lufs_inst_db": round(
+                float(np.median([float(r["rel_lufs_inst_db"]) for r in rows])), 3
+            ),
+            "energy_share_inst": round(
+                float(np.median([float(r["energy_share_inst"]) for r in rows])), 4
+            ),
+            "erb16_shape_db": [
+                round(float(v), 3)
+                for v in np.median(
+                    np.asarray([r["erb16_shape_db"] for r in rows], dtype=np.float64), axis=0
+                )
+            ],
             "erb16_mask": list(rows[0]["erb16_mask"]),
             "ms_width_db": round(float(np.median(ms_vals)), 3) if ms_vals else None,
         }
     out["stems"] = stems
-    out["sub_arch"] = {k: round(float(np.median([float(p["sub_arch"][k]) for p in profs if k in (p.get("sub_arch") or {})])), 3) for k in ("kick_vs_bass_sub_db", "bass_sub_vs_growl_db", "drum_low_vs_snap_db")}
+    out["sub_arch"] = {
+        k: round(
+            float(
+                np.median(
+                    [float(p["sub_arch"][k]) for p in profs if k in (p.get("sub_arch") or {})]
+                )
+            ),
+            3,
+        )
+        for k in ("kick_vs_bass_sub_db", "bass_sub_vs_growl_db", "drum_low_vs_snap_db")
+    }
     out["ref_has_vocals"] = any(bool(p.get("ref_has_vocals")) for p in profs)
     vvs = [float(p["vocal_vs_inst_db"]) for p in profs if p.get("vocal_vs_inst_db") is not None]
     out["vocal_vs_inst_db"] = round(float(np.median(vvs)), 3) if vvs else None
-    dm = [p["drums_micro_dynamics"] for p in profs if isinstance(p.get("drums_micro_dynamics"), Mapping)]
+    dm = [
+        p["drums_micro_dynamics"]
+        for p in profs
+        if isinstance(p.get("drums_micro_dynamics"), Mapping)
+    ]
     if dm:
         out["drums_micro_dynamics"] = {
-            "crest4_db": [round(float(v), 3) for v in np.median(np.asarray([d["crest4_db"] for d in dm], dtype=np.float64), axis=0)],
-            "mps_groove_2_8hz": round(float(np.median([float(d["mps_groove_2_8hz"]) for d in dm])), 5),
-            "mps_transient_8_32hz": round(float(np.median([float(d["mps_transient_8_32hz"]) for d in dm])), 5),
+            "crest4_db": [
+                round(float(v), 3)
+                for v in np.median(
+                    np.asarray([d["crest4_db"] for d in dm], dtype=np.float64), axis=0
+                )
+            ],
+            "mps_groove_2_8hz": round(
+                float(np.median([float(d["mps_groove_2_8hz"]) for d in dm])), 5
+            ),
+            "mps_transient_8_32hz": round(
+                float(np.median([float(d["mps_transient_8_32hz"]) for d in dm])), 5
+            ),
         }
     return out
 
 
-def compute_corridor_bounds(arr: np.ndarray, *, margin_scale: float = 1.0) -> tuple[np.ndarray, np.ndarray]:
+def compute_corridor_bounds(
+    arr: np.ndarray, *, margin_scale: float = 1.0
+) -> tuple[np.ndarray, np.ndarray]:
     """Compute multi-ref feasible box [lo, hi] with m(K)=1.0/0.75/0.50 & Tukey IQR clamp for K>=5."""
     a = np.asarray(arr, dtype=np.float64)
-    if a.ndim == 1: a = a[:, None]
+    if a.ndim == 1:
+        a = a[:, None]
     k = int(a.shape[0])
     m = (1.0 if k <= 1 else (0.75 if k == 2 else 0.50)) * float(margin_scale)
     if k >= 5:
         q1, q3 = np.percentile(a, 25, axis=0), np.percentile(a, 75, axis=0)
         iqr = np.maximum(q3 - q1, 1e-6)
         a_cl = np.clip(a, q1 - 1.5 * iqr, q3 + 1.5 * iqr)
-        return (np.min(a_cl, axis=0) - m).astype(np.float32), (np.max(a_cl, axis=0) + m).astype(np.float32)
+        return (np.min(a_cl, axis=0) - m).astype(np.float32), (np.max(a_cl, axis=0) + m).astype(
+            np.float32
+        )
     return (np.min(a, axis=0) - m).astype(np.float32), (np.max(a, axis=0) + m).astype(np.float32)
 
 
@@ -380,7 +541,9 @@ def infer_adaptive_kp3_max_db(ref_kp3_db: float, regime: str) -> float:
     return 2.55
 
 
-def aggregate_multi_ref_corridors(per_ref_records: Sequence[Mapping[str, Any]], adaptive_tolerances: Mapping[str, Any]) -> dict[str, Any]:
+def aggregate_multi_ref_corridors(
+    per_ref_records: Sequence[Mapping[str, Any]], adaptive_tolerances: Mapping[str, Any]
+) -> dict[str, Any]:
     """Aggregate K>=1 per-ref profiles into Dual-Geometry corridors, micro-dynamics, stem DNA & rails."""
     if not per_ref_records:
         return {"master_rails": infer_master_rails(adaptive_tolerances), "kp3_max_db": 2.55}
@@ -388,23 +551,51 @@ def aggregate_multi_ref_corridors(per_ref_records: Sequence[Mapping[str, Any]], 
     b9 = np.asarray([r["b9_db"] for r in per_ref_records], dtype=np.float32)
     ms5 = np.asarray([r["ms5_db"] for r in per_ref_records], dtype=np.float32)
     c4 = np.asarray([r["micro_dynamics"]["crest4_db"] for r in per_ref_records], dtype=np.float32)
-    mps2 = np.asarray([[r["micro_dynamics"]["mps_groove_2_8hz"], r["micro_dynamics"]["mps_transient_8_32hz"]] for r in per_ref_records], dtype=np.float32)
+    mps2 = np.asarray(
+        [
+            [r["micro_dynamics"]["mps_groove_2_8hz"], r["micro_dynamics"]["mps_transient_8_32hz"]]
+            for r in per_ref_records
+        ],
+        dtype=np.float32,
+    )
     kp3_ref = float(np.median([float(r.get("kick_pump_db", 0.0)) for r in per_ref_records]))
-    kp3_max = infer_adaptive_kp3_max_db(kp3_ref, str(adaptive_tolerances.get("regime", "balanced_modern")))
-    sh_ratios = [float(r["sharp_acum"]) / max(float(r["sharp_raw_bark"]), 1e-4) for r in per_ref_records if r.get("sharp_raw_bark") and r.get("sharp_acum")]
+    kp3_max = infer_adaptive_kp3_max_db(
+        kp3_ref, str(adaptive_tolerances.get("regime", "balanced_modern"))
+    )
+    sh_ratios = [
+        float(r["sharp_acum"]) / max(float(r["sharp_raw_bark"]), 1e-4)
+        for r in per_ref_records
+        if r.get("sharp_raw_bark") and r.get("sharp_acum")
+    ]
     sharp_cal = round(float(np.clip(np.median(sh_ratios), 0.40, 2.50)), 4) if sh_ratios else 0.95
-    ck_med = {k: round(float(np.median([float(r["ceiling_knee"][k]) for r in per_ref_records])), 3) for k in ("tail_ratio_db", "tp_overshoot_db", "plr_minus_crest1s_db")}
+    ck_med = {
+        k: round(float(np.median([float(r["ceiling_knee"][k]) for r in per_ref_records])), 3)
+        for k in ("tail_ratio_db", "tp_overshoot_db", "plr_minus_crest1s_db")
+    }
     c4_lo, c4_hi = compute_corridor_bounds(c4, margin_scale=1.2)
     m2_lo, m2_hi = compute_corridor_bounds(mps2, margin_scale=0.05)
     b9_lo, b9_hi = compute_corridor_bounds(b9, margin_scale=1.0)
     ms5_lo, ms5_hi = compute_corridor_bounds(ms5, margin_scale=1.0)
     b7_lo, b7_hi = compute_corridor_bounds(b7, margin_scale=1.0)
 
-    dnas = [r["stem_dna"] for r in per_ref_records if isinstance(r.get("stem_dna"), Mapping) and r["stem_dna"].get("stem_dna_available")]
-    stem_agg: dict[str, Any] = {"stem_dna_available": bool(dnas), "n_refs": len(dnas), "stems": {}, "sub_arch": {}}
+    dnas = [
+        r["stem_dna"]
+        for r in per_ref_records
+        if isinstance(r.get("stem_dna"), Mapping) and r["stem_dna"].get("stem_dna_available")
+    ]
+    stem_agg: dict[str, Any] = {
+        "stem_dna_available": bool(dnas),
+        "n_refs": len(dnas),
+        "stems": {},
+        "sub_arch": {},
+    }
     if dnas:
         for nm in ("drums", "bass", "harmonic", "guitar", "vocals"):
-            act_rows = [d["stems"][nm] for d in dnas if nm in (d.get("stems") or {}) and d["stems"][nm].get("reliable")]
+            act_rows = [
+                d["stems"][nm]
+                for d in dnas
+                if nm in (d.get("stems") or {}) and d["stems"][nm].get("reliable")
+            ]
             if not act_rows:
                 stem_agg["stems"][nm] = {"active": False, "reliable": False}
                 continue
@@ -412,39 +603,76 @@ def aggregate_multi_ref_corridors(per_ref_records: Sequence[Mapping[str, Any]], 
             erbs = np.asarray([x["erb16_shape_db"] for x in act_rows], dtype=np.float32)
             r_lo, r_hi = compute_corridor_bounds(rels[:, None], margin_scale=1.5)
             e_lo, e_hi = compute_corridor_bounds(erbs, margin_scale=1.2)
-            ms_vals = [float(x["ms_width_db"]) for x in act_rows if x.get("ms_width_db") is not None]
-            ms_box = compute_corridor_bounds(np.asarray(ms_vals, dtype=np.float32)[:, None], margin_scale=1.5) if ms_vals else None
+            ms_vals = [
+                float(x["ms_width_db"]) for x in act_rows if x.get("ms_width_db") is not None
+            ]
+            ms_box = (
+                compute_corridor_bounds(
+                    np.asarray(ms_vals, dtype=np.float32)[:, None], margin_scale=1.5
+                )
+                if ms_vals
+                else None
+            )
             stem_agg["stems"][nm] = {
-                "active": True, "reliable": True,
-                "rel_lufs_inst_lo": round(float(r_lo[0]), 3), "rel_lufs_inst_hi": round(float(r_hi[0]), 3),
+                "active": True,
+                "reliable": True,
+                "rel_lufs_inst_lo": round(float(r_lo[0]), 3),
+                "rel_lufs_inst_hi": round(float(r_hi[0]), 3),
                 "erb16_refs": [[round(float(v), 3) for v in row] for row in erbs],
-                "erb16_lo": [round(float(v), 3) for v in e_lo], "erb16_hi": [round(float(v), 3) for v in e_hi],
+                "erb16_lo": [round(float(v), 3) for v in e_lo],
+                "erb16_hi": [round(float(v), 3) for v in e_hi],
                 "erb16_mask": list(act_rows[0]["erb16_mask"]),
                 "ms_lo": round(float(ms_box[0][0]), 3) if ms_box is not None else None,
                 "ms_hi": round(float(ms_box[1][0]), 3) if ms_box is not None else None,
             }
         for k in ("kick_vs_bass_sub_db", "bass_sub_vs_growl_db", "drum_low_vs_snap_db"):
-            vals = np.asarray([float(d["sub_arch"][k]) for d in dnas if k in (d.get("sub_arch") or {})], dtype=np.float32)
+            vals = np.asarray(
+                [float(d["sub_arch"][k]) for d in dnas if k in (d.get("sub_arch") or {})],
+                dtype=np.float32,
+            )
             if len(vals):
                 lo_v, hi_v = compute_corridor_bounds(vals[:, None], margin_scale=1.5)
-                stem_agg["sub_arch"][k] = {"lo": round(float(lo_v[0]), 3), "hi": round(float(hi_v[0]), 3), "med": round(float(np.median(vals)), 3)}
+                stem_agg["sub_arch"][k] = {
+                    "lo": round(float(lo_v[0]), 3),
+                    "hi": round(float(hi_v[0]), 3),
+                    "med": round(float(np.median(vals)), 3),
+                }
         vvs = [float(d["vocal_vs_inst_db"]) for d in dnas if d.get("vocal_vs_inst_db") is not None]
         if vvs:
-            v_lo, v_hi = compute_corridor_bounds(np.asarray(vvs, dtype=np.float32)[:, None], margin_scale=1.5)
-            stem_agg["vocal_vs_inst_lo"], stem_agg["vocal_vs_inst_hi"] = round(float(v_lo[0]), 3), round(float(v_hi[0]), 3)
-        dms = [d["drums_micro_dynamics"]["crest4_db"] for d in dnas if isinstance(d.get("drums_micro_dynamics"), Mapping)]
+            v_lo, v_hi = compute_corridor_bounds(
+                np.asarray(vvs, dtype=np.float32)[:, None], margin_scale=1.5
+            )
+            stem_agg["vocal_vs_inst_lo"], stem_agg["vocal_vs_inst_hi"] = (
+                round(float(v_lo[0]), 3),
+                round(float(v_hi[0]), 3),
+            )
+        dms = [
+            d["drums_micro_dynamics"]["crest4_db"]
+            for d in dnas
+            if isinstance(d.get("drums_micro_dynamics"), Mapping)
+        ]
         if dms:
-            dc_lo, dc_hi = compute_corridor_bounds(np.asarray(dms, dtype=np.float32), margin_scale=1.5)
+            dc_lo, dc_hi = compute_corridor_bounds(
+                np.asarray(dms, dtype=np.float32), margin_scale=1.5
+            )
             stem_agg["drums_crest4_lo"] = [round(float(v), 3) for v in dc_lo]
             stem_agg["drums_crest4_hi"] = [round(float(v), 3) for v in dc_hi]
 
     return {
-        "b7_lo": b7_lo.tolist(), "b7_hi": b7_hi.tolist(),
-        "b9_lo": b9_lo.tolist(), "b9_hi": b9_hi.tolist(),
-        "ms5_lo": ms5_lo.tolist(), "ms5_hi": ms5_hi.tolist(),
-        "crest4_lo": [round(float(v), 3) for v in c4_lo], "crest4_hi": [round(float(v), 3) for v in c4_hi],
-        "mps2_lo": [round(float(v), 5) for v in np.maximum(0.0, m2_lo)], "mps2_hi": [round(float(v), 5) for v in m2_hi],
-        "ref_kp3_db": round(kp3_ref, 3), "kp3_max_db": kp3_max, "sharp_cal": sharp_cal,
-        "ceiling_knee": ck_med, "master_rails": infer_master_rails(adaptive_tolerances, ck_med),
+        "b7_lo": b7_lo.tolist(),
+        "b7_hi": b7_hi.tolist(),
+        "b9_lo": b9_lo.tolist(),
+        "b9_hi": b9_hi.tolist(),
+        "ms5_lo": ms5_lo.tolist(),
+        "ms5_hi": ms5_hi.tolist(),
+        "crest4_lo": [round(float(v), 3) for v in c4_lo],
+        "crest4_hi": [round(float(v), 3) for v in c4_hi],
+        "mps2_lo": [round(float(v), 5) for v in np.maximum(0.0, m2_lo)],
+        "mps2_hi": [round(float(v), 5) for v in m2_hi],
+        "ref_kp3_db": round(kp3_ref, 3),
+        "kp3_max_db": kp3_max,
+        "sharp_cal": sharp_cal,
+        "ceiling_knee": ck_med,
+        "master_rails": infer_master_rails(adaptive_tolerances, ck_med),
         "stem_dna": stem_agg,
     }

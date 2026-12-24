@@ -5,6 +5,7 @@ Scans an arbitrary local audio catalog directory, assigns strictly anonymized ID
 computes robust multi-album DSP corridors + 32-band ERB envelopes + 3/3 held-out neural
 centroids & embedding banks, and caches the result under `.rpp_cache/msv3_ref_manifold/`.
 """
+
 from __future__ import annotations
 
 import datetime as dt
@@ -21,8 +22,12 @@ from mix_alchemist.engine.eval_firewall_backends import HeldOutPerceptualHub
 
 _LOG = logging.getLogger(__name__)
 
-AUDIO_EXTENSIONS: frozenset[str] = frozenset({".wav", ".flac", ".mp3", ".m4a", ".aiff", ".aif", ".ogg"})
-DEFAULT_MANIFOLD_CACHE_DIR = Path(__file__).resolve().parents[1] / ".rpp_cache" / "msv3_ref_manifold"
+AUDIO_EXTENSIONS: frozenset[str] = frozenset(
+    {".wav", ".flac", ".mp3", ".m4a", ".aiff", ".aif", ".ogg"}
+)
+DEFAULT_MANIFOLD_CACHE_DIR = (
+    Path(__file__).resolve().parents[1] / ".rpp_cache" / "msv3_ref_manifold"
+)
 DEFAULT_ROCK_METAL_MANIFOLD_PATH = DEFAULT_MANIFOLD_CACHE_DIR / "rock_metal_manifold_v31.json"
 LEGACY_ROCK_METAL_MANIFOLD_PATH = DEFAULT_MANIFOLD_CACHE_DIR / "rock_metal_manifold.json"
 
@@ -98,7 +103,9 @@ class CommercialManifold:
         return None
 
 
-def _read_representative_window(audio_path: Path, win_s: float = 8.0) -> tuple[np.ndarray, int, float]:
+def _read_representative_window(
+    audio_path: Path, win_s: float = 8.0
+) -> tuple[np.ndarray, int, float]:
     """Read highest-RMS stereo float32 window across 25%/50%/72% of a track (zero full-file load)."""
     from mix_alchemist.engine.mix_score_v3_dsp import ensure_stereo_f32
 
@@ -120,7 +127,9 @@ def _read_representative_window(audio_path: Path, win_s: float = 8.0) -> tuple[n
     return best_x, sr, dur_s
 
 
-def _tukey_bounds(values: list[float], pad_lo: float = 0.0, pad_hi: float = 0.0) -> tuple[float, float]:
+def _tukey_bounds(
+    values: list[float], pad_lo: float = 0.0, pad_hi: float = 0.0
+) -> tuple[float, float]:
     arr = np.asarray(values, dtype=np.float64)
     q25, q75 = float(np.percentile(arr, 25)), float(np.percentile(arr, 75))
     iqr = max(q75 - q25, 1e-6)
@@ -162,7 +171,7 @@ def build_commercial_manifold(
         p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in AUDIO_EXTENSIONS
     )
     if not audio_files:
-        raise ValueError(f"No readable audio files found under catalog directory")
+        raise ValueError("No readable audio files found under catalog directory")
 
     hub = HeldOutPerceptualHub(enable_neural=use_neural)
     base_corr = GENRE_CORRIDORS.get(genre, GENRE_CORRIDORS["universal"])
@@ -279,7 +288,9 @@ def build_commercial_manifold(
             if hub.clap is not None:
                 neural_banks_raw["clap_48k_pam"].append(hub.clap.extract_embedding(seg, sr=sr))
             if hub.encodec is not None:
-                neural_banks_raw["encodec_48k_stereo"].append(hub.encodec.extract_embedding(seg, sr=sr))
+                neural_banks_raw["encodec_48k_stereo"].append(
+                    hub.encodec.extract_embedding(seg, sr=sr)
+                )
 
         if demucs_ready and separate_stems_htdemucs6s is not None:
             stems_d = separate_stems_htdemucs6s(seg, sr=sr, max_duration_s=min(win_s, 6.0))
@@ -308,21 +319,50 @@ def build_commercial_manifold(
         "lufs_lo": round(min(base_corr.lufs_lo, max(-14.2, lu_lo_p15 - 0.8)), 3),
         "lufs_hi": round(max(base_corr.lufs_hi, min(-5.2, lu_hi)), 3),
         "plr_lo_db": round(min(base_corr.plr_lo_db, max(5.6, plr_lo)), 3),
-        "plr_hi_db": round(min(base_corr.plr_hi_db, max(12.8, float(np.percentile(active_plr, 90)) + 0.6)), 3),
-        "sharpness_max_acum": round(max(base_corr.sharpness_max_acum, float(np.percentile(active_sharp, 98)) + 0.08), 3),
-        "roughness_max_asper": round(max(base_corr.roughness_max_asper, float(np.percentile(active_rough, 98)) + 0.08), 3),
+        "plr_hi_db": round(
+            min(base_corr.plr_hi_db, max(12.8, float(np.percentile(active_plr, 90)) + 0.6)), 3
+        ),
+        "sharpness_max_acum": round(
+            max(base_corr.sharpness_max_acum, float(np.percentile(active_sharp, 98)) + 0.08), 3
+        ),
+        "roughness_max_asper": round(
+            max(base_corr.roughness_max_asper, float(np.percentile(active_rough, 98)) + 0.08), 3
+        ),
         "side_to_mid_lo_db": round(min(base_corr.side_to_mid_lo_db, max(-17.5, sm_lo)), 3),
         "side_to_mid_hi_db": round(max(base_corr.side_to_mid_hi_db, min(-1.5, sm_hi)), 3),
-        "car_boom_max_db": round(max(base_corr.car_boom_max_db, float(np.percentile(active_car_boom, 98)) + 0.8), 3),
-        "earbuds_sharp_max_acum": round(max(base_corr.earbuds_sharp_max_acum, float(np.percentile(active_ear_sharp, 98)) + 0.12), 3),
-        "earbuds_3k6k_max_db": round(max(base_corr.earbuds_3k6k_max_db, float(np.percentile(active_ear_3k6k, 98)) + 0.5), 3),
-        "pumping_max_db": round(max(base_corr.pumping_max_db, min(5.0, float(np.percentile(active_pump, 95)) + 0.3)), 3),
-        "sub_mono_min_corr": round(min(base_corr.sub_mono_min_corr, max(0.76, float(np.percentile(active_sub_c, 15)))), 3),
+        "car_boom_max_db": round(
+            max(base_corr.car_boom_max_db, float(np.percentile(active_car_boom, 98)) + 0.8), 3
+        ),
+        "earbuds_sharp_max_acum": round(
+            max(
+                base_corr.earbuds_sharp_max_acum, float(np.percentile(active_ear_sharp, 98)) + 0.12
+            ),
+            3,
+        ),
+        "earbuds_3k6k_max_db": round(
+            max(base_corr.earbuds_3k6k_max_db, float(np.percentile(active_ear_3k6k, 98)) + 0.5), 3
+        ),
+        "pumping_max_db": round(
+            max(base_corr.pumping_max_db, min(5.0, float(np.percentile(active_pump, 95)) + 0.3)), 3
+        ),
+        "sub_mono_min_corr": round(
+            min(base_corr.sub_mono_min_corr, max(0.76, float(np.percentile(active_sub_c, 15)))), 3
+        ),
         "erb_slope_lo_db_per_oct": round(min(base_corr.erb_slope_lo_db_per_oct, sl_lo), 3),
         "erb_slope_hi_db_per_oct": round(max(base_corr.erb_slope_hi_db_per_oct, sl_hi), 3),
-        "harsh_prom_max_db": round(max(base_corr.harsh_prom_max_db, min(7.2, float(np.percentile(active_harsh, 95)) + 0.4)), 3),
-        "spike_max_db": round(max(base_corr.spike_max_db, min(9.2, float(np.percentile(active_spike, 95)) + 0.5)), 3),
-        "micro_crest_min_db": round(min(base_corr.micro_crest_min_db, max(1.25, float(np.percentile(active_mc, 5)) - 0.05)), 3),
+        "harsh_prom_max_db": round(
+            max(
+                base_corr.harsh_prom_max_db, min(7.2, float(np.percentile(active_harsh, 95)) + 0.4)
+            ),
+            3,
+        ),
+        "spike_max_db": round(
+            max(base_corr.spike_max_db, min(9.2, float(np.percentile(active_spike, 95)) + 0.5)), 3
+        ),
+        "micro_crest_min_db": round(
+            min(base_corr.micro_crest_min_db, max(1.25, float(np.percentile(active_mc, 5)) - 0.05)),
+            3,
+        ),
         "sharpness_core_hi_acum": round(float(np.percentile(active_sharp, 75)) + 0.05, 3),
         "roughness_core_hi_asper": round(float(np.percentile(active_rough, 75)) + 0.06, 3),
         "side_to_mid_core_lo_db": round(float(np.percentile(active_sm, 25)) - 0.6, 3),
@@ -342,7 +382,9 @@ def build_commercial_manifold(
         dg_lo, dg_hi = _tukey_bounds(active_dg_db, pad_lo=0.6, pad_hi=0.6)
         corridor_overrides["drums_minus_guitars_lo_db"] = round(dg_lo, 3)
         corridor_overrides["drums_minus_guitars_hi_db"] = round(dg_hi, 3)
-        corridor_overrides["drums_minus_guitars_core_hi_db"] = round(float(np.percentile(active_dg_db, 75)) + 0.35, 3)
+        corridor_overrides["drums_minus_guitars_core_hi_db"] = round(
+            float(np.percentile(active_dg_db, 75)) + 0.35, 3
+        )
     if len(active_bg_db) >= 3:
         bg_lo, bg_hi = _tukey_bounds(active_bg_db, pad_lo=0.6, pad_hi=0.6)
         corridor_overrides["bass_minus_guitars_lo_db"] = round(bg_lo, 3)
@@ -395,7 +437,11 @@ def build_commercial_manifold(
         per_track_stats=per_track_stats,
     )
 
-    out_path = Path(cache_path) if cache_path is not None else (DEFAULT_MANIFOLD_CACHE_DIR / f"{genre}_manifold_v31.json")
+    out_path = (
+        Path(cache_path)
+        if cache_path is not None
+        else (DEFAULT_MANIFOLD_CACHE_DIR / f"{genre}_manifold_v31.json")
+    )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(manifold.to_dict(), indent=2), encoding="utf-8")
     _MANIFOLD_MEM_CACHE[str(out_path)] = (out_path.stat().st_mtime, manifold)
@@ -429,16 +475,26 @@ def load_commercial_manifold(
         n_quiet_tracks=int(raw.get("n_quiet_tracks", 0)),
         track_ids=list(raw.get("track_ids", [])),
         active_track_ids=list(raw.get("active_track_ids", [])),
-        corridor_overrides={str(k): float(v) for k, v in (raw.get("corridor_overrides") or {}).items()},
+        corridor_overrides={
+            str(k): float(v) for k, v in (raw.get("corridor_overrides") or {}).items()
+        },
         erb32_lo_db=[float(v) for v in (raw.get("erb32_lo_db") or [])],
         erb32_hi_db=[float(v) for v in (raw.get("erb32_hi_db") or [])],
         erb32_median_db=[float(v) for v in (raw.get("erb32_median_db") or [])],
         erb32_q25_db=[float(v) for v in (raw.get("erb32_q25_db") or [])],
         erb32_q75_db=[float(v) for v in (raw.get("erb32_q75_db") or [])],
-        neural_centroids={str(k): [float(x) for x in v] for k, v in (raw.get("neural_centroids") or {}).items()},
-        neural_banks={str(k): [[float(x) for x in row] for row in rows] for k, rows in (raw.get("neural_banks") or {}).items()},
+        neural_centroids={
+            str(k): [float(x) for x in v] for k, v in (raw.get("neural_centroids") or {}).items()
+        },
+        neural_banks={
+            str(k): [[float(x) for x in row] for row in rows]
+            for k, rows in (raw.get("neural_banks") or {}).items()
+        },
         encodec_std=[float(v) for v in (raw.get("encodec_std") or [])],
-        per_track_stats={str(k): {str(sk): float(sv) for sk, sv in v.items()} for k, v in (raw.get("per_track_stats") or {}).items()},
+        per_track_stats={
+            str(k): {str(sk): float(sv) for sk, sv in v.items()}
+            for k, v in (raw.get("per_track_stats") or {}).items()
+        },
     )
     _MANIFOLD_MEM_CACHE[key] = (mtime, manifold)
     return manifold

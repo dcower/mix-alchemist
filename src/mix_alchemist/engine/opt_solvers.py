@@ -5,6 +5,7 @@ Implements:
 - T2-2: LookSAM-ASAM scale-invariant flatness perturbation + cautious full-batch L-BFGS-B polish.
 - T2-3: 3-stage mixing-engineering curriculum schedule (macro balance -> stem sculpt -> master & arc).
 """
+
 from __future__ import annotations
 
 import math
@@ -22,13 +23,24 @@ DEFAULT_BUCKET_PRIORITY: dict[str, float] = {
     "human": 0.15,
 }
 
-_FLOOR_KEYS: frozenset[str] = frozenset({"physical_floors_all", "diff_int6_guard", "diff_clip_dist"})
-_NEURAL_KEYS: frozenset[str] = frozenset({"audiobox_pq", "audiobox_ce", "v2_lcb", "bt_v7", "s_cos", "dac_ood"})
-_REF_SPEC_KEYS: frozenset[str] = frozenset({"diff_era", "dual_geo_b9_ms5_multiref", "diff_micro_dyn"})
-_STEM_SPATIAL_KEYS: frozenset[str] = frozenset({
-    "diff_ref_stem_match", "diff_stem_ref_dna", "diff_stereo_unmask",
-    "diff_drum_kit_prior", "diff_macro_arc",
-})
+_FLOOR_KEYS: frozenset[str] = frozenset(
+    {"physical_floors_all", "diff_int6_guard", "diff_clip_dist"}
+)
+_NEURAL_KEYS: frozenset[str] = frozenset(
+    {"audiobox_pq", "audiobox_ce", "v2_lcb", "bt_v7", "s_cos", "dac_ood"}
+)
+_REF_SPEC_KEYS: frozenset[str] = frozenset(
+    {"diff_era", "dual_geo_b9_ms5_multiref", "diff_micro_dyn"}
+)
+_STEM_SPATIAL_KEYS: frozenset[str] = frozenset(
+    {
+        "diff_ref_stem_match",
+        "diff_stem_ref_dna",
+        "diff_stereo_unmask",
+        "diff_drum_kit_prior",
+        "diff_macro_arc",
+    }
+)
 _HUMAN_KEYS: frozenset[str] = frozenset({"user_pref_bt", "critique_all"})
 
 
@@ -54,9 +66,16 @@ def classify_loss_term_bucket(key: str) -> str:
     return "ref_spec"
 
 
-def _flatten_grads(grads: Sequence[torch.Tensor | None], shapes: Sequence[torch.Size], device: torch.device, dtype: torch.dtype) -> torch.Tensor:
+def _flatten_grads(
+    grads: Sequence[torch.Tensor | None],
+    shapes: Sequence[torch.Size],
+    device: torch.device,
+    dtype: torch.dtype,
+) -> torch.Tensor:
     parts = [
-        g.detach().reshape(-1).to(device=device, dtype=dtype) if g is not None else torch.zeros(int(sh.numel()), device=device, dtype=dtype)
+        g.detach().reshape(-1).to(device=device, dtype=dtype)
+        if g is not None
+        else torch.zeros(int(sh.numel()), device=device, dtype=dtype)
         for g, sh in zip(grads, shapes)
     ]
     return torch.cat(parts, dim=0) if parts else torch.zeros(0, device=device, dtype=dtype)
@@ -94,14 +113,21 @@ def detach_mono_pq_pan_grad(
     gs_sq = float(torch.dot(gs, gs).item())
     if not math.isfinite(gs_sq) or gs_sq <= eps:
         if zero_if_no_spatial:
-            return torch.zeros_like(g_neural_pan), {"applied": True, "mode": "zero_inactive_spatial"}
+            return torch.zeros_like(g_neural_pan), {
+                "applied": True,
+                "mode": "zero_inactive_spatial",
+            }
         return g_neural_pan, {"applied": False, "reason": "spatial_zero"}
     gn_norm = float(torch.linalg.norm(gn).item())
     gs_norm = math.sqrt(gs_sq)
     dot_before = float(torch.dot(gn, gs).item())
     cos_before = dot_before / max(gn_norm * gs_norm, eps)
     proj = (dot_before / gs_sq) * gs
-    gn_det = (gn - proj).reshape(g_neural_pan.shape).to(device=g_neural_pan.device, dtype=g_neural_pan.dtype)
+    gn_det = (
+        (gn - proj)
+        .reshape(g_neural_pan.shape)
+        .to(device=g_neural_pan.device, dtype=g_neural_pan.dtype)
+    )
     return gn_det, {
         "applied": True,
         "mode": "orthogonal",
@@ -172,7 +198,13 @@ def config_combine_buckets(
     m_act = len(active_vecs)
     if m_act == 0:
         out_z = torch.zeros(orig_shape, device=dev, dtype=dt)
-        info = {"mode": "empty", "active_buckets": [], "min_cos": 0.0, "cos_matrix": {}, "scale": 0.0}
+        info = {
+            "mode": "empty",
+            "active_buckets": [],
+            "min_cos": 0.0,
+            "cos_matrix": {},
+            "scale": 0.0,
+        }
         return (out_z, info) if return_info else out_z
 
     w_sum = sum(active_ws)
@@ -222,7 +254,9 @@ def config_combine_buckets(
         if min(dots_u) < -1e-7:
             # Retry with tighter Tikhonov regularization before fallback
             g_u2, v_norm2 = _solve_dir(1e-9)
-            if g_u2 is not None and min(float(torch.dot(g_u2, u_i).item()) for u_i in u_cols) >= min(dots_u):
+            if g_u2 is not None and min(
+                float(torch.dot(g_u2, u_i).item()) for u_i in u_cols
+            ) >= min(dots_u):
                 g_u, v_norm = g_u2, v_norm2
                 dots_u = [float(torch.dot(g_u, u_i).item()) for u_i in u_cols]
         if min(dots_u) < -1e-6:
@@ -245,7 +279,9 @@ def config_combine_buckets(
     # Scale by sum_i (m_act * w_i) * (g_i · g_u) so aligned M-bucket sum preserves 1:1 norm parity
     # with unscaled floor_reg (instead of shrinking objectives by 1/M relative to physical_floors_all).
     priority_ws = [float(m_act) * w_i for w_i in norm_ws]
-    scale = sum(w_i * float(torch.dot(g_i, g_u).item()) for w_i, g_i in zip(priority_ws, active_vecs))
+    scale = sum(
+        w_i * float(torch.dot(g_i, g_u).item()) for w_i, g_i in zip(priority_ws, active_vecs)
+    )
     if not math.isfinite(scale) or scale <= 0.0:
         out_deg = torch.zeros(orig_shape, device=dev, dtype=dt)
         info = {
@@ -328,7 +364,9 @@ def compute_asam_perturbation(
 
 
 @torch.no_grad()
-def apply_asam_perturbation(params: Sequence[nn.Parameter], perturbs: Sequence[torch.Tensor | None]) -> None:
+def apply_asam_perturbation(
+    params: Sequence[nn.Parameter], perturbs: Sequence[torch.Tensor | None]
+) -> None:
     """Add ASAM perturbation in-place."""
     for p, dp in zip(params, perturbs):
         if dp is not None:
@@ -336,7 +374,9 @@ def apply_asam_perturbation(params: Sequence[nn.Parameter], perturbs: Sequence[t
 
 
 @torch.no_grad()
-def restore_asam_perturbation(params: Sequence[nn.Parameter], perturbs: Sequence[torch.Tensor | None]) -> None:
+def restore_asam_perturbation(
+    params: Sequence[nn.Parameter], perturbs: Sequence[torch.Tensor | None]
+) -> None:
     """Subtract ASAM perturbation in-place (exact restore)."""
     for p, dp in zip(params, perturbs):
         if dp is not None:
@@ -465,7 +505,11 @@ class CautiousLBFGSB:
         mask: torch.Tensor | None,
         tol: float = 1e-7,
     ) -> torch.Tensor:
-        m = mask.to(device=x.device, dtype=torch.bool).clone() if mask is not None else torch.ones_like(x, dtype=torch.bool)
+        m = (
+            mask.to(device=x.device, dtype=torch.bool).clone()
+            if mask is not None
+            else torch.ones_like(x, dtype=torch.bool)
+        )
         if lo is not None:
             lo_t = lo.to(device=x.device, dtype=x.dtype)
             m &= ~((x <= lo_t + tol) & (g > 0.0))
@@ -588,7 +632,9 @@ class CautiousLBFGSB:
                 continue
             f_new, g_new = eval_fg(x_cand)
             n_evals += 1
-            dir_deriv = float(torch.dot(g_x.detach().cpu().double(), s_vec.detach().cpu().double()).item())
+            dir_deriv = float(
+                torch.dot(g_x.detach().cpu().double(), s_vec.detach().cpu().double()).item()
+            )
             if math.isfinite(f_new) and f_new <= float(f_x) + self.c1 * dir_deriv:
                 y_vec = g_new.detach() - g_x.detach()
                 self.update(s_vec, y_vec, mask=mask)

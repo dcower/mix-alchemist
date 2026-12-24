@@ -62,13 +62,17 @@ def _request_json(
         raw = resp.read().decode("utf-8")
         data = json.loads(raw) if raw else {}
         if resp.status >= 400:
-            raise RuntimeError(f"neural_daemon {method} {route} -> HTTP {resp.status}: {data.get('error', raw)}")
+            raise RuntimeError(
+                f"neural_daemon {method} {route} -> HTTP {resp.status}: {data.get('error', raw)}"
+            )
         return data
     finally:
         conn.close()
 
 
-def health_check(socket_path: str | Path = DEFAULT_SOCKET, *, timeout: float = 2.0) -> dict[str, Any] | None:
+def health_check(
+    socket_path: str | Path = DEFAULT_SOCKET, *, timeout: float = 2.0
+) -> dict[str, Any] | None:
     """Return daemon /health JSON dict if reachable and healthy, else None."""
     sp = str(Path(socket_path).expanduser())
     if not os.path.exists(sp):
@@ -85,7 +89,9 @@ def is_daemon_alive(socket_path: str | Path = DEFAULT_SOCKET, *, timeout: float 
     return health_check(socket_path, timeout=timeout) is not None
 
 
-def has_capability(cap: str, socket_path: str | Path = DEFAULT_SOCKET, *, timeout: float = 2.0) -> bool:
+def has_capability(
+    cap: str, socket_path: str | Path = DEFAULT_SOCKET, *, timeout: float = 2.0
+) -> bool:
     """Return True if neural_daemon is healthy and advertises `cap`."""
     info = health_check(socket_path, timeout=timeout)
     if not info:
@@ -224,7 +230,12 @@ def score_audiobox_batch(
     else:
         raise ValueError("Provide paths, items, or wav_path+sections")
     return _call_or_fallback(
-        "/audiobox_batch", payload, "score_audiobox_batch", socket_path=socket_path, auto_start=auto_start, timeout=timeout
+        "/audiobox_batch",
+        payload,
+        "score_audiobox_batch",
+        socket_path=socket_path,
+        auto_start=auto_start,
+        timeout=timeout,
     )
 
 
@@ -260,7 +271,12 @@ def score_rating_v2(
         "sections_json": str(sections_json) if sections_json is not None else None,
     }
     return _call_or_fallback(
-        "/rating_v2", payload, "score_rating_v2", socket_path=socket_path, auto_start=auto_start, timeout=timeout
+        "/rating_v2",
+        payload,
+        "score_rating_v2",
+        socket_path=socket_path,
+        auto_start=auto_start,
+        timeout=timeout,
     )
 
 
@@ -290,7 +306,12 @@ def score_ml(
         "label": label,
     }
     return _call_or_fallback(
-        "/ml_score", payload, "score_ml", socket_path=socket_path, auto_start=auto_start, timeout=timeout
+        "/ml_score",
+        payload,
+        "score_ml",
+        socket_path=socket_path,
+        auto_start=auto_start,
+        timeout=timeout,
     )
 
 
@@ -320,11 +341,18 @@ def score_demucs_sections(
     else:
         raise ValueError("Provide paths, items, or full_wav")
     return _call_or_fallback(
-        "/demucs_stems", payload, "score_demucs_stems", socket_path=socket_path, auto_start=auto_start, timeout=timeout
+        "/demucs_stems",
+        payload,
+        "score_demucs_stems",
+        socket_path=socket_path,
+        auto_start=auto_start,
+        timeout=timeout,
     )
 
 
-def _normalize_client_entries(payload: dict[str, Any], default_stp: str = "climax", default_abl: str = "full") -> list[dict[str, Any]]:
+def _normalize_client_entries(
+    payload: dict[str, Any], default_stp: str = "climax", default_abl: str = "full"
+) -> list[dict[str, Any]]:
     entries: list[dict[str, Any]] = []
     if "items" in payload and isinstance(payload["items"], list):
         for it in payload["items"]:
@@ -332,17 +360,19 @@ def _normalize_client_entries(payload: dict[str, Any], default_stp: str = "clima
             key = str(it.get("id") or p)
             st = it.get("start_s", it.get("slice_start", it.get("slice_start_s")))
             du = it.get("dur_s", it.get("slice_dur", it.get("slice_dur_s")))
-            entries.append({
-                "id": key,
-                "path": p,
-                "start_s": float(st) if st is not None else None,
-                "dur_s": float(du) if du is not None else None,
-                "section_type": str(it.get("section_type", default_stp)),
-                "label": it.get("label") or key,
-                "ablation": str(it.get("ablation", default_abl)),
-                "include_ml_ig": it.get("include_ml_ig"),
-                "include_ml_refs": it.get("include_ml_refs"),
-            })
+            entries.append(
+                {
+                    "id": key,
+                    "path": p,
+                    "start_s": float(st) if st is not None else None,
+                    "dur_s": float(du) if du is not None else None,
+                    "section_type": str(it.get("section_type", default_stp)),
+                    "label": it.get("label") or key,
+                    "ablation": str(it.get("ablation", default_abl)),
+                    "include_ml_ig": it.get("include_ml_ig"),
+                    "include_ml_refs": it.get("include_ml_refs"),
+                }
+            )
     elif "wav_path" in payload and isinstance(payload.get("sections"), list):
         wp = str(payload["wav_path"])
         for sec in payload["sections"]:
@@ -358,31 +388,37 @@ def _normalize_client_entries(payload: dict[str, Any], default_stp: str = "clima
                 du_s = float(sec["dur_s"])
                 stp = str(sec.get("section_type", default_stp))
                 lbl = str(sec.get("label") or key)
-            entries.append({
-                "id": key,
-                "path": wp,
-                "start_s": st_s,
-                "dur_s": du_s,
-                "section_type": stp,
-                "label": lbl,
-                "ablation": default_abl,
-                "include_ml_ig": sec.get("include_ml_ig") if isinstance(sec, dict) else None,
-                "include_ml_refs": sec.get("include_ml_refs") if isinstance(sec, dict) else None,
-            })
+            entries.append(
+                {
+                    "id": key,
+                    "path": wp,
+                    "start_s": st_s,
+                    "dur_s": du_s,
+                    "section_type": stp,
+                    "label": lbl,
+                    "ablation": default_abl,
+                    "include_ml_ig": sec.get("include_ml_ig") if isinstance(sec, dict) else None,
+                    "include_ml_refs": sec.get("include_ml_refs")
+                    if isinstance(sec, dict)
+                    else None,
+                }
+            )
     elif "paths" in payload and isinstance(payload["paths"], list):
         for p in payload["paths"]:
             ps = str(p)
-            entries.append({
-                "id": ps,
-                "path": ps,
-                "start_s": None,
-                "dur_s": None,
-                "section_type": default_stp,
-                "label": Path(ps).stem,
-                "ablation": default_abl,
-                "include_ml_ig": None,
-                "include_ml_refs": None,
-            })
+            entries.append(
+                {
+                    "id": ps,
+                    "path": ps,
+                    "start_s": None,
+                    "dur_s": None,
+                    "section_type": default_stp,
+                    "label": Path(ps).stem,
+                    "ablation": default_abl,
+                    "include_ml_ig": None,
+                    "include_ml_refs": None,
+                }
+            )
     return entries
 
 
@@ -423,7 +459,9 @@ def score_rating_v2_batch(
         ensure_daemon_running(socket_path)
     health = health_check(socket_path)
     if health and "rating_v2_batch" in (health.get("capabilities") or []):
-        return _request_json("POST", "/rating_v2_batch", payload, socket_path=socket_path, timeout=timeout)
+        return _request_json(
+            "POST", "/rating_v2_batch", payload, socket_path=socket_path, timeout=timeout
+        )
 
     if health:
         # Backwards-compatible fallback to an older running daemon without /rating_v2_batch
@@ -462,7 +500,16 @@ def score_rating_v2_batch(
 
             first_p = entries[0]["path"] if entries else ""
             out["multi_section"] = _build_multi_section_summary(
-                [(it["id"], float(it["start_s"] or 0.0), float(it["dur_s"] or 30.0), it["section_type"], by_id[it["id"]]) for it in entries],
+                [
+                    (
+                        it["id"],
+                        float(it["start_s"] or 0.0),
+                        float(it["dur_s"] or 30.0),
+                        it["section_type"],
+                        by_id[it["id"]],
+                    )
+                    for it in entries
+                ],
                 label=str(label or Path(first_p).stem),
                 file_path=str(Path(first_p).expanduser()),
                 ablation=ablation,
@@ -527,13 +574,17 @@ def score_combined(
         ensure_daemon_running(socket_path)
     health = health_check(socket_path)
     if health and "score_combined" in (health.get("capabilities") or []):
-        return _request_json("POST", "/score_combined", payload, socket_path=socket_path, timeout=timeout)
+        return _request_json(
+            "POST", "/score_combined", payload, socket_path=socket_path, timeout=timeout
+        )
 
     if health:
         # Backwards-compatible fallback to older daemon endpoints without /score_combined
         t0 = time.perf_counter()
         entries = _normalize_client_entries(payload, default_stp=section_type, default_abl=ablation)
-        ml_id_set = set(str(x) for x in ml_ids) if ml_ids is not None else {it["id"] for it in entries}
+        ml_id_set = (
+            set(str(x) for x in ml_ids) if ml_ids is not None else {it["id"] for it in entries}
+        )
         demucs_id_set = set(str(x) for x in demucs_ids) if demucs_ids else set()
 
         ab_by_id: dict[str, dict[str, float]] = {}
@@ -572,9 +623,17 @@ def score_combined(
                 ig_flag = (
                     bool(it["include_ml_ig"])
                     if it.get("include_ml_ig") is not None
-                    else (it["id"] in set(include_ml_ig) if isinstance(include_ml_ig, list) else bool(include_ml_ig))
+                    else (
+                        it["id"] in set(include_ml_ig)
+                        if isinstance(include_ml_ig, list)
+                        else bool(include_ml_ig)
+                    )
                 )
-                refs_flag = bool(it["include_ml_refs"]) if it.get("include_ml_refs") is not None else include_ml_refs
+                refs_flag = (
+                    bool(it["include_ml_refs"])
+                    if it.get("include_ml_refs") is not None
+                    else include_ml_refs
+                )
                 ml_by_id[it["id"]] = score_ml(
                     it["path"],
                     slice_start_s=it["start_s"],
@@ -594,7 +653,9 @@ def score_combined(
                 if it["id"] in demucs_id_set
             ]
             if dm_items:
-                demucs_results = score_demucs_sections(items=dm_items, socket_path=socket_path, timeout=timeout).get("results", {})
+                demucs_results = score_demucs_sections(
+                    items=dm_items, socket_path=socket_path, timeout=timeout
+                ).get("results", {})
 
         results: list[dict[str, Any]] = []
         by_id: dict[str, dict[str, Any]] = {}
@@ -631,7 +692,16 @@ def score_combined(
 
             first_p = entries[0]["path"] if entries else ""
             out["multi_section"] = _build_multi_section_summary(
-                [(it["id"], float(it["start_s"] or 0.0), float(it["dur_s"] or 30.0), it["section_type"], rv2_by_id[it["id"]]) for it in entries],
+                [
+                    (
+                        it["id"],
+                        float(it["start_s"] or 0.0),
+                        float(it["dur_s"] or 30.0),
+                        it["section_type"],
+                        rv2_by_id[it["id"]],
+                    )
+                    for it in entries
+                ],
                 label=str(label or Path(first_p).stem),
                 file_path=str(Path(first_p).expanduser()),
                 ablation=ablation,
@@ -747,7 +817,15 @@ def score_fast_embeddings(
 
     if arrays_by_id is not None:
         if not arrays_by_id:
-            return {"results": [], "by_id": {}, "count": 0, "elapsed_s": 0.0, "ms_per_item": 0.0, "used_shm": False, "mock": bool(health.get("mock", False)) if health else False}
+            return {
+                "results": [],
+                "by_id": {},
+                "count": 0,
+                "elapsed_s": 0.0,
+                "ms_per_item": 0.0,
+                "used_shm": False,
+                "mock": bool(health.get("mock", False)) if health else False,
+            }
 
         if use_shm and (has_fast or health is None):
             from multiprocessing import shared_memory
@@ -765,15 +843,26 @@ def score_fast_embeddings(
                 for wid, arr, off in prepared:
                     raw_bytes = arr.tobytes()
                     shm.buf[off : off + len(raw_bytes)] = raw_bytes
-                    shm_items.append({
-                        "id": wid,
-                        "offset_bytes": off,
-                        "shape": [int(arr.shape[0]), int(arr.shape[1])],
-                        "dtype": "float32",
-                    })
-                payload = {**base_payload, "shm": {"name": shm.name, "sr": int(sr), "items": shm_items}}
+                    shm_items.append(
+                        {
+                            "id": wid,
+                            "offset_bytes": off,
+                            "shape": [int(arr.shape[0]), int(arr.shape[1])],
+                            "dtype": "float32",
+                        }
+                    )
+                payload = {
+                    **base_payload,
+                    "shm": {"name": shm.name, "sr": int(sr), "items": shm_items},
+                }
                 if has_fast:
-                    return _request_json("POST", "/score_fast_embeddings", payload, socket_path=socket_path, timeout=timeout)
+                    return _request_json(
+                        "POST",
+                        "/score_fast_embeddings",
+                        payload,
+                        socket_path=socket_path,
+                        timeout=timeout,
+                    )
                 return _get_fallback_hub().score_fast_embeddings(payload)
             finally:
                 try:
@@ -785,6 +874,7 @@ def score_fast_embeddings(
                         pass
 
         import tempfile
+
         import soundfile as sf
 
         with tempfile.TemporaryDirectory(prefix="nc_fast_") as td:
@@ -795,11 +885,22 @@ def score_fast_embeddings(
                 sf.write(str(wp), arr, int(sr), subtype="FLOAT")
                 wav_items.append({"id": str(wid), "path": str(wp)})
             if has_fast:
-                return _request_json("POST", "/score_fast_embeddings", {**base_payload, "items": wav_items}, socket_path=socket_path, timeout=timeout)
+                return _request_json(
+                    "POST",
+                    "/score_fast_embeddings",
+                    {**base_payload, "items": wav_items},
+                    socket_path=socket_path,
+                    timeout=timeout,
+                )
             if health is not None:
                 return _fallback_old_daemon_fast_embeddings(
-                    wav_items, include_audiobox=include_audiobox, normalize_lufs=normalize_lufs,
-                    window_s=window_s, socket_path=socket_path, timeout=timeout, mock=bool(health.get("mock", False)),
+                    wav_items,
+                    include_audiobox=include_audiobox,
+                    normalize_lufs=normalize_lufs,
+                    window_s=window_s,
+                    socket_path=socket_path,
+                    timeout=timeout,
+                    mock=bool(health.get("mock", False)),
                 )
             return _get_fallback_hub().score_fast_embeddings({**base_payload, "items": wav_items})
 
@@ -814,11 +915,18 @@ def score_fast_embeddings(
         raise ValueError("Provide arrays_by_id, items, or paths")
 
     if has_fast:
-        return _request_json("POST", "/score_fast_embeddings", payload, socket_path=socket_path, timeout=timeout)
+        return _request_json(
+            "POST", "/score_fast_embeddings", payload, socket_path=socket_path, timeout=timeout
+        )
     if health is not None:
         return _fallback_old_daemon_fast_embeddings(
-            wav_items, include_audiobox=include_audiobox, normalize_lufs=normalize_lufs,
-            window_s=window_s, socket_path=socket_path, timeout=timeout, mock=bool(health.get("mock", False)),
+            wav_items,
+            include_audiobox=include_audiobox,
+            normalize_lufs=normalize_lufs,
+            window_s=window_s,
+            socket_path=socket_path,
+            timeout=timeout,
+            mock=bool(health.get("mock", False)),
         )
     return _get_fallback_hub().score_fast_embeddings(payload)
 
@@ -839,11 +947,17 @@ def score_demucs_profiles(
     health = health_check(socket_path)
     has_cap = bool(health and "demucs_profiles" in (health.get("capabilities") or []))
     if not has_cap and not allow_local_fallback:
-        return {"available": False, "profiles": {}, "count": 0, "reason": "daemon_no_demucs_profiles"}
+        return {
+            "available": False,
+            "profiles": {},
+            "count": 0,
+            "reason": "daemon_no_demucs_profiles",
+        }
     if arrays_by_id is not None:
         if not arrays_by_id:
             return {"available": True, "profiles": {}, "count": 0}
         from multiprocessing import shared_memory
+
         prepared, offset = [], 0
         for wid, raw_arr in arrays_by_id.items():
             arr = _ensure_stereo_f32_client(raw_arr)
@@ -855,19 +969,37 @@ def score_demucs_profiles(
             for wid, arr, off in prepared:
                 raw_bytes = arr.tobytes()
                 shm.buf[off : off + len(raw_bytes)] = raw_bytes
-                shm_items.append({"id": wid, "offset_bytes": off, "shape": [int(arr.shape[0]), int(arr.shape[1])], "dtype": "float32"})
+                shm_items.append(
+                    {
+                        "id": wid,
+                        "offset_bytes": off,
+                        "shape": [int(arr.shape[0]), int(arr.shape[1])],
+                        "dtype": "float32",
+                    }
+                )
             payload = {"sr": int(sr), "shm": {"name": shm.name, "sr": int(sr), "items": shm_items}}
             if has_cap:
-                return _request_json("POST", "/score_demucs_profiles", payload, socket_path=socket_path, timeout=timeout)
+                return _request_json(
+                    "POST",
+                    "/score_demucs_profiles",
+                    payload,
+                    socket_path=socket_path,
+                    timeout=timeout,
+                )
             return _get_fallback_hub().score_demucs_profiles(payload)
         finally:
-            try: shm.close()
+            try:
+                shm.close()
             finally:
-                try: shm.unlink()
-                except FileNotFoundError: pass
+                try:
+                    shm.unlink()
+                except FileNotFoundError:
+                    pass
     if not items:
         return {"available": False, "profiles": {}, "count": 0}
     payload = {"sr": int(sr), "items": items}
     if has_cap:
-        return _request_json("POST", "/score_demucs_profiles", payload, socket_path=socket_path, timeout=timeout)
+        return _request_json(
+            "POST", "/score_demucs_profiles", payload, socket_path=socket_path, timeout=timeout
+        )
     return _get_fallback_hub().score_demucs_profiles(payload)

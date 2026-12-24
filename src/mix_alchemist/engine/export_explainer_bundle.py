@@ -9,6 +9,7 @@ Generates a self-contained, privacy-checked static bundle (`explainer_data.json`
 
 Designed for 1-command refresh on any future Alchemist 2.0 run directory.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -18,7 +19,6 @@ import json
 import math
 import shutil
 import subprocess
-import sys
 import tempfile
 import time
 from pathlib import Path
@@ -28,21 +28,22 @@ import numpy as np
 import pyloudnorm as pyln
 import soundfile as sf
 import torch
-
-_THIS_DIR = Path(__file__).resolve().parent
-_PACKAGE_ROOT = _THIS_DIR.parent
-_REPO_ROOT = _PACKAGE_ROOT.parent.parent
-for _p in (str(_REPO_ROOT), str(_THIS_DIR)):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
-
 from reaper_kit.render import renderer as hfm
+
 from mix_alchemist.engine import alchemist_2 as a2
 from mix_alchemist.engine import diff_judge as dj
 from mix_alchemist.engine import diff_mix_graph as dmg
 from mix_alchemist.engine import dsp_plugin_catalog as dpc
 from mix_alchemist.engine.dsp_plugin_spec import get_slider_val, set_slider_vals
-def scan_privacy(text: str) -> list[str]: return []
+
+_THIS_DIR = Path(__file__).resolve().parent
+_PACKAGE_ROOT = _THIS_DIR.parent
+_REPO_ROOT = _PACKAGE_ROOT.parent.parent
+
+
+def scan_privacy(text: str) -> list[str]:
+    return []
+
 
 SR_RENDER = 44100
 TARGET_PLAYBACK_LUFS = -14.0
@@ -174,9 +175,9 @@ def _measure_audio_metrics(stereo_nc: np.ndarray, sr: int = SR_RENDER) -> dict[s
     crest_db = tp_db - rms_db
     mid = 0.5 * (x[:, 0] + x[:, 1])
     side = 0.5 * (x[:, 0] - x[:, 1])
-    ms_width_db = 20.0 * math.log10(max(float(np.sqrt(np.mean(side * side))), 1e-9)) - 20.0 * math.log10(
-        max(float(np.sqrt(np.mean(mid * mid))), 1e-9)
-    )
+    ms_width_db = 20.0 * math.log10(
+        max(float(np.sqrt(np.mean(side * side))), 1e-9)
+    ) - 20.0 * math.log10(max(float(np.sqrt(np.mean(mid * mid))), 1e-9))
     gain_match_db = round(max(-18.0, min(18.0, TARGET_PLAYBACK_LUFS - lufs)), 2)
     return {
         "lufs_i": round(lufs, 2),
@@ -200,7 +201,7 @@ def _compute_spectrum_48(stereo_nc: np.ndarray, sr: int = SR_RENDER) -> list[flo
     cnt = 0
     for start in range(0, mono.shape[0] - n_fft + 1, hop):
         spec = np.fft.rfft(mono[start : start + n_fft] * win)
-        acc += (spec.real * spec.real + spec.imag * spec.imag)
+        acc += spec.real * spec.real + spec.imag * spec.imag
         cnt += 1
     psd = acc / max(cnt, 1)
     freqs = np.fft.rfftfreq(n_fft, 1.0 / sr)
@@ -326,11 +327,16 @@ def _slice_cumulative_stages(recipe_ops: Sequence[Mapping[str, Any]]) -> list[di
         js_path = str(o.get("js_path", ""))
         if track == 0:
             stage5_ops.append(o)
-        elif op_type in ("set_track_vol", "set_track_phase") or js_path == "alchemist/stem_trim_align":
+        elif (
+            op_type in ("set_track_vol", "set_track_phase")
+            or js_path == "alchemist/stem_trim_align"
+        ):
             stage1_ops.append(o)
         elif op_type == "insert_reaeq":
             stage2_ops.append(o)
-        elif js_path == "alchemist/fdn_depth" or (op_type == "add_send" and int(o.get("dst_chan", 0)) == 0):
+        elif js_path == "alchemist/fdn_depth" or (
+            op_type == "add_send" and int(o.get("dst_chan", 0)) == 0
+        ):
             stage4_ops.append(o)
         else:
             stage3_ops.append(o)
@@ -402,7 +408,14 @@ def _slice_cumulative_stages(recipe_ops: Sequence[Mapping[str, Any]]) -> list[di
             "ops": cum4,
             "delta_op_count": len(stage4_ops),
             "is_ab_alt": False,
-            "active_node_ids": ["leaves", "faders_pan", "sparse_eq", "bus_fx", "sc_unmask", "fdn_aux"],
+            "active_node_ids": [
+                "leaves",
+                "faders_pan",
+                "sparse_eq",
+                "bus_fx",
+                "sc_unmask",
+                "fdn_aux",
+            ],
             "fdn_hpf_hz": round(fdn_hp_orig, 1),
         },
         {
@@ -413,7 +426,14 @@ def _slice_cumulative_stages(recipe_ops: Sequence[Mapping[str, Any]]) -> list[di
             "ops": cum4b,
             "delta_op_count": len(stage4b_ops),
             "is_ab_alt": True,
-            "active_node_ids": ["leaves", "faders_pan", "sparse_eq", "bus_fx", "sc_unmask", "fdn_aux"],
+            "active_node_ids": [
+                "leaves",
+                "faders_pan",
+                "sparse_eq",
+                "bus_fx",
+                "sc_unmask",
+                "fdn_aux",
+            ],
             "fdn_hpf_hz": 20.0,
         },
         {
@@ -424,7 +444,15 @@ def _slice_cumulative_stages(recipe_ops: Sequence[Mapping[str, Any]]) -> list[di
             "ops": cum5,
             "delta_op_count": len(stage5_ops),
             "is_ab_alt": False,
-            "active_node_ids": ["leaves", "faders_pan", "sparse_eq", "bus_fx", "sc_unmask", "fdn_aux", "master_rack"],
+            "active_node_ids": [
+                "leaves",
+                "faders_pan",
+                "sparse_eq",
+                "bus_fx",
+                "sc_unmask",
+                "fdn_aux",
+                "master_rack",
+            ],
         },
     ]
 
@@ -522,7 +550,9 @@ def _build_dual_inspector(recipe_ops: Sequence[Mapping[str, Any]]) -> list[dict[
     cards: list[dict[str, Any]] = []
     for spec in _DUAL_INSPECTOR_SPECS:
         js_p = spec["js_path"]
-        py_src = _extract_code_snippet(_THIS_DIR / spec["py_file"], spec["py_anchor"], spec["py_lines"])
+        py_src = _extract_code_snippet(
+            _THIS_DIR / spec["py_file"], spec["py_anchor"], spec["py_lines"]
+        )
         js_src = _extract_code_snippet(jsfx_dir / js_p, spec["js_anchor"], spec["js_lines"])
         matched = ops_by_js.get(js_p, [])
         cat_rows = (cat_by_path.get(js_p) or {}).get("rows", ())
@@ -533,7 +563,9 @@ def _build_dual_inspector(recipe_ops: Sequence[Mapping[str, Any]]) -> list[dict[
             for row in cat_rows:
                 s_idx = int(row[0]) - 1
                 if 0 <= s_idx < len(sl_vals):
-                    named.append({"name": row[2], "key": row[1], "value": round(float(sl_vals[s_idx]), 3)})
+                    named.append(
+                        {"name": row[2], "key": row[1], "value": round(float(sl_vals[s_idx]), 3)}
+                    )
             live_instances.append(
                 {
                     "track": int(inst.get("track", 0)),
@@ -584,7 +616,11 @@ def _op_reason(o: Mapping[str, Any], is_bus_track: bool) -> str:
     track = o.get("track")
     js_path = str(o.get("js_path", ""))
     if track is not None and int(track) == 0:
-        return "Master auto-drive into limiter" if js_path == "utility/volume" else "Master 6-stage rack"
+        return (
+            "Master auto-drive into limiter"
+            if js_path == "utility/volume"
+            else "Master 6-stage rack"
+        )
     if op_type == "insert_reaeq":
         return "Group-Lasso survivor (kept EQ)"
     if op_type == "set_track_vol":
@@ -713,9 +749,7 @@ def _build_selection_summary(
     n_fdn_sends = sum(
         1 for o in recipe_ops if o.get("op") == "add_send" and int(o.get("dst_chan", 0)) == 0
     )
-    n_master = sum(
-        1 for o in recipe_ops if o.get("track") is not None and int(o["track"]) == 0
-    )
+    n_master = sum(1 for o in recipe_ops if o.get("track") is not None and int(o["track"]) == 0)
     fixed_js = set(_OP_REASON_BY_JS.keys())
     n_role_fx = sum(
         1
@@ -773,9 +807,17 @@ def _build_selection_summary(
     }
 
 
-def _build_dag(specs: Sequence[dmg.StemSpec], recipe_ops: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+def _build_dag(
+    specs: Sequence[dmg.StemSpec], recipe_ops: Sequence[Mapping[str, Any]]
+) -> dict[str, Any]:
     """Build a clean, role-grouped interactive DAG representing the actual multitrack console."""
-    by_role_family: dict[str, list[int]] = {"drums": [], "bass": [], "guitar": [], "synth": [], "other": []}
+    by_role_family: dict[str, list[int]] = {
+        "drums": [],
+        "bass": [],
+        "guitar": [],
+        "synth": [],
+        "other": [],
+    }
     track_name_by_id: dict[int, str] = {0: "Master"}
     bus_track_ids: set[int] = set()
     for sp in specs:
@@ -798,7 +840,13 @@ def _build_dag(specs: Sequence[dmg.StemSpec], recipe_ops: Sequence[Mapping[str, 
     cat_by_path = {e["js_path"]: e for e in dpc.PLUGIN_CATALOG_ENTRIES}
 
     bus_tids = {sp.track_idx: sp for sp in specs if sp.is_bus}
-    fdn_tracks = sorted({int(o["track"]) for o in recipe_ops if o.get("js_path") == "alchemist/fdn_depth" and o.get("track") is not None})
+    fdn_tracks = sorted(
+        {
+            int(o["track"])
+            for o in recipe_ops
+            if o.get("js_path") == "alchemist/fdn_depth" and o.get("track") is not None
+        }
+    )
     fdn_set = set(fdn_tracks)
     drum_bus: list[int] = []
     bass_bus: list[int] = []
@@ -826,7 +874,11 @@ def _build_dag(specs: Sequence[dmg.StemSpec], recipe_ops: Sequence[Mapping[str, 
             t_raw = o.get("track")
             t_in = t_raw is not None and int(t_raw) in tid_set
             src_raw = o.get("src_track")
-            send_from = str(o.get("op", "")) == "add_send" and src_raw is not None and int(src_raw) in tid_set
+            send_from = (
+                str(o.get("op", "")) == "add_send"
+                and src_raw is not None
+                and int(src_raw) in tid_set
+            )
             if t_in or send_from:
                 entry = _build_fx_chain_entry(
                     o,
@@ -845,32 +897,118 @@ def _build_dag(specs: Sequence[dmg.StemSpec], recipe_ops: Sequence[Mapping[str, 
             dst = int(o.get("track", -1))
             src = -1
             if "T" in cname and "_" in cname:
-                toks = [t for t in cname.replace(":", "_").split("_") if t.startswith("T") and t[1:].isdigit()]
+                toks = [
+                    t
+                    for t in cname.replace(":", "_").split("_")
+                    if t.startswith("T") and t[1:].isdigit()
+                ]
                 if len(toks) >= 2:
                     src = int(toks[0][1:])
-            sc_edges.append({"src_track": src, "dst_track": dst, "name": cname, "sliders": o.get("sliders", [])})
+            sc_edges.append(
+                {"src_track": src, "dst_track": dst, "name": cname, "sliders": o.get("sliders", [])}
+            )
 
     node_specs = [
-        ("leaf_drums", 0, 0, f"Drum Leaves ({len(by_role_family['drums'])})", "drums", "1_faders_pan", by_role_family["drums"],
-         "Kick, Snare, Toms, OH, Room, Cymbals & FX returns with individual faders, pan, HPF/EQ, and bleed gating."),
-        ("leaf_bass", 0, 1, f"Bass Leaves ({len(by_role_family['bass'])})", "bass", "1_faders_pan", by_role_family["bass"],
-         "DI, Bass Amp, and Distorted Bass layers with sub-LFO stabilization and phase alignment."),
-        ("leaf_guitar", 0, 2, f"Guitar Leaves ({len(by_role_family['guitar'])})", "guitar", "1_faders_pan", by_role_family["guitar"],
-         "Wide rhythm guitars + cut-protected lead solos with stereo pan spread and dynamic low-mid clarity."),
-        ("leaf_synth", 0, 3, f"Synths & FX ({len(by_role_family['synth']) + len(by_role_family['other'])})", "synth", "1_faders_pan", by_role_family["synth"] + by_role_family["other"],
-         "Lead synths, atmospheric pads, and SFX with quiet-section protection and sparse EQ."),
-        ("bus_drums", 1, 0, "Drum Bus Stack", "drums", "3_bus_fx_unmask", drum_bus,
-         "studio transient punch -> VCA Glue & Micro-Clip -> Shell Authority -> Console Tape -> Sub Contour."),
-        ("bus_bass", 1, 1, "All Bass Bus", "bass", "3_bus_fx_unmask", bass_bus,
-         "Dual-band bass split + ResonantLC APF phase lock + Rhythm Guitar -> Bass midrange sidechain unmasking."),
-        ("bus_guitar", 1, 2, "All Guitars Bus", "guitar", "3_bus_fx_unmask", gtr_bus,
-         "Snare -> Guitar Bark Unmasking + studio Rear Bus parallel density + Spectral De-Harsh + Banded M/S width."),
-        ("bus_synth", 1, 3, "Synths & FX Bus", "synth", "2_eq", synth_bus,
-         "Lead channel sculpting, pruned parametric EQ, SFX balance, and ducked stereo delay for depth without clutter."),
-        ("aux_fdn", 2, 1, "Band-Limited FDN Aux", "aux", "4_fdn_bandpass", fdn_tracks,
-         "8x8 Hadamard Feedback Delay Network with 350-480 Hz HPF so room bloom wraps upper-mids without sub mud."),
-        ("master_rack", 3, 1.5, "6-Stage Master Rack", "master", "5_master", [0],
-         "Elliptical M/S EQ -> 10-Band MicroEQ -> Auditory Unmask -> M/S Tube -> Sub Contour -> Adaptive Dual Limiter (-1.04 dBTP)."),
+        (
+            "leaf_drums",
+            0,
+            0,
+            f"Drum Leaves ({len(by_role_family['drums'])})",
+            "drums",
+            "1_faders_pan",
+            by_role_family["drums"],
+            "Kick, Snare, Toms, OH, Room, Cymbals & FX returns with individual faders, pan, HPF/EQ, and bleed gating.",
+        ),
+        (
+            "leaf_bass",
+            0,
+            1,
+            f"Bass Leaves ({len(by_role_family['bass'])})",
+            "bass",
+            "1_faders_pan",
+            by_role_family["bass"],
+            "DI, Bass Amp, and Distorted Bass layers with sub-LFO stabilization and phase alignment.",
+        ),
+        (
+            "leaf_guitar",
+            0,
+            2,
+            f"Guitar Leaves ({len(by_role_family['guitar'])})",
+            "guitar",
+            "1_faders_pan",
+            by_role_family["guitar"],
+            "Wide rhythm guitars + cut-protected lead solos with stereo pan spread and dynamic low-mid clarity.",
+        ),
+        (
+            "leaf_synth",
+            0,
+            3,
+            f"Synths & FX ({len(by_role_family['synth']) + len(by_role_family['other'])})",
+            "synth",
+            "1_faders_pan",
+            by_role_family["synth"] + by_role_family["other"],
+            "Lead synths, atmospheric pads, and SFX with quiet-section protection and sparse EQ.",
+        ),
+        (
+            "bus_drums",
+            1,
+            0,
+            "Drum Bus Stack",
+            "drums",
+            "3_bus_fx_unmask",
+            drum_bus,
+            "studio transient punch -> VCA Glue & Micro-Clip -> Shell Authority -> Console Tape -> Sub Contour.",
+        ),
+        (
+            "bus_bass",
+            1,
+            1,
+            "All Bass Bus",
+            "bass",
+            "3_bus_fx_unmask",
+            bass_bus,
+            "Dual-band bass split + ResonantLC APF phase lock + Rhythm Guitar -> Bass midrange sidechain unmasking.",
+        ),
+        (
+            "bus_guitar",
+            1,
+            2,
+            "All Guitars Bus",
+            "guitar",
+            "3_bus_fx_unmask",
+            gtr_bus,
+            "Snare -> Guitar Bark Unmasking + studio Rear Bus parallel density + Spectral De-Harsh + Banded M/S width.",
+        ),
+        (
+            "bus_synth",
+            1,
+            3,
+            "Synths & FX Bus",
+            "synth",
+            "2_eq",
+            synth_bus,
+            "Lead channel sculpting, pruned parametric EQ, SFX balance, and ducked stereo delay for depth without clutter.",
+        ),
+        (
+            "aux_fdn",
+            2,
+            1,
+            "Band-Limited FDN Aux",
+            "aux",
+            "4_fdn_bandpass",
+            fdn_tracks,
+            "8x8 Hadamard Feedback Delay Network with 350-480 Hz HPF so room bloom wraps upper-mids without sub mud.",
+        ),
+        (
+            "master_rack",
+            3,
+            1.5,
+            "6-Stage Master Rack",
+            "master",
+            "5_master",
+            [0],
+            "Elliptical M/S EQ -> 10-Band MicroEQ -> Auditory Unmask -> M/S Tube -> Sub Contour -> Adaptive Dual Limiter (-1.04 dBTP).",
+        ),
     ]
 
     nodes = []
@@ -907,10 +1045,17 @@ def _build_dag(specs: Sequence[dmg.StemSpec], recipe_ops: Sequence[Mapping[str, 
         {"from": "bus_guitar", "to": "bus_bass", "kind": "sidechain", "label": "SC: Gtr -> Bass"},
     ]
     selection_summary = _build_selection_summary(specs, recipe_ops)
-    return {"nodes": nodes, "edges": edges, "sc_edges": sc_edges, "selection_summary": selection_summary}
+    return {
+        "nodes": nodes,
+        "edges": edges,
+        "sc_edges": sc_edges,
+        "selection_summary": selection_summary,
+    }
 
 
-def _humanize_pc_axis(param_names: Sequence[str], vec: np.ndarray) -> tuple[str, list[dict[str, Any]]]:
+def _humanize_pc_axis(
+    param_names: Sequence[str], vec: np.ndarray
+) -> tuple[str, list[dict[str, Any]]]:
     """Synthesize a readable physical axis title + top-6 parameter loadings from a PCA singular vector."""
     order = np.argsort(-np.abs(vec))
     top_rows = []
@@ -932,7 +1077,9 @@ def _humanize_pc_axis(param_names: Sequence[str], vec: np.ndarray) -> tuple[str,
     return axis_title, top_rows
 
 
-def _load_graph_state_dict_safe(g: dmg.DiffMixGraph, state_dict: Mapping[str, Any]) -> tuple[int, list[str]]:
+def _load_graph_state_dict_safe(
+    g: dmg.DiffMixGraph, state_dict: Mapping[str, Any]
+) -> tuple[int, list[str]]:
     """Load matching-shape tensors from a saved DiffMixGraph state_dict (tolerant of sr-dependent fixed buffers)."""
     cur_sd = g.state_dict()
     filtered: dict[str, Any] = {}
@@ -963,7 +1110,9 @@ def _crop_high_energy_slice(
             mix = mix + res_probe
         pwr = mix.pow(2).mean(dim=(0, 1))  # [N]
         # Vectorized sliding-window energy via cumsum
-        cs = torch.cat([torch.zeros(1, dtype=pwr.dtype, device=pwr.device), torch.cumsum(pwr, dim=0)], dim=0)
+        cs = torch.cat(
+            [torch.zeros(1, dtype=pwr.dtype, device=pwr.device), torch.cumsum(pwr, dim=0)], dim=0
+        )
         win_e = cs[win_n:] - cs[:-win_n]
         start_i = int(torch.argmax(win_e).item())
     end_i = start_i + win_n
@@ -971,7 +1120,9 @@ def _crop_high_energy_slice(
     return stems_probe[..., start_i:end_i], res_crop, start_i
 
 
-def _bilinear_interp_grid(xg: np.ndarray, yg: np.ndarray, zg: np.ndarray, x: float, y: float) -> float:
+def _bilinear_interp_grid(
+    xg: np.ndarray, yg: np.ndarray, zg: np.ndarray, x: float, y: float
+) -> float:
     """Bilinear interpolation on rectilinear grid `(xg, yg) -> zg[iy, ix]`, clamped to bounds."""
     xc = float(np.clip(x, xg[0], xg[-1]))
     yc = float(np.clip(y, yg[0], yg[-1]))
@@ -1008,7 +1159,9 @@ def _upsample_grid_cubic(
     from scipy.interpolate import RegularGridInterpolator
 
     method = "cubic" if (len(x_src) >= 4 and len(y_src) >= 4) else "linear"
-    rgi = RegularGridInterpolator((y_src, x_src), z_src, method=method, bounds_error=False, fill_value=None)
+    rgi = RegularGridInterpolator(
+        (y_src, x_src), z_src, method=method, bounds_error=False, fill_value=None
+    )
     gy, gx = np.meshgrid(y_dst, x_dst, indexing="ij")
     return np.asarray(rgi(np.stack([gy, gx], axis=-1)), dtype=np.float64)
 
@@ -1055,18 +1208,28 @@ def _compute_real_loss_basin(
     alpha_grid = np.linspace(a_lo - 0.30 * a_span, a_hi + 0.30 * a_span, grid_n)
     beta_grid = np.linspace(b_lo - 0.30 * b_span, b_hi + 0.30 * b_span, grid_n)
     eval_n = int(min(grid_n, coarse_n)) if (coarse_n is not None and coarse_n > 0) else int(grid_n)
-    eval_alpha = np.linspace(alpha_grid[0], alpha_grid[-1], eval_n) if eval_n != grid_n else alpha_grid
+    eval_alpha = (
+        np.linspace(alpha_grid[0], alpha_grid[-1], eval_n) if eval_n != grid_n else alpha_grid
+    )
     eval_beta = np.linspace(beta_grid[0], beta_grid[-1], eval_n) if eval_n != grid_n else beta_grid
 
     # Crop to crisp high-energy slice (<= max_probe_s) for fast grid evaluation
-    stems_eval, res_eval, crop_start_i = _crop_high_energy_slice(stems_probe, res_probe, g.sr, slice_s=max_probe_s)
+    stems_eval, res_eval, crop_start_i = _crop_high_energy_slice(
+        stems_probe, res_probe, g.sr, slice_s=max_probe_s
+    )
     jk_base = dict(judge_kwargs_probe)
-    if crop_start_i > 0 and "kick_peaks" in jk_base and isinstance(jk_base["kick_peaks"], (list, tuple)):
+    if (
+        crop_start_i > 0
+        and "kick_peaks" in jk_base
+        and isinstance(jk_base["kick_peaks"], (list, tuple))
+    ):
         n_eval = int(stems_eval.shape[-1])
         shifted_kp = []
         for win_kp in jk_base["kick_peaks"]:
             if isinstance(win_kp, (list, tuple, np.ndarray)):
-                shifted_kp.append([int(p) - crop_start_i for p in win_kp if 0 <= int(p) - crop_start_i < n_eval])
+                shifted_kp.append(
+                    [int(p) - crop_start_i for p in win_kp if 0 <= int(p) - crop_start_i < n_eval]
+                )
             else:
                 shifted_kp.append(win_kp)
         jk_base["kick_peaks"] = shifted_kp
@@ -1100,7 +1263,12 @@ def _compute_real_loss_basin(
         j_out, _j_info = judge(y_mix, step=99, **jk)
         l_tot = j_out.mean()
         if stereo_unmask_loss is not None:
-            l_tot = l_tot + stereo_unmask_loss(aux["nodes"], g.specs, aux["premaster"], pan_mask=g.pan_mask)[0]
+            l_tot = (
+                l_tot
+                + stereo_unmask_loss(aux["nodes"], g.specs, aux["premaster"], pan_mask=g.pan_mask)[
+                    0
+                ]
+            )
         if ref_stem_match_loss is not None:
             l_tot = l_tot + ref_stem_match_loss(aux["nodes"], g.specs, aux["premaster"])[0]
         val = float(l_tot.detach().item())
@@ -1118,7 +1286,9 @@ def _compute_real_loss_basin(
         z_grid = _upsample_grid_cubic(eval_alpha, eval_beta, z_eval, alpha_grid, beta_grid)
         # Bilinearly interpolate path heights directly on z_grid (eliminates ~96 redundant forward passes)
         for av, bv in zip(alphas_path, betas_path):
-            path_basin_z.append(round(_bilinear_interp_grid(alpha_grid, beta_grid, z_grid, float(av), float(bv)), 4))
+            path_basin_z.append(
+                round(_bilinear_interp_grid(alpha_grid, beta_grid, z_grid, float(av), float(bv)), 4)
+            )
     finally:
         g.load_state_dict(orig_sd)
         if hasattr(g.master_rack, "use_oversampling"):
@@ -1184,7 +1354,9 @@ def _select_checkpoint_steps(n_steps: int) -> tuple[list[int], int]:
     return uniq, sa - 1
 
 
-def _checkpoint_callout(step: int, phase: str, prune_step: int, active_eq: int, total_tracks: int) -> str:
+def _checkpoint_callout(
+    step: int, phase: str, prune_step: int, active_eq: int, total_tracks: int
+) -> str:
     if step == 0:
         return "Raw neural hypernetwork warmstart before the first optimization step."
     if phase == "prune" or step == prune_step:
@@ -1219,7 +1391,13 @@ def _clean_song_name(
     )
     if looks_raw and run_dir is not None:
         parent_name = run_dir.parent.name.strip()
-        if parent_name and parent_name.lower() not in ("neutral_exp", "iterations", "runs", "out", "tmp"):
+        if parent_name and parent_name.lower() not in (
+            "neutral_exp",
+            "iterations",
+            "runs",
+            "out",
+            "tmp",
+        ):
             return parent_name.replace("_", " ").replace("-", " ").title()
     if looks_raw and cand:
         cleaned = cand
@@ -1268,7 +1446,9 @@ def _load_anomaly_summary(run_dir: Path) -> dict[str, Any] | None:
             "counts": counts,
             "critical_counts": crit,
             "total": int(sum(int(v) for v in counts.values() if isinstance(v, (int, float)))),
-            "critical_total": int(sum(int(v) for v in crit.values() if isinstance(v, (int, float)))),
+            "critical_total": int(
+                sum(int(v) for v in crit.values() if isinstance(v, (int, float)))
+            ),
         }
     return None
 
@@ -1287,14 +1467,21 @@ def _build_lr_schedule(
     lr0 = float(base_lr) if base_lr and base_lr > 0 else 0.075
 
     raw_hist = (snap or {}).get("lr_history")
-    if isinstance(raw_hist, Sequence) and not isinstance(raw_hist, (str, bytes)) and len(raw_hist) > 0:
+    if (
+        isinstance(raw_hist, Sequence)
+        and not isinstance(raw_hist, (str, bytes))
+        and len(raw_hist) > 0
+    ):
         out: list[dict[str, Any]] = []
         for idx, item in enumerate(raw_hist):
             if isinstance(item, Mapping):
                 st = int(item.get("step", idx))
                 lr_v = float(item.get("lr", lr0))
                 lr_m = float(item.get("lr_master", lr_v))
-                ph = str(item.get("phase") or ("prune" if st == pr_s else ("explore" if st < pr_s else "polish")))
+                ph = str(
+                    item.get("phase")
+                    or ("prune" if st == pr_s else ("explore" if st < pr_s else "polish"))
+                )
                 is_pr = bool(item.get("is_prune_step", st == pr_s))
             else:
                 st = idx
@@ -1324,12 +1511,16 @@ def _build_lr_schedule(
     sched: list[dict[str, Any]] = []
     for s in range(n_s):
         if s < sa:
-            mult = min_a_frac + (1.0 - min_a_frac) * 0.5 * (1.0 + math.cos(math.pi * min(s, sa) / max(1, sa)))
+            mult = min_a_frac + (1.0 - min_a_frac) * 0.5 * (
+                1.0 + math.cos(math.pi * min(s, sa) / max(1, sa))
+            )
             lr_v = lr0 * mult
             ph = "prune" if s == pr_s else "explore"
         else:
             u = s - sa
-            mult = min_b_frac + (1.0 - min_b_frac) * 0.5 * (1.0 + math.cos(math.pi * min(u, t_pol) / t_pol))
+            mult = min_b_frac + (1.0 - min_b_frac) * 0.5 * (
+                1.0 + math.cos(math.pi * min(u, t_pol) / t_pol)
+            )
             lr_v = lr0 * pol_mult * mult
             ph = "polish"
         sched.append(
@@ -1365,9 +1556,18 @@ def _derive_solver_tags(
         tags.append("ConFIG Multi-Task")
     if opt.get("use_asam_polish") or sn.get("use_asam_polish"):
         tags.append("LookSAM-ASAM")
-    if opt.get("use_curriculum") or sn.get("use_curriculum") or opt.get("full_batch_polish") or opt.get("imp_waves"):
+    if (
+        opt.get("use_curriculum")
+        or sn.get("use_curriculum")
+        or opt.get("full_batch_polish")
+        or opt.get("imp_waves")
+    ):
         tags.append("3-Stage Curriculum")
-    if opt.get("use_lbfgs_polish") or sn.get("use_lbfgs_polish") or int(opt.get("lbfgs_steps_accepted") or 0) > 0:
+    if (
+        opt.get("use_lbfgs_polish")
+        or sn.get("use_lbfgs_polish")
+        or int(opt.get("lbfgs_steps_accepted") or 0) > 0
+    ):
         tags.append("Cautious L-BFGS-B")
     if opt.get("used_ema") or sn.get("used_ema"):
         tags.append("Physical EMA")
@@ -1418,7 +1618,11 @@ def export_explainer_bundle(
     clips_dir = out_dir / "clips"
     clips_dir.mkdir(parents=True, exist_ok=True)
 
-    sec_starts = [float(s) for s in sections] if (sections is not None and len(sections) > 0) else [float(section_start_s)]
+    sec_starts = (
+        [float(s) for s in sections]
+        if (sections is not None and len(sections) > 0)
+        else [float(section_start_s)]
+    )
     sec_meta: list[dict[str, Any]] = [
         {"id": _section_id(s), "label": _format_mmss(s), "start_s": float(s), "dur_s": float(dur_s)}
         for s in sec_starts
@@ -1441,14 +1645,18 @@ def export_explainer_bundle(
     final_recipe_ops = list(recipe_data.get("ops") or [])
 
     report_path = run_dir / "alchemist_2_report.json"
-    report_data = json.loads(report_path.read_text(encoding="utf-8")) if report_path.exists() else {}
+    report_data = (
+        json.loads(report_path.read_text(encoding="utf-8")) if report_path.exists() else {}
+    )
     raw_song_name = str(report_data.get("song_name") or recipe_data.get("song") or run_dir.name)
     song_name = _clean_song_name(raw_song_name, override=song_name_override, run_dir=run_dir)
     msv3_data = _load_msv3(run_dir)
     anomaly_summary = _load_anomaly_summary(run_dir)
 
     valid_refs = [Path(p) for p in ref_paths if Path(p).exists()]
-    print(f"[explainer] Stage 1 ingest on {rpp_path.name} ({len(valid_refs)} refs, steps={steps}, grid={grid_n}x{grid_n})...")
+    print(
+        f"[explainer] Stage 1 ingest on {rpp_path.name} ({len(valid_refs)} refs, steps={steps}, grid={grid_n}x{grid_n})..."
+    )
 
     cfg = a2.Alchemist2Config(
         input_path=rpp_path,
@@ -1464,20 +1672,28 @@ def export_explainer_bundle(
         use_stage3b_polish=False,
     )
     s1 = a2._stage1_ingest_and_director(cfg)
-    s2 = a2._stage2_hypernet_warmstart(cfg, s1["items"], s1["stems_4d"], int(s1["session"].sr), ref_paths=valid_refs)
+    s2 = a2._stage2_hypernet_warmstart(
+        cfg, s1["items"], s1["stems_4d"], int(s1["session"].sr), ref_paths=valid_refs
+    )
 
     # Set up DiffMixGraph + DiffJudge at 24 kHz for crisp, memory-safe (<12 GiB MPS) trajectory replay & loss basin
     dev = (
         torch.device("cpu")
         if (dry_run or device == "cpu")
-        else torch.device("mps" if (device in ("auto", "mps") and torch.backends.mps.is_available()) else "cpu")
+        else torch.device(
+            "mps" if (device in ("auto", "mps") and torch.backends.mps.is_available()) else "cpu"
+        )
     )
     sess, items = s1["session"], s1["items"]
     opt_sr = 24000 if int(sess.sr) > 24000 else int(sess.sr)
     names = [str(it["name"]) for it in items]
     target_lufs = float(s1["ref_meta"]["ref_lufs"])
     tgt_crop = dmg.calibrate_crop_lufs_targets(
-        s1["crop_lufs_0"], s1["section_lufs_0"], target_full_lufs=target_lufs, max_crop_lufs=min(-5.5, target_lufs + 1.5), device=dev
+        s1["crop_lufs_0"],
+        s1["section_lufs_0"],
+        target_full_lufs=target_lufs,
+        max_crop_lufs=min(-5.5, target_lufs + 1.5),
+        device=dev,
     )
     floor_cfg = dj.FloorConfig.from_ref_profile(
         s1["ref_meta"].get("ref_profile") or s1["ref_meta"].get("adaptive_tolerances"),
@@ -1487,7 +1703,9 @@ def export_explainer_bundle(
     snapshot_path = run_dir / "trajectory_snapshot.pt"
     traj_cache_path = out_dir / "_traj_cache.pt"
     use_saved_snapshot = bool(snapshot_path.exists() and not force_replay)
-    use_cached_traj = bool(not use_saved_snapshot and reuse_traj and traj_cache_path.exists() and not force_replay)
+    use_cached_traj = bool(
+        not use_saved_snapshot and reuse_traj and traj_cache_path.exists() and not force_replay
+    )
     need_replay_opt = not (use_saved_snapshot or use_cached_traj)
 
     dj_kw: dict[str, Any] = dict(
@@ -1506,17 +1724,29 @@ def export_explainer_bundle(
         dj_kw["ref_bundle"] = s1["ref_meta"]["diff_ref_bundle"]
     judge = dj.DiffJudge(**dj_kw)
 
-    stems_4d = a2._resample_opt_tensor(torch.from_numpy(np.ascontiguousarray(s1["stems_4d"])), int(sess.sr), opt_sr)
+    stems_4d = a2._resample_opt_tensor(
+        torch.from_numpy(np.ascontiguousarray(s1["stems_4d"])), int(sess.sr), opt_sr
+    )
     res_t = (
-        a2._resample_opt_tensor(torch.from_numpy(np.ascontiguousarray(s1["res_other"])), int(sess.sr), opt_sr)
+        a2._resample_opt_tensor(
+            torch.from_numpy(np.ascontiguousarray(s1["res_other"])), int(sess.sr), opt_sr
+        )
         if s1.get("res_other") is not None
         else None
     )
     base_mix_4d = (stems_4d.sum(dim=0) + (res_t if res_t is not None else 0.0)).unsqueeze(0)
     strata = list(s1.get("strata") or ["peak"] * int(stems_4d.shape[1]))
-    loud_mask = torch.tensor([0.0 if st == "quiet" else 1.0 for st in strata], dtype=torch.float32, device=dev)
-    era_mask = torch.tensor([1.0 if st in ("peak", "climax") else (0.35 if st != "quiet" else 0.0) for st in strata], dtype=torch.float32, device=dev)
-    gtr_mask = loud_mask.clone() if float(loud_mask.sum().item()) > 0.0 else torch.ones_like(loud_mask)
+    loud_mask = torch.tensor(
+        [0.0 if st == "quiet" else 1.0 for st in strata], dtype=torch.float32, device=dev
+    )
+    era_mask = torch.tensor(
+        [1.0 if st in ("peak", "climax") else (0.35 if st != "quiet" else 0.0) for st in strata],
+        dtype=torch.float32,
+        device=dev,
+    )
+    gtr_mask = (
+        loud_mask.clone() if float(loud_mask.sum().item()) > 0.0 else torch.ones_like(loud_mask)
+    )
 
     with torch.no_grad():
         orig_ms_ref = (
@@ -1526,7 +1756,11 @@ def export_explainer_bundle(
         )
 
     specs = dmg.stem_specs_from_names(
-        names, roles=[it["role"] for it in items], track_idxs=[it["orig"] for it in items], parent_map=s1.get("parent_map"), pol_allowed=s1.get("pol_allowed")
+        names,
+        roles=[it["role"] for it in items],
+        track_idxs=[it["orig"] for it in items],
+        parent_map=s1.get("parent_map"),
+        pol_allowed=s1.get("pol_allowed"),
     )
     from mix_alchemist.engine import diff_fdn as fdn_m
     from mix_alchemist.engine import diff_unmask as du_m
@@ -1555,7 +1789,10 @@ def export_explainer_bundle(
     warm_idx = a2._select_stratified_window_indices(strata, max_windows=2)
     if s2.get("enabled"):
         hb_m.apply_warmstart_to_graph(
-            g, s2, stems_4d=stems_4d[:, warm_idx].to(dev), pre_gain=float(s1.get("pre_gain", 1.0)),
+            g,
+            s2,
+            stems_4d=stems_4d[:, warm_idx].to(dev),
+            pre_gain=float(s1.get("pre_gain", 1.0)),
             residual_mix=(res_t[warm_idx].to(dev) if res_t is not None else None),
         )
 
@@ -1568,22 +1805,33 @@ def export_explainer_bundle(
     }
     if s1.get("kick_peaks") is not None:
         j_kw["kick_peaks"] = s1["kick_peaks"]
-    for k_s1, k_j in (("orig_gtr_rel", "orig_gtr_rel"), ("orig_other_vs_gtr", "orig_other_vs_gtr"), ("orig_drums_rel", "orig_drums_rel"), ("orig_bass_rel", "orig_bass_rel")):
+    for k_s1, k_j in (
+        ("orig_gtr_rel", "orig_gtr_rel"),
+        ("orig_other_vs_gtr", "orig_other_vs_gtr"),
+        ("orig_drums_rel", "orig_drums_rel"),
+        ("orig_bass_rel", "orig_bass_rel"),
+    ):
         if s1.get(k_s1) is not None:
             j_kw[k_j] = torch.tensor(s1[k_s1], dtype=torch.float32, device=dev)
 
     stereo_unmask_loss = du_m.DiffStereoUnmaskLoss(sr=opt_sr).to(dev)
     ref_stem_match_loss = None
     if valid_refs and not dry_run:
-        ref_stem_prof = rsp_m.compute_or_load_ref_stem_profile(valid_refs, sr=int(sess.sr), allow_compute=False)
+        ref_stem_prof = rsp_m.compute_or_load_ref_stem_profile(
+            valid_refs, sr=int(sess.sr), allow_compute=False
+        )
         if ref_stem_prof is not None and ref_stem_prof.n_refs > 0:
-            ref_stem_match_loss = rsp_m.DiffRefStemMatchLoss(ref_stem_prof, sr=opt_sr, song_has_vocals=s1.get("song_has_vocals")).to(dev)
+            ref_stem_match_loss = rsp_m.DiffRefStemMatchLoss(
+                ref_stem_prof, sr=opt_sr, song_has_vocals=s1.get("song_has_vocals")
+            ).to(dev)
 
     n_steps = max(4, int(steps))
     traj_steps, prune_step = _select_checkpoint_steps(n_steps)
     sa = prune_step + 1
     sb = max(1, n_steps - sa)
-    mb_fn = None if dry_run else a2._make_stratified_minibatch_sampler(strata, batch_size=2, seed=42)
+    mb_fn = (
+        None if dry_run else a2._make_stratified_minibatch_sampler(strata, batch_size=2, seed=42)
+    )
     eff_max_ops = dmg.default_max_ops_for_nodes(len(items))
 
     trajectory_snaps: list[dict[str, Any]] = []
@@ -1594,7 +1842,11 @@ def export_explainer_bundle(
     if use_saved_snapshot:
         print(f"[explainer] Loading persisted trajectory snapshot from {snapshot_path}...")
         cached = torch.load(str(snapshot_path), map_location="cpu", weights_only=False)
-        snap_meta = {k: v for k, v in cached.items() if k not in ("graph_state_dict", "trajectory_snaps", "trajectory_path")}
+        snap_meta = {
+            k: v
+            for k, v in cached.items()
+            if k not in ("graph_state_dict", "trajectory_snaps", "trajectory_path")
+        }
         trajectory_snaps = cached["trajectory_snaps"]
         trajectory_path = cached["trajectory_path"]
         n_loaded, skipped_keys = _load_graph_state_dict_safe(g, cached["graph_state_dict"])
@@ -1606,11 +1858,17 @@ def export_explainer_bundle(
             base_lr = float(cached["lr"])
         g.pol_hard_locked = True
         traj_source = "trajectory_snapshot"
-        print(f"[explainer] Loaded snapshot ({len(trajectory_snaps)} checkpoints, {len(trajectory_path)} path pts, n_steps={n_steps}, prune_step={prune_step}, lr={base_lr}, {n_loaded} tensors, {len(skipped_keys)} skipped).")
+        print(
+            f"[explainer] Loaded snapshot ({len(trajectory_snaps)} checkpoints, {len(trajectory_path)} path pts, n_steps={n_steps}, prune_step={prune_step}, lr={base_lr}, {n_loaded} tensors, {len(skipped_keys)} skipped)."
+        )
     elif use_cached_traj:
         print(f"[explainer] Loading cached trajectory from {traj_cache_path.name}...")
         cached = torch.load(str(traj_cache_path), map_location="cpu", weights_only=False)
-        snap_meta = {k: v for k, v in cached.items() if k not in ("graph_state_dict", "trajectory_snaps", "trajectory_path")}
+        snap_meta = {
+            k: v
+            for k, v in cached.items()
+            if k not in ("graph_state_dict", "trajectory_snaps", "trajectory_path")
+        }
         trajectory_snaps = cached["trajectory_snaps"]
         trajectory_path = cached["trajectory_path"]
         if cached.get("lr") is not None:
@@ -1619,7 +1877,9 @@ def export_explainer_bundle(
         g.pol_hard_locked = True
         traj_source = "traj_cache"
     else:
-        print(f"[explainer] Running {n_steps}-step trajectory optimization on {dev} (checkpoints={traj_steps})...")
+        print(
+            f"[explainer] Running {n_steps}-step trajectory optimization on {dev} (checkpoints={traj_steps})..."
+        )
         t_opt = time.perf_counter()
         g.optimize(
             stems_4d,
@@ -1647,7 +1907,9 @@ def export_explainer_bundle(
             trajectory_out=trajectory_snaps,
             trajectory_path_out=trajectory_path,
         )
-        print(f"[explainer] Trajectory done in {time.perf_counter() - t_opt:.1f}s ({len(trajectory_snaps)} checkpoints, {len(trajectory_path)} path pts).")
+        print(
+            f"[explainer] Trajectory done in {time.perf_counter() - t_opt:.1f}s ({len(trajectory_snaps)} checkpoints, {len(trajectory_path)} path pts)."
+        )
         torch.save(
             {
                 "trajectory_snaps": trajectory_snaps,
@@ -1665,7 +1927,11 @@ def export_explainer_bundle(
     loud_probe = loud_mask[probe_slice]
     orig_ms_probe = (
         orig_ms_ref[probe_slice]
-        if (torch.is_tensor(orig_ms_ref) and orig_ms_ref.ndim >= 1 and orig_ms_ref.shape[0] == stems_4d.shape[1])
+        if (
+            torch.is_tensor(orig_ms_ref)
+            and orig_ms_ref.ndim >= 1
+            and orig_ms_ref.shape[0] == stems_4d.shape[1]
+        )
         else orig_ms_ref
     )
     jk_probe: dict[str, Any] = {
@@ -1675,10 +1941,19 @@ def export_explainer_bundle(
         "era_win_mask": era_mask[probe_slice],
         "target_crop_lufs": tgt_crop[probe_slice],
     }
-    if s1.get("kick_peaks") is not None and isinstance(s1["kick_peaks"], (list, tuple)) and len(s1["kick_peaks"]) == stems_4d.shape[1]:
+    if (
+        s1.get("kick_peaks") is not None
+        and isinstance(s1["kick_peaks"], (list, tuple))
+        and len(s1["kick_peaks"]) == stems_4d.shape[1]
+    ):
         jk_probe["kick_peaks"] = [s1["kick_peaks"][peak_w_idx]]
     for k_j in ("orig_gtr_rel", "orig_other_vs_gtr", "orig_drums_rel", "orig_bass_rel"):
-        if k_j in j_kw and torch.is_tensor(j_kw[k_j]) and j_kw[k_j].ndim >= 1 and j_kw[k_j].shape[0] == stems_4d.shape[1]:
+        if (
+            k_j in j_kw
+            and torch.is_tensor(j_kw[k_j])
+            and j_kw[k_j].ndim >= 1
+            and j_kw[k_j].shape[0] == stems_4d.shape[1]
+        ):
             jk_probe[k_j] = j_kw[k_j][probe_slice]
 
     basin_judge = dj.DiffJudge(
@@ -1692,7 +1967,11 @@ def export_explainer_bundle(
         song_has_vocals=s1.get("song_has_vocals"),
         is_raw_multitrack=bool(s1.get("is_raw_multitrack", False)),
         is_neutral_stems=bool(s1.get("is_neutral_stems", False)),
-        **({"ref_bundle": s1["ref_meta"]["diff_ref_bundle"]} if s1["ref_meta"].get("diff_ref_bundle") is not None else {}),
+        **(
+            {"ref_bundle": s1["ref_meta"]["diff_ref_bundle"]}
+            if s1["ref_meta"].get("diff_ref_bundle") is not None
+            else {}
+        ),
     )
 
     basin_cache_path = out_dir / "_basin_cache.json"
@@ -1702,7 +1981,9 @@ def export_explainer_bundle(
         loss_basin = json.loads(basin_cache_path.read_text(encoding="utf-8"))
     else:
         coarse_n = min(int(grid_n), 8)
-        print(f"[explainer] Computing real {grid_n}x{grid_n} PCA loss basin (eval={coarse_n}x{coarse_n} + bicubic upsample, 2.0s slice, use_bt7={not dry_run}) on peak window #{peak_w_idx}...")
+        print(
+            f"[explainer] Computing real {grid_n}x{grid_n} PCA loss basin (eval={coarse_n}x{coarse_n} + bicubic upsample, 2.0s slice, use_bt7={not dry_run}) on peak window #{peak_w_idx}..."
+        )
         t_basin = time.perf_counter()
         loss_basin = _compute_real_loss_basin(
             g,
@@ -1720,7 +2001,9 @@ def export_explainer_bundle(
             max_probe_s=2.0,
         )
         basin_elapsed_s = round(time.perf_counter() - t_basin, 2)
-        print(f"[explainer] Loss basin done in {basin_elapsed_s:.2f}s | PC1={loss_basin['pc1_label']} ({loss_basin['var_explained_pct'][0]}%), PC2={loss_basin['pc2_label']} ({loss_basin['var_explained_pct'][1]}%).")
+        print(
+            f"[explainer] Loss basin done in {basin_elapsed_s:.2f}s | PC1={loss_basin['pc1_label']} ({loss_basin['var_explained_pct'][0]}%), PC2={loss_basin['pc2_label']} ({loss_basin['var_explained_pct'][1]}%)."
+        )
         basin_cache_path.write_text(json.dumps(loss_basin), encoding="utf-8")
 
     # Release MPS memory before headless parallel CPU rendering
@@ -1732,14 +2015,22 @@ def export_explainer_bundle(
     stages = _slice_cumulative_stages(final_recipe_ops)
     dag = _build_dag(specs, final_recipe_ops)
     dual_inspector = _build_dual_inspector(final_recipe_ops)
-    ref_corridor = _compute_ref_corridor(valid_refs, sr=SR_RENDER) if valid_refs else _compute_ref_corridor((), sr=SR_RENDER)
+    ref_corridor = (
+        _compute_ref_corridor(valid_refs, sr=SR_RENDER)
+        if valid_refs
+        else _compute_ref_corridor((), sr=SR_RENDER)
+    )
 
     # Build run-accurate per-step LR schedule & solver tags
-    lr_schedule = _build_lr_schedule(n_steps, prune_step, base_lr, snap=snap_meta, report_data=report_data)
+    lr_schedule = _build_lr_schedule(
+        n_steps, prune_step, base_lr, snap=snap_meta, report_data=report_data
+    )
     lr_by_step = {int(entry["step"]): float(entry["lr"]) for entry in lr_schedule}
     final_lr = float(lr_schedule[-1]["lr"]) if lr_schedule else round(base_lr, 6)
     opt_diag = (report_data.get("diagnostics") or {}).get("optimizer") or {}
-    grad_accum_steps = int(opt_diag.get("grad_accum_steps") or snap_meta.get("grad_accum_steps") or 1)
+    grad_accum_steps = int(
+        opt_diag.get("grad_accum_steps") or snap_meta.get("grad_accum_steps") or 1
+    )
     solver_tags = _derive_solver_tags(report_data, snap=snap_meta)
 
     # Parallel headless audio rendering for ALL requested sections in ONE batched render_batch call
@@ -1779,11 +2070,18 @@ def export_explainer_bundle(
 
         t_ren = time.perf_counter()
         # Pre-apply ops once per checkpoint/stage graph; clone per section only where needed (safe immutable reuse)
-        traj_graphs = [base_g.clone().apply_ops(_safe_ops(snap["ops"])) for snap in trajectory_snaps]
+        traj_graphs = [
+            base_g.clone().apply_ops(_safe_ops(snap["ops"])) for snap in trajectory_snaps
+        ]
         final_graph = base_g.clone().apply_ops(_safe_ops(final_recipe_ops))
         stage_graphs = [base_g.clone().apply_ops(_safe_ops(stg["ops"])) for stg in stages]
         sc_tap_tracks = sorted(
-            {t for e in dag["sc_edges"] for t in (e["src_track"], e["dst_track"]) if t > 0 and t in valid_orig_tids}
+            {
+                t
+                for e in dag["sc_edges"]
+                for t in (e["src_track"], e["dst_track"])
+                if t > 0 and t in valid_orig_tids
+            }
         )
 
         jobs: list[dict[str, Any]] = []
@@ -1797,8 +2095,14 @@ def export_explainer_bundle(
             jobs.append({"graph": final_graph, "t0_s": t0, "dur_s": d_s, "return_premaster": False})
             job_tags.append((sec_i, "traj_final", len(trajectory_snaps)))
             for si, (stg, sg) in enumerate(zip(stages, stage_graphs)):
-                taps = tuple(sc_tap_tracks) if (stg["id"] == "3_bus_fx_unmask" and sc_tap_tracks) else ()
-                jobs.append({"graph": sg, "t0_s": t0, "dur_s": d_s, "taps": taps, "return_premaster": False})
+                taps = (
+                    tuple(sc_tap_tracks)
+                    if (stg["id"] == "3_bus_fx_unmask" and sc_tap_tracks)
+                    else ()
+                )
+                jobs.append(
+                    {"graph": sg, "t0_s": t0, "dur_s": d_s, "taps": taps, "return_premaster": False}
+                )
                 job_tags.append((sec_i, "stage", si))
 
         sec_labels_str = ", ".join(sm["label"] for sm in sec_meta)
@@ -1842,11 +2146,15 @@ def export_explainer_bundle(
                 )
                 if sec_i == last_sec_i:
                     act_eq = sum(1 for r in snap["console"] if r["eq_active"])
-                    p_xy = path_by_step.get(st_i, {"alpha": 0.0, "beta": 0.0, "basin_z": snap["total_loss"]})
+                    p_xy = path_by_step.get(
+                        st_i, {"alpha": 0.0, "beta": 0.0, "basin_z": snap["total_loss"]}
+                    )
                     lbl = (
                         "Step 0 · Init"
                         if st_i == 0
-                        else (f"Step {st_i} · Prune Cliff" if st_i == prune_step else f"Step {st_i}")
+                        else (
+                            f"Step {st_i} · Prune Cliff" if st_i == prune_step else f"Step {st_i}"
+                        )
                     )
                     checkpoints_out.append(
                         {
@@ -1854,7 +2162,9 @@ def export_explainer_bundle(
                             "label": lbl,
                             "step": st_i,
                             "phase": snap["phase"],
-                            "callout": _checkpoint_callout(st_i, snap["phase"], prune_step, act_eq, len(snap["console"])),
+                            "callout": _checkpoint_callout(
+                                st_i, snap["phase"], prune_step, act_eq, len(snap["console"])
+                            ),
                             "audio_url": f"clips/{mp3_name}",
                             "op_count": len(snap["ops"]),
                             "active_eq_count": act_eq,
@@ -1886,7 +2196,13 @@ def export_explainer_bundle(
                 )
                 if sec_i == last_sec_i:
                     last_snap = trajectory_snaps[-1]
-                    act_eq = len({int(o["track"]) for o in final_recipe_ops if o.get("op") == "insert_reaeq" and o.get("track") is not None})
+                    act_eq = len(
+                        {
+                            int(o["track"])
+                            for o in final_recipe_ops
+                            if o.get("op") == "insert_reaeq" and o.get("track") is not None
+                        }
+                    )
                     checkpoints_out.append(
                         {
                             "id": ck_id,
@@ -1999,14 +2315,18 @@ def export_explainer_bundle(
         for snap in trajectory_snaps:
             st_i = int(snap["step"])
             act_eq = sum(1 for r in snap["console"] if r["eq_active"])
-            p_xy = path_by_step.get(st_i, {"alpha": 0.0, "beta": 0.0, "basin_z": snap["total_loss"]})
+            p_xy = path_by_step.get(
+                st_i, {"alpha": 0.0, "beta": 0.0, "basin_z": snap["total_loss"]}
+            )
             checkpoints_out.append(
                 {
                     "id": f"step_{st_i:02d}",
                     "label": f"Step {st_i}",
                     "step": st_i,
                     "phase": snap["phase"],
-                    "callout": _checkpoint_callout(st_i, snap["phase"], prune_step, act_eq, len(snap["console"])),
+                    "callout": _checkpoint_callout(
+                        st_i, snap["phase"], prune_step, act_eq, len(snap["console"])
+                    ),
                     "audio_url": "",
                     "op_count": len(snap["ops"]),
                     "active_eq_count": act_eq,
@@ -2074,7 +2394,9 @@ def export_explainer_bundle(
         clean_o = {k: v for k, v in o.items() if k != "path"}
         recipe_preview.append(clean_o)
 
-    default_section_id = "s_1535" if any(sm["id"] == "s_1535" for sm in sec_meta) else sec_meta[-1]["id"]
+    default_section_id = (
+        "s_1535" if any(sm["id"] == "s_1535" for sm in sec_meta) else sec_meta[-1]["id"]
+    )
     total_clips = sum(len(s["traj_clips"]) + len(s["stage_clips"]) for s in sections_out)
 
     bundle: dict[str, Any] = {
@@ -2147,7 +2469,7 @@ def export_explainer_bundle(
         shutil.copy2(tmpl, out_dir / "explainer.html")
 
     print(
-        f"[explainer] Exported {data_path} ({len(serialized)/1024:.1f} KB, "
+        f"[explainer] Exported {data_path} ({len(serialized) / 1024:.1f} KB, "
         f"{len(sections_out)} sections, {total_clips} total clips, "
         f"{len(checkpoints_out)} traj/sec, {len(stages_out)} stages/sec, "
         f"{len(sidechain_meters)} SC meters/sec, privacy_hits=0) in {time.perf_counter() - t_start:.1f}s."
@@ -2156,10 +2478,27 @@ def export_explainer_bundle(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Export data & audio bundle for Alchemist 2.0 Interactive Explainer.")
-    ap.add_argument("--run-dir", required=True, type=Path, help="Alchemist 2.0 run directory containing recipe.json")
-    ap.add_argument("--rpp", required=True, type=Path, help="Frozen-mix .rpp base project for headless rendering")
-    ap.add_argument("--out-dir", required=True, type=Path, help="Output directory for explainer_data.json & clips/")
+    ap = argparse.ArgumentParser(
+        description="Export data & audio bundle for Alchemist 2.0 Interactive Explainer."
+    )
+    ap.add_argument(
+        "--run-dir",
+        required=True,
+        type=Path,
+        help="Alchemist 2.0 run directory containing recipe.json",
+    )
+    ap.add_argument(
+        "--rpp",
+        required=True,
+        type=Path,
+        help="Frozen-mix .rpp base project for headless rendering",
+    )
+    ap.add_argument(
+        "--out-dir",
+        required=True,
+        type=Path,
+        help="Output directory for explainer_data.json & clips/",
+    )
     ap.add_argument(
         "--sections",
         nargs="+",
@@ -2167,17 +2506,50 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=None,
         help="Section start times in seconds (default: auto-selected at 25%, 55%, 85% of song duration)",
     )
-    ap.add_argument("--section", type=float, default=None, help="Single-section fallback alias in seconds")
-    ap.add_argument("--dur", type=float, default=15.0, help="Audio clip duration in seconds (default 15.0)")
-    ap.add_argument("--refs", nargs="*", type=Path, default=[], help="Reference audio paths (anonymized to Ref A/B/C)")
-    ap.add_argument("--steps", type=int, default=96, help="Differentiable optimization steps for trajectory replay")
-    ap.add_argument("--grid-n", type=int, default=15, help="Loss-basin 2D PCA grid resolution (grid_n x grid_n)")
+    ap.add_argument(
+        "--section", type=float, default=None, help="Single-section fallback alias in seconds"
+    )
+    ap.add_argument(
+        "--dur", type=float, default=15.0, help="Audio clip duration in seconds (default 15.0)"
+    )
+    ap.add_argument(
+        "--refs",
+        nargs="*",
+        type=Path,
+        default=[],
+        help="Reference audio paths (anonymized to Ref A/B/C)",
+    )
+    ap.add_argument(
+        "--steps",
+        type=int,
+        default=96,
+        help="Differentiable optimization steps for trajectory replay",
+    )
+    ap.add_argument(
+        "--grid-n", type=int, default=15, help="Loss-basin 2D PCA grid resolution (grid_n x grid_n)"
+    )
     ap.add_argument("--device", default="auto", choices=["auto", "mps", "cpu"])
-    ap.add_argument("--workers", type=int, default=12, help="Parallel CPU workers for headless clip rendering")
-    ap.add_argument("--dry-run", action="store_true", help="Fast CPU synthetic/lightweight mode for smoke testing")
-    ap.add_argument("--skip-audio", action="store_true", help="Skip headless audio rendering & MP3 encoding")
-    ap.add_argument("--reuse-traj", action="store_true", help="Reuse cached _traj_cache.pt in out-dir if present")
-    ap.add_argument("--force-replay", action="store_true", help="Ignore trajectory_snapshot.pt and _traj_cache.pt and replay optimization")
+    ap.add_argument(
+        "--workers", type=int, default=12, help="Parallel CPU workers for headless clip rendering"
+    )
+    ap.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Fast CPU synthetic/lightweight mode for smoke testing",
+    )
+    ap.add_argument(
+        "--skip-audio", action="store_true", help="Skip headless audio rendering & MP3 encoding"
+    )
+    ap.add_argument(
+        "--reuse-traj",
+        action="store_true",
+        help="Reuse cached _traj_cache.pt in out-dir if present",
+    )
+    ap.add_argument(
+        "--force-replay",
+        action="store_true",
+        help="Ignore trajectory_snapshot.pt and _traj_cache.pt and replay optimization",
+    )
     ap.add_argument("--song-name", default=None, help="Optional clean song title override")
     args = ap.parse_args(list(argv) if argv is not None else None)
 
@@ -2187,7 +2559,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         sections_list = [float(args.section)]
     else:
         import soundfile as _sf
-        _dur = float(_sf.info(str(args.rpp)).frames) / 44100.0 if args.rpp.suffix.lower() in (".wav", ".flac") else 180.0
+
+        _dur = (
+            float(_sf.info(str(args.rpp)).frames) / 44100.0
+            if args.rpp.suffix.lower() in (".wav", ".flac")
+            else 180.0
+        )
         _max_s = max(0.0, _dur - float(args.dur) - 1.0)
         sections_list = [round(f * _max_s, 1) for f in (0.25, 0.55, 0.85)]
 

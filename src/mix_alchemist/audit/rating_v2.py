@@ -39,6 +39,7 @@ MS_BANDS_5: list[tuple[str, float, float]] = [
 
 def _ensure_torch() -> Any:
     import torch
+
     return torch
 
 
@@ -53,7 +54,7 @@ def _lufs_normalize(x: np.ndarray, sr: int = SR, target_lufs: float = -14.0) -> 
     except Exception:
         lufs = -70.0
     if not np.isfinite(lufs) or lufs < -65.0:
-        rms = float(np.sqrt(np.mean(arr ** 2) + 1e-12))
+        rms = float(np.sqrt(np.mean(arr**2) + 1e-12))
         if rms < 1e-7:
             return arr.astype(np.float32)
         gain = (10.0 ** (target_lufs / 20.0)) / rms
@@ -181,8 +182,8 @@ def _bass_di_amp_phase_250hz(
     sos = sig.butter(4, 250.0, btype="low", fs=sr, output="sos")
     a_lp = sig.sosfiltfilt(sos, a)
     d_lp = sig.sosfiltfilt(sos, d)
-    na = float(np.sqrt(np.sum(a_lp ** 2)) + 1e-12)
-    nd = float(np.sqrt(np.sum(d_lp ** 2)) + 1e-12)
+    na = float(np.sqrt(np.sum(a_lp**2)) + 1e-12)
+    nd = float(np.sqrt(np.sum(d_lp**2)) + 1e-12)
     max_lag = int(round(0.010 * sr))
     nfft = 1 << (2 * n - 1).bit_length()
     cc = np.fft.irfft(np.fft.rfft(a_lp, nfft) * np.conj(np.fft.rfft(d_lp, nfft)), nfft)
@@ -204,6 +205,7 @@ def _bass_di_amp_phase_250hz(
 
 def _erb_scale_edges(n_bands: int = 32, f_lo: float = 40.0, f_hi: float = 16000.0) -> np.ndarray:
     """Moore & Glasberg (1983) ERB-rate spaced band edges."""
+
     def hz_to_erb(f):
         return 21.4 * np.log10(1.0 + 0.00437 * f)
 

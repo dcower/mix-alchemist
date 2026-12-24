@@ -5,6 +5,7 @@ Thin `dsp_graph` `CompiledDspModule` wrappers preserving 100% public API:
   - `DiffDuckedStereoDelay` <-> `alchemist/ducked_stereo_delay` (Bandpass BPF + fractional delay + dry-keyed ducker)
   - `DiffSpatialAuxV2`: Per-role dual spatial aux combining Aux A (delay) + Aux B (ER/late FDN).
 """
+
 from __future__ import annotations
 
 import math
@@ -13,10 +14,10 @@ from typing import Any, Mapping
 import numpy as np
 import torch
 import torch.nn as nn
-
-from mix_alchemist.engine.bounded_param import BoundedParamModule, inv_bounded_sigmoid
 from dsp_graph import compile_torch_module
 from dsp_graph.plugins import build_plugin, load_all_plugins
+
+from mix_alchemist.engine.bounded_param import BoundedParamModule
 from mix_alchemist.engine.dsp_plugin_spec import DSP_PLUGIN_SPECS
 
 load_all_plugins()
@@ -38,12 +39,56 @@ DRUM_FDN_RT60_MAX_S: float = 0.90
 DRUM_ROOM_SEND_CAP: float = 0.24
 
 FDN_PRESETS: dict[str, dict[str, float]] = {
-    "tight_room": {"pre_delay_ms": 8.0, "decay_s": 0.48, "hf_damp_hz": 6800.0, "lf_hp_hz": 320.0, "stereo_width": 0.85, "wet_db": -6.0},
-    "snare_room": {"pre_delay_ms": 14.0, "decay_s": 0.65, "hf_damp_hz": 5200.0, "lf_hp_hz": 320.0, "stereo_width": 1.00, "wet_db": -5.0},
-    "drum_tight_room": {"pre_delay_ms": 12.0, "decay_s": 0.65, "hf_damp_hz": 5200.0, "lf_hp_hz": 340.0, "stereo_width": 0.92, "wet_db": -6.0, "fdn_lpf_hz": 5800.0, "er_db": -10.0},
-    "wide_guitar_room": {"pre_delay_ms": 26.3, "decay_s": 1.15, "hf_damp_hz": 4400.0, "lf_hp_hz": 280.0, "stereo_width": 1.35, "wet_db": -8.0},
-    "hall": {"pre_delay_ms": 42.0, "decay_s": 2.40, "hf_damp_hz": 6200.0, "lf_hp_hz": 180.0, "stereo_width": 1.20, "wet_db": -10.0},
-    "dark_plate": {"pre_delay_ms": 12.7, "decay_s": 1.65, "hf_damp_hz": 2200.0, "lf_hp_hz": 320.0, "stereo_width": 1.00, "wet_db": -2.0},
+    "tight_room": {
+        "pre_delay_ms": 8.0,
+        "decay_s": 0.48,
+        "hf_damp_hz": 6800.0,
+        "lf_hp_hz": 320.0,
+        "stereo_width": 0.85,
+        "wet_db": -6.0,
+    },
+    "snare_room": {
+        "pre_delay_ms": 14.0,
+        "decay_s": 0.65,
+        "hf_damp_hz": 5200.0,
+        "lf_hp_hz": 320.0,
+        "stereo_width": 1.00,
+        "wet_db": -5.0,
+    },
+    "drum_tight_room": {
+        "pre_delay_ms": 12.0,
+        "decay_s": 0.65,
+        "hf_damp_hz": 5200.0,
+        "lf_hp_hz": 340.0,
+        "stereo_width": 0.92,
+        "wet_db": -6.0,
+        "fdn_lpf_hz": 5800.0,
+        "er_db": -10.0,
+    },
+    "wide_guitar_room": {
+        "pre_delay_ms": 26.3,
+        "decay_s": 1.15,
+        "hf_damp_hz": 4400.0,
+        "lf_hp_hz": 280.0,
+        "stereo_width": 1.35,
+        "wet_db": -8.0,
+    },
+    "hall": {
+        "pre_delay_ms": 42.0,
+        "decay_s": 2.40,
+        "hf_damp_hz": 6200.0,
+        "lf_hp_hz": 180.0,
+        "stereo_width": 1.20,
+        "wet_db": -10.0,
+    },
+    "dark_plate": {
+        "pre_delay_ms": 12.7,
+        "decay_s": 1.65,
+        "hf_damp_hz": 2200.0,
+        "lf_hp_hz": 320.0,
+        "stereo_width": 1.00,
+        "wet_db": -2.0,
+    },
 }
 
 
@@ -126,10 +171,18 @@ class DiffFDNDepth(nn.Module):
 class DiffDuckedStereoDelay(BoundedParamModule):
     """Exact 1:1 `CompiledDspModule` wrapper for `alchemist/ducked_stereo_delay`."""
 
-    _RAILS: tuple[tuple[str, float, float, float], ...] = DSP_PLUGIN_SPECS[DUCKED_DELAY_JSFX_PATH].to_rails(
+    _RAILS: tuple[tuple[str, float, float, float], ...] = DSP_PLUGIN_SPECS[
+        DUCKED_DELAY_JSFX_PATH
+    ].to_rails(
         (
-            "delay_l_ms", "delay_r_ms", "feedback", "hpf_hz",
-            "lpf_hz", "duck_depth_db", "duck_thresh_db", ("wet_mix", "wet_mix_pct"),
+            "delay_l_ms",
+            "delay_r_ms",
+            "feedback",
+            "hpf_hz",
+            "lpf_hz",
+            "duck_depth_db",
+            "duck_thresh_db",
+            ("wet_mix", "wet_mix_pct"),
         ),
         overrides={"wet_mix": (0.0, 1.0, 0.0)},
     )
@@ -258,6 +311,8 @@ def compute_erb32_mae_db(a: np.ndarray, b: np.ndarray, sr: int = 44100) -> float
             acc += np.mean(np.abs(np.fft.rfft(seg * win[:, None], axis=0)) ** 2, axis=1)
             cnt += 1
         psd = acc / max(cnt, 1)
-        return np.array([10.0 * math.log10(float(np.sum(psd[m])) + 1e-18) for m in masks], dtype=np.float64)
+        return np.array(
+            [10.0 * math.log10(float(np.sum(psd[m])) + 1e-18) for m in masks], dtype=np.float64
+        )
 
     return float(np.mean(np.abs(_erb_db(a) - _erb_db(b))))

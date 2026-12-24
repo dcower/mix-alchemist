@@ -15,11 +15,13 @@ from genre-dependent musical telemetry (`WARN` only, never hard `FAIL`):
     2. `rail_and_dead_fx_summary`   — Master/bus EQ rail saturation & dead extended bus FX
     3. `ref_stem_corridor_summary`  — 40–8000 Hz family-by-family ref corridor deltas (WARN >3.5 dB)
 """
+
 from __future__ import annotations
 
 import argparse
 import json
 import math
+import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -75,7 +77,8 @@ def _check_limiter_drive_rail(
     ops = recipe.get("ops") or ()
     lim_op = next(
         (
-            o for o in ops
+            o
+            for o in ops
             if isinstance(o, Mapping)
             and o.get("op") == "insert_jsfx"
             and int(o.get("track", -1)) == 0
@@ -88,7 +91,11 @@ def _check_limiter_drive_rail(
         return [], {"checked": False, "reason": "no_track0_limiter"}
     from mix_alchemist.engine.dsp_plugin_spec import get_slider_val
 
-    lim_val = get_slider_val(str(lim_op.get("js_path", "alchemist/adaptive_dual_limiter")), lim_op.get("sliders"), "input_drive_db")
+    lim_val = get_slider_val(
+        str(lim_op.get("js_path", "alchemist/adaptive_dual_limiter")),
+        lim_op.get("sliders"),
+        "input_drive_db",
+    )
     if lim_val is None:
         return [], {"checked": False, "reason": "no_track0_limiter_drive_slider"}
     val = float(lim_val)
@@ -189,15 +196,21 @@ def _check_collapsed_leaf_stems(
 
     missing: list[dict[str, Any]] = []
     if stage1_items is not None:
-        item_tids = {int(it["tid"]) for it in stage1_items if isinstance(it, Mapping) and it.get("tid") is not None and not it.get("is_bus")}
-        item_stems = {str(Path(str(it["stem"])).resolve()) for it in stage1_items if isinstance(it, Mapping) and it.get("stem") and not it.get("is_bus")}
+        item_tids = {
+            int(it["tid"])
+            for it in stage1_items
+            if isinstance(it, Mapping) and it.get("tid") is not None and not it.get("is_bus")
+        }
+        item_stems = {
+            str(Path(str(it["stem"])).resolve())
+            for it in stage1_items
+            if isinstance(it, Mapping) and it.get("stem") and not it.get("is_bus")
+        }
         for tid, nm, p in unmuted_leaves:
             if tid not in item_tids and str(p.resolve()) not in item_stems:
                 missing.append({"tid": tid, "name": nm, "stem": p.name})
     else:
         # Legacy run without `stage1_items`: detect unmapped leaf stems collapsed by old `_res_orig`
-        import re
-
         mapped_tids = set((g.orig_to_tid or {}).values())
         if mapped_tids:
             by_par: dict[int, list[int]] = {}
@@ -207,11 +220,17 @@ def _check_collapsed_leaf_stems(
             promoted: set[int] = set()
             for kids in by_par.values():
                 if len(kids) >= 2 and not (
-                    len(kids) == 2 and all(re.search(r"_[lr]$", str(g.tracks[k].get("name", "")).strip(), re.I) for k in kids)
+                    len(kids) == 2
+                    and all(
+                        re.search(r"_[lr]$", str(g.tracks[k].get("name", "")).strip(), re.I)
+                        for k in kids
+                    )
                 ):
                     promoted.update(kids)
             covered_tids = mapped_tids | promoted
-            collapsed_cands = [(tid, nm, p) for tid, nm, p in unmuted_leaves if tid not in covered_tids]
+            collapsed_cands = [
+                (tid, nm, p) for tid, nm, p in unmuted_leaves if tid not in covered_tids
+            ]
             anc_buses: set[int] = set()
             for tid, _, _ in all_unmuted_leaves:
                 cur = int(g.tracks[tid].get("parent") or 0)
@@ -221,9 +240,13 @@ def _check_collapsed_leaf_stems(
                     if cur in mapped_tids:
                         anc_buses.add(cur)
                     cur = int(g.tracks[cur].get("parent") or 0)
-            expected_total = len(all_unmuted_leaves) + len(anc_buses - {t for t, _, _ in all_unmuted_leaves})
+            expected_total = len(all_unmuted_leaves) + len(
+                anc_buses - {t for t, _, _ in all_unmuted_leaves}
+            )
             if collapsed_cands and (n_stems_rep is None or int(n_stems_rep) < expected_total):
-                missing = [{"tid": tid, "name": nm, "stem": p.name} for tid, nm, p in collapsed_cands]
+                missing = [
+                    {"tid": tid, "name": nm, "stem": p.name} for tid, nm, p in collapsed_cands
+                ]
 
     info = {
         "checked": True,
@@ -255,7 +278,9 @@ def _check_stage3b_integrity(
     dry_run = bool(report.get("dry_run", False))
     winner_name = s3b.get("winner")
     finalists = s3b.get("finalists") if isinstance(s3b.get("finalists"), list) else []
-    win_fin = next((f for f in finalists if isinstance(f, Mapping) and f.get("name") == winner_name), None)
+    win_fin = next(
+        (f for f in finalists if isinstance(f, Mapping) and f.get("name") == winner_name), None
+    )
     # 1. Unaudited winner check
     win_audited = s3b.get("int6_audited")
     if win_audited is None and isinstance(win_fin, Mapping):
@@ -270,14 +295,18 @@ def _check_stage3b_integrity(
             )
         )
     # 2. Dropped vol_envelopes check
-    rec_vol_envs = recipe.get("vol_envelopes") if isinstance(recipe.get("vol_envelopes"), list) else []
+    rec_vol_envs = (
+        recipe.get("vol_envelopes") if isinstance(recipe.get("vol_envelopes"), list) else []
+    )
     s4_n_ve = len(rec_vol_envs)
     if s4_n_ve == 0:
         ac_tel = diag.get("auto_curves") if isinstance(diag.get("auto_curves"), Mapping) else {}
         s4_n_ve = int(ac_tel.get("n_volenv2") or 0)
     vol_preserved = s3b.get("vol_envelopes_preserved")
     n_ve_eval = s3b.get("n_vol_envelopes_eval")
-    if s4_n_ve > 0 and (vol_preserved is not True or (n_ve_eval is not None and int(n_ve_eval) == 0)):
+    if s4_n_ve > 0 and (
+        vol_preserved is not True or (n_ve_eval is not None and int(n_ve_eval) == 0)
+    ):
         findings.append(
             SelfAuditFinding(
                 code="stage3b_dropped_vol_envelopes",
@@ -286,7 +315,11 @@ def _check_stage3b_integrity(
                     f"Stage-3b evaluated candidates without Stage-4's {s4_n_ve} VOLENV2 envelope(s) "
                     f"(vol_envelopes_preserved={vol_preserved!r}, n_vol_envelopes_eval={n_ve_eval!r})"
                 ),
-                details={"stage4_n_volenv2": s4_n_ve, "vol_envelopes_preserved": vol_preserved, "n_vol_envelopes_eval": n_ve_eval},
+                details={
+                    "stage4_n_volenv2": s4_n_ve,
+                    "vol_envelopes_preserved": vol_preserved,
+                    "n_vol_envelopes_eval": n_ve_eval,
+                },
             )
         )
     # 3. Jacobian Active Subspace crash/fallback check
@@ -328,7 +361,11 @@ def _check_stage5_placeholder(
     opt_m = diag.get("opt_metrics") if isinstance(diag.get("opt_metrics"), Mapping) else {}
     ysfx = diag.get("ysfx") if isinstance(diag.get("ysfx"), Mapping) else {}
     s3b = diag.get("stage3b_polish") if isinstance(diag.get("stage3b_polish"), Mapping) else {}
-    s5_rel = diag.get("stage5_release_audit") if isinstance(diag.get("stage5_release_audit"), Mapping) else {}
+    s5_rel = (
+        diag.get("stage5_release_audit")
+        if isinstance(diag.get("stage5_release_audit"), Mapping)
+        else {}
+    )
     mode = str(report.get("mode") or (harness.get("run") or {}).get("mode") or "")
     pq_val = opt_m.get("pq_mean")
     ref_spec = opt_m.get("ref_spec_score")
@@ -368,9 +405,13 @@ def _check_stage5_placeholder(
     if pq_is_placeholder or release_zero_int:
         reasons = []
         if pq_is_placeholder:
-            reasons.append(f"placeholder pq_mean=7.0 (ref_spec={ref_spec}, stage3b_pq={s3b_real_pq})")
+            reasons.append(
+                f"placeholder pq_mean=7.0 (ref_spec={ref_spec}, stage3b_pq={s3b_real_pq})"
+            )
         if release_zero_int:
-            reasons.append("0% integrity coverage in release mode (audit_skipped without Stage-3b verification)")
+            reasons.append(
+                "0% integrity coverage in release mode (audit_skipped without Stage-3b verification)"
+            )
         findings.append(
             SelfAuditFinding(
                 code="stage5_placeholder_fallback",
@@ -382,7 +423,9 @@ def _check_stage5_placeholder(
     return findings, info
 
 
-def _check_flat_static_volenv2(recipe: Mapping[str, Any]) -> tuple[list[SelfAuditFinding], dict[str, Any]]:
+def _check_flat_static_volenv2(
+    recipe: Mapping[str, Any],
+) -> tuple[list[SelfAuditFinding], dict[str, Any]]:
     vol_envs = recipe.get("vol_envelopes") if isinstance(recipe.get("vol_envelopes"), list) else []
     flat_static: list[dict[str, Any]] = []
     inspected: list[dict[str, Any]] = []
@@ -414,9 +457,17 @@ def _check_flat_static_volenv2(recipe: Mapping[str, Any]) -> tuple[list[SelfAudi
         inspected.append(rec_i)
         if dyn_range < 0.15 and abs(mean_est) > 0.35:
             flat_static.append(rec_i)
-    info = {"checked": True, "n_volenv2": len(inspected), "n_flat_static": len(flat_static), "flat_static": flat_static}
+    info = {
+        "checked": True,
+        "n_volenv2": len(inspected),
+        "n_flat_static": len(flat_static),
+        "flat_static": flat_static,
+    }
     if flat_static:
-        summary = ", ".join(f"{x['key']}({x['db_mean']:+.2f}dB, rng={x['dynamic_range_db']:.3f})" for x in flat_static[:6])
+        summary = ", ".join(
+            f"{x['key']}({x['db_mean']:+.2f}dB, rng={x['dynamic_range_db']:.3f})"
+            for x in flat_static[:6]
+        )
         return [
             SelfAuditFinding(
                 code="flat_static_volenv2",
@@ -428,7 +479,9 @@ def _check_flat_static_volenv2(recipe: Mapping[str, Any]) -> tuple[list[SelfAudi
     return [], info
 
 
-def _warn_grad_telemetry(report: Mapping[str, Any]) -> tuple[list[SelfAuditFinding], dict[str, Any]]:
+def _warn_grad_telemetry(
+    report: Mapping[str, Any],
+) -> tuple[list[SelfAuditFinding], dict[str, Any]]:
     diag = report.get("diagnostics") if isinstance(report.get("diagnostics"), Mapping) else {}
     opt = diag.get("optimizer") if isinstance(diag.get("optimizer"), Mapping) else {}
     gt = opt.get("grad_telemetry")
@@ -446,7 +499,11 @@ def _warn_grad_telemetry(report: Mapping[str, Any]) -> tuple[list[SelfAuditFindi
     for name, val in sorted(raw_terms.items()):
         if str(name).startswith("_") or str(name) in ("step", "physical_floors_all"):
             continue
-        pct = float(val.get("pct_non_floor", val.get("pct", 0.0))) if isinstance(val, Mapping) else float(val)
+        pct = (
+            float(val.get("pct_non_floor", val.get("pct", 0.0)))
+            if isinstance(val, Mapping)
+            else float(val)
+        )
         table.append({"term": str(name), "pct_non_floor": round(pct, 2)})
         if pct > 55.0:
             warnings.append(
@@ -490,7 +547,9 @@ def _detect_dead_fx_entries(recipe: Mapping[str, Any]) -> list[dict[str, Any]]:
     return dead_fx
 
 
-def _warn_rails_and_dead_fx(recipe: Mapping[str, Any]) -> tuple[list[SelfAuditFinding], dict[str, Any]]:
+def _warn_rails_and_dead_fx(
+    recipe: Mapping[str, Any],
+) -> tuple[list[SelfAuditFinding], dict[str, Any]]:
     from mix_alchemist.engine.dsp_plugin_spec import DSP_PLUGIN_SPECS, get_slider_val
 
     microeq_jp = "alchemist/spectral_tilt_microeq_v2"
@@ -509,7 +568,13 @@ def _warn_rails_and_dead_fx(recipe: Mapping[str, Any]) -> tuple[list[SelfAuditFi
                 if val is None:
                     continue
                 if val <= spec_s.min_val + 0.02 or val >= spec_s.max_val - 0.02:
-                    eq_rails.append({"band": spec_s.key, "value_db": round(val, 3), "rail": [spec_s.min_val, spec_s.max_val]})
+                    eq_rails.append(
+                        {
+                            "band": spec_s.key,
+                            "value_db": round(val, 3),
+                            "rail": [spec_s.min_val, spec_s.max_val],
+                        }
+                    )
     dead_fx = _detect_dead_fx_entries(recipe)
     warnings: list[SelfAuditFinding] = []
     if len(eq_rails) >= 2:
@@ -517,7 +582,8 @@ def _warn_rails_and_dead_fx(recipe: Mapping[str, Any]) -> tuple[list[SelfAuditFi
             SelfAuditFinding(
                 code="master_eq_rail_saturation_warn",
                 severity="WARN",
-                message=f"{len(eq_rails)} Track-0 microeq_v2 band(s) sitting on hard rails: " + ", ".join(f"{x['band']}={x['value_db']:+.2f}" for x in eq_rails[:5]),
+                message=f"{len(eq_rails)} Track-0 microeq_v2 band(s) sitting on hard rails: "
+                + ", ".join(f"{x['band']}={x['value_db']:+.2f}" for x in eq_rails[:5]),
                 details={"eq_rails": eq_rails},
             )
         )
@@ -526,7 +592,8 @@ def _warn_rails_and_dead_fx(recipe: Mapping[str, Any]) -> tuple[list[SelfAuditFi
             SelfAuditFinding(
                 code="dead_extended_fx_warn",
                 severity="WARN",
-                message=f"{len(dead_fx)} extended bus FX effectively dead/zeroed: " + ", ".join(f"T{x['track']}:{Path(x['js_path']).name}" for x in dead_fx[:5]),
+                message=f"{len(dead_fx)} extended bus FX effectively dead/zeroed: "
+                + ", ".join(f"T{x['track']}:{Path(x['js_path']).name}" for x in dead_fx[:5]),
                 details={"dead_fx": dead_fx},
             )
         )
@@ -559,10 +626,17 @@ def _check_structural_runtime_gates(
     hard_panned_cfg = {int(t) for t in (opt.get("hard_panned_tracks") or ()) if t is not None}
     mono_hits: list[dict[str, Any]] = []
     stereo_fx_tokens = (
-        "banded_ms_stage", "dyn_lowmid_clarity", "djent_lowend_lock",
-        "velvet_detune_stage", "split_band_bass", "shell_authority_bus",
-        "vca_glue_clip", "rear_parallel_bus", "console_bus_sat",
-        "bark_unmask_eq", "sub_pocket_sc",
+        "banded_ms_stage",
+        "dyn_lowmid_clarity",
+        "djent_lowend_lock",
+        "velvet_detune_stage",
+        "split_band_bass",
+        "shell_authority_bus",
+        "vca_glue_clip",
+        "rear_parallel_bus",
+        "console_bus_sat",
+        "bark_unmask_eq",
+        "sub_pocket_sc",
     )
     for o in ops:
         if o.get("bypassed") or o.get("op") != "insert_jsfx":
@@ -574,18 +648,33 @@ def _check_structural_runtime_gates(
         if not any(tok in jp for tok in stereo_fx_tokens):
             continue
         ent = topo.by_tid.get(tr)
-        is_mono_leaf = (tr in hard_panned_cfg and not (ent and ent.is_bus)) or (ent is not None and topo.is_mono_or_hard_panned(tr))
+        is_mono_leaf = (tr in hard_panned_cfg and not (ent and ent.is_bus)) or (
+            ent is not None and topo.is_mono_or_hard_panned(tr)
+        )
         ancs = topo.ancestors(tr)
         if is_mono_leaf and ancs:
-            mono_hits.append({"track": tr, "name": ent.name if ent else f"T{tr}", "parent": ancs[0], "js_path": jp})
-    info["mono_leaf_stereo_fx"] = {"checked": bool(topo.tracks or hard_panned_cfg), "hits": mono_hits}
+            mono_hits.append(
+                {
+                    "track": tr,
+                    "name": ent.name if ent else f"T{tr}",
+                    "parent": ancs[0],
+                    "js_path": jp,
+                }
+            )
+    info["mono_leaf_stereo_fx"] = {
+        "checked": bool(topo.tracks or hard_panned_cfg),
+        "hits": mono_hits,
+    }
     if mono_hits:
-        findings.append(SelfAuditFinding(
-            code="mono_leaf_stereo_fx_fail",
-            severity="FAIL",
-            message=f"{len(mono_hits)} stereo/MS/LR4/sidechain FX mounted on mono/hard-panned leaf with stereo parent: " + ", ".join(f"T{h['track']}:{Path(h['js_path']).name}" for h in mono_hits[:5]),
-            details=info["mono_leaf_stereo_fx"],
-        ))
+        findings.append(
+            SelfAuditFinding(
+                code="mono_leaf_stereo_fx_fail",
+                severity="FAIL",
+                message=f"{len(mono_hits)} stereo/MS/LR4/sidechain FX mounted on mono/hard-panned leaf with stereo parent: "
+                + ", ".join(f"T{h['track']}:{Path(h['js_path']).name}" for h in mono_hits[:5]),
+                details=info["mono_leaf_stereo_fx"],
+            )
+        )
 
     sparse_tids = {int(t) for t in (opt.get("sparse_quiet_tracks") or ()) if t is not None}
     sparse_hits: list[dict[str, Any]] = []
@@ -596,16 +685,34 @@ def _check_structural_runtime_gates(
         jp = str(o.get("js_path") or "").lower()
         cname = str(o.get("custom_name") or "").lower()
         ent = topo.by_tid.get(tr)
-        if (tr in sparse_tids or (ent is not None and ent.is_sparse_quiet)) and any(tok in jp or tok in cname for tok in ("spectral_deharsh", "tonal_fizz_suppressor", "cym_deharsh", "cym_fizz", "vca_glue_clip", "shell_authority_bus", "banded_ms_stage", "console_bus_sat")):
+        if (tr in sparse_tids or (ent is not None and ent.is_sparse_quiet)) and any(
+            tok in jp or tok in cname
+            for tok in (
+                "spectral_deharsh",
+                "tonal_fizz_suppressor",
+                "cym_deharsh",
+                "cym_fizz",
+                "vca_glue_clip",
+                "shell_authority_bus",
+                "banded_ms_stage",
+                "console_bus_sat",
+            )
+        ):
             sparse_hits.append({"track": tr, "js_path": jp, "custom_name": cname})
-    info["sparse_track_fx"] = {"checked": bool(sparse_tids or topo.audio_scanned), "hits": sparse_hits}
+    info["sparse_track_fx"] = {
+        "checked": bool(sparse_tids or topo.audio_scanned),
+        "hits": sparse_hits,
+    }
     if sparse_hits:
-        findings.append(SelfAuditFinding(
-            code="sparse_track_fx_fail",
-            severity="FAIL",
-            message=f"{len(sparse_hits)} bus/cymbal FX mounted on sparse/silent track(s): " + ", ".join(f"T{h['track']}:{Path(h['js_path']).name}" for h in sparse_hits[:5]),
-            details=info["sparse_track_fx"],
-        ))
+        findings.append(
+            SelfAuditFinding(
+                code="sparse_track_fx_fail",
+                severity="FAIL",
+                message=f"{len(sparse_hits)} bus/cymbal FX mounted on sparse/silent track(s): "
+                + ", ".join(f"T{h['track']}:{Path(h['js_path']).name}" for h in sparse_hits[:5]),
+                details=info["sparse_track_fx"],
+            )
+        )
 
     fdn_hits: list[dict[str, Any]] = []
     for o in ops:
@@ -618,15 +725,27 @@ def _check_structural_runtime_gates(
         ent = topo.by_tid.get(tr)
         ancs = topo.ancestors(tr)
         if ent is not None and (bool(ancs) or ent.is_bus):
-            fdn_hits.append({"track": tr, "name": ent.name, "parent": ancs[0] if ancs else None, "is_bus": ent.is_bus})
+            fdn_hits.append(
+                {
+                    "track": tr,
+                    "name": ent.name,
+                    "parent": ancs[0] if ancs else None,
+                    "is_bus": ent.is_bus,
+                }
+            )
     info["fdn_nested_aux"] = {"checked": bool(topo.tracks), "hits": fdn_hits}
     if fdn_hits:
-        findings.append(SelfAuditFinding(
-            code="fdn_nested_aux_fail",
-            severity="FAIL",
-            message=f"FDN aux mounted on nested/bus track: " + ", ".join(f"T{h['track']}({h['name']}, parent=T{h['parent']})" for h in fdn_hits[:4]),
-            details=info["fdn_nested_aux"],
-        ))
+        findings.append(
+            SelfAuditFinding(
+                code="fdn_nested_aux_fail",
+                severity="FAIL",
+                message="FDN aux mounted on nested/bus track: "
+                + ", ".join(
+                    f"T{h['track']}({h['name']}, parent=T{h['parent']})" for h in fdn_hits[:4]
+                ),
+                details=info["fdn_nested_aux"],
+            )
+        )
 
     lfo_hits: list[dict[str, Any]] = []
     for o in ops:
@@ -639,15 +758,20 @@ def _check_structural_runtime_gates(
         role_s = ent.role.lower() if ent is not None else ""
         nm_s = ent.name.lower() if ent is not None else ""
         if (ent is not None and topo.role_family(tr) == "bass") or "bass" in nm_s or "808" in nm_s:
-            lfo_hits.append({"track": tr, "name": ent.name if ent is not None else f"T{tr}", "role": role_s})
+            lfo_hits.append(
+                {"track": tr, "name": ent.name if ent is not None else f"T{tr}", "role": role_s}
+            )
     info["lfo_on_bass"] = {"checked": bool(topo.tracks), "hits": lfo_hits}
     if lfo_hits:
-        findings.append(SelfAuditFinding(
-            code="lfo_on_bass_fail",
-            severity="FAIL",
-            message=f"{len(lfo_hits)} sub_lfo_stabilizer instance(s) mounted on bass track(s): " + ", ".join(f"T{h['track']}({h['name']})" for h in lfo_hits[:5]),
-            details=info["lfo_on_bass"],
-        ))
+        findings.append(
+            SelfAuditFinding(
+                code="lfo_on_bass_fail",
+                severity="FAIL",
+                message=f"{len(lfo_hits)} sub_lfo_stabilizer instance(s) mounted on bass track(s): "
+                + ", ".join(f"T{h['track']}({h['name']})" for h in lfo_hits[:5]),
+                details=info["lfo_on_bass"],
+            )
+        )
 
     eq_by_tr: dict[int, list[tuple[float, float]]] = {}
     for o in ops:
@@ -656,7 +780,7 @@ def _check_structural_runtime_gates(
         tr = int(o.get("track", -1))
         if tr <= 0:
             continue
-        for b in (o.get("bands") or ()):
+        for b in o.get("bands") or ():
             if not isinstance(b, Mapping) or not b.get("enabled", True):
                 continue
             bt = str(b.get("type") or "").lower()
@@ -675,28 +799,45 @@ def _check_structural_runtime_gates(
                         continue
                     oct_dist = abs(math.log2(max(fc_c, 1.0) / max(fc_a, 1.0)))
                     if oct_dist <= 0.65 and abs(g_c + g_a) > 3.5:
-                        eq_stack_hits.append({"ancestor": anc, "child": tr, "fc_anc": round(fc_a, 1), "fc_child": round(fc_c, 1), "sum_db": round(g_a + g_c, 2)})
+                        eq_stack_hits.append(
+                            {
+                                "ancestor": anc,
+                                "child": tr,
+                                "fc_anc": round(fc_a, 1),
+                                "fc_child": round(fc_c, 1),
+                                "sum_db": round(g_a + g_c, 2),
+                            }
+                        )
     info["serial_eq_stack"] = {"checked": bool(topo.tracks and eq_by_tr), "hits": eq_stack_hits}
     if eq_stack_hits:
-        findings.append(SelfAuditFinding(
-            code="serial_eq_stack_fail",
-            severity="FAIL",
-            message=f"{len(eq_stack_hits)} ancestor->descendant same-sign serial EQ stack(s) exceed 3.5 dB: " + ", ".join(f"T{h['ancestor']}->T{h['child']}({h['sum_db']:+.2f}dB@{h['fc_child']:.0f}Hz)" for h in eq_stack_hits[:4]),
-            details=info["serial_eq_stack"],
-        ))
+        findings.append(
+            SelfAuditFinding(
+                code="serial_eq_stack_fail",
+                severity="FAIL",
+                message=f"{len(eq_stack_hits)} ancestor->descendant same-sign serial EQ stack(s) exceed 3.5 dB: "
+                + ", ".join(
+                    f"T{h['ancestor']}->T{h['child']}({h['sum_db']:+.2f}dB@{h['fc_child']:.0f}Hz)"
+                    for h in eq_stack_hits[:4]
+                ),
+                details=info["serial_eq_stack"],
+            )
+        )
 
     dead_fx = _detect_dead_fx_entries(recipe)
     info["dead_fx_emitted"] = {"checked": True, "n_dead": len(dead_fx), "hits": dead_fx}
     if dead_fx:
-        findings.append(SelfAuditFinding(
-            code="dead_fx_emitted_fail",
-            severity="FAIL",
-            message=f"{len(dead_fx)} dead/no-op extended FX emitted into recipe: " + ", ".join(f"T{x['track']}:{Path(x['js_path']).name}" for x in dead_fx[:5]),
-            details=info["dead_fx_emitted"],
-        ))
+        findings.append(
+            SelfAuditFinding(
+                code="dead_fx_emitted_fail",
+                severity="FAIL",
+                message=f"{len(dead_fx)} dead/no-op extended FX emitted into recipe: "
+                + ", ".join(f"T{x['track']}:{Path(x['js_path']).name}" for x in dead_fx[:5]),
+                details=info["dead_fx_emitted"],
+            )
+        )
 
     sib_hits: list[dict[str, Any]] = []
-    for ve in (recipe.get("vol_envelopes") or ()):
+    for ve in recipe.get("vol_envelopes") or ():
         if not isinstance(ve, Mapping) or ve.get("track") is None:
             continue
         tr = int(ve["track"])
@@ -709,43 +850,70 @@ def _check_structural_runtime_gates(
         par = int(ancs[0])
         same_role_sibs = topo.same_role_active_siblings(tr)
         if len(same_role_sibs) >= 2:
-            sib_hits.append({
-                "track": tr,
-                "name": ent.name,
-                "role": ent.role,
-                "parent": par,
-                "n_siblings": len(same_role_sibs),
-                "sibling_tids": list(same_role_sibs),
-            })
+            sib_hits.append(
+                {
+                    "track": tr,
+                    "name": ent.name,
+                    "role": ent.role,
+                    "parent": par,
+                    "n_siblings": len(same_role_sibs),
+                    "sibling_tids": list(same_role_sibs),
+                }
+            )
     info["sibling_volenv"] = {"checked": bool(topo.tracks), "hits": sib_hits}
     if sib_hits:
-        findings.append(SelfAuditFinding(
-            code="sibling_volenv_fail",
-            severity="FAIL",
-            message=f"{len(sib_hits)} VOLENV2 ride(s) targeting a single leaf with active siblings: " + ", ".join(f"T{h['track']}({h['name']}, sibs={h['n_siblings']})" for h in sib_hits[:4]),
-            details=info["sibling_volenv"],
-        ))
+        findings.append(
+            SelfAuditFinding(
+                code="sibling_volenv_fail",
+                severity="FAIL",
+                message=f"{len(sib_hits)} VOLENV2 ride(s) targeting a single leaf with active siblings: "
+                + ", ".join(
+                    f"T{h['track']}({h['name']}, sibs={h['n_siblings']})" for h in sib_hits[:4]
+                ),
+                details=info["sibling_volenv"],
+            )
+        )
 
     collapse_hits: list[dict[str, Any]] = []
     ga = _load_json_if_exists(out_dir / "guardrail_audit.json")
     s3b_info = diag.get("stage3b_polish") if isinstance(diag.get("stage3b_polish"), Mapping) else {}
-    for sec in (ga.get("sections") or ()):
+    for sec in ga.get("sections") or ():
         if not isinstance(sec, Mapping):
             continue
         stp = str(sec.get("stratum") or sec.get("section_type") or "").lower()
         dms = sec.get("d_ms_ratio", sec.get("delta_ms_ratio_db"))
         if stp in ("quiet", "mid", "") and dms is not None and float(dms) < -2.5:
-            collapse_hits.append({"section": sec.get("id", "?"), "stratum": stp, "d_ms_ratio_db": round(float(dms), 2)})
+            collapse_hits.append(
+                {
+                    "section": sec.get("id", "?"),
+                    "stratum": stp,
+                    "d_ms_ratio_db": round(float(dms), 2),
+                }
+            )
     if s3b_info.get("dms_drop") is not None and float(s3b_info["dms_drop"]) > 2.5:
-        collapse_hits.append({"section": "stage3b_worst", "stratum": "quiet_or_mid", "d_ms_ratio_db": round(-float(s3b_info["dms_drop"]), 2)})
-    info["quiet_stereo_collapse"] = {"checked": bool(ga or s3b_info.get("dms_drop") is not None), "hits": collapse_hits}
+        collapse_hits.append(
+            {
+                "section": "stage3b_worst",
+                "stratum": "quiet_or_mid",
+                "d_ms_ratio_db": round(-float(s3b_info["dms_drop"]), 2),
+            }
+        )
+    info["quiet_stereo_collapse"] = {
+        "checked": bool(ga or s3b_info.get("dms_drop") is not None),
+        "hits": collapse_hits,
+    }
     if collapse_hits:
-        findings.append(SelfAuditFinding(
-            code="quiet_stereo_collapse_fail",
-            severity="FAIL",
-            message=f"{len(collapse_hits)} quiet/mid section(s) collapsed S-M by >2.5 dB vs baseline: " + ", ".join(f"{h['section']}({h['d_ms_ratio_db']:+.2f}dB)" for h in collapse_hits[:4]),
-            details=info["quiet_stereo_collapse"],
-        ))
+        findings.append(
+            SelfAuditFinding(
+                code="quiet_stereo_collapse_fail",
+                severity="FAIL",
+                message=f"{len(collapse_hits)} quiet/mid section(s) collapsed S-M by >2.5 dB vs baseline: "
+                + ", ".join(
+                    f"{h['section']}({h['d_ms_ratio_db']:+.2f}dB)" for h in collapse_hits[:4]
+                ),
+                details=info["quiet_stereo_collapse"],
+            )
+        )
 
     return findings, info
 
@@ -764,7 +932,11 @@ def _warn_ref_stem_corridor(
         v = (data.get("ratios") or data).get(rk)
         if v is None:
             continue
-        delta = float(v.get("delta_db", v.get("delta_med_db", 0.0))) if isinstance(v, Mapping) else float(v)
+        delta = (
+            float(v.get("delta_db", v.get("delta_med_db", 0.0)))
+            if isinstance(v, Mapping)
+            else float(v)
+        )
         ratios_out[rk] = round(delta, 2)
         if abs(delta) > 3.5:
             warnings.append(
@@ -784,7 +956,11 @@ def _warn_ref_stem_corridor(
         for bname, bval in bands.items():
             if bval is None:
                 continue
-            delta = float(bval.get("delta_db", bval.get("delta_med_db", 0.0))) if isinstance(bval, Mapping) else float(bval)
+            delta = (
+                float(bval.get("delta_db", bval.get("delta_med_db", 0.0)))
+                if isinstance(bval, Mapping)
+                else float(bval)
+            )
             fams_out[str(fam)][str(bname)] = round(delta, 2)
             if abs(delta) > 3.5:
                 warnings.append(
@@ -792,7 +968,11 @@ def _warn_ref_stem_corridor(
                         code="ref_corridor_band_warn",
                         severity="WARN",
                         message=f"Family '{fam}' band {bname} deviates {delta:+.2f} dB (>3.5 dB) from reference corridor",
-                        details={"family": str(fam), "band": str(bname), "delta_db": round(delta, 2)},
+                        details={
+                            "family": str(fam),
+                            "band": str(bname),
+                            "delta_db": round(delta, 2),
+                        },
                     )
                 )
     return warnings, {"available": True, "ratios": ratios_out, "families": fams_out}
@@ -803,7 +983,14 @@ def _check_full_song_anomalies(
 ) -> tuple[list[SelfAuditFinding], list[SelfAuditFinding], dict[str, Any]]:
     """Gate on `full_song_anomalies.json` (or `renders/full_song_anomalies.json`) when present."""
     anom_path = next(
-        (p for p in (out_dir / "full_song_anomalies.json", out_dir / "renders" / "full_song_anomalies.json") if p.is_file()),
+        (
+            p
+            for p in (
+                out_dir / "full_song_anomalies.json",
+                out_dir / "renders" / "full_song_anomalies.json",
+            )
+            if p.is_file()
+        ),
         None,
     )
     if anom_path is None:
@@ -830,40 +1017,60 @@ def _check_full_song_anomalies(
     }
 
     if int(crit.get("narrowband_phase_dip", 0) or 0) > 0:
-        fails.append(SelfAuditFinding(
-            code="full_song_phase_dip_fail",
-            severity="FAIL",
-            message=f"{int(crit['narrowband_phase_dip'])} critical narrowband phase dip(s) (worst={stats.get('worst_phase_dip_db', 0.0)} dB)",
-            details={"count": int(crit["narrowband_phase_dip"]), "worst_phase_dip_db": stats.get("worst_phase_dip_db")},
-        ))
+        fails.append(
+            SelfAuditFinding(
+                code="full_song_phase_dip_fail",
+                severity="FAIL",
+                message=f"{int(crit['narrowband_phase_dip'])} critical narrowband phase dip(s) (worst={stats.get('worst_phase_dip_db', 0.0)} dB)",
+                details={
+                    "count": int(crit["narrowband_phase_dip"]),
+                    "worst_phase_dip_db": stats.get("worst_phase_dip_db"),
+                },
+            )
+        )
     if int(crit.get("stereo_side_collapse", 0) or 0) > 0 or sc_total_s > 15.0:
-        fails.append(SelfAuditFinding(
-            code="full_song_side_collapse_fail",
-            severity="FAIL",
-            message=f"Critical stereo side collapse: {int(crit.get('stereo_side_collapse', 0) or 0)} critical span(s), total={sc_total_s:.1f}s (worst={stats.get('worst_dsm_1s_db', 0.0)} dB)",
-            details={"count": int(crit.get("stereo_side_collapse", 0) or 0), "side_collapsed_total_s": sc_total_s, "worst_dsm_1s_db": stats.get("worst_dsm_1s_db")},
-        ))
+        fails.append(
+            SelfAuditFinding(
+                code="full_song_side_collapse_fail",
+                severity="FAIL",
+                message=f"Critical stereo side collapse: {int(crit.get('stereo_side_collapse', 0) or 0)} critical span(s), total={sc_total_s:.1f}s (worst={stats.get('worst_dsm_1s_db', 0.0)} dB)",
+                details={
+                    "count": int(crit.get("stereo_side_collapse", 0) or 0),
+                    "side_collapsed_total_s": sc_total_s,
+                    "worst_dsm_1s_db": stats.get("worst_dsm_1s_db"),
+                },
+            )
+        )
     if int(crit.get("sub_ceiling_clipping_burst", 0) or 0) > 0:
-        fails.append(SelfAuditFinding(
-            code="full_song_clip_burst_fail",
-            severity="FAIL",
-            message=f"{int(crit['sub_ceiling_clipping_burst'])} critical sub-ceiling clipping burst(s) (worst_nr92={stats.get('worst_asym_nr92', 0)})",
-            details={"count": int(crit["sub_ceiling_clipping_burst"]), "worst_asym_nr92": stats.get("worst_asym_nr92")},
-        ))
+        fails.append(
+            SelfAuditFinding(
+                code="full_song_clip_burst_fail",
+                severity="FAIL",
+                message=f"{int(crit['sub_ceiling_clipping_burst'])} critical sub-ceiling clipping burst(s) (worst_nr92={stats.get('worst_asym_nr92', 0)})",
+                details={
+                    "count": int(crit["sub_ceiling_clipping_burst"]),
+                    "worst_asym_nr92": stats.get("worst_asym_nr92"),
+                },
+            )
+        )
     if int(crit.get("lr_whip_and_phase_flip", 0) or 0) > 0:
-        fails.append(SelfAuditFinding(
-            code="full_song_lr_flip_fail",
-            severity="FAIL",
-            message=f"{int(crit['lr_whip_and_phase_flip'])} critical L/R whip/phase flip event(s)",
-            details={"count": int(crit["lr_whip_and_phase_flip"])},
-        ))
+        fails.append(
+            SelfAuditFinding(
+                code="full_song_lr_flip_fail",
+                severity="FAIL",
+                message=f"{int(crit['lr_whip_and_phase_flip'])} critical L/R whip/phase flip event(s)",
+                details={"count": int(crit["lr_whip_and_phase_flip"])},
+            )
+        )
     if not fails and total_events > 0:
-        warns.append(SelfAuditFinding(
-            code="full_song_anomaly_warn",
-            severity="WARN",
-            message=f"{total_events} non-critical full-song anomaly event(s): {dict(counts)}",
-            details={"counts": dict(counts), "side_collapsed_total_s": sc_total_s},
-        ))
+        warns.append(
+            SelfAuditFinding(
+                code="full_song_anomaly_warn",
+                severity="WARN",
+                message=f"{total_events} non-critical full-song anomaly event(s): {dict(counts)}",
+                details={"counts": dict(counts), "side_collapsed_total_s": sc_total_s},
+            )
+        )
     return fails, warns, info
 
 
@@ -927,7 +1134,9 @@ def run_self_audit(
         },
     }
     if write_json and out_dir.exists():
-        (out_dir / "self_audit_gate.json").write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
+        (out_dir / "self_audit_gate.json").write_text(
+            json.dumps(result, indent=2, default=str), encoding="utf-8"
+        )
     return result
 
 
@@ -937,7 +1146,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--no-write", action="store_true", help="Do not write self_audit_gate.json.")
     ns = p.parse_args(argv)
     res = run_self_audit(ns.run_dir, write_json=not ns.no_write)
-    print(f"Self-Audit [{res['status']}] {res['song_name']} ({res['mode']}): fails={res['n_fails']} warns={res['n_warnings']}")
+    print(
+        f"Self-Audit [{res['status']}] {res['song_name']} ({res['mode']}): fails={res['n_fails']} warns={res['n_warnings']}"
+    )
     for f in res["hard_fails"][:8]:
         print(f"  [FAIL] {f['code']}: {f['message']}")
     for w in res["warnings"][:5]:

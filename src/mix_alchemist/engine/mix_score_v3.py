@@ -11,6 +11,7 @@ Architecture:
 
 Strictly firewalled from optimizer critics (enforced via AST gate MG8_FIREWALL_PURITY).
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -25,6 +26,7 @@ from typing import Any, Sequence
 import numpy as np
 import scipy.signal as sp_sig
 import soundfile as sf
+import torch
 
 from mix_alchemist.engine.eval_firewall import (
     HeldOutPerceptualHub,
@@ -149,7 +151,6 @@ def _get_htdemucs_6s() -> tuple[Any, str]:
     with _DEMUCS_LOCK:
         if _DEMUCS_MODEL is not None:
             return _DEMUCS_MODEL, _DEMUCS_DEVICE
-        import torch
         from demucs.pretrained import get_model
 
         model = get_model("htdemucs_6s")
@@ -174,10 +175,13 @@ def separate_stems_htdemucs6s(
 
     if sr != 44100:
         g = math.gcd(44100, sr)
-        x44 = np.stack([
-            sp_sig.resample_poly(x[:, 0].astype(np.float64), 44100 // g, sr // g),
-            sp_sig.resample_poly(x[:, 1].astype(np.float64), 44100 // g, sr // g),
-        ], axis=-1).astype(np.float32)
+        x44 = np.stack(
+            [
+                sp_sig.resample_poly(x[:, 0].astype(np.float64), 44100 // g, sr // g),
+                sp_sig.resample_poly(x[:, 1].astype(np.float64), 44100 // g, sr // g),
+            ],
+            axis=-1,
+        ).astype(np.float32)
     else:
         x44 = x
 
@@ -188,7 +192,6 @@ def separate_stems_htdemucs6s(
             _DEMUCS_CACHE.move_to_end(key)
             return {k: v.copy() for k, v in cached.items()}
 
-    import torch
     from demucs.apply import apply_model
 
     model, dev = _get_htdemucs_6s()
@@ -197,8 +200,13 @@ def separate_stems_htdemucs6s(
         est = apply_model(model, wav_t, shifts=0, split=True, overlap=0.25, progress=False)[0]
         est_np = est.detach().cpu().numpy()  # (6, 2, N)
 
-    sources = list(getattr(model, "sources", ("drums", "bass", "other", "vocals", "guitar", "piano")))
-    out = {name: np.ascontiguousarray(est_np[idx].T, dtype=np.float32) for idx, name in enumerate(sources)}
+    sources = list(
+        getattr(model, "sources", ("drums", "bass", "other", "vocals", "guitar", "piano"))
+    )
+    out = {
+        name: np.ascontiguousarray(est_np[idx].T, dtype=np.float32)
+        for idx, name in enumerate(sources)
+    }
     with _DEMUCS_LOCK:
         _DEMUCS_CACHE[key] = {k: v.copy() for k, v in out.items()}
         if len(_DEMUCS_CACHE) > _DEMUCS_CACHE_MAX:
@@ -258,11 +266,15 @@ def _schroeder_erb_wsnr_db(
         band_sel = np.ones(32, dtype=bool)
     # Energy-weighted wSNR across foreground clarity bands
     w_band = e_t[band_sel] + 1e-15
-    snr_band = 10.0 * np.log10(np.maximum(e_t[band_sel], 1e-18) / np.maximum(e_m_spread[band_sel], 1e-18))
+    snr_band = 10.0 * np.log10(
+        np.maximum(e_t[band_sel], 1e-18) / np.maximum(e_m_spread[band_sel], 1e-18)
+    )
     return float(np.sum(w_band * snr_band) / max(float(np.sum(w_band)), 1e-15))
 
 
-def _kick_bass_lock_score(drums: np.ndarray, bass: np.ndarray, sr: int) -> tuple[float, dict[str, float]]:
+def _kick_bass_lock_score(
+    drums: np.ndarray, bass: np.ndarray, sr: int
+) -> tuple[float, dict[str, float]]:
     """Measure drums (<150 Hz) vs bass (<200 Hz) separation, sub phase lock & low-mid mud."""
     xd = ensure_stereo_f32(drums).astype(np.float64)
     xb = ensure_stereo_f32(bass).astype(np.float64)
@@ -273,13 +285,15 @@ def _kick_bass_lock_score(drums: np.ndarray, bass: np.ndarray, sr: int) -> tuple
     sos_sub = sp_sig.butter(2, [30.0, 120.0], btype="bandpass", fs=sr, output="sos")
     ds = sp_sig.sosfilt(sos_sub, md)
     bs = sp_sig.sosfilt(sos_sub, mb)
-    e_d, e_b = float(np.mean(ds ** 2)), float(np.mean(bs ** 2))
+    e_d, e_b = float(np.mean(ds**2)), float(np.mean(bs**2))
     # If track lacks significant low-end drums or bass (e.g., solo acoustic), return healthy neutral
     if min(e_d, e_b) < 1e-7:
         return 92.0, {"kb_sub_phase_corr": 1.0, "kb_mud_ratio_db": -6.0}
 
     # Sub zero-lag phase correlation (penalize out-of-phase kick/bass cancellation < -0.15)
-    phase_corr = float(np.dot(ds, bs) / (math.sqrt(max(float(np.dot(ds, ds)) * float(np.dot(bs, bs)), 1e-24))))
+    phase_corr = float(
+        np.dot(ds, bs) / (math.sqrt(max(float(np.dot(ds, ds)) * float(np.dot(bs, bs)), 1e-24)))
+    )
     # Low-mid mud ratio (180..350 Hz vs 45..140 Hz in drums+bass)
     sum_db = md + mb
     sos_mud = sp_sig.butter(2, [180.0, 350.0], btype="bandpass", fs=sr, output="sos")
@@ -314,11 +328,15 @@ def _detect_real_vocals(
     if "vocals" not in resolved_stems:
         return False, None, {"vocal_detect_mode": "no_vocal_stem", "vocal_detected": False}
     if has_vocals is False:
-        return False, None, {
-            "vocal_detect_mode": "explicit_instrumental",
-            "vocal_detected": False,
-            "vocal_rel_db": round(float(rel_db["vocals"]), 2),
-        }
+        return (
+            False,
+            None,
+            {
+                "vocal_detect_mode": "explicit_instrumental",
+                "vocal_detected": False,
+                "vocal_rel_db": round(float(rel_db["vocals"]), 2),
+            },
+        )
 
     v_sig = ensure_stereo_f32(resolved_stems["vocals"])
     v64 = v_sig.astype(np.float64)
@@ -400,7 +418,9 @@ def compute_stem_clarity_pillar(
     if resolved_stems is None and use_demucs:
         av = probe_heldout_backends()["htdemucs_6s"]
         if av.available:
-            resolved_stems = separate_stems_htdemucs6s(x, sr=sr, max_duration_s=max_demucs_duration_s)
+            resolved_stems = separate_stems_htdemucs6s(
+                x, sr=sr, max_duration_s=max_demucs_duration_s
+            )
             source_tag = "htdemucs_6s"
         else:
             source_tag = f"skipped:{av.status}"
@@ -415,21 +435,28 @@ def compute_stem_clarity_pillar(
         e_mud = max(float(np.sum(psd[(freqs >= 200.0) & (freqs <= 500.0)])), 1e-24)
         clarity_db = 10.0 * math.log10(e_mid / e_mud)
         s_fallback = float(np.clip(93.5 - 3.0 * max(0.0, -14.0 - clarity_db), 45.0, 95.5))
-        return s_fallback, {
-            "clarity_source": source_tag,
-            "mid_to_mud_db": round(clarity_db, 3),
-            "stem_balance_db": {
-                "drums_minus_guitars_db": None,
-                "bass_minus_guitars_db": None,
-                "corridor": sb_corridor,
+        return (
+            s_fallback,
+            {
+                "clarity_source": source_tag,
+                "mid_to_mud_db": round(clarity_db, 3),
+                "stem_balance_db": {
+                    "drums_minus_guitars_db": None,
+                    "bass_minus_guitars_db": None,
+                    "corridor": sb_corridor,
+                },
             },
-        }, None
+            None,
+        )
 
     # Compute stem RMS energies relative to mix sum
     mix_sum = sum(ensure_stereo_f32(v).astype(np.float64) for v in resolved_stems.values())
-    e_mix = max(float(np.mean(mix_sum ** 2)), 1e-18)
+    e_mix = max(float(np.mean(mix_sum**2)), 1e-18)
     rel_db = {
-        k: 10.0 * math.log10(max(float(np.mean(ensure_stereo_f32(v).astype(np.float64) ** 2)), 1e-18) / e_mix)
+        k: 10.0
+        * math.log10(
+            max(float(np.mean(ensure_stereo_f32(v).astype(np.float64) ** 2)), 1e-18) / e_mix
+        )
         for k, v in resolved_stems.items()
     }
 
@@ -445,7 +472,11 @@ def compute_stem_clarity_pillar(
             lead_key = max(melodic, key=lambda k: rel_db[k])
         else:
             non_vocal = [k for k in rel_db if k != "vocals"]
-            lead_key = max(non_vocal, key=lambda k: rel_db[k]) if non_vocal else max(rel_db, key=lambda k: rel_db[k])
+            lead_key = (
+                max(non_vocal, key=lambda k: rel_db[k])
+                if non_vocal
+                else max(rel_db, key=lambda k: rel_db[k])
+            )
 
     lead_sig = ensure_stereo_f32(resolved_stems[lead_key])
     masker_sig = (mix_sum - lead_sig.astype(np.float64)).astype(np.float32)
@@ -466,18 +497,26 @@ def compute_stem_clarity_pillar(
 
     # 2) Kick-Bass Low-End Lock (25%)
     if "drums" in resolved_stems and "bass" in resolved_stems:
-        s_kb, kb_diag = _kick_bass_lock_score(resolved_stems["drums"], resolved_stems["bass"], sr=sr)
+        s_kb, kb_diag = _kick_bass_lock_score(
+            resolved_stems["drums"], resolved_stems["bass"], sr=sr
+        )
     else:
         s_kb, kb_diag = 94.0, {"kb_sub_phase_corr": 1.0, "kb_mud_ratio_db": -6.0}
 
     # 3) Arrangement Balance Fidelity (20%)
     if orig_stems:
         o_mix = sum(ensure_stereo_f32(v).astype(np.float64) for v in orig_stems.values())
-        o_em = max(float(np.mean(o_mix ** 2)), 1e-18)
+        o_em = max(float(np.mean(o_mix**2)), 1e-18)
         drifts = []
         for k in resolved_stems:
             if k in orig_stems:
-                o_rel = 10.0 * math.log10(max(float(np.mean(ensure_stereo_f32(orig_stems[k]).astype(np.float64) ** 2)), 1e-18) / o_em)
+                o_rel = 10.0 * math.log10(
+                    max(
+                        float(np.mean(ensure_stereo_f32(orig_stems[k]).astype(np.float64) ** 2)),
+                        1e-18,
+                    )
+                    / o_em
+                )
                 drifts.append(max(0.0, abs(rel_db[k] - o_rel) - 2.5))
         s_bal = float(np.clip(97.5 - 9.0 * (float(np.mean(drifts)) if drifts else 0.0), 25.0, 98.0))
     else:
@@ -500,9 +539,7 @@ def compute_stem_clarity_pillar(
         dg_core_ex = max(0.0, float(dg_db) - corr.drums_minus_guitars_core_hi_db)
         dg_outer_ex = max(0.0, float(dg_db) - corr.drums_minus_guitars_hi_db)
         bg_outer_ex = (
-            max(0.0, float(bg_db) - corr.bass_minus_guitars_hi_db)
-            if bg_db is not None
-            else 0.0
+            max(0.0, float(bg_db) - corr.bass_minus_guitars_hi_db) if bg_db is not None else 0.0
         )
         s_gtr_vs_drums = float(
             np.clip(98.0 - 4.0 * dg_core_ex - 9.5 * dg_outer_ex - 4.0 * bg_outer_ex, 15.0, 98.0)
@@ -511,22 +548,26 @@ def compute_stem_clarity_pillar(
     else:
         p_clarity = 0.55 * s_lead + 0.25 * s_kb + 0.20 * s_bal
 
-    return float(np.clip(p_clarity, 0.0, 100.0)), {
-        "clarity_source": source_tag,
-        "lead_stem": lead_key,
-        "lead_rel_db": round(lead_rel, 3),
-        "lead_wsnr_db": round(wsnr_db, 3),
-        "s_lead": round(s_lead, 2),
-        "s_kick_bass": round(s_kb, 2),
-        "s_balance": round(s_bal, 2),
-        "s_gtr_vs_drums": round(s_gtr_vs_drums, 2) if s_gtr_vs_drums is not None else None,
-        "drums_minus_guitars_db": dg_db,
-        "bass_minus_guitars_db": bg_db,
-        "stem_balance_db": stem_balance_payload,
-        "stem_rel_db": {k: round(v, 2) for k, v in rel_db.items()},
-        **v_diag,
-        **kb_diag,
-    }, resolved_stems
+    return (
+        float(np.clip(p_clarity, 0.0, 100.0)),
+        {
+            "clarity_source": source_tag,
+            "lead_stem": lead_key,
+            "lead_rel_db": round(lead_rel, 3),
+            "lead_wsnr_db": round(wsnr_db, 3),
+            "s_lead": round(s_lead, 2),
+            "s_kick_bass": round(s_kb, 2),
+            "s_balance": round(s_bal, 2),
+            "s_gtr_vs_drums": round(s_gtr_vs_drums, 2) if s_gtr_vs_drums is not None else None,
+            "drums_minus_guitars_db": dg_db,
+            "bass_minus_guitars_db": bg_db,
+            "stem_balance_db": stem_balance_payload,
+            "stem_rel_db": {k: round(v, 2) for k, v in rel_db.items()},
+            **v_diag,
+            **kb_diag,
+        },
+        resolved_stems,
+    )
 
 
 def _level_matched_dsp_perceptual_anchor(
@@ -538,7 +579,9 @@ def _level_matched_dsp_perceptual_anchor(
     """Loudness-invariant (-14 LUFS equiv) perceptual naturalness anchor (ZERO optimizer models!)."""
     corr = get_calibrated_genre_corridor(genre)
     # Penalize resonant harshness, spectral imbalance, comb phasing, dynamic crushing, mono collapse, un-mono'd sub & buried lead
-    spike_pen = 12.0 * max(0.0, float(tonal_diag.get("harsh_prom_2k5_6k_db", 0.0)) - corr.harsh_prom_max_db)
+    spike_pen = 12.0 * max(
+        0.0, float(tonal_diag.get("harsh_prom_2k5_6k_db", 0.0)) - corr.harsh_prom_max_db
+    )
     erb_pen = (
         min(4.0, 1.4 * float(tonal_diag.get("erb_core_mae_db", 0.0)))
         + 10.0 * max(0.0, float(tonal_diag.get("erb_corridor_mae_db", 0.0)) - 1.0)
@@ -551,23 +594,61 @@ def _level_matched_dsp_perceptual_anchor(
         + min(4.0, 1.0 * float(tonal_diag.get("lm_decay_mtf_core_dev_db", 0.0)))
         + 1.6 * float(tonal_diag.get("lm_decay_mtf_outer_dev_db", 0.0)),
     )
-    comb_pen = min(3.5, 1.8 * max(0.0, float(trans_diag.get("comb_erb_rmse_db", 0.0)) - 0.5)) + 8.5 * max(0.0, float(trans_diag.get("comb_erb_rmse_db", 0.0)) - 2.0)
-    sh_pen = min(4.5, 8.0 * max(0.0, float(tonal_diag.get("sharpness_acum", 1.5)) - corr.sharpness_core_hi_acum)) + 22.0 * max(0.0, float(tonal_diag.get("sharpness_acum", 1.5)) - corr.sharpness_max_acum)
-    rg_pen = min(4.5, 7.0 * max(0.0, float(tonal_diag.get("roughness_ecma_asper", 0.3)) - corr.roughness_core_hi_asper)) + 24.0 * max(0.0, float(tonal_diag.get("roughness_ecma_asper", 0.3)) - corr.roughness_max_asper)
+    comb_pen = min(
+        3.5, 1.8 * max(0.0, float(trans_diag.get("comb_erb_rmse_db", 0.0)) - 0.5)
+    ) + 8.5 * max(0.0, float(trans_diag.get("comb_erb_rmse_db", 0.0)) - 2.0)
+    sh_pen = min(
+        4.5,
+        8.0 * max(0.0, float(tonal_diag.get("sharpness_acum", 1.5)) - corr.sharpness_core_hi_acum),
+    ) + 22.0 * max(0.0, float(tonal_diag.get("sharpness_acum", 1.5)) - corr.sharpness_max_acum)
+    rg_pen = min(
+        4.5,
+        7.0
+        * max(
+            0.0, float(tonal_diag.get("roughness_ecma_asper", 0.3)) - corr.roughness_core_hi_asper
+        ),
+    ) + 24.0 * max(
+        0.0, float(tonal_diag.get("roughness_ecma_asper", 0.3)) - corr.roughness_max_asper
+    )
     plr_val = float(tonal_diag.get("plr_db", corr.plr_lo_db))
-    plr_crush_pen = 9.0 * max(0.0, corr.plr_lo_db - plr_val) + 10.0 * max(0.0, plr_val - corr.plr_hi_db)
-    crest_pen = 14.0 * max(0.0, corr.micro_crest_min_db - float(tonal_diag.get("micro_crest_db", 4.0)))
-    pump_pen = 18.0 * max(0.0, float(tonal_diag.get("pumping_2hz_db", 0.0)) - (0.75 * corr.pumping_max_db))
-    mono_pen = 0.0 if corr.allow_mono else (22.0 if float(tonal_diag.get("side_to_mid_db", -10.0)) < -34.0 else 0.0)
+    plr_crush_pen = 9.0 * max(0.0, corr.plr_lo_db - plr_val) + 10.0 * max(
+        0.0, plr_val - corr.plr_hi_db
+    )
+    crest_pen = 14.0 * max(
+        0.0, corr.micro_crest_min_db - float(tonal_diag.get("micro_crest_db", 4.0))
+    )
+    pump_pen = 18.0 * max(
+        0.0, float(tonal_diag.get("pumping_2hz_db", 0.0)) - (0.75 * corr.pumping_max_db)
+    )
+    mono_pen = (
+        0.0
+        if corr.allow_mono
+        else (22.0 if float(tonal_diag.get("side_to_mid_db", -10.0)) < -34.0 else 0.0)
+    )
     sub_c = float(tonal_diag.get("sub_corr_120hz", 1.0))
     sub_sh = float(tonal_diag.get("sub_energy_share", 0.0))
     sub_w = min(1.0, max(0.0, sub_sh - 0.08) / 0.18)
     sub_pen = 65.0 * max(0.0, corr.sub_mono_min_corr - sub_c) * sub_w
     lead_pen = 0.65 * max(0.0, 92.0 - clarity_score)
-    return float(np.clip(
-        98.0 - spike_pen - erb_pen - phys_pen - comb_pen - sh_pen - rg_pen - plr_crush_pen - crest_pen - pump_pen - mono_pen - sub_pen - lead_pen,
-        5.0, 98.5,
-    ))
+    return float(
+        np.clip(
+            98.0
+            - spike_pen
+            - erb_pen
+            - phys_pen
+            - comb_pen
+            - sh_pen
+            - rg_pen
+            - plr_crush_pen
+            - crest_pen
+            - pump_pen
+            - mono_pen
+            - sub_pen
+            - lead_pen,
+            5.0,
+            98.5,
+        )
+    )
 
 
 def score_mix_v3(
@@ -597,11 +678,17 @@ def score_mix_v3(
     genre_used = infer_genre_from_audio(x, sr_use) if cfg.genre == "auto" else cfg.genre
     # Quiet-passage shortcut applies ONLY to genuine ambient/quiet passages (genre='auto'/'universal' or <-34 LUFS),
     # NEVER bypassing explicit genre corridors (e.g. unmastered -26 LUFS rock_metal OR naturally quiet acoustic_jazz)!
-    explicit_genre = cfg.genre in ("rock_metal", "pop_vocal", "hiphop_808", "edm_electronic", "acoustic_jazz")
-    all_quiet = (
-        (not explicit_genre and (all(w["stratum"] == "quiet" for w in wins) or (overall_lufs < -23.5)))
-        or (overall_lufs < -34.0)
+    explicit_genre = cfg.genre in (
+        "rock_metal",
+        "pop_vocal",
+        "hiphop_808",
+        "edm_electronic",
+        "acoustic_jazz",
     )
+    all_quiet = (
+        not explicit_genre
+        and (all(w["stratum"] == "quiet" for w in wins) or (overall_lufs < -23.5))
+    ) or (overall_lufs < -34.0)
     integ = compute_integrity_v3(x, sr=sr_use, orig_stereo=orig_stereo, is_quiet=all_quiet)
     cached_manifold = load_commercial_manifold(genre_used) if ref_audios is None else None
     manifold_refs = cached_manifold.neural_refs_dict() if cached_manifold is not None else None
@@ -612,8 +699,12 @@ def score_mix_v3(
     # Quiet / ambient / expressive passage path: smooth [68, 82], NEVER returns 0.0 and NEVER outscores commercial masters!
     if all_quiet:
         q_clean = min(80.0, score_quiet_passage_cleanliness(x, sr=sr_use) * 0.85)
-        mert_s, mert_diag = hub.score_perceptual(x, sr=sr_use, ref_audios=ref_audios, manifold_refs=manifold_refs)
-        p_percept = float(0.65 * q_clean + 0.35 * min(82.0, mert_s)) if mert_s is not None else q_clean
+        mert_s, mert_diag = hub.score_perceptual(
+            x, sr=sr_use, ref_audios=ref_audios, manifold_refs=manifold_refs
+        )
+        p_percept = (
+            float(0.65 * q_clean + 0.35 * min(82.0, mert_s)) if mert_s is not None else q_clean
+        )
         pillars = PillarScores(
             p_percept=round(p_percept, 3),
             p_tonal_dyn=round(q_clean, 3),
@@ -632,7 +723,11 @@ def score_mix_v3(
             integrity=integ,
             genre_used=genre_used,
             is_quiet_passage=True,
-            strata_summary={"n_windows": len(wins), "n_quiet": len(wins), "overall_lufs": round(overall_lufs, 2)},
+            strata_summary={
+                "n_windows": len(wins),
+                "n_quiet": len(wins),
+                "overall_lufs": round(overall_lufs, 2),
+            },
             heldout_backends=backend_report,
             stem_balance_db={
                 "drums_minus_guitars_db": None,
@@ -646,7 +741,6 @@ def score_mix_v3(
     active_wins = [w for w in wins if w["stratum"] != "quiet"] or wins
     rep_w = max(active_wins, key=lambda w: w["lufs"])
     rep_seg = x[rep_w["start"] : rep_w["end"]]
-    orig_rep = ensure_stereo_f32(orig_stereo)[rep_w["start"] : rep_w["end"]] if orig_stereo is not None else None
 
     # Optional reference ERB corridor from ref_audios (single-ref exact spike guard vs multi-ref genre box)
     ref_erb_corridor: tuple[np.ndarray, np.ndarray] | None = None
@@ -660,7 +754,10 @@ def score_mix_v3(
         else:
             spread = np.max(ref_erbs, axis=0) - np.min(ref_erbs, axis=0)
             margin = np.maximum(4.5 if len(ref_audios) == 2 else 2.5, 0.65 * spread)
-            ref_erb_corridor = (np.min(ref_erbs, axis=0) - margin, np.max(ref_erbs, axis=0) + margin)
+            ref_erb_corridor = (
+                np.min(ref_erbs, axis=0) - margin,
+                np.max(ref_erbs, axis=0) + margin,
+            )
     elif cached_manifold is not None:
         ref_erb_corridor = cached_manifold.erb32_corridor_tuple()
         ref_erb_core = cached_manifold.erb32_core_tuple()
@@ -686,7 +783,11 @@ def score_mix_v3(
         if w["stratum"] == "quiet" and has_active_wins:
             win_tonal_scores.append(("quiet", score_quiet_passage_cleanliness(seg, sr=sr_use)))
         else:
-            orig_w = ensure_stereo_f32(orig_stereo)[w["start"] : w["end"]] if orig_stereo is not None else None
+            orig_w = (
+                ensure_stereo_f32(orig_stereo)[w["start"] : w["end"]]
+                if orig_stereo is not None
+                else None
+            )
             sc_t, td = compute_tonal_dyn_pillar(
                 seg,
                 sr=sr_use,
@@ -701,7 +802,9 @@ def score_mix_v3(
                 rep_tonal_diag = td
 
     act_t = [s for st, s in win_tonal_scores if st != "quiet"]
-    p_tonal_dyn = float(0.72 * np.mean(act_t) + 0.28 * softmin_aggregate(act_t, tau=8.0)) if act_t else 85.0
+    p_tonal_dyn = (
+        float(0.72 * np.mean(act_t) + 0.28 * softmin_aggregate(act_t, tau=8.0)) if act_t else 85.0
+    )
 
     p_translate, trans_diag = compute_translation_pillar(
         rep_seg, sr=sr_use, genre=genre_used, stems=resolved_stems
@@ -711,8 +814,12 @@ def score_mix_v3(
     )
 
     # Pillar 1: Held-out Perceptual Realism (CLAP-48k PAM-Mix 40% + MERT-v1-95M 35% + EnCodec-48k Stereo 25%)
-    mert_s, mert_diag = hub.score_perceptual(rep_seg, sr=sr_use, ref_audios=ref_audios, manifold_refs=manifold_refs)
-    dsp_anchor = _level_matched_dsp_perceptual_anchor(rep_tonal_diag, trans_diag, p_clarity, genre_used)
+    mert_s, mert_diag = hub.score_perceptual(
+        rep_seg, sr=sr_use, ref_audios=ref_audios, manifold_refs=manifold_refs
+    )
+    dsp_anchor = _level_matched_dsp_perceptual_anchor(
+        rep_tonal_diag, trans_diag, p_clarity, genre_used
+    )
     if mert_s is not None:
         # Blend held-out 3/3 neural ensemble (55%) with loudness-invariant DSP perceptual anchor (45%)
         p_percept = float(np.clip(0.55 * mert_s + 0.45 * dsp_anchor, 0.0, 100.0))
@@ -732,8 +839,12 @@ def score_mix_v3(
     corr_eff = get_calibrated_genre_corridor(genre_used)
     rep_lu = float(rep_tonal_diag.get("lufs", overall_lufs))
     rep_plr = float(rep_tonal_diag.get("plr_db", corr_eff.plr_hi_db))
-    unmastered_lu_ex = max(0.0, (corr_eff.lufs_lo - 4.0) - rep_lu) if genre_used != "acoustic_jazz" else 0.0
-    unmastered_plr_ex = max(0.0, rep_plr - (corr_eff.plr_hi_db + 1.5)) if genre_used != "acoustic_jazz" else 0.0
+    unmastered_lu_ex = (
+        max(0.0, (corr_eff.lufs_lo - 4.0) - rep_lu) if genre_used != "acoustic_jazz" else 0.0
+    )
+    unmastered_plr_ex = (
+        max(0.0, rep_plr - (corr_eff.plr_hi_db + 1.5)) if genre_used != "acoustic_jazz" else 0.0
+    )
     s_unmastered = (
         math.exp(-0.015 * unmastered_lu_ex - 0.028 * unmastered_plr_ex)
         if (unmastered_lu_ex > 0.0 or unmastered_plr_ex > 0.0)
@@ -806,7 +917,13 @@ def score_audio_file_v3(
         op = Path(orig_path)
         o_info = sf.info(str(op))
         o_frames = min(int(o_info.frames), n_frames)
-        orig_x, _ = sf.read(str(op), start=min(start, max(0, int(o_info.frames) - o_frames)), frames=o_frames, dtype="float32", always_2d=True)
+        orig_x, _ = sf.read(
+            str(op),
+            start=min(start, max(0, int(o_info.frames) - o_frames)),
+            frames=o_frames,
+            dtype="float32",
+            always_2d=True,
+        )
 
     ref_xs: list[np.ndarray] | None = None
     if ref_paths:
