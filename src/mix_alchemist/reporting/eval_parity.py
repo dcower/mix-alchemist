@@ -153,7 +153,9 @@ def run_parity_probe(
             n = min(len(sim), len(ref))
             sim, ref = sim[:n], ref[:n]
 
-            p = hfm.parity_vs_reference(sim, ref, eff_sr)
+            from reaper_kit.render.master_session import parity_vs_reference
+
+            p = parity_vs_reference(sim, ref, eff_sr)
             lufs_d = float(_compute_bs1770(sim, eff_sr)["integrated_lufs"]) - float(
                 _compute_bs1770(ref, eff_sr)["integrated_lufs"]
             )

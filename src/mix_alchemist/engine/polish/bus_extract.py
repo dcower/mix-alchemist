@@ -101,14 +101,18 @@ def _apply_track_linear_fx_np(
             continue
         kind = str(fx.get("kind") or "")
         if kind == "reaeq":
-            y = hfm.apply_reaeq(
+            from reaper_kit.render.dsp_nodes import apply_reaeq
+
+            y = apply_reaeq(
                 y, fx.get("bands") or [], float(sr), eq_gain=float(fx.get("eq_gain", 1.0))
             )
         elif kind in ("js", "jsfx") and (jp := str(fx.get("path") or fx.get("js_path") or "")):
+            from reaper_kit.render.jsfx_host import run_jsfx
+
             y = (
                 (y * (10.0 ** (float((fx.get("sliders") or [0.0])[0]) / 20.0)))
                 if "utility/volume" in jp.lower()
-                else hfm.run_jsfx(jp, fx.get("sliders") or [], y.astype(np.float32), sr).astype(
+                else run_jsfx(jp, fx.get("sliders") or [], y.astype(np.float32), sr).astype(
                     np.float64
                 )
             )

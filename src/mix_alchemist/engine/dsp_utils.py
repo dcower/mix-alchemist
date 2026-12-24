@@ -900,7 +900,9 @@ def inspect_jsfx_header(js_path: str) -> dict[str, Any]:
     try:
         resolved = hfm.resolve_jsfx(js_path)
     except (FileNotFoundError, OSError):
-        resolved = hfm.ALCH_DIR / js_path
+        from mix_alchemist.engine.reaper_plugin_adapter import find_jsfx_root
+
+        resolved = find_jsfx_root() / "alchemist" / js_path
     if not resolved.exists():
         return {
             "path": str(resolved),

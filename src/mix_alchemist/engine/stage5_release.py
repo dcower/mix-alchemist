@@ -28,7 +28,6 @@ import numpy as np
 import scipy.signal as sig
 import soundfile as sf
 from reaper_kit.render import renderer as hfm
-from reaper_kit.rpp import patcher
 
 from mix_alchemist.audit import full_song_integrity_audit as fsia
 from mix_alchemist.engine import dsp_utils
@@ -800,7 +799,9 @@ def run_stage5_local_release(
                 len(g_rel.tracks) if hasattr(g_rel, "tracks") and g_rel.tracks is not None else 0
             )
             eff_max_ops = default_max_ops_for_nodes(n_tracks)
-            lres = patcher.lint_recipe(
+            from reaper_kit.rpp.linter import lint_recipe
+
+            lres = lint_recipe(
                 rec_obj, str(rpp_ref) if rpp_ref is not None else None, max_ops=eff_max_ops
             )
             errs, warns = list(lres.get("errors") or []), list(lres.get("warnings") or [])

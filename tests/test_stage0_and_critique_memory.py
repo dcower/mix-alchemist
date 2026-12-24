@@ -64,11 +64,15 @@ def test_explainer_bundle_help_and_paths() -> None:
         check=True,
     )
     assert "--run-dir" in proc.stdout
+    from mix_alchemist.engine.reaper_plugin_adapter import find_jsfx_root
+
     cards = eeb._build_dual_inspector([])
     assert len(cards) >= 1
+    has_jsfx = (find_jsfx_root() / "alchemist").is_dir()
     for card in cards:
         assert not card["py_code"].startswith("// Source not found:")
-        assert not card["js_code"].startswith("// Source not found:")
+        if has_jsfx:
+            assert not card["js_code"].startswith("// Source not found:")
     assert (eeb._PACKAGE_ROOT / "templates" / "explainer_template.html").is_file()
 
 

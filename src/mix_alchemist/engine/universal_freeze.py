@@ -129,12 +129,13 @@ def is_fx_emulatable(
     fx: dict[str, Any], fx_envs: Sequence[dict[str, Any]] = ()
 ) -> tuple[bool, str]:
     """Return `(emulatable, reason)` delegating to ``reaper_kit.stems.freeze_models``."""
+    from reaper_kit.render.jsfx_host import jsfx_in_pins
     from reaper_kit.stems.freeze_models import is_fx_emulatable as _rk_is_fx_emulatable
 
     return _rk_is_fx_emulatable(
         fx,
         fx_envs,
-        jsfx_in_pins_fn=hfm.jsfx_in_pins,
+        jsfx_in_pins_fn=jsfx_in_pins,
     )
 
 
@@ -239,7 +240,9 @@ def compute_min_cut_freeze_plan(
 ) -> FreezePlan:
     """Compute the exact song-agnostic DAG min-cut freeze plan via `reaper_kit.stems.freeze_plan`."""
     reg = build_alchemist_plugin_registry(jsfx_root=getattr(hfm, "ALCH_DIR", None))
-    rk_plan = AutoDagPartitionStrategy(plugins=reg, jsfx_in_pins_fn=hfm.jsfx_in_pins).plan(
+    from reaper_kit.render.jsfx_host import jsfx_in_pins
+
+    rk_plan = AutoDagPartitionStrategy(plugins=reg, jsfx_in_pins_fn=jsfx_in_pins).plan(
         rpp_path,
         start_s=start_s,
         end_s=end_s,

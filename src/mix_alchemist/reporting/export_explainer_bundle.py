@@ -541,7 +541,9 @@ def _extract_code_snippet(path: Path, anchor: str, max_lines: int = 28) -> str:
 
 def _build_dual_inspector(recipe_ops: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
     """Build Dual-Implementation PyTorch <-> JSFX cards paired with live sliders from this mix."""
-    jsfx_dir = _REPO_ROOT / "jsfx"
+    from mix_alchemist.engine.reaper_plugin_adapter import find_jsfx_root
+
+    jsfx_dir = find_jsfx_root()
     cat_by_path = {e["js_path"]: e for e in dpc.PLUGIN_CATALOG_ENTRIES}
     ops_by_js: dict[str, list[Mapping[str, Any]]] = {}
     for o in recipe_ops:

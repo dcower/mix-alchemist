@@ -37,10 +37,44 @@ MS_BANDS_5: list[tuple[str, float, float]] = [
 ]
 
 
-def _ensure_torch() -> Any:
-    import torch
+OrthBTv7MLP: Any = None
 
+
+def _ensure_torch() -> Any:
+    global OrthBTv7MLP
+    import torch
+    import torch.nn as nn
+
+    if OrthBTv7MLP is None:
+
+        class _OrthBTv7MLP(nn.Module):
+            """Orthogonalized Bradley-Terry MLP scorer."""
+
+            def __init__(self, in_dim: int, z_clip: float = 3.5) -> None:
+                super().__init__()
+                self.z_clip = float(z_clip)
+                self.net = nn.Sequential(
+                    nn.LayerNorm(in_dim),
+                    nn.Linear(in_dim, 48),
+                    nn.GELU(),
+                    nn.Dropout(0.20),
+                    nn.Linear(48, 24),
+                    nn.GELU(),
+                    nn.Dropout(0.15),
+                    nn.Linear(24, 1),
+                )
+
+            def forward(self, z: Any) -> Any:
+                return self.net(torch.clamp(z, -self.z_clip, self.z_clip)).squeeze(-1)
+
+        _OrthBTv7MLP.__name__ = "OrthBTv7MLP"
+        _OrthBTv7MLP.__qualname__ = "OrthBTv7MLP"
+        OrthBTv7MLP = _OrthBTv7MLP
     return torch
+
+
+def _ensure_fast_mosqito() -> None:
+    """No-op hook retained for optional MOSQITO acceleration."""
 
 
 def _lufs_normalize(x: np.ndarray, sr: int = SR, target_lufs: float = -14.0) -> np.ndarray:
@@ -237,3 +271,86 @@ def _safe_pickle_load(path: Path) -> Any | None:
             return pickle.load(f)
     except Exception:
         return None
+
+
+def _compute_9band_and_ms5(
+    x: np.ndarray, sr: int = SR
+) -> tuple[dict[str, float], dict[str, float]]:
+    """Compute true-stereo energy 9-band spectral profile & 5-band Side-Mid width (dB)."""
+    x64 = x.astype(np.float64)
+    nperseg = min(8192, max(1024, len(x64) // 4))
+    f, pL = sig.welch(x64[:, 0], fs=sr, nperseg=nperseg)
+    _, pR = sig.welch(x64[:, 1], fs=sr, nperseg=nperseg)
+    p_tot = 0.5 * (pL + pR)
+    full_e = float(np.sum(p_tot[(f >= 20.0) & (f <= 18000.0)]) + 1e-18)
+    b9: dict[str, float] = {}
+    for name, flo, fhi in BANDS_9:
+        m = (f >= flo) & (f < fhi)
+        e = float(np.sum(p_tot[m])) if np.any(m) else 1e-18
+        b9[name] = round(10.0 * math.log10(max(e, 1e-18) / full_e), 3)
+
+    mid = 0.5 * (x64[:, 0] + x64[:, 1])
+    side = 0.5 * (x64[:, 0] - x64[:, 1])
+    _, pM = sig.welch(mid, fs=sr, nperseg=nperseg)
+    _, pS = sig.welch(side, fs=sr, nperseg=nperseg)
+    ms5: dict[str, float] = {}
+    for name, flo, fhi in MS_BANDS_5:
+        m = (f >= flo) & (f < fhi)
+        em = float(np.sum(pM[m])) if np.any(m) else 1e-18
+        es = float(np.sum(pS[m])) if np.any(m) else 1e-18
+        ms5[name] = round(10.0 * math.log10(max(es, 1e-18) / max(em, 1e-18)), 3)
+    return b9, ms5
+
+
+def _median_1s_crest_db(x: np.ndarray, sr: int = SR) -> float:
+    """Compute median 1-second mono crest factor in dB."""
+    mono = 0.5 * (x[:, 0] + x[:, 1]).astype(np.float64)
+    win = sr
+    hop = max(1, sr // 2)
+    vals = []
+    for off in range(0, max(1, len(mono) - win + 1), hop):
+        seg = mono[off : off + win]
+        rms = math.sqrt(float(np.mean(seg**2)) + 1e-15)
+        pk = float(np.max(np.abs(seg)) + 1e-15)
+        if rms > 1e-5:
+            vals.append(20.0 * math.log10(pk / rms))
+    return round(float(np.median(vals)), 3) if vals else 0.0
+
+
+def compute_punch_and_erb_mps(x: np.ndarray, sr: int = SR) -> dict[str, float]:
+    """Compute Perceptual Punch + 4-32 Hz ERB Modulation Power Spectrum."""
+    mono = 0.5 * (x[:, 0] + x[:, 1]).astype(np.float64)
+    f, _, Z = sig.stft(mono, fs=sr, nperseg=1024, noverlap=768)
+    fs_env = sr / 256.0
+    mag = np.abs(Z)
+    edges = np.geomspace(200.0, 8000.0, 21)
+    mps_vals = []
+    for i in range(20):
+        m = (f >= edges[i]) & (f < edges[i + 1])
+        if not np.any(m):
+            continue
+        env = np.sqrt(np.mean(mag[m, :] ** 2, axis=0) + 1e-12)
+        env_n = env / (np.mean(env) + 1e-9)
+        fm, Pm = sig.welch(env_n - 1.0, fs=fs_env, nperseg=min(256, len(env_n)))
+        mps_vals.append(float(np.sum(Pm[(fm >= 4.0) & (fm <= 32.0)])))
+    mps_4_32 = float(np.mean(mps_vals)) if mps_vals else 0.0
+
+    def _band_punch(flo: float, fhi: float) -> float:
+        m = (f >= flo) & (f <= fhi)
+        if not np.any(m):
+            return 0.0
+        e = np.sqrt(np.mean(mag[m, :] ** 2, axis=0) + 1e-12)
+        edb = 20.0 * np.log10(e + 1e-7)
+        k = np.ones(35, dtype=np.float64) / 35.0
+        slow = np.convolve(edb, k, mode="same")
+        return float(np.percentile(edb - slow, 95))
+
+    punch_lo = _band_punch(60.0, 250.0)
+    punch_hi = _band_punch(1000.0, 5000.0)
+    punch_fl = 0.55 * punch_lo + 0.45 * punch_hi
+    return {
+        "fenton_lee_punch_db": round(punch_fl, 3),
+        "punch_low_60_250_db": round(punch_lo, 3),
+        "punch_snap_1k_5k_db": round(punch_hi, 3),
+        "erb_mps_4_32hz": round(mps_4_32, 5),
+    }

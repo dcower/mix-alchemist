@@ -980,13 +980,16 @@ def compile_to_native_rpp(
 ) -> dict[str, Any]:
     """Compile recipe + VOLENV2 + native JSFX <PARMENV> blocks into a validated .rpp."""
     from reaper_kit.rpp import patcher as patcher_mod
+    from reaper_kit.rpp.blocks import build_parmenv_block
+    from reaper_kit.rpp.indexer import RppIndex
+    from reaper_kit.rpp.recipe import apply_patch_recipe
 
     stage1 = out_rpp.with_suffix(".stage1.rpp")
-    res1 = patcher_mod.apply_patch_recipe(
+    res1 = apply_patch_recipe(
         src_rpp, stage1, compiled["recipe"], allow_shared=True, dry_run=False, quiet=True
     )
     p2, spliced = patcher_mod.RppPatcher(stage1), 0
-    with patcher_mod.RppIndex(stage1) as idx:
+    with RppIndex(stage1) as idx:
         fx_rows = idx.get_fx()
         for pe in compiled["parmenvs"]:
             tidx, ms = int(pe["track"]), str(pe["fx_match"]).lower()
@@ -1003,7 +1006,7 @@ def compile_to_native_rpp(
                 raise ValueError(f"PARMENV target not found in .rpp: T{tidx} {pe['fx_match']}")
             p2.insert_at(
                 int(cand[-1]["byte_end"]),
-                patcher_mod.build_parmenv_block(
+                build_parmenv_block(
                     str(pe["param_idx"]),
                     [(float(a), float(b), int(c)) for a, b, c in pe["points"]],
                     label=str(pe["label"]),
