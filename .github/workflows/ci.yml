@@ -35,7 +35,7 @@ jobs:
           bad_ext = {'.rpp','.wav','.flac','.aif','.pt','.pth','.ckpt','.dylib','.so','.dll','.o'}
           hits = []
           for p in pathlib.Path('.').rglob('*'):
-              if '.git' in p.parts or not p.is_file():
+              if '.git' in p.parts or '.venv' in p.parts or not p.is_file():
                   continue
               if p.suffix.lower() in bad_ext or p.name == '.DS_Store':
                   hits.append(f'ext:{p}')
