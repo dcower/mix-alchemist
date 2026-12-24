@@ -18,6 +18,7 @@ jobs:
       - uses: astral-sh/setup-uv@v4
         with:
           enable-cache: true
+          cache-dependency-glob: "pyproject.toml"
       - name: Install package and dependencies
         run: |
           uv venv --python 3.11
