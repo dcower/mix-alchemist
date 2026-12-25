@@ -1,0 +1,485 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760" role="img" aria-label="Mix Alchemist Architecture: Differentiable Multitrack Mixing, Hybrid SCBO Polish, DAW Compilation, and Human-in-the-Loop Co-Pilot">
+  <defs>
+    <style>
+      .sans  { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif; }
+      .mono  { font-family: "SF Mono", "IBM Plex Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+      .serif { font-family: "Georgia", "Times New Roman", serif; font-style: italic; }
+
+      .title      { font-size: 20px; font-weight: 700; fill: #eceae4; letter-spacing: -0.3px; }
+      .eyebrow    { font-size: 9.5px; font-weight: 600; fill: #9b978c; letter-spacing: 1.4px; }
+      .band-hdr   { font-size: 9.5px; font-weight: 700; letter-spacing: 1.05px; }
+      .card-title { font-size: 11.5px; font-weight: 700; fill: #eceae4; }
+      .mini-title { font-size: 10.5px; font-weight: 700; fill: #eceae4; }
+      .body       { font-size: 9.8px; fill: #c4c0b6; }
+      .body-sm    { font-size: 9px; fill: #9b978c; }
+      .mono-tag   { font-size: 8.0px; fill: #848075; }
+      .pill-txt   { font-size: 8.8px; font-weight: 600; fill: #eceae4; }
+      .edge-lbl   { font-size: 8.6px; font-weight: 600; }
+      .caption    { font-size: 9px; fill: #848075; }
+    </style>
+
+    <!-- Subtle drafting dot grid -->
+    <pattern id="ma-dot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.7" fill="#292824"/>
+    </pattern>
+
+    <!-- Arrowhead markers -->
+    <marker id="arr-cream" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9 5 L 0 8.6 z" fill="#b8b4aa"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9 5 L 0 8.6 z" fill="#e0483d"/>
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9 5 L 0 8.6 z" fill="#f08a2b"/>
+    </marker>
+    <marker id="arr-gold" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9 5 L 0 8.6 z" fill="#eab93c"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9 5 L 0 8.6 z" fill="#34a886"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9 5 L 0 8.6 z" fill="#3b7be0"/>
+    </marker>
+
+    <clipPath id="canvas-clip">
+      <rect x="0.5" y="0.5" width="1279" height="759" rx="10"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#canvas-clip)">
+    <!-- Canvas Background -->
+    <rect x="0" y="0" width="1280" height="760" fill="#161614"/>
+    <rect x="0" y="0" width="1280" height="760" fill="url(#ma-dot-grid)" opacity="0.65"/>
+
+    <!-- Top VHS 5-Band Accent Strip -->
+    <rect x="0"    y="0" width="256" height="4" fill="#e0483d"/>
+    <rect x="256"  y="0" width="256" height="4" fill="#f08a2b"/>
+    <rect x="512"  y="0" width="256" height="4" fill="#eab93c"/>
+    <rect x="768"  y="0" width="256" height="4" fill="#34a886"/>
+    <rect x="1024" y="0" width="256" height="4" fill="#3b7be0"/>
+
+    <!-- ================================================================== -->
+    <!-- HEADER BAR (y=4..68)                                               -->
+    <!-- ================================================================== -->
+    <rect x="0" y="4" width="1280" height="62" fill="#191916" opacity="0.92"/>
+    <line x1="0" y1="66" x2="1280" y2="66" stroke="#2f2e29" stroke-width="1"/>
+
+    <text x="26" y="25" class="mono eyebrow">FIG. 1 // SYSTEM ARCHITECTURE · MIX-ALCHEMIST</text>
+    <text x="26" y="50" class="sans title">Differentiable Multitrack Mixing, Hybrid Polish &amp; Human-in-the-Loop Compilation</text>
+
+    <!-- Right-side compact spec pills -->
+    <g transform="translate(874, 17)">
+      <rect x="0" y="0" width="122" height="22" rx="11" fill="#1e1e1b" stroke="#2f2e29" stroke-width="1"/>
+      <circle cx="12" cy="11" r="3.2" fill="#34a886"/>
+      <text x="22" y="14.2" class="mono pill-txt">PyTorch / MPS</text>
+
+      <rect x="130" y="0" width="126" height="22" rx="11" fill="#1e1e1b" stroke="#2f2e29" stroke-width="1"/>
+      <circle cx="142" cy="11" r="3.2" fill="#3b7be0"/>
+      <text x="152" y="14.2" class="mono pill-txt">47 JSFX · dsp-graph</text>
+
+      <rect x="264" y="0" width="118" height="22" rx="11" fill="#1e1e1b" stroke="#2f2e29" stroke-width="1"/>
+      <circle cx="276" cy="11" r="3.2" fill="#eab93c"/>
+      <text x="286" y="14.2" class="mono pill-txt">reaper-kit · .rpp</text>
+    </g>
+    <text x="1256" y="54" text-anchor="end" class="mono mono-tag">mix_alchemist.{engine, studio, audit, reporting, reaper}</text>
+
+    <!-- ================================================================== -->
+    <!-- BAND 1: INPUTS & UPFRONT INTENT (Left Column: x=24..228, y=80..570)-->
+    <!-- ================================================================== -->
+    <rect x="24" y="80" width="204" height="490" rx="8" fill="#1b1b18" stroke="#2f2e29" stroke-width="1.2"/>
+    <path d="M 24 88 A 8 8 0 0 1 32 80 L 220 80 A 8 8 0 0 1 228 88 L 228 108 L 24 108 Z" fill="#23221d"/>
+    <line x1="24" y1="108" x2="228" y2="108" stroke="#eab93c" stroke-width="1.4"/>
+    <circle cx="38" cy="94" r="3" fill="#eab93c"/>
+    <text x="48" y="97.5" class="mono band-hdr" fill="#eab93c">BAND 1 · INPUTS &amp; INTENT</text>
+
+    <!-- Card 1.1: Multitrack Stems / .rpp -->
+    <g transform="translate(36, 122)">
+      <rect width="180" height="106" rx="6" fill="#1e1e1b" stroke="#3d3b36" stroke-width="1"/>
+      <rect x="0" y="10" width="3" height="86" rx="1.5" fill="#3b7be0"/>
+      <text x="12" y="21" class="sans card-title">Multitrack Stems / .rpp</text>
+      <text x="12" y="38" class="sans body">• Frozen stems or raw WAVs</text>
+      <text x="12" y="53" class="sans body">• Arbitrary count (4–20+ tracks)</text>
+      <text x="12" y="68" class="sans body">• DAW bus routing &amp; send tree</text>
+      <text x="12" y="83" class="sans body">• Protected artist creative FX</text>
+      <text x="12" y="97" class="mono mono-tag">session_ingest · song_session.py</text>
+    </g>
+
+    <!-- Card 1.2: Reference Audio -->
+    <g transform="translate(36, 242)">
+      <rect width="180" height="100" rx="6" fill="#1e1e1b" stroke="#3d3b36" stroke-width="1"/>
+      <rect x="0" y="10" width="3" height="80" rx="1.5" fill="#f08a2b"/>
+      <text x="12" y="21" class="sans card-title">Reference Audio</text>
+      <text x="12" y="38" class="sans body">• <tspan class="mono" fill="#eceae4">--ref</tspan> stereo master track(s)</text>
+      <text x="12" y="53" class="sans body">• <tspan class="mono" fill="#eceae4">--ref-stems</tspan> external stems</text>
+      <text x="12" y="68" class="sans body">• Genre-adaptive (0 hardcodes)</text>
+      <text x="12" y="89" class="mono mono-tag">reference_profiler · ref_curves</text>
+    </g>
+
+    <!-- Card 1.3: Human Brief -->
+    <g transform="translate(36, 356)">
+      <rect width="180" height="114" rx="6" fill="#1e1e1b" stroke="#3d3b36" stroke-width="1"/>
+      <rect x="0" y="10" width="3" height="94" rx="1.5" fill="#eab93c"/>
+      <text x="12" y="21" class="sans card-title">Human Brief</text>
+      <text x="12" y="38" class="sans body">• <tspan class="mono" fill="#eceae4">mix_brief.json</tspan> genre presets</text>
+      <text x="12" y="53" class="sans body">• <tspan class="mono" fill="#eceae4">alchemist_steering_v1</tspan></text>
+      <text x="12" y="68" class="sans body">• Role balance &amp; tonal goals</text>
+      <text x="12" y="83" class="sans body">• Hard floor &amp; ceiling rails</text>
+      <text x="12" y="102" class="mono mono-tag">brief --init / --explain</text>
+    </g>
+
+    <!-- Execution Profile Card -->
+    <g transform="translate(36, 484)">
+      <rect width="180" height="72" rx="6" fill="#161614" stroke="#2f2e29" stroke-width="1" stroke-dasharray="3,2"/>
+      <text x="12" y="19" class="sans mini-title" fill="#c4c0b6">Execution Profiles</text>
+      <rect x="12" y="27" width="44" height="16" rx="3" fill="#23221d" stroke="#34a886" stroke-width="0.8"/>
+      <text x="34" y="38" text-anchor="middle" class="mono" font-size="8.2" fill="#34a886">auto</text>
+      <rect x="61" y="27" width="44" height="16" rx="3" fill="#23221d" stroke="#3b7be0" stroke-width="0.8"/>
+      <text x="83" y="38" text-anchor="middle" class="mono" font-size="8.2" fill="#3b7be0">full</text>
+      <rect x="110" y="27" width="58" height="16" rx="3" fill="#23221d" stroke="#9b978c" stroke-width="0.8"/>
+      <text x="139" y="38" text-anchor="middle" class="mono" font-size="8.2" fill="#c4c0b6">dsp-only</text>
+      <text x="12" y="59" class="mono mono-tag">CPU / MPS / CUDA · &lt;100 ms CLI</text>
+    </g>
+
+    <!-- ================================================================== -->
+    <!-- BAND 2: STAGE 1–2 STRUCTURAL INGEST & WARMSTART (x=268..938)       -->
+    <!-- ================================================================== -->
+    <rect x="268" y="80" width="670" height="136" rx="8" fill="#1b1b18" stroke="#2f2e29" stroke-width="1.2"/>
+    <path d="M 268 88 A 8 8 0 0 1 276 80 L 930 80 A 8 8 0 0 1 938 88 L 938 108 L 268 108 Z" fill="#1a202b"/>
+    <line x1="268" y1="108" x2="938" y2="108" stroke="#3b7be0" stroke-width="1.4"/>
+    <circle cx="282" cy="94" r="3" fill="#3b7be0"/>
+    <text x="292" y="97.5" class="mono band-hdr" fill="#689cf0">BAND 2 · STAGE 1–2  ·  STRUCTURAL INGEST &amp; ZERO-SHOT WARMSTART</text>
+    <text x="926" y="97.5" text-anchor="end" class="mono mono-tag">stage1_ingest.py · stage2_warmstart.py</text>
+
+    <!-- Card 2.1: TrackTopology DAG -->
+    <g transform="translate(280, 120)">
+      <rect width="198" height="84" rx="6" fill="#1e1e1b" stroke="#3d3b36" stroke-width="1"/>
+      <rect x="0" y="0" width="198" height="3" rx="1.5" fill="#3b7be0"/>
+      <text x="11" y="20" class="sans card-title">TrackTopology DAG</text>
+      <text x="11" y="36" class="sans body">• Roles &amp; L/R stereo pairs</text>
+      <text x="11" y="50" class="sans body">• Unmask edges <tspan class="serif" fill="#eceae4">i → j</tspan> &amp; bus tree</text>
+      <text x="11" y="64" class="sans body">• Protected artist FX mask</text>
+      <text x="11" y="77" class="mono mono-tag">track_topology · role_classifier</text>
+    </g>
+
+    <!-- Arrow 2.1 -> 2.2 -->
+    <line x1="478" y1="162" x2="498" y2="162" stroke="#3b7be0" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+
+    <!-- Card 2.2: Stratified Windows & Ref/Stem DNA -->
+    <g transform="translate(502, 120)">
+      <rect width="202" height="84" rx="6" fill="#1e1e1b" stroke="#3d3b36" stroke-width="1"/>
+      <rect x="0" y="0" width="202" height="3" rx="1.5" fill="#f08a2b"/>
+      <text x="11" y="20" class="sans card-title">Windows &amp; DNA Profiling</text>
+      <text x="11" y="36" class="sans body">• Stratified active/quiet windows</text>
+      <text x="11" y="50" class="sans body">• Ref 64-ERB, M/S, PLR &amp; LUFS</text>
+      <text x="11" y="64" class="sans body">• Per-stem spectral DNA targets</text>
+      <text x="11" y="77" class="mono mono-tag">windowing.py · ref_stem_dna.py</text>
+    </g>
+
+    <!-- Arrow 2.2 -> 2.3 -->
+    <line x1="704" y1="162" x2="724" y2="162" stroke="#3b7be0" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+
+    <!-- Card 2.3: HyperNet Warmstart + Prior Compiler -->
+    <g transform="translate(728, 120)">
+      <rect width="198" height="84" rx="6" fill="#1e1e1b" stroke="#3d3b36" stroke-width="1"/>
+      <rect x="0" y="0" width="198" height="3" rx="1.5" fill="#34a886"/>
+      <text x="11" y="20" class="sans card-title">HyperNet + Prior Compiler</text>
+      <text x="11" y="36" class="sans body">• Set-equivariant zero-shot <tspan class="serif" fill="#eceae4">θ₀</tspan></text>
+      <text x="11" y="50" class="sans body">• Deterministic brief → priors</text>
+      <text x="11" y="64" class="sans body">• Stem / unmask / master heads</text>
+      <text x="11" y="77" class="mono mono-tag">mix_hypernet · hypernet_bridge</text>
+    </g>
+
+    <!-- ================================================================== -->
+    <!-- BAND 3: STAGE 3 DIFFERENTIABLE MIXING LOOP (Hero Panel)            -->
+    <!-- ================================================================== -->
+    <rect x="268" y="246" width="670" height="324" rx="8" fill="#1a1d1b" stroke="#34a886" stroke-width="1.5"/>
+    <path d="M 268 254 A 8 8 0 0 1 276 246 L 930 246 A 8 8 0 0 1 938 254 L 938 274 L 268 274 Z" fill="#172420"/>
+    <line x1="268" y1="274" x2="938" y2="274" stroke="#34a886" stroke-width="1.4"/>
+    <circle cx="282" cy="260" r="3" fill="#34a886"/>
+    <text x="292" y="263.5" class="mono band-hdr" fill="#4cc5a1">BAND 3 · STAGE 3  ·  DIFFERENTIABLE MIXING LOOP  (DiffMixGraph · PyTorch/MPS)</text>
+    <text x="926" y="263.5" text-anchor="end" class="mono mono-tag">via dsp-graph</text>
+
+    <!-- Signal-flow outer frame -->
+    <rect x="280" y="286" width="646" height="114" rx="6" fill="#161715" stroke="#2f2e29" stroke-width="1"/>
+    <text x="291" y="300" class="mono" font-size="8.2" font-weight="600" letter-spacing="0.9" fill="#9b978c">FORWARD SIGNAL FLOW  ·  ŷ(t) = DiffMixGraph( x(t) ; θ )</text>
+    <text x="915" y="300" text-anchor="end" class="mono mono-tag">diff_mix_graph.py</text>
+
+    <!-- 5 Color-Coded DSP Blocks (total width = 626, x=290..916) -->
+    <!-- Block 1: Faders & Pan -->
+    <g transform="translate(290, 309)">
+      <rect width="110" height="72" rx="5" fill="#1e1e1b" stroke="#3d3b36" stroke-width="1"/>
+      <rect x="0" y="0" width="110" height="3.5" rx="1.5" fill="#eab93c"/>
+      <text x="8" y="18" class="sans mini-title">1. Faders &amp; Pan</text>
+      <text x="8" y="32" class="sans body-sm">• Trim gains <tspan class="serif" fill="#eceae4">gᵢ</tspan></text>
+      <text x="8" y="45" class="sans body-sm">• Stereo pan <tspan class="serif" fill="#eceae4">pᵢ</tspan></text>
+      <text x="8" y="58" class="sans body-sm">• L/R pair lock</text>
+      <!-- Tiny fader glyph (clear of text) -->
+      <line x1="95" y1="26" x2="95" y2="59" stroke="#3d3b36" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="91" y="36" width="8" height="4.5" rx="1" fill="#eab93c"/>
+    </g>
+
+    <line x1="400" y1="345" x2="416" y2="345" stroke="#34a886" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+
+    <!-- Block 2: Group-Lasso Pruned EQ -->
+    <g transform="translate(419, 309)">
+      <rect width="118" height="72" rx="5" fill="#1e1e1b" stroke="#3d3b36" stroke-width="1"/>
+      <rect x="0" y="0" width="118" height="3.5" rx="1.5" fill="#3b7be0"/>
+      <text x="8" y="18" class="sans mini-title">2. Group-Lasso EQ</text>
+      <text x="8" y="32" class="sans body-sm">• Pruned SVF bells</text>
+      <text x="8" y="45" class="sans body-sm">• HPF &amp; shelves</text>
+      <text x="8" y="58" class="sans body-sm">• Sparse <tspan class="serif" fill="#eceae4">L₂,₁</tspan></text>
+      <!-- Tiny EQ curve glyph (clear of text) -->
+      <path d="M 86 58 Q 92 57 95 49 Q 98 41 101 51 Q 104 58 111 57" fill="none" stroke="#3b7be0" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+
+    <line x1="537" y1="345" x2="553" y2="345" stroke="#34a886" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+
+    <!-- Block 3: Bus FX & Bark Unmasking -->
+    <g transform="translate(556, 309)">
+      <rect width="122" height="72" rx="5" fill="#1e1e1b" stroke="#3d3b36" stroke-width="1"/>
+      <rect x="0" y="0" width="122" height="3.5" rx="1.5" fill="#34a886"/>
+      <text x="8" y="18" class="sans mini-title">3. Bus FX &amp; Unmask</text>
+      <text x="8" y="32" class="sans body-sm">• Bark unmask <tspan class="serif" fill="#eceae4">Mᵢ→ⱼ</tspan></text>
+      <text x="8" y="45" class="sans body-sm">• Clarke-AR bus glue</text>
+      <text x="8" y="58" class="sans body-sm">• De-harsh &amp; sends</text>
+    </g>
+
+    <line x1="678" y1="345" x2="694" y2="345" stroke="#34a886" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+
+    <!-- Block 4: Band-Limited FDN -->
+    <g transform="translate(697, 309)">
+      <rect width="102" height="72" rx="5" fill="#1e1e1b" stroke="#3d3b36" stroke-width="1"/>
+      <rect x="0" y="0" width="102" height="3.5" rx="1.5" fill="#f08a2b"/>
+      <text x="8" y="18" class="sans mini-title">4. Band-Lim FDN</text>
+      <text x="8" y="32" class="sans body-sm">• Depth reverb</text>
+      <text x="8" y="45" class="sans body-sm">• Band-lim decay</text>
+      <text x="8" y="58" class="mono mono-tag">diff_fdn.py</text>
+    </g>
+
+    <line x1="799" y1="345" x2="815" y2="345" stroke="#34a886" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+
+    <!-- Block 5: 6-Stage Master Rack -->
+    <g transform="translate(818, 309)">
+      <rect width="98" height="72" rx="5" fill="#1e1e1b" stroke="#3d3b36" stroke-width="1"/>
+      <rect x="0" y="0" width="98" height="3.5" rx="1.5" fill="#e0483d"/>
+      <text x="7" y="18" class="sans mini-title">5. 6-Stg Master</text>
+      <text x="7" y="31" class="sans body-sm">Ellip · Tilt · Unmask</text>
+      <text x="7" y="44" class="sans body-sm">Tube · Sub-Contour</text>
+      <text x="7" y="57" class="sans body-sm">Adaptive Dual Lim</text>
+    </g>
+
+    <!-- Autodiff kernel footnote strip inside Signal Flow (left-aligned, clear of ŷ(t) arrow) -->
+    <text x="291" y="394" text-anchor="start" class="mono mono-tag">Kernels: Clarke-Adjoint AR (diff_ar_ops.py) · FFT-LTI Cytomic SVF · ADAA1 + 2× OS waveshaper</text>
+
+    <!-- Forward tap arrow from Block 5 down into DiffJudge -->
+    <line x1="867" y1="381" x2="867" y2="424" stroke="#f08a2b" stroke-width="1.6" marker-end="url(#arr-orange)"/>
+    <rect x="873" y="401" width="38" height="14" rx="3" fill="#1a1d1b" stroke="#f08a2b" stroke-width="0.7"/>
+    <text x="892" y="411" text-anchor="middle" class="serif" font-size="9.5" fill="#f08a2b">ŷ(t)</text>
+
+    <!-- DiffJudge Multi-Objective Loss & Optimizer Panel -->
+    <g transform="translate(280, 428)">
+      <rect width="646" height="94" rx="6" fill="#1b1915" stroke="#f08a2b" stroke-width="1.2"/>
+      <text x="12" y="19" class="sans card-title" fill="#f5a558">DiffJudge  ·  Multi-Objective Loss &amp; Constrained Optimizer</text>
+      <text x="634" y="19" text-anchor="end" class="mono mono-tag">diff_judge.py · mix_optimizer.py</text>
+      <line x1="12" y1="26" x2="634" y2="26" stroke="#362c20" stroke-width="0.8"/>
+
+      <!-- 5 Loss / Optimizer Chips (width 118, gap 8 -> 5*118 + 4*8 = 622, x=12..634) -->
+      <rect x="12" y="34" width="118" height="50" rx="4" fill="#22201b" stroke="#3d3629" stroke-width="0.9"/>
+      <text x="71" y="50" text-anchor="middle" class="sans mini-title" fill="#eceae4">Multi-Res ERB</text>
+      <text x="71" y="63" text-anchor="middle" class="sans body-sm">&amp; Ref Spec / M/S</text>
+      <text x="71" y="76" text-anchor="middle" class="mono mono-tag">64-ERB · STFT</text>
+
+      <rect x="138" y="34" width="118" height="50" rx="4" fill="#22201b" stroke="#3d3629" stroke-width="0.9"/>
+      <text x="197" y="50" text-anchor="middle" class="sans mini-title" fill="#eceae4">AudioBox / Perc.</text>
+      <text x="197" y="63" text-anchor="middle" class="sans body-sm">Perceptual heads</text>
+      <text x="197" y="76" text-anchor="middle" class="mono mono-tag">diff_judge_heads</text>
+
+      <rect x="264" y="34" width="118" height="50" rx="4" fill="#22201b" stroke="#3d3629" stroke-width="0.9"/>
+      <text x="323" y="50" text-anchor="middle" class="sans mini-title" fill="#eceae4">50 ms CVaR-p95</text>
+      <text x="323" y="63" text-anchor="middle" class="sans body-sm">Clip &amp; Int-6 guard</text>
+      <text x="323" y="76" text-anchor="middle" class="mono mono-tag">diff_clip_loss.py</text>
+
+      <rect x="390" y="34" width="118" height="50" rx="4" fill="#22201b" stroke="#3d3629" stroke-width="0.9"/>
+      <text x="449" y="50" text-anchor="middle" class="sans mini-title" fill="#eceae4">Phase-C ALM</text>
+      <text x="449" y="63" text-anchor="middle" class="sans body-sm">Primal-dual floors</text>
+      <text x="449" y="76" text-anchor="middle" class="mono mono-tag">gates · constraints</text>
+
+      <rect x="516" y="34" width="118" height="50" rx="4" fill="#22201b" stroke="#3d3629" stroke-width="0.9"/>
+      <text x="575" y="50" text-anchor="middle" class="sans mini-title" fill="#eceae4">ConFIG Balance</text>
+      <text x="575" y="63" text-anchor="middle" class="sans body-sm">Conflict-free grad</text>
+      <text x="575" y="76" text-anchor="middle" class="mono mono-tag">opt_solvers.py</text>
+    </g>
+
+    <!-- Dashed Red Backprop Arrow ∇_θ L from DiffJudge back to DiffMixGraph -->
+    <path d="M 603 522 L 603 550 L 274 550 L 274 345 L 286 345" fill="none" stroke="#e0483d" stroke-width="1.8" stroke-dasharray="5,3.5" marker-end="url(#arr-red)"/>
+    <!-- Label pill on bottom backprop rail -->
+    <rect x="336" y="539" width="268" height="21" rx="10.5" fill="#261817" stroke="#e0483d" stroke-width="1"/>
+    <text x="470" y="553" text-anchor="middle" class="sans edge-lbl" fill="#f27d74"><tspan class="serif" font-weight="700" font-size="10">∇<tspan dy="2" font-size="7.5">θ</tspan><tspan dy="-2"> ℒ</tspan></tspan>  ·  Exact Reverse-Mode Backprop</text>
+
+    <!-- ================================================================== -->
+    <!-- BAND 4: STAGE 3b–5 HYBRID POLISH & DAW COMPILATION (Right Column)  -->
+    <!-- ================================================================== -->
+    <rect x="972" y="80" width="284" height="490" rx="8" fill="#1b1b18" stroke="#2f2e29" stroke-width="1.2"/>
+    <path d="M 972 88 A 8 8 0 0 1 980 80 L 1248 80 A 8 8 0 0 1 1256 88 L 1256 108 L 972 108 Z" fill="#172420"/>
+    <line x1="972" y1="108" x2="1256" y2="108" stroke="#34a886" stroke-width="1.4"/>
+    <circle cx="986" cy="94" r="3" fill="#34a886"/>
+    <text x="996" y="97.5" class="mono band-hdr" fill="#4cc5a1">BAND 4 · STAGE 3b–5 · POLISH &amp; COMPILE</text>
+
+    <!-- Card 4.1: Stage-3b SCBO -->
+    <g transform="translate(984, 122)">
+      <rect width="260" height="128" rx="6" fill="#1e1e1b" stroke="#3d3b36" stroke-width="1"/>
+      <rect x="0" y="10" width="3" height="108" rx="1.5" fill="#3b7be0"/>
+      <text x="12" y="21" class="sans card-title">Stage 3b · SCBO Hybrid Polish</text>
+      <text x="12" y="38" class="sans body">• 6-D Jacobian active subspace</text>
+      <text x="12" y="53" class="sans body">• Bundled <tspan class="mono" fill="#eceae4">neural_worker</tspan> (POSIX SHM)</text>
+      <text x="12" y="68" class="sans body">• Phase-I feasibility + GP surrogate</text>
+      <text x="12" y="83" class="sans body">• 2-stage DSP screen → top-K neural</text>
+      <text x="12" y="98" class="sans body">• Zero intermediate disk WAV writes</text>
+      <text x="12" y="116" class="mono mono-tag">optimize/bo/scbo_runner.py · neural_client.py</text>
+    </g>
+
+    <!-- Arrow 4.1 -> 4.2 -->
+    <line x1="1114" y1="250" x2="1114" y2="271" stroke="#34a886" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+
+    <!-- Card 4.2: Stage 4 NeuralMixControlField -->
+    <g transform="translate(984, 275)">
+      <rect width="260" height="104" rx="6" fill="#1e1e1b" stroke="#3d3b36" stroke-width="1"/>
+      <rect x="0" y="10" width="3" height="84" rx="1.5" fill="#f08a2b"/>
+      <text x="12" y="21" class="sans card-title">Stage 4 · Dynamic Automation</text>
+      <text x="12" y="38" class="sans body">• <tspan class="mono" fill="#eceae4">NeuralMixControlField</tspan> trajectories</text>
+      <text x="12" y="53" class="sans body">• Zero-phase slew caps &amp; RDP simplify</text>
+      <text x="12" y="68" class="sans body">• Never alters protected artist FX</text>
+      <text x="12" y="91" class="mono mono-tag">neural_control_field.py · auto_curves.py</text>
+    </g>
+
+    <!-- Arrow 4.2 -> 4.3 -->
+    <line x1="1114" y1="379" x2="1114" y2="400" stroke="#34a886" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+
+    <!-- Card 4.3: Stage 5 DAW Compile -->
+    <g transform="translate(984, 404)">
+      <rect width="260" height="108" rx="6" fill="#1e1e1b" stroke="#3d3b36" stroke-width="1"/>
+      <rect x="0" y="10" width="3" height="88" rx="1.5" fill="#34a886"/>
+      <text x="12" y="21" class="sans card-title">Stage 5 · DAW Compile &amp; Audit</text>
+      <text x="12" y="38" class="sans body">• <tspan class="mono" fill="#eceae4">reaper-kit</tspan> lossless <tspan class="mono" fill="#eceae4">.rpp</tspan> patcher</text>
+      <text x="12" y="53" class="sans body">• <tspan font-weight="700" fill="#eceae4">47 compiled JSFX</tspan> (<tspan class="mono" fill="#c4c0b6">dsp-graph</tspan>)</text>
+      <text x="12" y="68" class="sans body">• Int-6 integrity &amp; translation audit</text>
+      <text x="12" y="83" class="sans body">• + <tspan class="mono" fill="#c4c0b6">lib_core.jsfx-inc</tspan> parity check</text>
+      <text x="12" y="99" class="mono mono-tag">stage5_release.py · audit/full_audit.py</text>
+    </g>
+
+    <!-- Arrow 4.3 -> Output -->
+    <line x1="1114" y1="512" x2="1114" y2="525" stroke="#34a886" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+
+    <!-- Final Output Pill -->
+    <g transform="translate(984, 529)">
+      <rect width="260" height="30" rx="6" fill="#172922" stroke="#34a886" stroke-width="1.3"/>
+      <text x="130" y="18.8" text-anchor="middle" class="sans card-title" fill="#5bd4b0">Editable .rpp Session  +  Mastered .wav</text>
+    </g>
+
+    <!-- ================================================================== -->
+    <!-- BAND 5: HUMAN-IN-THE-LOOP CO-PILOT & STEERING LOOP (Full Width)    -->
+    <!-- ================================================================== -->
+    <rect x="24" y="602" width="1232" height="100" rx="8" fill="#1b1b18" stroke="#2f2e29" stroke-width="1.2"/>
+    <path d="M 24 610 A 8 8 0 0 1 32 602 L 1248 602 A 8 8 0 0 1 1256 610 L 1256 628 L 24 628 Z" fill="#23221d"/>
+    <line x1="24" y1="628" x2="1256" y2="628" stroke="#eab93c" stroke-width="1.4"/>
+    <circle cx="38" cy="615" r="3" fill="#eab93c"/>
+    <text x="48" y="618.5" class="mono band-hdr" fill="#eab93c">BAND 5 · HUMAN-IN-THE-LOOP CO-PILOT &amp; STEERING LOOP  (CLOSED-LOOP ITERATION)</text>
+    <text x="1244" y="618.5" text-anchor="end" class="mono mono-tag">studio/ · human_steering.py · mix_iterator.py</text>
+
+    <!-- 5.1: mix-alchemist studio -->
+    <g transform="translate(38, 638)">
+      <rect width="346" height="54" rx="5" fill="#1e1e1b" stroke="#3d3b36" stroke-width="1"/>
+      <rect x="0" y="8" width="3" height="38" rx="1.5" fill="#eab93c"/>
+      <text x="12" y="19" class="mono card-title">mix-alchemist studio</text>
+      <text x="12" y="33" class="sans body-sm">48 kHz 5-Bus Live WebAudio Mixer: Faders · 3-Band EQ · M/S Width</text>
+      <text x="12" y="45" class="sans body-sm">A/B/C/D Direction Explorer &amp; Grafter (<tspan class="mono" fill="#c4c0b6">studio_pack/</tspan>)</text>
+    </g>
+
+    <line x1="384" y1="665" x2="408" y2="665" stroke="#eab93c" stroke-width="1.5" marker-end="url(#arr-gold)"/>
+
+    <!-- 5.2: human_steering.json -->
+    <g transform="translate(412, 638)">
+      <rect width="234" height="54" rx="5" fill="#1e1e1b" stroke="#3d3b36" stroke-width="1"/>
+      <rect x="0" y="8" width="3" height="38" rx="1.5" fill="#f08a2b"/>
+      <text x="12" y="19" class="mono card-title">human_steering.json</text>
+      <text x="12" y="33" class="sans body-sm">Exported bus deltas &amp; taste priors</text>
+      <text x="12" y="45" class="sans body-sm">Anchored via <tspan class="mono" fill="#c4c0b6">--lam-anchor</tspan> + taste lock</text>
+    </g>
+
+    <line x1="646" y1="665" x2="670" y2="665" stroke="#eab93c" stroke-width="1.5" marker-end="url(#arr-gold)"/>
+
+    <!-- 5.3: LLM Co-Pilot -->
+    <g transform="translate(674, 638)">
+      <rect width="268" height="54" rx="5" fill="#1e1e1b" stroke="#3d3b36" stroke-width="1"/>
+      <rect x="0" y="8" width="3" height="38" rx="1.5" fill="#3b7be0"/>
+      <text x="12" y="19" class="sans card-title">LLM Co-Pilot  <tspan class="mono" font-size="8.6" font-weight="500" fill="#9b978c">(optional)</tspan></text>
+      <text x="12" y="33" class="mono body-sm">inspect-run --json  (≤ 2 KB digest)</text>
+      <text x="12" y="45" class="sans body-sm">Compact critique &amp; next-step steering</text>
+    </g>
+
+    <line x1="942" y1="665" x2="966" y2="665" stroke="#e0483d" stroke-width="1.5" marker-end="url(#arr-red)"/>
+
+    <!-- 5.4: mix-alchemist iterate -->
+    <g transform="translate(970, 638)">
+      <rect width="272" height="54" rx="5" fill="#221918" stroke="#e0483d" stroke-width="1.1"/>
+      <rect x="0" y="8" width="3" height="38" rx="1.5" fill="#e0483d"/>
+      <text x="12" y="19" class="mono card-title" fill="#f27d74">mix-alchemist iterate</text>
+      <text x="12" y="33" class="sans body-sm">Harmonizes edits into <tspan class="mono" fill="#eceae4">DiffMixGraph</tspan></text>
+      <text x="12" y="45" class="mono body-sm">--harmonize-steps 24  →  next run</text>
+    </g>
+
+    <!-- ================================================================== -->
+    <!-- INTER-BAND CONNECTORS (Orthogonal, Zero Crossings)                 -->
+    <!-- ================================================================== -->
+
+    <!-- Band 1 Stems -> Band 2 TrackTopology -->
+    <line x1="228" y1="162" x2="264" y2="162" stroke="#3b7be0" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+    <text x="246" y="155" text-anchor="middle" class="mono edge-lbl" fill="#689cf0">stems</text>
+
+    <!-- Band 1 Reference -> Band 2 (routed cleanly in gutter x=246) -->
+    <path d="M 228 292 L 246 292 L 246 196 L 264 196" fill="none" stroke="#f08a2b" stroke-width="1.6" marker-end="url(#arr-orange)"/>
+    <rect x="234" y="297" width="24" height="12" rx="3" fill="#161614"/>
+    <text x="246" y="306" text-anchor="middle" class="mono edge-lbl" fill="#f08a2b">ref</text>
+
+    <!-- Band 1 Human Brief -> Band 3 DiffJudge -->
+    <line x1="228" y1="448" x2="264" y2="448" stroke="#eab93c" stroke-width="1.6" stroke-dasharray="4,2.5" marker-end="url(#arr-gold)"/>
+    <text x="246" y="441" text-anchor="middle" class="mono edge-lbl" fill="#eab93c">brief</text>
+
+    <!-- Band 2 -> Band 3 (3 clean vertical feeds) -->
+    <line x1="379" y1="216" x2="379" y2="242" stroke="#3b7be0" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+    <rect x="330" y="222" width="98" height="16" rx="8" fill="#161614" stroke="#3b7be0" stroke-width="0.9"/>
+    <text x="379" y="233" text-anchor="middle" class="mono edge-lbl" fill="#689cf0">xᵢ(t) + DAG</text>
+
+    <line x1="603" y1="216" x2="603" y2="242" stroke="#f08a2b" stroke-width="1.8" marker-end="url(#arr-orange)"/>
+    <rect x="546" y="222" width="114" height="16" rx="8" fill="#161614" stroke="#f08a2b" stroke-width="0.9"/>
+    <text x="603" y="233" text-anchor="middle" class="mono edge-lbl" fill="#f08a2b">DNA / ERB targets</text>
+
+    <line x1="827" y1="216" x2="827" y2="242" stroke="#34a886" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+    <rect x="774" y="222" width="106" height="16" rx="8" fill="#161614" stroke="#34a886" stroke-width="0.9"/>
+    <text x="827" y="233" text-anchor="middle" class="mono edge-lbl" fill="#4cc5a1">warmstart θ₀</text>
+
+    <!-- Band 3 -> Band 4 (θ* routed cleanly up gutter x=955 to SCBO) -->
+    <path d="M 938 345 L 955 345 L 955 186 L 968 186" fill="none" stroke="#34a886" stroke-width="1.9" marker-end="url(#arr-teal)"/>
+    <rect x="944" y="256" width="22" height="18" rx="4" fill="#161614" stroke="#34a886" stroke-width="1"/>
+    <text x="955" y="268.5" text-anchor="middle" class="serif" font-size="10.5" font-weight="700" fill="#4cc5a1">θ*</text>
+
+    <!-- Band 4 Output -> Band 5 Studio (horizontal rail at y=581, drops at x=310 > 248) -->
+    <path d="M 1114 570 L 1114 581 L 310 581 L 310 598" fill="none" stroke="#eab93c" stroke-width="1.5" stroke-dasharray="4,2.5" marker-end="url(#arr-gold)"/>
+    <rect x="498" y="573" width="352" height="16" rx="8" fill="#161614" stroke="#eab93c" stroke-width="0.9"/>
+    <text x="674" y="584" text-anchor="middle" class="mono edge-lbl" fill="#eab93c">studio_pack/ (5-bus stems) · A/B/C/D · run artifacts</text>
+
+    <!-- Band 5 Iterate -> Band 3 Harmonize Return Loop (zero crossings: bottom y=721 -> left margin x=12 -> gutter y=593 -> x=248 -> Band 3 y=496) -->
+    <path d="M 1106 692 L 1106 721 L 12 721 L 12 593 L 248 593 L 248 496 L 264 496" fill="none" stroke="#e0483d" stroke-width="1.8" stroke-dasharray="6,3.5" marker-end="url(#arr-red)"/>
+    <rect x="466" y="711" width="422" height="19" rx="9.5" fill="#261817" stroke="#e0483d" stroke-width="1"/>
+    <text x="677" y="723.8" text-anchor="middle" class="mono edge-lbl" fill="#f27d74">↺  harmonize &amp; re-optimize (Stage 3 DiffMixGraph + DiffJudge)</text>
+
+    <!-- Subtle Figure Caption Footer (y=746) -->
+    <text x="26" y="747" class="sans caption">Figure 1 — End-to-end architecture combining structural DAG ingest, differentiable white-box mixing (Band 3), active-subspace SCBO polish (Band 4), and closed-loop human steering (Band 5).</text>
+    <text x="1254" y="747" text-anchor="end" class="mono caption">47 JSFX · dsp-graph · reaper-kit · MIT</text>
+
+    <!-- Outer Hairline Border -->
+    <rect x="0.5" y="0.5" width="1279" height="759" rx="10" fill="none" stroke="#2f2e29" stroke-width="1"/>
+  </g>
+</svg>

@@ -1,76 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-label="mix-alchemist — VHS Sleeve Banner">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 164" width="760" height="164" role="img" aria-label="mix-alchemist">
   <defs>
-    <clipPath id="da-mix_alchemist-clip">
-      <rect x="2" y="2" width="756" height="176" rx="14"/>
+    <clipPath id="da-mix_alchemist-min-clip">
+      <rect x="2" y="2" width="756" height="160" rx="14"/>
     </clipPath>
   </defs>
-  <g clip-path="url(#da-mix_alchemist-clip)">
-    <rect x="2" y="2" width="756" height="176" rx="14" fill="#161614"/>
-    <!-- Subtle matte sleeve band panel on left spine -->
-    <rect x="2" y="2" width="38" height="176" fill="#1b1b18"/>
-    <line x1="40" y1="2" x2="40" y2="178" stroke="#3d3b36" stroke-width="1"/>
-    <!-- Swept 5-band VHS rainbow stripes -->
-    <polygon points="428,180 445.5,180 541.5,0 524,0" fill="#e0483d"/>
-    <polygon points="447.5,180 465,180 561,0 543.5,0" fill="#f08a2b"/>
-    <polygon points="467,180 484.5,180 580.5,0 563,0" fill="#eab93c"/>
-    <polygon points="486.5,180 504,180 600,0 582.5,0" fill="#34a886"/>
-    <polygon points="506,180 523.5,180 619.5,0 602,0" fill="#3b7be0"/>
-    <!-- Crisp diagonal shadow cutout accent -->
-    <polygon points="525.5,180 760,180 760,0 621.5,0" fill="#131311"/>
-    <!-- Top technical rule lines kissing red diagonal stripe cleanly -->
-    <line x1="40" y1="36" x2="504.8" y2="36" stroke="#292825" stroke-width="1"/>
-    <line x1="40" y1="142" x2="448.27" y2="142" stroke="#292825" stroke-width="1"/>
-    <!-- Left spine vertical metadata (well clear of rainbow swatch ticks) -->
-    <text x="23.5" y="54" font-family="'SF Mono', 'IBM Plex Mono', Menlo, Monaco, Consolas, monospace" font-size="8.2" font-weight="600" letter-spacing="1.6" fill="#8a867c" text-anchor="middle" transform="rotate(-90 23.5 54)">MA-90</text>
-  <rect x="15" y="108" width="12" height="7.5" rx="1" fill="#e0483d" opacity="0.92"/>
-  <rect x="15" y="119" width="12" height="7.5" rx="1" fill="#f08a2b" opacity="0.92"/>
-  <rect x="15" y="130" width="12" height="7.5" rx="1" fill="#eab93c" opacity="0.92"/>
-  <rect x="15" y="141" width="12" height="7.5" rx="1" fill="#34a886" opacity="0.92"/>
-  <rect x="15" y="152" width="12" height="7.5" rx="1" fill="#3b7be0" opacity="0.92"/>
-    <!-- Eyebrow -->
-    <text x="60" y="24" font-family="'SF Mono', 'IBM Plex Mono', Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="500" letter-spacing="1.6" fill="#b9b5ab">SERIES 01 // MIX ENGINE</text>
-    <!-- Right emblem circular sleeve window (sits crisply over diagonal rainbow) -->
-    <circle cx="648" cy="90" r="64" fill="#161614" stroke="#3d3b36" stroke-width="1.6"/>
-    <circle cx="648" cy="90" r="59" fill="#121210" stroke="#292825" stroke-width="1"/>
+  <g clip-path="url(#da-mix_alchemist-min-clip)">
+    <rect x="2" y="2" width="756" height="160" rx="14" fill="#161614"/>
+    <!-- 5-band diagonal VHS rainbow stripes -->
+    <polygon points="424,164 442,164 530,0 512,0" fill="#e0483d"/>
+    <polygon points="444,164 462,164 550,0 532,0" fill="#f08a2b"/>
+    <polygon points="464,164 482,164 570,0 552,0" fill="#eab93c"/>
+    <polygon points="484,164 502,164 590,0 572,0" fill="#34a886"/>
+    <polygon points="504,164 522,164 610,0 592,0" fill="#3b7be0"/>
+    <polygon points="524,164 760,164 760,0 612,0" fill="#131311"/>
+    <!-- Circular emblem window -->
+    <circle cx="656" cy="82" r="62" fill="#161614" stroke="#3d3b36" stroke-width="1.6"/>
+    <circle cx="656" cy="82" r="57" fill="#121210" stroke="#292825" stroke-width="1"/>
+    <g transform="translate(8,-8) translate(648,90) scale(0.95) translate(-648,-90)">
     <line x1="602" y1="66" x2="636" y2="66" stroke="#2e2d29" stroke-width="3" stroke-linecap="round"/>
-  <path d="M612,66 L638,66 C646,66 646,90 656,90" fill="none" stroke="#e0483d" stroke-width="2.6" stroke-linecap="round"/>
-  <rect x="608.5" y="61.8" width="7" height="8.4" rx="1.5" fill="#161614" stroke="#eceae4" stroke-width="1.2"/>
-  <line x1="602" y1="78" x2="636" y2="78" stroke="#2e2d29" stroke-width="3" stroke-linecap="round"/>
-  <path d="M624,78 L638,78 C646,78 646,90 656,90" fill="none" stroke="#f08a2b" stroke-width="2.6" stroke-linecap="round"/>
-  <rect x="620.5" y="73.8" width="7" height="8.4" rx="1.5" fill="#161614" stroke="#eceae4" stroke-width="1.2"/>
-  <line x1="602" y1="90" x2="636" y2="90" stroke="#2e2d29" stroke-width="3" stroke-linecap="round"/>
-  <path d="M618,90 L638,90 C646,90 646,90 656,90" fill="none" stroke="#eab93c" stroke-width="2.6" stroke-linecap="round"/>
-  <rect x="614.5" y="85.8" width="7" height="8.4" rx="1.5" fill="#161614" stroke="#eceae4" stroke-width="1.2"/>
-  <line x1="602" y1="102" x2="636" y2="102" stroke="#2e2d29" stroke-width="3" stroke-linecap="round"/>
-  <path d="M628,102 L638,102 C646,102 646,90 656,90" fill="none" stroke="#34a886" stroke-width="2.6" stroke-linecap="round"/>
-  <rect x="624.5" y="97.8" width="7" height="8.4" rx="1.5" fill="#161614" stroke="#eceae4" stroke-width="1.2"/>
-  <line x1="602" y1="114" x2="636" y2="114" stroke="#2e2d29" stroke-width="3" stroke-linecap="round"/>
-  <path d="M615,114 L638,114 C646,114 646,90 656,90" fill="none" stroke="#3b7be0" stroke-width="2.6" stroke-linecap="round"/>
-  <rect x="611.5" y="109.8" width="7" height="8.4" rx="1.5" fill="#161614" stroke="#eceae4" stroke-width="1.2"/>
-  <line x1="678" y1="66" x2="694" y2="66" stroke="#e0483d" stroke-width="3" stroke-linecap="round"/>
-  <line x1="678" y1="78" x2="694" y2="78" stroke="#f08a2b" stroke-width="3" stroke-linecap="round"/>
-  <line x1="678" y1="90" x2="694" y2="90" stroke="#eab93c" stroke-width="3" stroke-linecap="round"/>
-  <line x1="678" y1="102" x2="694" y2="102" stroke="#34a886" stroke-width="3" stroke-linecap="round"/>
-  <line x1="678" y1="114" x2="694" y2="114" stroke="#3b7be0" stroke-width="3" stroke-linecap="round"/>
-  <polygon points="660,62 686,90 660,118 634,90" fill="#161614" fill-opacity="0.92" stroke="#eceae4" stroke-width="1.8" stroke-linejoin="round"/>
-  <polygon points="660,75 673,90 660,105 647,90" fill="none" stroke="#eab93c" stroke-width="1.1" opacity="0.85"/>
-  <circle cx="660" cy="90" r="2.8" fill="#eceae4"/>
-  <line x1="638" y1="90" x2="682" y2="90" stroke="#eceae4" stroke-width="0.9" opacity="0.45"/>
-    <!-- Tiny top-right corner index pill -->
-    <rect x="706" y="13" width="38" height="17" rx="3" fill="#161614" fill-opacity="0.88" stroke="#3d3b36" stroke-width="1"/>
-    <text x="725" y="24.5" font-family="'SF Mono', 'IBM Plex Mono', Menlo, Monaco, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.8" fill="#eceae4" text-anchor="middle">01</text>
-    <!-- Main editorial serif wordmark with subtle RGB chroma fringe -->
-  <text x="61.3" y="96.3" font-family="Georgia, 'Times New Roman', serif" font-size="48" font-weight="500" letter-spacing="-1.0" fill="#3b7be0" opacity="0.46" aria-hidden="true">mix-alchemist</text>
-  <text x="58.7" y="95.7" font-family="Georgia, 'Times New Roman', serif" font-size="48" font-weight="500" letter-spacing="-1.0" fill="#e0483d" opacity="0.46" aria-hidden="true">mix-alchemist</text>
-  <text x="60" y="96" font-family="Georgia, 'Times New Roman', serif" font-size="48" font-weight="500" letter-spacing="-1.0" fill="#eceae4">mix-alchemist</text>
-    <!-- Concise subtitle -->
-    <text x="61" y="123" font-family="'SF Mono', 'IBM Plex Mono', Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#b9b5ab" letter-spacing="0.15">Differentiable multitrack mixing &amp; mastering</text>
-    <!-- Bottom cassette-sleeve technical footer -->
-    <text x="60" y="162" font-family="'SF Mono', 'IBM Plex Mono', Menlo, Monaco, Consolas, monospace" font-size="9.2" letter-spacing="1.15" fill="#8a867c">HI-FI STEREO · CrO2 · 47 JSFX · MIT</text>
-    <rect x="348" y="150" width="54" height="17" rx="3" fill="#21201d" stroke="#3d3b36" stroke-width="0.9"/>
-    <text x="375" y="161.5" font-family="'SF Mono', 'IBM Plex Mono', Menlo, Monaco, Consolas, monospace" font-size="8.2" font-weight="600" letter-spacing="0.9" fill="#b9b5ab" text-anchor="middle">TYPE II</text>
-    <!-- Subtle top sleeve specular edge -->
+    <path d="M612,66 L638,66 C646,66 646,90 656,90" fill="none" stroke="#e0483d" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="608.5" y="61.8" width="7" height="8.4" rx="1.5" fill="#161614" stroke="#eceae4" stroke-width="1.2"/>
+    <line x1="602" y1="78" x2="636" y2="78" stroke="#2e2d29" stroke-width="3" stroke-linecap="round"/>
+    <path d="M624,78 L638,78 C646,78 646,90 656,90" fill="none" stroke="#f08a2b" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="620.5" y="73.8" width="7" height="8.4" rx="1.5" fill="#161614" stroke="#eceae4" stroke-width="1.2"/>
+    <line x1="602" y1="90" x2="636" y2="90" stroke="#2e2d29" stroke-width="3" stroke-linecap="round"/>
+    <path d="M618,90 L638,90 C646,90 646,90 656,90" fill="none" stroke="#eab93c" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="614.5" y="85.8" width="7" height="8.4" rx="1.5" fill="#161614" stroke="#eceae4" stroke-width="1.2"/>
+    <line x1="602" y1="102" x2="636" y2="102" stroke="#2e2d29" stroke-width="3" stroke-linecap="round"/>
+    <path d="M628,102 L638,102 C646,102 646,90 656,90" fill="none" stroke="#34a886" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="624.5" y="97.8" width="7" height="8.4" rx="1.5" fill="#161614" stroke="#eceae4" stroke-width="1.2"/>
+    <line x1="602" y1="114" x2="636" y2="114" stroke="#2e2d29" stroke-width="3" stroke-linecap="round"/>
+    <path d="M615,114 L638,114 C646,114 646,90 656,90" fill="none" stroke="#3b7be0" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="611.5" y="109.8" width="7" height="8.4" rx="1.5" fill="#161614" stroke="#eceae4" stroke-width="1.2"/>
+    <line x1="678" y1="66" x2="694" y2="66" stroke="#e0483d" stroke-width="3" stroke-linecap="round"/>
+    <line x1="678" y1="78" x2="694" y2="78" stroke="#f08a2b" stroke-width="3" stroke-linecap="round"/>
+    <line x1="678" y1="90" x2="694" y2="90" stroke="#eab93c" stroke-width="3" stroke-linecap="round"/>
+    <line x1="678" y1="102" x2="694" y2="102" stroke="#34a886" stroke-width="3" stroke-linecap="round"/>
+    <line x1="678" y1="114" x2="694" y2="114" stroke="#3b7be0" stroke-width="3" stroke-linecap="round"/>
+    <polygon points="660,62 686,90 660,118 634,90" fill="#161614" fill-opacity="0.92" stroke="#eceae4" stroke-width="1.8" stroke-linejoin="round"/>
+    <polygon points="660,75 673,90 660,105 647,90" fill="none" stroke="#eab93c" stroke-width="1.1" opacity="0.85"/>
+    <circle cx="660" cy="90" r="2.8" fill="#eceae4"/>
+    <line x1="638" y1="90" x2="682" y2="90" stroke="#eceae4" stroke-width="0.9" opacity="0.45"/>
+    </g>
+    <!-- Editorial serif wordmark with subtle VHS RGB chroma fringe -->
+    <text x="45.3" y="83.3" font-family="Georgia, 'Times New Roman', serif" font-size="50" font-weight="500" letter-spacing="-1.0" fill="#3b7be0" opacity="0.46" aria-hidden="true">mix-alchemist</text>
+    <text x="42.7" y="82.7" font-family="Georgia, 'Times New Roman', serif" font-size="50" font-weight="500" letter-spacing="-1.0" fill="#e0483d" opacity="0.46" aria-hidden="true">mix-alchemist</text>
+    <text x="44" y="83" font-family="Georgia, 'Times New Roman', serif" font-size="50" font-weight="500" letter-spacing="-1.0" fill="#eceae4">mix-alchemist</text>
+    <!-- Single understated monospace subtitle -->
+    <text x="46" y="114" font-family="'SF Mono', 'IBM Plex Mono', Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#b9b5ab" letter-spacing="0.15">Differentiable multitrack mixing &amp; mastering</text>
+    <!-- Subtle top specular edge -->
     <line x1="16" y1="3" x2="744" y2="3" stroke="#ffffff" stroke-width="1" opacity="0.06"/>
   </g>
-  <rect x="2" y="2" width="756" height="176" rx="14" fill="none" stroke="#3d3b36" stroke-width="1.2"/>
+  <rect x="2" y="2" width="756" height="160" rx="14" fill="none" stroke="#2a2a26" stroke-width="1.2"/>
 </svg>

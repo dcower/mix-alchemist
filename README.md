@@ -24,17 +24,14 @@ Differentiable multitrack mixing and mastering engine built on **`dsp-graph`**, 
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    Stems["Multitrack Stems\n(or REAPER .rpp)"] --> Topo["TrackTopology\n(roles, L/R pairs, unmask edges)"]
-    Topo --> Graph["DiffMixGraph\n(faders, EQ, dynamics, FDN, unmask)"]
-    Graph --> Opt["Gradient + Hybrid Optimizer\n(PyTorch CPU / MPS / CUDA)"]
-    Opt --> Audit["mix_alchemist.audit\n(LUFS, ERB, phase, anomalies)"]
-    Opt --> Studio["mix_alchemist.studio\n(5-bus 48 kHz WebAudio + steering)"]
-    Studio -->|"human_steering.json"| Opt
-    Opt --> RK["reaper-kit\n(lint, patch, splice, render)"]
-    RK --> JSFX["47 JSFX Plugins\n+ lib_core.jsfx-inc"]
-```
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="Mix Alchemist Architecture" width="100%">
+</p>
+
+- **Bands 1–2 (Ingest & Warmstart):** Parses multitrack stems/`.rpp`, reference audio (`--ref` / `--ref-stems`), and `mix_brief.json` into a `TrackTopology` DAG, stratified DNA profiles, and a zero-shot HyperNet warmstart (`θ₀`).
+- **Band 3 (`DiffMixGraph` + `DiffJudge`):** Runs exact reverse-mode optimization on PyTorch/MPS through 5 differentiable DSP stages with multi-resolution ERB/perceptual objectives, `CVaR-p95` tail guards, Phase-C ALM floors, and ConFIG gradient balancing.
+- **Band 4 (Hybrid Polish & Compilation):** Refines top candidates with 6-D active-subspace SCBO (`neural_worker` over POSIX SHM), smooths dynamic automation via `NeuralMixControlField`, and compiles via `reaper-kit` to an editable `.rpp` + **47 JSFX** plugins.
+- **Band 5 (Human-in-the-Loop Co-Pilot):** Exports 5-bus stems into `mix-alchemist studio` for live A/B/C/D exploration, steering (`human_steering.json`), and compact LLM co-pilot digests (`inspect-run --json`), looping directly back into `mix-alchemist iterate`.
 
 ## Components
 
