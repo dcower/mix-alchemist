@@ -238,17 +238,17 @@
   <rect x="786" y="122" width="468" height="160" rx="8" fill="#FFFFFF" stroke="#B8C4D1" stroke-width="1.05"/>
   <text x="798" y="140" class="sub-hdr" fill="#17202A">HyperNet + Prior Compiler</text>
   <text x="1242" y="140" text-anchor="end" class="math-sm" fill="#3E3375">&#x03B8;&#x2080; = f<tspan dy="2" font-size="8">&#x03C6;</tspan><tspan dy="-2">(x, z</tspan><tspan dy="2" font-size="8">ref</tspan><tspan dy="-2">, brief)</tspan></text>
-  <rect x="796" y="169" width="40" height="17" rx="8.5" fill="#FDF5EC" stroke="#E5BE8F" stroke-width="1"/>
-  <text x="816" y="180.5" text-anchor="middle" class="math-xs" fill="#8C4812">z<tspan dy="1.8" font-size="6.5">ref</tspan></text>
-  <rect x="796" y="221" width="40" height="17" rx="8.5" fill="#F2F0FA" stroke="#BEB5E5" stroke-width="1"/>
-  <text x="816" y="232.5" text-anchor="middle" class="micro-lbl" fill="#3E3375">brief</text>
-  <line x1="836" y1="177.5" x2="852" y2="187" stroke="#B5621E" stroke-width="1.3" marker-end="url(#arr-amb-sm)"/>
-  <line x1="836" y1="229.5" x2="852" y2="219" stroke="#564998" stroke-width="1.3" marker-end="url(#arr-vio-sm)"/>
-  <polygon points="856,160 934,176 934,232 856,248" fill="#FDF5EC" stroke="#B5621E" stroke-width="1.35"/>
-  <line x1="872" y1="172" x2="872" y2="236" stroke="#B5621E" stroke-width="4.2" stroke-linecap="round" opacity="0.55"/>
-  <line x1="892" y1="177" x2="892" y2="231" stroke="#B5621E" stroke-width="4.2" stroke-linecap="round" opacity="0.55"/>
-  <line x1="912" y1="182" x2="912" y2="226" stroke="#B5621E" stroke-width="4.2" stroke-linecap="round" opacity="0.55"/>
-  <text x="895.0" y="265" text-anchor="middle" class="micro-lbl" fill="#8C4812">Stem Encoder</text>
+  <rect x="796" y="163" width="40" height="17" rx="8.5" fill="#FDF5EC" stroke="#E5BE8F" stroke-width="1"/>
+  <text x="816" y="174.5" text-anchor="middle" class="math-xs" fill="#8C4812">z<tspan dy="1.8" font-size="6.5">ref</tspan></text>
+  <rect x="796" y="213" width="40" height="17" rx="8.5" fill="#F2F0FA" stroke="#BEB5E5" stroke-width="1"/>
+  <text x="816" y="224.5" text-anchor="middle" class="micro-lbl" fill="#3E3375">brief</text>
+  <line x1="836" y1="171.5" x2="852" y2="181" stroke="#B5621E" stroke-width="1.3" marker-end="url(#arr-amb-sm)"/>
+  <line x1="836" y1="221.5" x2="852" y2="211" stroke="#564998" stroke-width="1.3" marker-end="url(#arr-vio-sm)"/>
+  <polygon points="856,154 934,170 934,224 856,240" fill="#FDF5EC" stroke="#B5621E" stroke-width="1.35"/>
+  <line x1="872" y1="166" x2="872" y2="228" stroke="#B5621E" stroke-width="4.2" stroke-linecap="round" opacity="0.55"/>
+  <line x1="892" y1="171" x2="892" y2="223" stroke="#B5621E" stroke-width="4.2" stroke-linecap="round" opacity="0.55"/>
+  <line x1="912" y1="176" x2="912" y2="218" stroke="#B5621E" stroke-width="4.2" stroke-linecap="round" opacity="0.55"/>
+  <text x="895.0" y="257" text-anchor="middle" class="micro-lbl" fill="#8C4812">Stem Encoder</text>
   <line x1="934" y1="204" x2="955" y2="204" stroke="#564998" stroke-width="1.5" marker-end="url(#arr-vio-sm)"/>
   <rect x="958" y="168" width="70" height="72" rx="10" fill="#F2F0FA" stroke="#BEB5E5" stroke-width="1.1" stroke-dasharray="3 2"/>
   <line x1="975" y1="186" x2="975" y2="222" stroke="#564998" stroke-width="1.05" opacity="0.5"/>
@@ -261,41 +261,42 @@
   <circle cx="975" cy="222" r="4.8" fill="#564998" stroke="#FFFFFF" stroke-width="1.2"/>
   <circle cx="1011" cy="186" r="4.8" fill="#564998" stroke="#FFFFFF" stroke-width="1.2"/>
   <circle cx="1011" cy="222" r="4.8" fill="#564998" stroke="#FFFFFF" stroke-width="1.2"/>
-  <text x="993" y="265" text-anchor="middle" class="micro-lbl" fill="#3E3375">Set-Attn (MHSA)</text>
+  <text x="993" y="257" text-anchor="middle" class="micro-lbl" fill="#3E3375">Set-Attn (MHSA)</text>
   <line x1="1028" y1="204" x2="1046" y2="204" stroke="#564998" stroke-width="1.5" marker-end="url(#arr-vio-sm)"/>
-  <polygon points="1048,176 1126,160 1126,248 1048,232" fill="#F2F0FA" stroke="#564998" stroke-width="1.35"/>
-  <line x1="1070" y1="182" x2="1070" y2="226" stroke="#564998" stroke-width="4.2" stroke-linecap="round" opacity="0.55"/>
-  <line x1="1090" y1="177" x2="1090" y2="231" stroke="#564998" stroke-width="4.2" stroke-linecap="round" opacity="0.55"/>
-  <line x1="1110" y1="172" x2="1110" y2="236" stroke="#564998" stroke-width="4.2" stroke-linecap="round" opacity="0.55"/>
-  <text x="1087.0" y="265" text-anchor="middle" class="micro-lbl" fill="#3E3375">3 Param Heads</text>
+  <polygon points="1048,170 1126,154 1126,240 1048,224" fill="#F2F0FA" stroke="#564998" stroke-width="1.35"/>
+  <line x1="1070" y1="176" x2="1070" y2="218" stroke="#564998" stroke-width="4.2" stroke-linecap="round" opacity="0.55"/>
+  <line x1="1090" y1="171" x2="1090" y2="223" stroke="#564998" stroke-width="4.2" stroke-linecap="round" opacity="0.55"/>
+  <line x1="1110" y1="166" x2="1110" y2="228" stroke="#564998" stroke-width="4.2" stroke-linecap="round" opacity="0.55"/>
+  <text x="1087.0" y="257" text-anchor="middle" class="micro-lbl" fill="#3E3375">3 Param Heads</text>
   <line x1="1126" y1="204" x2="1140" y2="204" stroke="#564998" stroke-width="1.5" marker-end="url(#arr-vio-sm)"/>
-  <rect x="1144" y="156" width="98" height="110" rx="7" fill="#F8FAFC" stroke="#BEB5E5" stroke-width="1.05"/>
-  <text x="1193" y="171" text-anchor="middle" class="math-sm" fill="#3E3375">Initial &#x03B8;&#x2080;</text>
-  <rect x="1155" y="179" width="8.5" height="9" rx="1.8" fill="#235E8A" opacity="0.8"/>
-  <rect x="1166" y="179" width="8.5" height="9" rx="1.8" fill="#564998" opacity="0.8"/>
-  <rect x="1177" y="179" width="8.5" height="9" rx="1.8" fill="#B5621E" opacity="0.8"/>
-  <rect x="1188" y="179" width="8.5" height="9" rx="1.8" fill="#226F5B" opacity="0.8"/>
-  <rect x="1199" y="179" width="8.5" height="9" rx="1.8" fill="#BA322D" opacity="0.8"/>
-  <rect x="1210" y="179" width="8.5" height="9" rx="1.8" fill="#235E8A" opacity="0.8"/>
-  <rect x="1221" y="179" width="8.5" height="9" rx="1.8" fill="#564998" opacity="0.8"/>
-<path d="M 1158.01 227.99 A 11.3 11.3 0 1 1 1173.99 227.99" fill="none" stroke="#D6DDE5" stroke-width="2" stroke-linecap="round"/>
-<path d="M 1158.01 227.99 A 11.3 11.3 0 0 1 1159.95 210.46" fill="none" stroke="#235E8A" stroke-width="2.1" stroke-linecap="round"/>
-<circle cx="1166" cy="220" r="8.2" fill="#FFFFFF" stroke="#235E8A" stroke-width="1.2"/>
-<line x1="1166" y1="220" x2="1162.89" y2="215.1" stroke="#235E8A" stroke-width="1.6" stroke-linecap="round"/>
-<circle cx="1166" cy="220" r="1.25" fill="#235E8A"/>
-<text x="1166" y="240.2" text-anchor="middle" class="micro-lbl">stem</text>
-<path d="M 1185.01 227.99 A 11.3 11.3 0 1 1 1200.99 227.99" fill="none" stroke="#D6DDE5" stroke-width="2" stroke-linecap="round"/>
-<path d="M 1185.01 227.99 A 11.3 11.3 0 1 1 1201.48 212.53" fill="none" stroke="#BA322D" stroke-width="2.1" stroke-linecap="round"/>
-<circle cx="1193" cy="220" r="8.2" fill="#FFFFFF" stroke="#BA322D" stroke-width="1.2"/>
-<line x1="1193" y1="220" x2="1197.35" y2="216.16" stroke="#BA322D" stroke-width="1.6" stroke-linecap="round"/>
-<circle cx="1193" cy="220" r="1.25" fill="#BA322D"/>
-<text x="1193" y="240.2" text-anchor="middle" class="micro-lbl">M</text>
-<path d="M 1212.01 227.99 A 11.3 11.3 0 1 1 1227.99 227.99" fill="none" stroke="#D6DDE5" stroke-width="2" stroke-linecap="round"/>
-<path d="M 1212.01 227.99 A 11.3 11.3 0 0 1 1223.15 209.15" fill="none" stroke="#226F5B" stroke-width="2.1" stroke-linecap="round"/>
-<circle cx="1220" cy="220" r="8.2" fill="#FFFFFF" stroke="#226F5B" stroke-width="1.2"/>
-<line x1="1220" y1="220" x2="1221.62" y2="214.43" stroke="#226F5B" stroke-width="1.6" stroke-linecap="round"/>
-<circle cx="1220" cy="220" r="1.25" fill="#226F5B"/>
-<text x="1220" y="240.2" text-anchor="middle" class="micro-lbl">mst</text>
+  <rect x="1144" y="151" width="98" height="104" rx="7" fill="#F8FAFC" stroke="#BEB5E5" stroke-width="1.05"/>
+  <text x="1193" y="166" text-anchor="middle" class="math-sm" fill="#3E3375">Initial &#x03B8;&#x2080;</text>
+  <rect x="1155" y="173" width="8.5" height="9" rx="1.8" fill="#235E8A" opacity="0.8"/>
+  <rect x="1166" y="173" width="8.5" height="9" rx="1.8" fill="#564998" opacity="0.8"/>
+  <rect x="1177" y="173" width="8.5" height="9" rx="1.8" fill="#B5621E" opacity="0.8"/>
+  <rect x="1188" y="173" width="8.5" height="9" rx="1.8" fill="#226F5B" opacity="0.8"/>
+  <rect x="1199" y="173" width="8.5" height="9" rx="1.8" fill="#BA322D" opacity="0.8"/>
+  <rect x="1210" y="173" width="8.5" height="9" rx="1.8" fill="#235E8A" opacity="0.8"/>
+  <rect x="1221" y="173" width="8.5" height="9" rx="1.8" fill="#564998" opacity="0.8"/>
+<path d="M 1158.01 220.99 A 11.3 11.3 0 1 1 1173.99 220.99" fill="none" stroke="#D6DDE5" stroke-width="2" stroke-linecap="round"/>
+<path d="M 1158.01 220.99 A 11.3 11.3 0 0 1 1159.95 203.46" fill="none" stroke="#235E8A" stroke-width="2.1" stroke-linecap="round"/>
+<circle cx="1166" cy="213" r="8.2" fill="#FFFFFF" stroke="#235E8A" stroke-width="1.2"/>
+<line x1="1166" y1="213" x2="1162.89" y2="208.1" stroke="#235E8A" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="1166" cy="213" r="1.25" fill="#235E8A"/>
+<text x="1166" y="233.2" text-anchor="middle" class="micro-lbl">stem</text>
+<path d="M 1185.01 220.99 A 11.3 11.3 0 1 1 1200.99 220.99" fill="none" stroke="#D6DDE5" stroke-width="2" stroke-linecap="round"/>
+<path d="M 1185.01 220.99 A 11.3 11.3 0 1 1 1201.48 205.53" fill="none" stroke="#BA322D" stroke-width="2.1" stroke-linecap="round"/>
+<circle cx="1193" cy="213" r="8.2" fill="#FFFFFF" stroke="#BA322D" stroke-width="1.2"/>
+<line x1="1193" y1="213" x2="1197.35" y2="209.16" stroke="#BA322D" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="1193" cy="213" r="1.25" fill="#BA322D"/>
+<text x="1193" y="233.2" text-anchor="middle" class="micro-lbl">M</text>
+<path d="M 1212.01 220.99 A 11.3 11.3 0 1 1 1227.99 220.99" fill="none" stroke="#D6DDE5" stroke-width="2" stroke-linecap="round"/>
+<path d="M 1212.01 220.99 A 11.3 11.3 0 0 1 1223.15 202.15" fill="none" stroke="#226F5B" stroke-width="2.1" stroke-linecap="round"/>
+<circle cx="1220" cy="213" r="8.2" fill="#FFFFFF" stroke="#226F5B" stroke-width="1.2"/>
+<line x1="1220" y1="213" x2="1221.62" y2="207.43" stroke="#226F5B" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="1220" cy="213" r="1.25" fill="#226F5B"/>
+<text x="1220" y="233.2" text-anchor="middle" class="micro-lbl">mst</text>
+  <text x="1020.0" y="273" text-anchor="middle" class="micro-lbl" fill="#52606D">Predicts starting mix in 35 ms &#x00B7; skips cold-start local minima</text>
   <!-- ==================== STAGE 3: DIFFERENTIABLE DiffMixGraph ==================== -->
   <rect x="282" y="322" width="986" height="280" rx="12" fill="#EEF5FA" fill-opacity="0.62" stroke="#235E8A" stroke-width="1.7" filter="url(#hero-shadow)"/>
   <circle cx="304" cy="344" r="10.5" fill="#17202A"/>
