@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="mix-alchemist — VHS Sleeve Icon">
+  <defs>
+    <clipPath id="da-ic-mix_alchemist-clip"><rect width="64" height="64" rx="12"/></clipPath>
+  </defs>
+  <g clip-path="url(#da-ic-mix_alchemist-clip)">
+    <rect width="64" height="64" rx="12" fill="#161614"/>
+    <polygon points="40,64 43.2,64 64,24 64,20.8" fill="#e0483d" opacity="0.86"/>
+    <polygon points="44.5,64 47.7,64 64,28.5 64,25.3" fill="#f08a2b" opacity="0.86"/>
+    <polygon points="49,64 52.2,64 64,33 64,29.8" fill="#eab93c" opacity="0.86"/>
+    <polygon points="53.5,64 56.7,64 64,37.5 64,34.3" fill="#34a886" opacity="0.86"/>
+    <polygon points="58,64 61.2,64 64,42 64,38.8" fill="#3b7be0" opacity="0.86"/>
+  <path d="M9,16 L22,16 C28,16 28,32 33,32" fill="none" stroke="#e0483d" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M9,24 L22,24 C28,24 28,32 33,32" fill="none" stroke="#f08a2b" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M9,32 L22,32 C28,32 28,32 33,32" fill="none" stroke="#eab93c" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M9,40 L22,40 C28,40 28,32 33,32" fill="none" stroke="#34a886" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M9,48 L22,48 C28,48 28,32 33,32" fill="none" stroke="#3b7be0" stroke-width="3.2" stroke-linecap="round"/>
+  <polygon points="36,13 51,32 36,51 21,32" fill="#161614" stroke="#eceae4" stroke-width="2.4" stroke-linejoin="round"/>
+  <polygon points="36,22 43.5,32 36,42 28.5,32" fill="none" stroke="#eab93c" stroke-width="1.5"/>
+  <circle cx="36" cy="32" r="2.5" fill="#eceae4"/>
+  </g>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="11.25" fill="none" stroke="#3d3b36" stroke-width="1.2"/>
+</svg>
